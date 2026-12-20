@@ -1,0 +1,18 @@
+{
+  "name": "AFRICASHIELD AI — Audit Financier",
+  "short_name": "AFRICASHIELD",
+  "description": "Votre Argent. Votre Intelligence. Votre Protection.",
+  "start_url": "/AFRICASHIELD-AI/",
+  "scope": "/AFRICASHIELD-AI/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23064e3b'/%3E%3Cpath d='M256 72L96 144v112c0 103.5 68.3 200.3 160 224 91.7-23.7 160-120.5 160-224V144L256 72z' fill='%2310b981'/%3E%3Cpath d='M232 316l-56-56 24-24 32 32 80-80 24 24-104 104z' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
