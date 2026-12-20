@@ -2,8 +2,15 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
   <title>AFRICASHIELD AI — Audit Financier Intelligent</title>
+  <link id="appIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23064e3b'/%3E%3Cpath d='M256 72L104 136v112c0 98 64.8 189.6 152 216 87.2-26.4 152-118 152-216V136L256 72z' fill='%2310b981'/%3E%3Cpath d='M234 322l-62-62 24-24 38 38 82-82 24 24-106 106z' fill='%23052e16'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23064e3b'/%3E%3Cpath d='M256 72L104 136v112c0 98 64.8 189.6 152 216 87.2-26.4 152-118 152-216V136L256 72z' fill='%2310b981'/%3E%3Cpath d='M234 322l-62-62 24-24 38 38 82-82 24 24-106 106z' fill='%23052e16'/%3E%3C/svg%3E" />
+  <link id="pwaManifest" rel="manifest" href="" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -61,7 +68,6 @@
     .badge-med { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid var(--warning); }
     .badge-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid var(--primary); }
 
-    /* Graphique Fournisseurs */
     .chart-row { margin-bottom: 12px; }
     .chart-head { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; }
     .chart-track { width: 100%; height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: flex; }
@@ -72,7 +78,6 @@
     .history-meta { font-size: 0.8rem; color: var(--muted); }
     .toast { position: fixed; bottom: 18px; right: 18px; left: 18px; max-width: 420px; margin: 0 auto; background: #065f46; color: #fff; border: 1px solid var(--primary); padding: 12px 16px; border-radius: 10px; font-size: 0.88rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: none; z-index: 999; }
 
-    /* Écran verrouillage PIN */
     .pin-overlay { position: fixed; inset: 0; background: rgba(11, 17, 32, 0.97); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
     .pin-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; max-width: 340px; width: 100%; text-align: center; }
     .pin-input { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: #fff; font-size: 1.5rem; text-align: center; letter-spacing: 8px; padding: 10px; border-radius: 8px; margin: 14px 0; }
@@ -110,6 +115,7 @@
         <div id="printMeta" class="print-only"></div>
       </div>
       <div class="header-actions no-print">
+        <button id="installAppBtn" class="btn btn-sm" style="display:none;" onclick="triggerInstallPWA()">Installer l'App</button>
         <button id="pinToggleBtn" class="btn btn-secondary btn-sm" onclick="configurePin()">Code PIN : Off</button>
         <div id="dbStatus" class="db-badge">
           <span id="dbDot" class="dot"></span>
@@ -212,6 +218,57 @@
 <div id="toast" class="toast"></div>
 
 <script>
+  /* --- CONFIGURATION PWA (APPLICATION INSTALLABLE) --- */
+  (function setupPWA() {
+    const iconData = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23064e3b'/%3E%3Cpath d='M256 72L104 136v112c0 98 64.8 189.6 152 216 87.2-26.4 152-118 152-216V136L256 72z' fill='%2310b981'/%3E%3Cpath d='M234 322l-62-62 24-24 38 38 82-82 24 24-106 106z' fill='%23052e16'/%3E%3C/svg%3E";
+    const manifestObj = {
+      name: "AFRICASHIELD AI",
+      short_name: "AFRICASHIELD",
+      description: "Audit Financier Intelligent en XOF/FCFA",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#0b1120",
+      theme_color: "#064e3b",
+      orientation: "portrait",
+      icons: [
+        { src: iconData, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+        { src: iconData, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    document.getElementById("pwaManifest").setAttribute("href", URL.createObjectURL(manifestBlob));
+
+    if ("serviceWorker" in navigator) {
+      const swCode = `
+        self.addEventListener('install', e => self.skipWaiting());
+        self.addEventListener('activate', e => e.waitUntil(clients.claim()));
+        self.addEventListener('fetch', e => {
+          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  })();
+
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById("installAppBtn").style.display = "inline-flex";
+  });
+
+  async function triggerInstallPWA() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") {
+      document.getElementById("installAppBtn").style.display = "none";
+      showToast("Application AFRICASHIELD AI installée !");
+    }
+    deferredPrompt = null;
+  }
+
   const SUPABASE_URL = "https://deayoorzfdrsxbisjaaj.supabase.co";
   const SUPABASE_KEY = "sb_publishable_eI-Fv-NNKvP98Gm_9IVeUg_i6iHOCg9";
   const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -220,7 +277,6 @@
   let currentFilter = "ALL";
   let activeFileName = "Audit";
 
-  /* --- TÉLÉCHARGEMENT DU MODÈLE CSV VIERGE --- */
   function downloadTemplateCSV() {
     const csvContent = "\uFEFF" + [
       "Fournisseur,Numero_Facture,Date,Montant,Devise",
@@ -236,7 +292,6 @@
     showToast("Modèle CSV téléchargé !");
   }
 
-  /* --- GESTION CODE PIN LOCAL --- */
   function initPinSecurity() {
     const savedPin = localStorage.getItem("africashield_pin");
     const btn = document.getElementById("pinToggleBtn");
