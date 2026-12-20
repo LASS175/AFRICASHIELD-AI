@@ -26,11 +26,12 @@
     .brand h1 { font-size: 1.4rem; letter-spacing: 0.5px; color: #fff; }
     .brand span { color: var(--primary); }
     .tagline { font-size: 0.85rem; color: #d1fae5; margin-top: 4px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .db-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--primary); color: #6ee7b7; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
     .dot.err { background: var(--danger); }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-top: 18px; }
-    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: #fff; display: flex; align-items: center; justify-content: space-between; }
+    .card h2 { font-size: 1.05rem; margin-bottom: 12px; color: #fff; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .upload-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 24px 16px; text-align: center; background: var(--surface-2); transition: 0.2s; }
     .upload-zone:hover { border-color: var(--primary); }
     input[type="file"] { display: none; }
@@ -46,6 +47,7 @@
     .stat-val { font-size: 1.3rem; font-weight: 800; margin-top: 4px; }
     .val-danger { color: var(--danger); }
     .val-warning { color: var(--warning); }
+    .val-primary { color: var(--primary); }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .filter-btn { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
     .filter-btn.active { background: var(--primary); color: #052e16; font-weight: 700; border-color: var(--primary); }
@@ -58,34 +60,66 @@
     .badge-high { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid var(--danger); }
     .badge-med { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid var(--warning); }
     .badge-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid var(--primary); }
+
+    /* Graphique Fournisseurs */
+    .chart-row { margin-bottom: 12px; }
+    .chart-head { display: flex; justify-content: space-between; font-size: 0.84rem; margin-bottom: 4px; }
+    .chart-track { width: 100%; height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; display: flex; }
+    .chart-fill-ok { background: var(--primary); height: 100%; }
+    .chart-fill-risk { background: var(--danger); height: 100%; }
+
     .history-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
     .history-meta { font-size: 0.8rem; color: var(--muted); }
     .toast { position: fixed; bottom: 18px; right: 18px; left: 18px; max-width: 420px; margin: 0 auto; background: #065f46; color: #fff; border: 1px solid var(--primary); padding: 12px 16px; border-radius: 10px; font-size: 0.88rem; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display: none; z-index: 999; }
+
+    /* Écran verrouillage PIN */
+    .pin-overlay { position: fixed; inset: 0; background: rgba(11, 17, 32, 0.97); z-index: 2000; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .pin-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; max-width: 340px; width: 100%; text-align: center; }
+    .pin-input { width: 100%; background: var(--surface-2); border: 1px solid var(--border); color: #fff; font-size: 1.5rem; text-align: center; letter-spacing: 8px; padding: 10px; border-radius: 8px; margin: 14px 0; }
+
+    .print-only { display: none; }
     @media print {
       body { background: #fff; color: #000; }
       header { background: #fff; color: #000; border-bottom: 2px solid #000; }
       .brand h1, .tagline { color: #000; }
       .no-print { display: none !important; }
-      .card, .stat-box { background: #fff; border: 1px solid #ccc; color: #000; }
+      .print-only { display: block !important; margin-top: 12px; font-size: 0.82rem; color: #374151; }
+      .card, .stat-box { background: #fff; border: 1px solid #ccc; color: #000; break-inside: avoid; }
       th { background: #f3f4f6; color: #000; }
     }
   </style>
 </head>
 <body>
+
+<div id="pinOverlay" class="pin-overlay no-print">
+  <div class="pin-box">
+    <h2 style="font-size:1.2rem; margin-bottom:6px;">AFRICASHIELD AI</h2>
+    <p style="font-size:0.85rem; color:var(--muted);">Saisis ton code PIN à 4 chiffres pour déverrouiller les audits.</p>
+    <input type="password" id="pinUnlockInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+    <button class="btn" style="width:100%;" onclick="verifyPin()">Déverrouiller</button>
+    <p id="pinErrorMsg" style="color:var(--danger); font-size:0.8rem; margin-top:8px;"></p>
+  </div>
+</div>
+
 <header>
   <div class="container">
     <div class="brand">
       <div>
         <h1>AFRICA<span>SHIELD</span> AI</h1>
         <div class="tagline">Votre Argent. Votre Intelligence. Votre Protection.</div>
+        <div id="printMeta" class="print-only"></div>
       </div>
-      <div id="dbStatus" class="db-badge">
-        <span id="dbDot" class="dot"></span>
-        <span id="dbText">Connexion Supabase...</span>
+      <div class="header-actions no-print">
+        <button id="pinToggleBtn" class="btn btn-secondary btn-sm" onclick="configurePin()">Code PIN : Off</button>
+        <div id="dbStatus" class="db-badge">
+          <span id="dbDot" class="dot"></span>
+          <span id="dbText">Connexion Supabase...</span>
+        </div>
       </div>
     </div>
   </div>
 </header>
+
 <main class="container">
   <section class="card no-print">
     <h2>1. Importer un fichier de factures / dépenses (CSV)</h2>
@@ -100,6 +134,7 @@
       </div>
     </div>
   </section>
+
   <section class="stats-grid" id="statsSection" style="display:none;">
     <div class="stat-box">
       <div class="stat-label">Lignes analysées</div>
@@ -117,13 +152,23 @@
       <div class="stat-label">Montant à risque</div>
       <div class="stat-val val-warning" id="statRiskAmount">0 XOF</div>
     </div>
+    <div class="stat-box">
+      <div class="stat-label">Indice de Confiance</div>
+      <div class="stat-val val-primary" id="statTrustScore">100%</div>
+    </div>
   </section>
+
+  <section class="card" id="chartSection" style="display:none;">
+    <h2>Répartition des dépenses & risques par fournisseur</h2>
+    <div id="supplierChart"></div>
+  </section>
+
   <section class="card" id="resultsSection" style="display:none;">
     <h2>
       <span id="currentFileName">Résultats de l'audit</span>
       <div class="actions-row no-print" style="margin-top:0;">
         <button class="btn btn-secondary btn-sm" onclick="exportCSV()">Exporter CSV</button>
-        <button class="btn btn-secondary btn-sm" onclick="window.print()">Imprimer / PDF</button>
+        <button class="btn btn-sm" onclick="printExecutiveReport()">Rapport PDF</button>
       </div>
     </h2>
     <div class="filters no-print">
@@ -147,7 +192,11 @@
         <tbody id="resultsBody"></tbody>
       </table>
     </div>
+    <div class="print-only" style="margin-top:16px; border-top:1px solid #ccc; padding-top:8px;">
+      Certifié par le moteur d'audit automatisé AFRICASHIELD AI — Document généré électroniquement.
+    </div>
   </section>
+
   <section class="card no-print">
     <h2>
       <span>Historique Cloud (Supabase)</span>
@@ -158,7 +207,9 @@
     </div>
   </section>
 </main>
+
 <div id="toast" class="toast"></div>
+
 <script>
   const SUPABASE_URL = "https://deayoorzfdrsxbisjaaj.supabase.co";
   const SUPABASE_KEY = "sb_publishable_eI-Fv-NNKvP98Gm_9IVeUg_i6iHOCg9";
@@ -167,6 +218,53 @@
   let currentTransactions = [];
   let currentFilter = "ALL";
   let activeFileName = "Audit";
+
+  /* --- GESTION CODE PIN LOCAL --- */
+  function initPinSecurity() {
+    const savedPin = localStorage.getItem("africashield_pin");
+    const btn = document.getElementById("pinToggleBtn");
+    if (savedPin) {
+      btn.textContent = "Code PIN : Actif";
+      document.getElementById("pinOverlay").style.display = "flex";
+    } else {
+      btn.textContent = "Code PIN : Off";
+    }
+  }
+
+  function configurePin() {
+    const existing = localStorage.getItem("africashield_pin");
+    if (existing) {
+      const check = prompt("Saisis le code PIN actuel pour le désactiver :");
+      if (check === existing) {
+        localStorage.removeItem("africashield_pin");
+        document.getElementById("pinToggleBtn").textContent = "Code PIN : Off";
+        showToast("Protection par code PIN désactivée.");
+      } else if (check !== null) {
+        showToast("Code PIN incorrect.", true);
+      }
+    } else {
+      const newPin = prompt("Définis un nouveau code PIN à 4 chiffres :");
+      if (newPin && /^\d{4}$/.test(newPin)) {
+        localStorage.setItem("africashield_pin", newPin);
+        document.getElementById("pinToggleBtn").textContent = "Code PIN : Actif";
+        showToast("Code PIN activé pour les prochaines ouvertures !");
+      } else if (newPin !== null) {
+        showToast("Le code PIN doit contenir exactement 4 chiffres.", true);
+      }
+    }
+  }
+
+  function verifyPin() {
+    const val = document.getElementById("pinUnlockInput").value;
+    const savedPin = localStorage.getItem("africashield_pin");
+    if (val === savedPin) {
+      document.getElementById("pinOverlay").style.display = "none";
+      document.getElementById("pinUnlockInput").value = "";
+      document.getElementById("pinErrorMsg").textContent = "";
+    } else {
+      document.getElementById("pinErrorMsg").textContent = "Code PIN incorrect.";
+    }
+  }
 
   function showToast(msg, isError = false) {
     const t = document.getElementById("toast");
@@ -348,19 +446,59 @@
 
   function renderAudit(list, fileName) {
     document.getElementById("statsSection").style.display = "grid";
+    document.getElementById("chartSection").style.display = "block";
     document.getElementById("resultsSection").style.display = "block";
     document.getElementById("currentFileName").textContent = "Audit : " + fileName;
 
     const total = list.reduce((s, x) => s + x.amount, 0);
     const anomalies = list.filter(x => x.risk_level !== "OK");
     const riskSum = anomalies.reduce((s, x) => s + x.amount, 0);
+    const trustScore = list.length ? Math.max(0, Math.round(((list.length - anomalies.length) / list.length) * 100)) : 100;
 
     document.getElementById("statCount").textContent = list.length;
     document.getElementById("statTotal").textContent = Math.round(total).toLocaleString("fr-FR") + " XOF";
     document.getElementById("statAnomalies").textContent = anomalies.length;
     document.getElementById("statRiskAmount").textContent = Math.round(riskSum).toLocaleString("fr-FR") + " XOF";
+    document.getElementById("statTrustScore").textContent = trustScore + "%";
 
+    renderSupplierChart(list);
     renderTable();
+  }
+
+  function renderSupplierChart(list) {
+    const grouped = {};
+    list.forEach(t => {
+      if (!grouped[t.supplier]) grouped[t.supplier] = { ok: 0, risk: 0, total: 0 };
+      if (t.risk_level === "OK") grouped[t.supplier].ok += t.amount;
+      else grouped[t.supplier].risk += t.amount;
+      grouped[t.supplier].total += t.amount;
+    });
+
+    const entries = Object.entries(grouped).sort((a, b) => b[1].total - a[1].total);
+    const maxVal = entries.length ? entries[0][1].total : 1;
+
+    document.getElementById("supplierChart").innerHTML = entries.map(([name, val]) => {
+      const okPct = Math.round((val.ok / maxVal) * 100);
+      const riskPct = Math.round((val.risk / maxVal) * 100);
+      return `
+        <div class="chart-row">
+          <div class="chart-head">
+            <span><strong>${escapeHtml(name)}</strong></span>
+            <span>${Math.round(val.total).toLocaleString("fr-FR")} XOF ${val.risk > 0 ? `<span style="color:var(--danger);">(dont ${Math.round(val.risk).toLocaleString("fr-FR")} à risque)</span>` : ""}</span>
+          </div>
+          <div class="chart-track">
+            <div class="chart-fill-ok" style="width:${okPct}%"></div>
+            <div class="chart-fill-risk" style="width:${riskPct}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function printExecutiveReport() {
+    const now = new Date().toLocaleString("fr-FR");
+    document.getElementById("printMeta").textContent = `Rapport d'Audit Financier • Fichier : ${activeFileName} • Édité le ${now}`;
+    window.print();
   }
 
   function setFilter(filter, btn) {
@@ -494,6 +632,7 @@
     })[m]);
   }
 
+  initPinSecurity();
   checkDatabase();
 </script>
 </body>
