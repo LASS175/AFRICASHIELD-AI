@@ -131,6 +131,7 @@
         <label for="csvFile" class="btn">Choisir un fichier CSV</label>
         <input type="file" id="csvFile" accept=".csv,text/csv" />
         <button class="btn btn-secondary" onclick="loadDemoData()">Tester avec un fichier démo (FCFA)</button>
+        <button class="btn btn-secondary" onclick="downloadTemplateCSV()">Télécharger modèle CSV</button>
       </div>
     </div>
   </section>
@@ -218,6 +219,22 @@
   let currentTransactions = [];
   let currentFilter = "ALL";
   let activeFileName = "Audit";
+
+  /* --- TÉLÉCHARGEMENT DU MODÈLE CSV VIERGE --- */
+  function downloadTemplateCSV() {
+    const csvContent = "\uFEFF" + [
+      "Fournisseur,Numero_Facture,Date,Montant,Devise",
+      "Exemple Fournisseur SARL,FAC-2026-001,2026-12-20,150000,XOF",
+      "Autre Prestataire,FAC-2026-002,2026-12-21,75000,XOF"
+    ].join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Modele_Factures_AFRICASHIELD.csv";
+    a.click();
+    showToast("Modèle CSV téléchargé !");
+  }
 
   /* --- GESTION CODE PIN LOCAL --- */
   function initPinSecurity() {
@@ -614,7 +631,7 @@
 
   function exportCSV() {
     if (!currentTransactions.length) return;
-    const header = "Risque,Fournisseur,Numero_Facture,Date,Montant,Devise,Diagnostic\n";
+    const header = "\uFEFFRisque,Fournisseur,Numero_Facture,Date,Montant,Devise,Diagnostic\n";
     const rows = currentTransactions.map(t =>
       `"${t.risk_level}","${t.supplier}","${t.invoice_number}","${t.transaction_date}",${t.amount},"${t.currency}","${t.signal_reason}"`
     ).join("\n");
