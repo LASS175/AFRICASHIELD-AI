@@ -40,7 +40,7 @@
       padding-bottom: 60px;
     }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 12px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 12px; }
 
     /* HEADER */
     header {
@@ -180,8 +180,25 @@
       background: #080d1a;
       padding: 0 3px 4px 3px;
     }
+    /* Ajustement grand écran PC Windows / Mac / Linux */
+    @media (min-width: 900px) {
+      .table-scroll-vertical {
+        max-height: 72vh;
+        min-height: 560px;
+      }
+      .audit-table {
+        font-size: 0.86rem;
+      }
+      .audit-table thead th {
+        font-size: 0.75rem;
+        padding: 12px 10px;
+      }
+      .audit-table td {
+        padding: 11px 10px;
+      }
+    }
     .table-scroll-vertical::-webkit-scrollbar {
-      width: 7px;
+      width: 8px;
     }
     .table-scroll-vertical::-webkit-scrollbar-track {
       background: #080d1a;
@@ -359,7 +376,7 @@
       .brand p { color: #333; }
       #auth-section, #upload-section, #install-banner, .no-print { display: none !important; }
       .card, .kpi { background: #fff; border: 1px solid #ccc; color: #000; }
-      .table-scroll-vertical { max-height: none; overflow: visible; border: 1px solid #999; background: #fff; }
+      .table-scroll-vertical { max-height: none; min-height: auto; overflow: visible; border: 1px solid #999; background: #fff; }
       .audit-table { border-collapse: collapse; }
       .audit-table thead th { background: #f1f5f9; color: #000; position: static; border: 1px solid #999; }
       .audit-table td { background: #fff !important; border: 1px solid #ccc; color: #000; }
@@ -392,7 +409,7 @@
     <div id="install-banner" class="install-banner no-print">
       <div>
         <p><strong>📲 Installer AFRICASHIELD AI sur votre écran d'accueil</strong></p>
-        <small>Accès rapide en 1 clic depuis votre téléphone (Android / iPhone) ou PC.</small>
+        <small>Accès rapide en 1 clic depuis votre téléphone (Android / iPhone) ou PC Windows.</small>
       </div>
       <button onclick="installerApp()">Installer maintenant</button>
     </div>
@@ -560,6 +577,7 @@
         alert(
           "📲 Pour installer AFRICASHIELD AI sur votre écran d'accueil :\n\n" +
           "• Sur Android (Chrome) : appuyez sur les 3 points (⋮) en haut à droite, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».\n\n" +
+          "• Sur PC Windows (Chrome / Edge) : cliquez sur l'icône d'installation dans la barre d'adresse en haut à droite.\n\n" +
           "• Sur iPhone (Safari) : appuyez sur Partager, puis « Sur l'écran d'accueil »."
         );
       }
