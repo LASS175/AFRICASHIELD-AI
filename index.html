@@ -312,13 +312,13 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURATION SUPABASE (REMPLACEZ PAR VOS CLÉS africashield-db)
+    // 1. CONFIGURATION SUPABASE (CONNECTÉ À africashield-db)
     // =========================================================================
-    const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
-    const SUPABASE_ANON_KEY = 'VOTRE_CLE_ANON_PUBLIC';
+    const SUPABASE_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_eI-Fv-NNKvP98Gm_9IVeUg_i6iHOCg9';
 
     let supabaseClient = null;
-    if (window.supabase && !SUPABASE_URL.includes('VOTRE-PROJET')) {
+    if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
@@ -336,7 +336,7 @@
     }
 
     async function inscrire() {
-      if (!supabaseClient) return setFeedback('Configurez SUPABASE_URL et SUPABASE_ANON_KEY dans le code.', true);
+      if (!supabaseClient) return setFeedback('Erreur d’initialisation Supabase.', true);
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       const { error } = await supabaseClient.auth.signUp({ email, password });
@@ -344,7 +344,7 @@
     }
 
     async function connecter() {
-      if (!supabaseClient) return setFeedback('Configurez SUPABASE_URL et SUPABASE_ANON_KEY dans le code.', true);
+      if (!supabaseClient) return setFeedback('Erreur d’initialisation Supabase.', true);
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
