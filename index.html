@@ -169,7 +169,7 @@
 
     /* =========================================================================
        TABLEAU UNIQUE : DEVISE EN HAUT, CLIENTS EN COLONNE,
-       ZÉRO DÉFILEMENT GAUCHE/DROITE + DÉFILEMENT VERTICAL FLUIDE
+       STATUTS BIEN POSITIONNÉS ET CENTRÉS + DÉFILEMENT VERTICAL
        ========================================================================= */
     .table-scroll-vertical {
       width: 100%;
@@ -207,7 +207,7 @@
       font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.3px;
-      padding: 10px 6px;
+      padding: 10px 5px;
       text-align: left;
       border-bottom: 2px solid var(--border);
     }
@@ -215,10 +215,13 @@
       text-align: right;
       color: #6ee7b7;
     }
+    .audit-table thead th.th-statut {
+      text-align: center;
+    }
     .audit-table td {
-      padding: 9px 6px;
+      padding: 9px 5px;
       border-bottom: 1px solid rgba(51, 65, 85, 0.75);
-      vertical-align: top;
+      vertical-align: middle;
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
@@ -226,6 +229,11 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
       font-weight: 700;
+    }
+    .audit-table td.td-statut {
+      text-align: center;
+      padding-left: 3px;
+      padding-right: 3px;
     }
     .audit-table tbody tr:nth-child(even) {
       background: rgba(255, 255, 255, 0.015);
@@ -240,17 +248,17 @@
       background: rgba(245, 158, 11, 0.06);
     }
 
-    /* Largeurs proportionnelles pour que TOUTES les colonnes tiennent sur mobile & PC */
-    .col-num    { width: 7%; }
-    .col-date   { width: 15%; }
-    .col-vendor { width: 23%; }
+    /* Largeurs calibrées pour que Statut tienne toujours sur 1 seule ligne */
+    .col-num    { width: 6%; }
+    .col-date   { width: 14%; }
+    .col-vendor { width: 22%; }
     .col-amount { width: 17%; }
-    .col-statut { width: 14%; }
-    .col-diag   { width: 24%; }
+    .col-statut { width: 18%; }
+    .col-diag   { width: 23%; }
 
     .sub-ref {
       display: block;
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       color: var(--muted);
       font-weight: 400;
       margin-top: 2px;
@@ -258,30 +266,63 @@
     .alt-curr {
       display: inline-block;
       margin-left: 3px;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       color: var(--accent);
       font-weight: 800;
     }
 
-    /* Badges Statut */
+    /* Badges Statut parfaitement centrés & sans coupure */
     .pill {
-      display: inline-block;
-      padding: 2px 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 800;
-      letter-spacing: 0.2px;
-      text-align: center;
+      letter-spacing: 0.25px;
+      line-height: 1.1;
     }
-    .pill-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
-    .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .pill-crit { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .pill-ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .pill-ok .pill-dot { background: #10b981; }
+
+    .pill-warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .pill-warn .pill-dot { background: #f59e0b; }
+
+    .pill-crit {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+    .pill-crit .pill-dot { background: #ef4444; }
 
     @media (max-width: 600px) {
-      .audit-table { font-size: 0.72rem; }
-      .audit-table thead th { font-size: 0.62rem; padding: 8px 4px; }
-      .audit-table td { padding: 8px 4px; }
-      .pill { font-size: 0.58rem; padding: 2px 5px; }
+      .audit-table { font-size: 0.71rem; }
+      .audit-table thead th { font-size: 0.6rem; padding: 8px 3px; }
+      .audit-table td { padding: 8px 3px; }
+      .pill {
+        font-size: 0.54rem;
+        padding: 3px 5px;
+        gap: 3px;
+        letter-spacing: 0.1px;
+      }
+      .pill-dot { width: 5px; height: 5px; }
       .row-mobile-full > input,
       .row-mobile-full > select,
       .row-mobile-full > button {
@@ -429,7 +470,7 @@
         </div>
       </div>
 
-      <!-- TABLEAU UNIQUE : DEVISE EN HAUT, CLIENTS EN COLONNE, DÉFILEMENT VERTICAL -->
+      <!-- TABLEAU UNIQUE : DEVISE EN HAUT, CLIENTS EN COLONNE, STATUTS CENTRÉS -->
       <div class="card">
         <div class="toolbar no-print">
           <div class="row row-mobile-full" style="flex:1;">
@@ -460,7 +501,7 @@
                 <th class="col-date">Date / Réf</th>
                 <th class="col-vendor">Client / Fourn.</th>
                 <th class="col-amount th-amount" id="th-amount-label">Montant (XOF)</th>
-                <th class="col-statut">Statut</th>
+                <th class="col-statut th-statut">Statut</th>
                 <th class="col-diag">Diagnostic IA</th>
               </tr>
             </thead>
@@ -716,7 +757,6 @@
       rawRows.forEach(r => { currCounts[r.currency] = (currCounts[r.currency] || 0) + 1; });
       MAIN_CURRENCY = Object.entries(currCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'XOF';
 
-      // Mise à jour de la devise tout en haut du tableau
       document.getElementById('th-amount-label').textContent = `Montant (${MAIN_CURRENCY})`;
       document.getElementById('header-currency-badge').textContent = `Devise principale : ${MAIN_CURRENCY}`;
 
@@ -798,7 +838,7 @@
             <td>${r.dateStr || '—'}<span class="sub-ref">${r.ref}</span></td>
             <td><strong>${r.vendor}</strong></td>
             <td class="td-amount">${montantFmt}</td>
-            <td><span class="pill ${pillClass}">${r.severity}</span></td>
+            <td class="td-statut"><span class="pill ${pillClass}"><span class="pill-dot"></span>${r.severity}</span></td>
             <td>${r.diagnostic}</td>
           </tr>
         `;
