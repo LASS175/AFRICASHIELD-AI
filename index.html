@@ -1,132 +1,669 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
-<meta name="theme-color" content="#064e3b"/><meta name="apple-mobile-web-app-capable" content="yes"/><meta name="apple-mobile-web-app-title" content="AFRICASHIELD"/>
-<title>AFRICASHIELD AI — Audit Financier Intelligent & Sécurisé</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23064e3b'/%3E%3Cpath d='M256 72L104 136v112c0 98 64.8 189.6 152 216 87.2-26.4 152-118 152-216V136L256 72z' fill='%2310b981'/%3E%3Cpath d='M234 322l-62-62 24-24 38 38 82-82 24 24-106 106z' fill='%23052e16'/%3E%3C/svg%3E"/>
-<link rel="manifest" href="manifest.json"/>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<style>
-:root{--bg:#0b1120;--surface:#111827;--surface-2:#1f2937;--border:#374151;--text:#f9fafb;--muted:#9ca3af;--primary:#10b981;--primary-dark:#059669;--danger:#ef4444;--warning:#f59e0b;--wave:#1dc4ff}
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:var(--bg);color:var(--text);line-height:1.5;padding-bottom:50px}
-header{background:linear-gradient(135deg,#064e3b 0%,#0b1120 100%);border-bottom:1px solid var(--border);padding:18px 16px}
-.container{max-width:1100px;margin:0 auto;padding:0 16px}
-.brand{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.brand h1{font-size:1.35rem;letter-spacing:.5px;color:#fff}.brand span{color:var(--primary)}
-.tagline{font-size:.82rem;color:#d1fae5;margin-top:2px}
-.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.db-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,.15);border:1px solid var(--primary);color:#6ee7b7;padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:600}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--primary)}.dot.err{background:var(--danger)}
-.nav-tabs{display:flex;gap:8px;margin-top:14px;overflow-x:auto;padding-bottom:4px}
-.nav-tab{background:rgba(255,255,255,.06);color:#d1fae5;border:1px solid rgba(255,255,255,.12);padding:7px 14px;border-radius:8px;font-size:.84rem;font-weight:600;cursor:pointer;white-space:nowrap}
-.nav-tab.active{background:var(--primary);color:#052e16;border-color:var(--primary)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-top:18px}
-.card h2{font-size:1.05rem;margin-bottom:12px;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
-.upload-zone{border:2px dashed var(--border);border-radius:10px;padding:24px 16px;text-align:center;background:var(--surface-2)}
-input[type="file"]{display:none}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--primary);color:#052e16;font-weight:700;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:.88rem}
-.btn-wave{background:var(--wave);color:#031926;font-weight:800}
-.btn-secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
-.btn-danger{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid var(--danger)}
-.btn-sm{padding:6px 10px;font-size:.78rem}
-.actions-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
-.input-field{width:100%;background:var(--surface-2);border:1px solid var(--border);color:#fff;padding:10px 12px;border-radius:8px;font-size:.9rem}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
-.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
-.stat-label{font-size:.76rem;color:var(--muted);text-transform:uppercase}.stat-val{font-size:1.25rem;font-weight:800;margin-top:4px}
-.val-danger{color:var(--danger)}.val-warning{color:var(--warning)}.val-primary{color:var(--primary)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.filter-btn{background:var(--surface-2);color:var(--muted);border:1px solid var(--border);padding:6px 12px;border-radius:999px;font-size:.8rem;cursor:pointer}.filter-btn.active{background:var(--primary);color:#052e16;font-weight:700}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}th{color:var(--muted);background:var(--surface-2)}
-.badge{padding:3px 8px;border-radius:6px;font-size:.74rem;font-weight:700}.badge-high{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid var(--danger)}.badge-med{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid var(--warning)}.badge-ok{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid var(--primary)}
-.chart-row{margin-bottom:12px}.chart-head{display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:4px}.chart-track{width:100%;height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden;display:flex}.chart-fill-ok{background:var(--primary);height:100%}.chart-fill-risk{background:var(--danger);height:100%}
-.history-item{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px}.history-meta{font-size:.78rem;color:var(--muted)}
-.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:12px}
-.price-card{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}.price-card.featured{border-color:var(--primary)}
-.price-tag{font-size:1.4rem;font-weight:800;color:var(--primary);margin:8px 0}.price-list{list-style:none;font-size:.85rem;color:#d1d5db;margin:10px 0 16px}.price-list li{margin-bottom:6px;padding-left:16px;position:relative}.price-list li::before{content:"✓";color:var(--primary);position:absolute;left:0;font-weight:bold}
-.legal-block{font-size:.88rem;color:#d1d5db;margin-bottom:14px}.legal-block h3{color:#fff;font-size:.96rem;margin-bottom:4px}
-.toast{position:fixed;bottom:18px;right:18px;left:18px;max-width:420px;margin:0 auto;background:#065f46;color:#fff;border:1px solid var(--primary);padding:12px 16px;border-radius:10px;font-size:.88rem;display:none;z-index:999}
-.pin-overlay{position:fixed;inset:0;background:rgba(11,17,32,.97);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}.pin-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center}.pin-input{width:100%;background:var(--surface-2);border:1px solid var(--border);color:#fff;font-size:1.5rem;text-align:center;letter-spacing:8px;padding:10px;border-radius:8px;margin:14px 0}
-.print-only{display:none}@media print{body{background:#fff;color:#000}header{background:#fff;color:#000}.no-print{display:none!important}.print-only{display:block!important}.card,.stat-box{background:#fff;border:1px solid #ccc;color:#000}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AFRICASHIELD AI — Audit Intelligent de Factures</title>
+  <!-- SDK Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --wave: #1dc8f3;
+      --wave-hover: #0ea5e9;
+      --whatsapp: #25d366;
+      --whatsapp-hover: #1ebe5d;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+    }
+    .header-inner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .brand h1 { font-size: 1.5rem; letter-spacing: 0.5px; display: flex; align-items: center; gap: 10px; }
+    .brand p { color: #a7f3d0; font-size: 0.85rem; margin-top: 2px; }
+    .badge-plan {
+      padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 0.8rem;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .badge-free { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #475569; }
+    .badge-pro { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+
+    /* CARDS & PANELS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+    /* FORMS & BUTTONS */
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input[type="email"], input[type="password"], input[type="text"], select {
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    button, .btn-wave, .btn-wa {
+      background: var(--primary); color: #052e16; font-weight: 700; border: none;
+      padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+      transition: background 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    button.secondary:hover { background: #374151; }
+    button.accent { background: var(--accent); color: #451a03; }
+    .btn-wave { background: var(--wave); color: #082f49; }
+    .btn-wave:hover { background: var(--wave-hover); }
+    .btn-wa { background: var(--whatsapp); color: #052e16; }
+    .btn-wa:hover { background: var(--whatsapp-hover); }
+
+    /* WAVE BANNER */
+    .wave-box {
+      margin-top: 14px; padding: 16px; border-radius: 10px;
+      background: rgba(29, 200, 243, 0.08); border: 1px solid rgba(29, 200, 243, 0.35);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+    }
+    .wave-box p { font-size: 0.92rem; color: #e0f2fe; }
+    .wave-box small { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 3px; }
+    .contact-phones { margin-top: 6px; font-size: 0.82rem; color: #a7f3d0; }
+
+    .status-msg { margin-top: 10px; font-size: 0.85rem; font-weight: 500; }
+
+    /* UPLOAD ZONE */
+    .upload-box {
+      border: 2px dashed var(--border); border-radius: var(--radius);
+      padding: 28px; text-align: center; background: rgba(31, 41, 55, 0.4);
+      transition: border-color 0.2s;
+    }
+    .upload-box:hover { border-color: var(--primary); }
+    .upload-actions { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi .label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .kpi .value { font-size: 1.55rem; font-weight: 800; margin-top: 4px; }
+    .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+    /* TABLE */
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 14px;
+    }
+    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--muted); font-weight: 600; white-space: nowrap; }
+    tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    }
+    .pill-ok { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .pill-warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .pill-crit { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+    /* FOOTER */
+    footer {
+      text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 32px;
+      padding-top: 16px; border-top: 1px solid var(--border);
+    }
+
+    /* PRINT / PDF STYLES */
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      header { background: #fff; color: #000; border-bottom: 2px solid #000; }
+      .brand p { color: #333; }
+      #auth-section, #upload-section, .no-print { display: none !important; }
+      .card, .kpi { background: #fff; border: 1px solid #ccc; color: #000; }
+      th { background: #f1f5f9; color: #000; }
+      td { border-bottom: 1px solid #ddd; color: #000; }
+    }
+  </style>
 </head>
 <body>
-<div id="pinOverlay" class="pin-overlay no-print"><div class="pin-box"><h2>AFRICASHIELD AI</h2><p style="font-size:.85rem;color:var(--muted);">Code PIN local à 4 chiffres</p><input type="password" id="pinUnlockInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="••••"/><button class="btn" style="width:100%;" onclick="verifyPin()">Déverrouiller</button><p id="pinErrorMsg" style="color:var(--danger);font-size:.8rem;margin-top:8px;"></p></div></div>
-<header><div class="container">
-<div class="brand"><div><h1>AFRICA<span>SHIELD</span> AI</h1><div class="tagline">Votre Argent. Votre Intelligence. Votre Protection.</div><div id="printMeta" class="print-only"></div></div><div class="header-actions no-print"><button id="installAppBtn" class="btn btn-sm" style="display:none;" onclick="triggerInstallPWA()">📲 Installer l'App</button><button id="pinToggleBtn" class="btn btn-secondary btn-sm" onclick="configurePin()">PIN : Off</button><div id="dbStatus" class="db-badge"><span id="dbDot" class="dot"></span><span id="dbText">Connexion...</span></div></div></div>
-<nav class="nav-tabs no-print"><button class="nav-tab active" onclick="switchTab('audit',this)">Moteur d'Audit</button><button class="nav-tab" onclick="switchTab('account',this)">Espace Client</button><button class="nav-tab" onclick="switchTab('pricing',this)">💳 Offres & Wave</button><button class="nav-tab" onclick="switchTab('legal',this)">Confidentialité</button></nav>
-</div></header>
-<main class="container">
-<div id="tab-audit">
-<section id="authBanner" class="card no-print" style="border-color:var(--warning);background:rgba(245,158,11,.08);"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;"><div style="font-size:.86rem;"><strong>Mode Démonstration :</strong> Connecte-toi pour archiver tes audits dans ton coffre privé Cloud.</div><button class="btn btn-sm" onclick="switchTab('account',document.querySelectorAll('.nav-tab')[1])">Se connecter</button></div></section>
-<section class="card no-print"><h2>1. Importer un relevé de factures (Excel ou CSV)</h2><div class="upload-zone"><p style="font-size:.88rem;color:var(--muted);margin-bottom:12px;">Formats : <strong>Excel (.xlsx, .xls)</strong> et <strong>CSV</strong> • Colonnes : <strong>Fournisseur, Numero_Facture, Date, Montant, Devise</strong></p><div class="actions-row"><label for="dataFile" class="btn">Importer Excel / CSV</label><input type="file" id="dataFile" accept=".csv,.xlsx,.xls"/><button class="btn btn-secondary" onclick="loadDemoData()">Tester fichier démo (FCFA)</button><button class="btn btn-secondary" onclick="downloadTemplateExcel()">Modèle Excel</button></div></div></section>
-<section class="stats-grid" id="statsSection" style="display:none;"><div class="stat-box"><div class="stat-label">Lignes analysées</div><div class="stat-val" id="statCount">0</div></div><div class="stat-box"><div class="stat-label">Volume Total</div><div class="stat-val" id="statTotal">0 XOF</div></div><div class="stat-box"><div class="stat-label">Anomalies</div><div class="stat-val val-danger" id="statAnomalies">0</div></div><div class="stat-box"><div class="stat-label">Montant à vérifier</div><div class="stat-val val-warning" id="statRiskAmount">0 XOF</div></div><div class="stat-box"><div class="stat-label">Conformité</div><div class="stat-val val-primary" id="statTrustScore">100%</div></div></section>
-<section class="card" id="chartSection" style="display:none;"><h2>Répartition par fournisseur</h2><div id="supplierChart"></div></section>
-<section class="card" id="resultsSection" style="display:none;"><h2><span id="currentFileName">Résultats</span><div class="actions-row no-print" style="margin-top:0;"><button class="btn btn-secondary btn-sm" onclick="exportExcel()">Exporter Excel</button><button class="btn btn-sm" onclick="printExecutiveReport()">Rapport PDF</button></div></h2><div class="filters no-print"><button class="filter-btn active" onclick="setFilter('ALL',this)">Toutes</button><button class="filter-btn" onclick="setFilter('HIGH',this)">Priorité Haute</button><button class="filter-btn" onclick="setFilter('MEDIUM',this)">À vérifier</button><button class="filter-btn" onclick="setFilter('OK',this)">Conformes</button></div><div class="table-wrap"><table><thead><tr><th>Niveau</th><th>Fournisseur</th><th>N° Facture</th><th>Date</th><th>Montant</th><th>Observation</th></tr></thead><tbody id="resultsBody"></tbody></table></div></section>
-<section class="card no-print"><h2><span>Historique Privé Cloud</span><button class="btn btn-secondary btn-sm" onclick="fetchAuditHistory()">Actualiser</button></h2><div id="historyList"><p style="color:var(--muted);font-size:.85rem;">Connecte-toi à ton espace client pour consulter tes audits.</p></div></section>
-</div>
-<div id="tab-account" style="display:none;">
-<section class="card" id="loggedOutCard"><h2>Accès Espace Entreprise Sécurisé</h2><div class="form-grid"><input type="email" id="authEmail" class="input-field" placeholder="Email professionnel"/><input type="password" id="authPassword" class="input-field" placeholder="Mot de passe (6 car. min.)"/></div><div class="actions-row" style="justify-content:flex-start;"><button class="btn" onclick="signInUser()">Se connecter</button><button class="btn btn-secondary" onclick="signUpUser()">Créer un compte</button></div></section>
-<section class="card" id="loggedInCard" style="display:none;"><h2>Compte Entreprise Actif</h2><p style="font-size:.9rem;margin-bottom:14px;">Connecté : <strong id="userEmailDisplay" style="color:var(--primary);"></strong></p><button class="btn btn-danger btn-sm" onclick="signOutUser()">Se déconnecter</button></section>
-</div>
-<div id="tab-pricing" style="display:none;">
-<section class="card"><h2>Tarification FCFA — Paiement Wave Business (01 52 83 01 83)</h2>
-<div class="pricing-grid">
-<div class="price-card"><div><h3>Découverte</h3><div class="price-tag">0 FCFA</div><ul class="price-list"><li>1 audit offert</li><li>Excel & CSV</li><li>Rapport PDF</li></ul></div><button class="btn btn-secondary" onclick="switchTab('audit',document.querySelectorAll('.nav-tab')[0])">Tester</button></div>
-<div class="price-card featured"><div><h3>Pack PME</h3><div class="price-tag">25 000 FCFA / mois</div><ul class="price-list"><li>Audits illimités</li><li>Historique Cloud privé</li><li>Graphiques & PDF</li></ul></div><button class="btn btn-wave" onclick="payWithWave('Pack PME (25 000 FCFA/mois)')">🐧 Payer 25 000 FCFA avec Wave</button></div>
-<div class="price-card"><div><h3>Audit Ponctuel</h3><div class="price-tag">15 000 FCFA / dossier</div><ul class="price-list"><li>Jusqu'à 5 000 lignes</li><li>Rapport PDF & Excel</li></ul></div><button class="btn btn-wave" onclick="payWithWave('Audit Ponctuel (15 000 FCFA)')">🐧 Payer 15 000 FCFA avec Wave</button></div>
-</div>
-<div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:16px;">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><small style="color:var(--wave);font-weight:700;">NUMÉRO MARCHAND WAVE</small><br><strong>01 52 83 01 83</strong></div><button class="btn btn-secondary btn-sm" onclick="copyWaveNumber()">Copier</button></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;"><input type="text" id="waveTxId" class="input-field" style="flex:1;min-width:180px;" placeholder="ID transaction Wave (ex: T261220...)"/><button class="btn" onclick="confirmWavePayment()">Confirmer reçu Wave</button></div>
-</div></section>
-</div>
-<div id="tab-legal" style="display:none;"><section class="card"><h2>Méthodologie & Confidentialité</h2><div class="legal-block"><h3>1. Algorithme déterministe</h3><p>AFRICASHIELD AI détecte les doublons exacts, paiements répétés sous 7 jours, écarts supérieurs à 3x la médiane fournisseur, dates futures et devises étrangères.</p></div><div class="legal-block"><h3>2. Confidentialité</h3><p>Tes fichiers restent la propriété exclusive de ton entreprise et sont isolés dans ton coffre privé.</p></div></section></div>
-</main>
-<div id="toast" class="toast"></div>
-<script>
-const WAVE_URL="https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/",WAVE_PHONE="01 52 83 01 83",WA_ADMIN="2250152830183";
-let selectedPlan="Pack PME (25 000 FCFA/mois)";
-function payWithWave(p){selectedPlan=p;window.open(WAVE_URL,"_blank")}
-function copyWaveNumber(){navigator.clipboard.writeText(WAVE_PHONE);showToast("Numéro Wave copié : "+WAVE_PHONE)}
-function confirmWavePayment(){const tx=document.getElementById("waveTxId").value.trim();if(!tx)return showToast("Entre l'ID de transaction Wave.",true);const em=currentUser?currentUser.email:"Non connecté";window.open(`https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(`Bonjour AFRICASHIELD AI, paiement Wave :\n• Offre : ${selectedPlan}\n• ID Wave : ${tx}\n• Email : ${em}`)}`,"_blank")}
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-let deferredPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installAppBtn").style.display="inline-flex"});
-async function triggerInstallPWA(){if(!deferredPrompt)return;deferredPrompt.prompt();if((await deferredPrompt.userChoice).outcome==="accepted")document.getElementById("installAppBtn").style.display="none";deferredPrompt=null}
-function switchTab(t,b){["audit","account","pricing","legal"].forEach(x=>document.getElementById("tab-"+x).style.display=(x===t)?"block":"none");document.querySelectorAll(".nav-tab").forEach(n=>n.classList.remove("active"));if(b)b.classList.add("active")}
-const sb=window.supabase.createClient("https://deayoorzfdrsxbisjaaj.supabase.co","sb_publishable_eI-Fv-NNKvP98Gm_9IVeUg_i6iHOCg9");
-let currentUser=null,currentTransactions=[],currentFilter="ALL",activeFileName="Audit";
-async function initAuth(){const{data:{session}}=await sb.auth.getSession();updateAuthUI(session?session.user:null);sb.auth.onAuthStateChange((_e,s)=>updateAuthUI(s?s.user:null))}
-function updateAuthUI(u){currentUser=u;const t=document.getElementById("dbText");if(u){t.textContent="Coffre Privé Actif";document.getElementById("authBanner").style.display="none";document.getElementById("loggedOutCard").style.display="none";document.getElementById("loggedInCard").style.display="block";document.getElementById("userEmailDisplay").textContent=u.email;fetchAuditHistory()}else{t.textContent="Mode Démo Public";document.getElementById("authBanner").style.display="block";document.getElementById("loggedOutCard").style.display="block";document.getElementById("loggedInCard").style.display="none"}}
-async function signUpUser(){const e=document.getElementById("authEmail").value.trim(),p=document.getElementById("authPassword").value;if(!e||p.length<6)return showToast("Email valide et mot de passe 6 car. min. requis.",true);const{data,error}=await sb.auth.signUp({email:e,password:p});if(error)showToast(error.message,true);else if(data.session){showToast("Compte créé !");switchTab("audit",document.querySelectorAll(".nav-tab")[0])}else showToast("Vérifie ton email pour confirmer.")}
-async function signInUser(){const e=document.getElementById("authEmail").value.trim(),p=document.getElementById("authPassword").value;const{error}=await sb.auth.signInWithPassword({email:e,password:p});if(error)showToast(error.message,true);else{showToast("Bienvenue !");switchTab("audit",document.querySelectorAll(".nav-tab")[0])}}
-async function signOutUser(){await sb.auth.signOut();showToast("Déconnecté.")}
-function downloadTemplateExcel(){const ws=XLSX.utils.json_to_sheet([{Fournisseur:"CIE Cote d'Ivoire",Numero_Facture:"FAC-001",Date:"2026-12-15",Montant:185000,Devise:"XOF"}]),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Factures");XLSX.writeFile(wb,"Modele_AFRICASHIELD.xlsx")}
-function exportExcel(){if(!currentTransactions.length)return;const ws=XLSX.utils.json_to_sheet(currentTransactions),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Audit");XLSX.writeFile(wb,"Rapport_"+activeFileName+".xlsx")}
-document.getElementById("dataFile").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;activeFileName=f.name;const isX=/\.(xlsx|xls)$/i.test(f.name),r=new FileReader();r.onload=evt=>{if(isX){const wb=XLSX.read(evt.target.result,{type:"array"});processStructuredRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""}),f.name)}else processCSVText(evt.target.result,f.name)};if(isX)r.readAsArrayBuffer(f);else r.readAsText(f,"UTF-8")});
-function processStructuredRows(rows,fn){if(!rows.length)return showToast("Fichier vide.",true);finalizeAudit(rows.map(o=>{const k=Object.keys(o),g=(p,i)=>{const f=k.find(x=>p.some(y=>x.toLowerCase().includes(y)));return f?o[f]:(k[i]?o[k[i]]:"")};let d=String(g(["date"],2)||"").trim();if(/^\d{5}$/.test(d))d=new Date(Math.round((Number(d)-25569)*86400000)).toISOString().split("T")[0];return{supplier:String(g(["fourn","supp","nom"],0)||"Inconnu").trim(),invoice_number:String(g(["fact","inv","num","ref"],1)||"-").trim(),transaction_date:d,amount:parseFloat(String(g(["mont","amount","prix","total"],3)||"0").replace(/\s/g,"").replace(",",".")),currency:String(g(["dev","curr"],4)||"XOF").trim().toUpperCase()||"XOF"}}),fn)}
-function processCSVText(txt,fn){const lines=txt.split(/\r?\n/).filter(l=>l.trim());if(lines.length<2)return showToast("CSV invalide.",true);const sep=lines[0].includes(";")?";":",";finalizeAudit(lines.slice(1).map(l=>{const c=l.split(sep).map(x=>x.replace(/^"|"$/g,"").trim());return{supplier:c[0]||"Inconnu",invoice_number:c[1]||"-",transaction_date:c[2]||"",amount:parseFloat((c[3]||"0").replace(/\s/g,"").replace(",",".")),currency:(c[4]||"XOF").toUpperCase()}}),fn)}
-function loadDemoData(){activeFileName="Demo_PME_Abidjan.xlsx";processCSVText("Fournisseur,Numero_Facture,Date,Montant,Devise\nCIE Cote d'Ivoire,FAC-001,2026-12-01,185000,XOF\nCIE Cote d'Ivoire,FAC-001,2026-12-01,185000,XOF\nMTN Business,FAC-010,2026-12-05,95000,XOF\nMTN Business,FAC-011,2026-12-08,95000,XOF\nFournitures Plateau,FAC-015,2026-12-10,120000,XOF\nFournitures Plateau,FAC-017,2026-12-14,980000,XOF\nLogistique Sahel,FAC-025,2026-12-18,450,EUR",activeFileName)}
-async function finalizeAudit(raw,fn){const audited=runAuditEngine(raw);currentTransactions=audited;renderAudit(audited,fn);if(currentUser)await saveAuditToSupabase(fn,audited);else showToast("Audit terminé !")}
-function runAuditEngine(rows){const today=new Date(),seen=new Map(),byS={};rows.forEach(r=>{if(!isNaN(r.amount)&&r.amount>0)(byS[r.supplier.toLowerCase()]=byS[r.supplier.toLowerCase()]||[]).push(r.amount)});const med={};Object.keys(byS).forEach(k=>{const s=[...byS[k]].sort((a,b)=>a-b),m=Math.floor(s.length/2);med[k]=s.length%2!==0?s[m]:(s[m-1]+s[m])/2});return rows.map((r,idx)=>{const reasons=[];let risk="OK";if(isNaN(r.amount)||r.amount<=0){risk="HIGH";reasons.push("Montant invalide")}const key=`${r.supplier.toLowerCase()}|${r.invoice_number.toLowerCase()}|${r.amount}`;if(seen.has(key)){risk="HIGH";reasons.push("Doublon exact")}else seen.set(key,idx);const pd=new Date(r.transaction_date);if(!isNaN(pd.getTime())){if(pd>today){risk="HIGH";reasons.push("Date future")}for(let j=0;j<idx;j++){const p=rows[j];if(p.supplier.toLowerCase()===r.supplier.toLowerCase()&&p.amount===r.amount&&p.invoice_number!==r.invoice_number){const d2=new Date(p.transaction_date);if(!isNaN(d2.getTime())&&Math.abs((pd-d2)/86400000)<=7){if(risk!=="HIGH")risk="MEDIUM";reasons.push("Répétition < 7j");break}}}}const m=med[r.supplier.toLowerCase()];if(m&&r.amount>m*3&&byS[r.supplier.toLowerCase()].length>=2){risk="HIGH";reasons.push("Montant > 3x médiane")}if(r.currency!=="XOF"&&r.currency!=="FCFA"){if(risk==="OK")risk="MEDIUM";reasons.push("Devise "+r.currency)}return{...r,amount:isNaN(r.amount)?0:r.amount,risk_level:risk,signal_reason:reasons.length?reasons.join(" • "):"Conforme"}})}
-function renderAudit(list,fn){document.getElementById("statsSection").style.display="grid";document.getElementById("chartSection").style.display="block";document.getElementById("resultsSection").style.display="block";document.getElementById("currentFileName").textContent="Analyse : "+fn;const tot=list.reduce((s,x)=>s+x.amount,0),anom=list.filter(x=>x.risk_level!=="OK"),rSum=anom.reduce((s,x)=>s+x.amount,0);document.getElementById("statCount").textContent=list.length;document.getElementById("statTotal").textContent=Math.round(tot).toLocaleString("fr-FR")+" XOF";document.getElementById("statAnomalies").textContent=anom.length;document.getElementById("statRiskAmount").textContent=Math.round(rSum).toLocaleString("fr-FR")+" XOF";document.getElementById("statTrustScore").textContent=(list.length?Math.round(((list.length-anom.length)/list.length)*100):100)+"%";const g={};list.forEach(t=>{if(!g[t.supplier])g[t.supplier]={ok:0,risk:0,total:0};if(t.risk_level==="OK")g[t.supplier].ok+=t.amount;else g[t.supplier].risk+=t.amount;g[t.supplier].total+=t.amount});const ent=Object.entries(g).sort((a,b)=>b[1].total-a[1].total),max=ent.length?ent[0][1].total:1;document.getElementById("supplierChart").innerHTML=ent.map(([n,v])=>`<div class="chart-row"><div class="chart-head"><span><strong>${esc(n)}</strong></span><span>${Math.round(v.total).toLocaleString("fr-FR")} XOF</span></div><div class="chart-track"><div class="chart-fill-ok" style="width:${Math.round((v.ok/max)*100)}%"></div><div class="chart-fill-risk" style="width:${Math.round((v.risk/max)*100)}%"></div></div></div>`).join("");renderTable()}
-function printExecutiveReport(){document.getElementById("printMeta").textContent=`Rapport AFRICASHIELD AI • ${activeFileName} • ${new Date().toLocaleString("fr-FR")}`;window.print()}
-function setFilter(f,b){currentFilter=f;document.querySelectorAll(".filter-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderTable()}
-function renderTable(){const fl=currentFilter==="ALL"?currentTransactions:currentTransactions.filter(t=>t.risk_level===currentFilter);document.getElementById("resultsBody").innerHTML=fl.map(t=>{const bc=t.risk_level==="HIGH"?"badge-high":(t.risk_level==="MEDIUM"?"badge-med":"badge-ok"),lb=t.risk_level==="HIGH"?"HAUTE":(t.risk_level==="MEDIUM"?"À VÉRIFIER":"CONFORME");return`<tr><td><span class="badge ${bc}">${lb}</span></td><td><strong>${esc(t.supplier)}</strong></td><td>${esc(t.invoice_number)}</td><td>${esc(t.transaction_date)}</td><td>${Number(t.amount).toLocaleString("fr-FR")} ${esc(t.currency)}</td><td>${esc(t.signal_reason)}</td></tr>`}).join("")}
-async function saveAuditToSupabase(fn,txs){if(!currentUser)return;const tot=txs.reduce((s,x)=>s+x.amount,0),anom=txs.filter(x=>x.risk_level!=="OK").length,{data:ad,error}=await sb.from("audits").insert([{user_id:currentUser.id,file_name:fn,total_amount:tot,anomaly_count:anom}]).select().single();if(error)return showToast(error.message,true);await sb.from("transactions").insert(txs.map(t=>({audit_id:ad.id,supplier:t.supplier,invoice_number:t.invoice_number,transaction_date:t.transaction_date,amount:t.amount,currency:t.currency,risk_level:t.risk_level,signal_reason:t.signal_reason})));showToast("Audit sauvegardé dans le Cloud !");fetchAuditHistory()}
-async function fetchAuditHistory(){if(!currentUser)return;const{data}=await sb.from("audits").select("*").order("created_at",{ascending:false}).limit(20),box=document.getElementById("historyList");box.innerHTML=data&&data.length?data.map(a=>`<div class="history-item"><div><strong>${esc(a.file_name)}</strong><div class="history-meta">${Number(a.total_amount).toLocaleString("fr-FR")} XOF • ${a.anomaly_count} écart(s)</div></div><div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" onclick="loadAuditFromCloud('${a.id}','${esc(a.file_name)}')">Ouvrir</button><button class="btn btn-danger btn-sm" onclick="deleteAuditFromCloud('${a.id}')">Supprimer</button></div></div>`).join(""):"Aucun audit enregistré."}
-async function loadAuditFromCloud(id,fn){const{data}=await sb.from("transactions").select("*").eq("audit_id",id);if(data){currentTransactions=data;activeFileName=fn;renderAudit(data,fn)}}
-async function deleteAuditFromCloud(id){if(!confirm("Supprimer cet audit ?"))return;await sb.from("transactions").delete().eq("audit_id",id);await sb.from("audits").delete().eq("id",id);fetchAuditHistory()}
-function initPinSecurity(){const s=localStorage.getItem("africashield_pin"),b=document.getElementById("pinToggleBtn");if(s){b.textContent="PIN : Actif";document.getElementById("pinOverlay").style.display="flex"}}
-function configurePin(){const ex=localStorage.getItem("africashield_pin");if(ex){if(prompt("PIN actuel :")===ex){localStorage.removeItem("africashield_pin");document.getElementById("pinToggleBtn").textContent="PIN : Off"}}else{const n=prompt("Nouveau PIN 4 chiffres :");if(n&&/^\d{4}$/.test(n)){localStorage.setItem("africashield_pin",n);document.getElementById("pinToggleBtn").textContent="PIN : Actif"}}}
-function verifyPin(){if(document.getElementById("pinUnlockInput").value===localStorage.getItem("africashield_pin"))document.getElementById("pinOverlay").style.display="none";else document.getElementById("pinErrorMsg").textContent="PIN incorrect."}
-function showToast(m,err=false){const t=document.getElementById("toast");t.textContent=m;t.style.background=err?"#7f1d1d":"#065f46";t.style.display="block";setTimeout(()=>t.style.display="none",4000)}
-function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[m])}
-initPinSecurity();initAuth();
-</script>
+
+  <!-- EN-TÊTE -->
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>🛡️ AFRICASHIELD AI</h1>
+        <p>Your Money. Your Intelligence. Your Protection.</p>
+      </div>
+      <div class="row">
+        <span id="plan-badge" class="badge-plan badge-free">Plan : FREE (50 lignes max)</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. AUTHENTIFICATION, PAIEMENT WAVE & CODE PROMO -->
+    <section id="auth-section" class="card">
+      <div class="card-title">🔐 Espace Client & Licence PRO</div>
+
+      <!-- Vue Déconnectée -->
+      <div id="view-logged-out" class="row">
+        <input type="email" id="auth-email" placeholder="Adresse email" />
+        <input type="password" id="auth-password" placeholder="Mot de passe" />
+        <button onclick="connecter()">Se connecter</button>
+        <button class="secondary" onclick="inscrire()">Créer un compte</button>
+      </div>
+
+      <!-- Vue Connectée -->
+      <div id="view-logged-in" style="display: none;">
+        <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
+          <div>
+            Connecté : <strong id="user-email"></strong>
+            <span id="plan-expiry" style="color: var(--muted); font-size: 0.85rem; margin-left: 8px;"></span>
+          </div>
+          <button class="secondary" onclick="deconnecter()">Déconnexion</button>
+        </div>
+        <div class="row">
+          <input type="text" id="promo-input" placeholder="Code d'accès (ex: AUDIT_PONCTUEL)" />
+          <button class="accent" onclick="activerCodePromo()">Activer le code</button>
+        </div>
+      </div>
+
+      <!-- Encart Paiement Wave (2 000 FCFA / 7 jours) + Confirmation WhatsApp -->
+      <div class="wave-box">
+        <div>
+          <p><strong>Essai PRO 7 jours — 2 000 FCFA</strong> • Factures illimitées & Export PDF officiel</p>
+          <small>1. Réglez 2 000 FCFA via Wave • 2. Envoyez votre reçu sur WhatsApp • 3. Activez votre code</small>
+          <div class="contact-phones">
+            📞 Support Côte d'Ivoire : <strong>+225 05 06 18 59 96</strong> / <strong>+225 01 52 83 01 83</strong>
+          </div>
+        </div>
+        <div class="row">
+          <a href="https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/" target="_blank" rel="noopener noreferrer" class="btn-wave">
+            🐧 Payer 2 000 FCFA via Wave
+          </a>
+          <a href="https://wa.me/2250506185996?text=Bonjour%20AFRICASHIELD%20AI%2C%20je%20viens%20de%20r%C3%A9gler%202%20000%20FCFA%20via%20Wave%20pour%20l%27essai%20PRO%207%20jours.%20Voici%20mon%20re%C3%A7u%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa">
+            💬 Envoyer reçu WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div id="auth-feedback" class="status-msg"></div>
+    </section>
+
+    <!-- 2. IMPORTATION CSV -->
+    <section id="upload-section" class="card">
+      <div class="card-title">📂 Importer un registre de factures (CSV)</div>
+      <div class="upload-box">
+        <p style="color: var(--muted); font-size: 0.92rem;">
+          Colonnes reconnues automatiquement : <strong>Date, Fournisseur, Montant, Devise, Reference</strong>
+        </p>
+        <div class="upload-actions">
+          <input type="file" id="csv-file" accept=".csv" style="display:none;" onchange="gererFichierCSV(event)" />
+          <button onclick="document.getElementById('csv-file').click()">Choisir un fichier CSV</button>
+          <button class="secondary" onclick="chargerExemple()">Tester avec un fichier exemple (FCFA)</button>
+        </div>
+        <p id="limit-notice" style="margin-top: 10px; font-size: 0.8rem; color: var(--accent);"></p>
+      </div>
+    </section>
+
+    <!-- 3. RÉSULTATS D'AUDIT -->
+    <section id="results-section" style="display: none;">
+      <!-- Indicateurs clés -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">Score de Risque Global</div>
+          <div class="value" id="kpi-risk">0 / 100</div>
+          <div class="sub" id="kpi-risk-label">Niveau faible</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Factures Analysées</div>
+          <div class="value" id="kpi-total">0</div>
+          <div class="sub" id="kpi-currency">Devise principale : XOF</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Anomalies Détectées</div>
+          <div class="value" id="kpi-anomalies" style="color: var(--danger);">0</div>
+          <div class="sub" id="kpi-breakdown">0 critiques · 0 alertes</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Montant à Risque</div>
+          <div class="value" id="kpi-amount-risk" style="color: var(--accent);">0 FCFA</div>
+          <div class="sub">Fonds potentiellement exposés</div>
+        </div>
+      </div>
+
+      <!-- Tableau & Filtres -->
+      <div class="card">
+        <div class="toolbar no-print">
+          <div class="row">
+            <label for="filter-status" style="font-size: 0.85rem; color: var(--muted);">Filtrer :</label>
+            <select id="filter-status" onchange="afficherTableau()">
+              <option value="ALL">Toutes les lignes</option>
+              <option value="CRITIQUE">Critiques uniquement</option>
+              <option value="ALERTE">Alertes uniquement</option>
+              <option value="CONFORME">Conformes uniquement</option>
+            </select>
+            <input type="text" id="search-vendor" placeholder="Rechercher fournisseur..." oninput="afficherTableau()" />
+          </div>
+
+          <div class="row">
+            <button class="secondary" onclick="exporterCSV()">📥 Exporter CSV</button>
+            <button class="accent" onclick="exporterPDF()">🖨️ Rapport PDF (PRO)</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Fournisseur</th>
+                <th>Réf.</th>
+                <th>Montant</th>
+                <th>Devise</th>
+                <th>Statut</th>
+                <th>Diagnostic IA</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      AFRICASHIELD AI — Côte d'Ivoire • Assistance & Licences : +225 05 06 18 59 96 / +225 01 52 83 01 83
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION SUPABASE (REMPLACEZ PAR VOS CLÉS africashield-db)
+    // =========================================================================
+    const SUPABASE_URL = 'https://VOTRE-PROJET.supabase.co';
+    const SUPABASE_ANON_KEY = 'VOTRE_CLE_ANON_PUBLIC';
+
+    let supabaseClient = null;
+    if (window.supabase && !SUPABASE_URL.includes('VOTRE-PROJET')) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    let CURRENT_PLAN = 'FREE'; // 'FREE' ou 'PRO'
+    let AUDIT_RESULTS = [];
+    let MAIN_CURRENCY = 'XOF';
+
+    // =========================================================================
+    // 2. AUTHENTIFICATION & GESTION DES PLANS
+    // =========================================================================
+    function setFeedback(msg, isError = false) {
+      const el = document.getElementById('auth-feedback');
+      el.style.color = isError ? '#f87171' : '#34d399';
+      el.textContent = msg;
+    }
+
+    async function inscrire() {
+      if (!supabaseClient) return setFeedback('Configurez SUPABASE_URL et SUPABASE_ANON_KEY dans le code.', true);
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const { error } = await supabaseClient.auth.signUp({ email, password });
+      setFeedback(error ? error.message : 'Compte créé ! Connectez-vous maintenant.', !!error);
+    }
+
+    async function connecter() {
+      if (!supabaseClient) return setFeedback('Configurez SUPABASE_URL et SUPABASE_ANON_KEY dans le code.', true);
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) return setFeedback(error.message, true);
+      setFeedback('Connexion réussie.');
+      await rafraichirSession();
+    }
+
+    async function deconnecter() {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+      CURRENT_PLAN = 'FREE';
+      await rafraichirSession();
+    }
+
+    async function rafraichirSession() {
+      if (!supabaseClient) {
+        majBadgePlan('FREE', null);
+        return;
+      }
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      if (!user) {
+        document.getElementById('view-logged-out').style.display = 'flex';
+        document.getElementById('view-logged-in').style.display = 'none';
+        majBadgePlan('FREE', null);
+        return;
+      }
+
+      document.getElementById('view-logged-out').style.display = 'none';
+      document.getElementById('view-logged-in').style.display = 'block';
+      document.getElementById('user-email').textContent = user.email;
+
+      const { data } = await supabaseClient
+        .from('user_plans')
+        .select('plan, expires_at')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      let plan = 'FREE';
+      let expiry = null;
+      if (data && (!data.expires_at || new Date(data.expires_at) > new Date())) {
+        plan = data.plan;
+        expiry = data.expires_at;
+      }
+      majBadgePlan(plan, expiry);
+    }
+
+    function majBadgePlan(plan, expiresAt) {
+      CURRENT_PLAN = plan;
+      const badge = document.getElementById('plan-badge');
+      const expiryEl = document.getElementById('plan-expiry');
+      if (plan === 'PRO') {
+        badge.className = 'badge-plan badge-pro';
+        badge.textContent = 'Plan : PRO (Illimité)';
+        if (expiresAt && expiryEl) {
+          expiryEl.textContent = '• Valide jusqu’au ' + new Date(expiresAt).toLocaleDateString('fr-FR');
+        }
+      } else {
+        badge.className = 'badge-plan badge-free';
+        badge.textContent = 'Plan : FREE (50 lignes max)';
+        if (expiryEl) expiryEl.textContent = '';
+      }
+    }
+
+    async function activerCodePromo() {
+      if (!supabaseClient) return setFeedback('Supabase non configuré.', true);
+      const code = document.getElementById('promo-input').value.trim();
+      if (!code) return;
+
+      const { data, error } = await supabaseClient.rpc('redeem_promo_code', { p_code: code });
+      if (error) return setFeedback('Erreur serveur : ' + error.message, true);
+
+      if (data && data.success) {
+        setFeedback(`Succès ! Plan ${data.plan} activé jusqu'au ${new Date(data.expires_at).toLocaleDateString('fr-FR')}.`);
+        document.getElementById('promo-input').value = '';
+        await rafraichirSession();
+      } else {
+        setFeedback(data?.message || 'Code invalide.', true);
+      }
+    }
+
+    // =========================================================================
+    // 3. PARSING & MOTEUR D'AUDIT FINANCIER CSV
+    // =========================================================================
+    function gererFichierCSV(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => lancerAudit(e.target.result);
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function chargerExemple() {
+      const demoCSV = [
+        'Date;Fournisseur;Montant;Devise;Reference',
+        '2026-11-02;CIE COTE D IVOIRE;450000;XOF;FAC-101',
+        '2026-11-02;CIE COTE D IVOIRE;450000;XOF;FAC-101',
+        '2026-11-05;ORANGE CI;120000;XOF;FAC-102',
+        '2026-11-09;ORANGE CI;135000;XOF;FAC-103',
+        '2026-11-12;LOGISTIQUE ABIDJAN;200000;XOF;FAC-104',
+        '2026-11-18;LOGISTIQUE ABIDJAN;210000;XOF;FAC-105',
+        '2026-11-25;LOGISTIQUE ABIDJAN;980000;XOF;FAC-106',
+        '2026-12-01;TECH AFRIQUE;350000;EUR;FAC-107',
+        '2026-12-04;AGRO DISTRIBUTION;-50000;XOF;FAC-108',
+        '2027-04-15;BTP IVOIRE;600000;XOF;FAC-109',
+        '2026-12-10;CABINET KONATE;180000;XOF;FAC-110'
+      ].join('\n');
+      lancerAudit(demoCSV);
+    }
+
+    function lancerAudit(csvText) {
+      const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return alert('Le fichier CSV est vide ou invalide.');
+
+      const sep = lines[0].includes(';') ? ';' : ',';
+      const headers = lines[0].split(sep).map(h => h.trim().toLowerCase());
+
+      const idxDate = headers.findIndex(h => h.includes('date'));
+      const idxVendor = headers.findIndex(h => h.includes('fourn') || h.includes('vendor') || h.includes('nom'));
+      const idxAmount = headers.findIndex(h => h.includes('montant') || h.includes('amount') || h.includes('total'));
+      const idxCurr = headers.findIndex(h => h.includes('devise') || h.includes('curr'));
+      const idxRef = headers.findIndex(h => h.includes('ref') || h.includes('num'));
+
+      let rawRows = lines.slice(1).map((line, i) => {
+        const cols = line.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+        const rawAmount = (cols[idxAmount] || '').replace(/\s/g, '').replace(',', '.');
+        return {
+          index: i + 1,
+          dateStr: cols[idxDate] || '',
+          vendor: (cols[idxVendor] || 'INCONNU').toUpperCase(),
+          amount: rawAmount === '' ? NaN : parseFloat(rawAmount),
+          currency: (cols[idxCurr] || 'XOF').toUpperCase(),
+          ref: cols[idxRef] || `L-${i + 1}`
+        };
+      });
+
+      // Application de la limite FREE (50 lignes) vs PRO (illimité)
+      const notice = document.getElementById('limit-notice');
+      if (CURRENT_PLAN !== 'PRO' && rawRows.length > 50) {
+        notice.textContent = `Plan FREE : analyse limitée aux 50 premières factures sur ${rawRows.length}. Réglez 2 000 FCFA via Wave (7 jours PRO) pour tout analyser.`;
+        rawRows = rawRows.slice(0, 50);
+      } else {
+        notice.textContent = '';
+      }
+
+      // 1. Déterminer la devise majoritaire
+      const currCounts = {};
+      rawRows.forEach(r => { currCounts[r.currency] = (currCounts[r.currency] || 0) + 1; });
+      MAIN_CURRENCY = Object.entries(currCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'XOF';
+
+      // 2. Calculer la médiane des montants valides par fournisseur
+      const vendorAmounts = {};
+      rawRows.forEach(r => {
+        if (!isNaN(r.amount) && r.amount > 0) {
+          if (!vendorAmounts[r.vendor]) vendorAmounts[r.vendor] = [];
+          vendorAmounts[r.vendor].push(r.amount);
+        }
+      });
+      const vendorMedians = {};
+      for (const [v, arr] of Object.entries(vendorAmounts)) {
+        arr.sort((a, b) => a - b);
+        const mid = Math.floor(arr.length / 2);
+        vendorMedians[v] = arr.length % 2 !== 0 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+      }
+
+      // 3. Analyse ligne par ligne
+      const seenExact = new Set();
+      const vendorDates = {};
+      const today = new Date();
+
+      AUDIT_RESULTS = rawRows.map(row => {
+        const issues = [];
+        let severity = 'CONFORME'; // CONFORME | ALERTE | CRITIQUE
+
+        // Règle A : Montant manquant, nul ou négatif
+        if (isNaN(row.amount) || row.amount <= 0) {
+          issues.push('Montant manquant, nul ou négatif');
+          severity = 'CRITIQUE';
+        }
+
+        // Règle B : Date invalide ou future
+        const parsedDate = new Date(row.dateStr);
+        if (!row.dateStr || isNaN(parsedDate.getTime())) {
+          issues.push('Format de date invalide');
+          severity = 'CRITIQUE';
+        } else if (parsedDate > today) {
+          issues.push('Date future détectée');
+          if (severity !== 'CRITIQUE') severity = 'ALERTE';
+        }
+
+        // Règle C : Doublon exact
+        const exactKey = `${row.vendor}|${row.amount}|${row.dateStr}`;
+        if (seenExact.has(exactKey)) {
+          issues.push('Doublon exact (même fournisseur, montant et date)');
+          severity = 'CRITIQUE';
+        }
+        seenExact.add(exactKey);
+
+        // Règle D : Paiement répété sous 7 jours au même fournisseur
+        if (!isNaN(parsedDate.getTime())) {
+          if (!vendorDates[row.vendor]) vendorDates[row.vendor] = [];
+          const hasClosePayment = vendorDates[row.vendor].some(d => {
+            const diffDays = Math.abs(parsedDate - d) / (1000 * 60 * 60 * 24);
+            return diffDays > 0 && diffDays <= 7;
+          });
+          if (hasClosePayment) {
+            issues.push('Paiements multiples sous 7 jours');
+            if (severity !== 'CRITIQUE') severity = 'ALERTE';
+          }
+          vendorDates[row.vendor].push(parsedDate);
+        }
+
+        // Règle E : Montant > 3x la médiane du fournisseur
+        const med = vendorMedians[row.vendor];
+        if (!isNaN(row.amount) && med && row.amount > med * 3) {
+          issues.push(`Montant anormal (> 3x médiane : ${Math.round(med).toLocaleString('fr-FR')})`);
+          severity = 'CRITIQUE';
+        }
+
+        // Règle F : Incohérence de devise
+        if (row.currency !== MAIN_CURRENCY) {
+          issues.push(`Devise inhabituelle (${row.currency} vs ${MAIN_CURRENCY})`);
+          if (severity !== 'CRITIQUE') severity = 'ALERTE';
+        }
+
+        return {
+          ...row,
+          severity,
+          diagnostic: issues.length ? issues.join(' • ') : 'Aucune anomalie détectée'
+        };
+      });
+
+      calculerKPIs();
+      afficherTableau();
+      document.getElementById('results-section').style.display = 'block';
+    }
+
+    function calculerKPIs() {
+      const total = AUDIT_RESULTS.length;
+      const critiques = AUDIT_RESULTS.filter(r => r.severity === 'CRITIQUE');
+      const alertes = AUDIT_RESULTS.filter(r => r.severity === 'ALERTE');
+      const anomaliesCount = critiques.length + alertes.length;
+
+      const amountAtRisk = AUDIT_RESULTS
+        .filter(r => r.severity !== 'CONFORME' && !isNaN(r.amount) && r.amount > 0)
+        .reduce((acc, r) => acc + r.amount, 0);
+
+      const riskScore = total === 0 ? 0 : Math.min(100, Math.round(((critiques.length * 100 + alertes.length * 45) / total)));
+
+      document.getElementById('kpi-risk').textContent = `${riskScore} / 100`;
+      document.getElementById('kpi-risk').style.color = riskScore > 50 ? '#ef4444' : riskScore > 20 ? '#f59e0b' : '#10b981';
+      document.getElementById('kpi-risk-label').textContent = riskScore > 50 ? 'Risque élevé' : riskScore > 20 ? 'Vigilance requise' : 'Portefeuille sain';
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-currency').textContent = `Devise principale : ${MAIN_CURRENCY}`;
+
+      document.getElementById('kpi-anomalies').textContent = anomaliesCount;
+      document.getElementById('kpi-breakdown').textContent = `${critiques.length} critiques · ${alertes.length} alertes`;
+
+      document.getElementById('kpi-amount-risk').textContent = `${amountAtRisk.toLocaleString('fr-FR')} ${MAIN_CURRENCY}`;
+    }
+
+    function afficherTableau() {
+      const filter = document.getElementById('filter-status').value;
+      const search = document.getElementById('search-vendor').value.trim().toUpperCase();
+      const tbody = document.getElementById('audit-tbody');
+
+      const filtered = AUDIT_RESULTS.filter(r => {
+        const matchStatus = filter === 'ALL' || r.severity === filter;
+        const matchSearch = !search || r.vendor.includes(search) || r.ref.toUpperCase().includes(search);
+        return matchStatus && matchSearch;
+      });
+
+      tbody.innerHTML = filtered.map(r => {
+        const pillClass = r.severity === 'CRITIQUE' ? 'pill-crit' : r.severity === 'ALERTE' ? 'pill-warn' : 'pill-ok';
+        const formattedAmt = isNaN(r.amount) ? 'N/A' : r.amount.toLocaleString('fr-FR');
+        return `
+          <tr>
+            <td>${r.index}</td>
+            <td>${r.dateStr || '—'}</td>
+            <td><strong>${r.vendor}</strong></td>
+            <td>${r.ref}</td>
+            <td>${formattedAmt}</td>
+            <td>${r.currency}</td>
+            <td><span class="pill ${pillClass}">${r.severity}</span></td>
+            <td>${r.diagnostic}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. EXPORTS (CSV & PDF)
+    // =========================================================================
+    function exporterCSV() {
+      if (!AUDIT_RESULTS.length) return;
+      const header = 'Index;Date;Fournisseur;Reference;Montant;Devise;Statut;Diagnostic\n';
+      const rows = AUDIT_RESULTS.map(r =>
+        `${r.index};"${r.dateStr}";"${r.vendor}";"${r.ref}";${isNaN(r.amount) ? '' : r.amount};"${r.currency}";"${r.severity}";"${r.diagnostic}"`
+      ).join('\n');
+
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AFRICASHIELD_AUDIT_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function exporterPDF() {
+      if (CURRENT_PLAN !== 'PRO') {
+        alert('L’export du rapport PDF officiel est réservé au plan PRO (2 000 FCFA pour 7 jours via Wave). Effectuez votre règlement puis envoyez votre reçu sur WhatsApp (+225 05 06 18 59 96) pour recevoir votre code.');
+        return;
+      }
+      window.print();
+    }
+
+    // Initialisation au chargement
+    window.addEventListener('DOMContentLoaded', rafraichirSession);
+  </script>
 </body>
 </html>
