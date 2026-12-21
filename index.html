@@ -180,7 +180,6 @@
       background: #080d1a;
       padding: 0 3px 4px 3px;
     }
-    /* Ajustement grand écran PC Windows / Mac / Linux */
     @media (min-width: 900px) {
       .table-scroll-vertical {
         max-height: 72vh;
@@ -442,16 +441,16 @@
       <div class="wave-box">
         <div>
           <p><strong>Essai PRO 7 jours — 2 000 FCFA</strong> • Factures illimitées & Export PDF officiel</p>
-          <small>1. Réglez 2 000 FCFA via Wave • 2. Envoyez votre reçu sur WhatsApp • 3. Activez votre code</small>
+          <small>1. Réglez 2 000 FCFA via Wave • 2. Envoyez votre reçu sur WhatsApp Moov • 3. Activez votre code</small>
           <div class="contact-phones">
-            📞 Support Côte d'Ivoire : <strong>+225 05 06 18 59 96</strong> / <strong>+225 01 52 83 01 83</strong>
+            💬 WhatsApp (Moov) : <strong>+225 01 52 83 01 83</strong> • 🐧 Wave : <strong>+225 05 06 18 59 96</strong> / <strong>+225 01 52 83 01 83</strong>
           </div>
         </div>
         <div class="row row-mobile-full" style="width:100%;max-width:420px;">
           <a href="https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/" target="_blank" rel="noopener noreferrer" class="btn-wave" style="flex:1;">
             🐧 Payer 2 000 FCFA via Wave
           </a>
-          <a href="https://wa.me/2250506185996?text=Bonjour%20AFRICASHIELD%20AI%2C%20je%20viens%20de%20r%C3%A9gler%202%20000%20FCFA%20via%20Wave%20pour%20l%27essai%20PRO%207%20jours.%20Voici%20mon%20re%C3%A7u%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa" style="flex:1;">
+          <a href="https://wa.me/2250152830183?text=Bonjour%20AFRICASHIELD%20AI%2C%20je%20viens%20de%20r%C3%A9gler%202%20000%20FCFA%20via%20Wave%20pour%20l%27essai%20PRO%207%20jours.%20Voici%20mon%20re%C3%A7u%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa" style="flex:1;">
             💬 Envoyer reçu WhatsApp
           </a>
         </div>
@@ -548,7 +547,7 @@
     </section>
 
     <footer>
-      AFRICASHIELD AI — Côte d'Ivoire • Assistance & Licences : +225 05 06 18 59 96 / +225 01 52 83 01 83
+      AFRICASHIELD AI — Côte d'Ivoire • WhatsApp (Moov) : +225 01 52 83 01 83 • Wave : +225 05 06 18 59 96 / +225 01 52 83 01 83
     </footer>
 
   </main>
@@ -894,7 +893,7 @@
 
     function exporterPDF() {
       if (CURRENT_PLAN !== 'PRO') {
-        alert('L’export du rapport PDF officiel est réservé au plan PRO (2 000 FCFA pour 7 jours via Wave). Effectuez votre règlement puis envoyez votre reçu sur WhatsApp (+225 05 06 18 59 96) pour recevoir votre code.');
+        alert('L’export du rapport PDF officiel est réservé au plan PRO (2 000 FCFA pour 7 jours via Wave). Effectuez votre règlement puis envoyez votre reçu sur WhatsApp Moov (+225 01 52 83 01 83) pour recevoir votre code.');
         return;
       }
       window.print();
