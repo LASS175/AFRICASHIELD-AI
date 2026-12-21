@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#064e3b" />
-  <title>AFRICASHIELD AI — Audit Intelligent de Factures</title>
+  <title>AFRICASHIELD AI — Audit Forensique & Fiscal de Factures</title>
   <!-- SDK Supabase & Lecteur Excel (XLSX / XLS) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -135,7 +135,7 @@
     /* KPI GRID */
     .kpi-grid {
       display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: 10px; margin-bottom: 16px;
+      gap: 10px; margin-bottom: 14px;
     }
     @media (min-width: 768px) {
       .kpi-grid { grid-template-columns: repeat(4, 1fr); }
@@ -147,6 +147,35 @@
     .kpi .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; }
     .kpi .value { font-size: 1.25rem; font-weight: 800; margin-top: 3px; word-break: break-word; }
     .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    /* BANDEAU FORENSIQUE (LOI DE BENFORD & EMPREINTE SHA-256) */
+    .forensic-bar {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+    .forensic-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hash-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #1e293b;
+      color: #93c5fd;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      border: 1px solid #334155;
+    }
 
     /* TOOLBAR */
     .toolbar {
@@ -293,6 +322,13 @@
       font-weight: 400;
       margin-top: 2px;
     }
+    .sub-ncc {
+      display: block;
+      font-size: 0.65rem;
+      color: #6ee7b7;
+      font-weight: 600;
+      margin-top: 2px;
+    }
     .alt-curr {
       display: inline-block;
       margin-left: 3px;
@@ -374,7 +410,8 @@
       header { background: #fff; color: #000; border-bottom: 2px solid #000; }
       .brand p { color: #333; }
       #auth-section, #upload-section, #install-banner, .no-print { display: none !important; }
-      .card, .kpi { background: #fff; border: 1px solid #ccc; color: #000; }
+      .card, .kpi, .forensic-bar { background: #fff; border: 1px solid #ccc; color: #000; }
+      .hash-badge { background: #f1f5f9; color: #000; border-color: #999; }
       .table-scroll-vertical { max-height: none; min-height: auto; overflow: visible; border: 1px solid #999; background: #fff; }
       .audit-table { border-collapse: collapse; }
       .audit-table thead th { background: #f1f5f9; color: #000; position: static; border: 1px solid #999; }
@@ -387,7 +424,7 @@
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <h1>🛡️ AFRICASHIELD AI</h1>
+        <h1>🛡️ AFRICASHIELD AI <span style="font-size:0.68rem;background:rgba(16,185,129,0.22);color:#6ee7b7;padding:2px 8px;border-radius:999px;border:1px solid #10b981;">v2 FORENSIQUE</span></h1>
         <p>Your Money. Your Intelligence. Your Protection.</p>
       </div>
       <div class="row">
@@ -440,7 +477,7 @@
 
       <div class="wave-box">
         <div>
-          <p><strong>Essai PRO 7 jours — 2 000 FCFA</strong> • Factures illimitées & Export PDF officiel</p>
+          <p><strong>Essai PRO 7 jours — 2 000 FCFA</strong> • Factures illimitées, Contrôle TVA/NCC & Export PDF</p>
           <small>1. Réglez 2 000 FCFA via Wave • 2. Envoyez votre reçu sur WhatsApp Moov • 3. Activez votre code</small>
           <div class="contact-phones">
             💬 WhatsApp (Moov) : <strong>+225 01 52 83 01 83</strong> • 🐧 Wave : <strong>+225 05 06 18 59 96</strong> / <strong>+225 01 52 83 01 83</strong>
@@ -466,14 +503,17 @@
         <div class="format-badges">
           <span class="format-tag">📊 Excel (.xlsx / .xls)</span>
           <span class="format-tag">📄 CSV (.csv)</span>
+          <span class="format-tag">🇨🇮 Contrôle TVA 18% & NCC</span>
+          <span class="format-tag">🧠 Loi de Benford</span>
         </div>
-        <p style="color: var(--muted); font-size: 0.88rem;">
-          Colonnes reconnues : <strong>Date, Client / Fournisseur, Montant, Devise, Reference</strong>
+        <p style="color: var(--muted); font-size: 0.85rem;">
+          Colonnes standards : <strong>Date, Client / Fournisseur, Montant (ou TTC), Devise, Reference</strong><br/>
+          <span style="font-size:0.78rem;color:#93c5fd;">Colonnes fiscales avancées (optionnelles) : <strong>HT, TVA, NCC, Telephone / IBAN</strong></span>
         </p>
         <div class="upload-actions">
           <input type="file" id="invoice-file" accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" onchange="gererFichierImport(event)" />
           <button onclick="document.getElementById('invoice-file').click()">📁 Choisir un fichier Excel / CSV</button>
-          <button class="secondary" onclick="chargerExemple()">⚡ Tester avec un exemple (FCFA)</button>
+          <button class="secondary" onclick="chargerExemple()">⚡ Tester avec un exemple (FCFA + TVA/NCC)</button>
         </div>
         <p id="file-loaded-name" style="margin-top: 8px; font-size: 0.8rem; color: #34d399;"></p>
         <p id="limit-notice" style="margin-top: 6px; font-size: 0.78rem; color: var(--accent);"></p>
@@ -505,6 +545,18 @@
         </div>
       </div>
 
+      <!-- BANDEAU D'ANALYSE FORENSIQUE (LOI DE BENFORD & EMPREINTE SHA-256) -->
+      <div class="forensic-bar">
+        <div class="forensic-item">
+          <span>📊 <strong>Analyse Loi de Benford :</strong></span>
+          <span id="benford-status" style="color:#34d399;">Distribution naturelle conforme</span>
+        </div>
+        <div class="forensic-item">
+          <span>🔒 <strong>Empreinte d'intégrité SHA-256 :</strong></span>
+          <span id="file-hash" class="hash-badge">—</span>
+        </div>
+      </div>
+
       <!-- TABLEAU UNIQUE AVEC INTERVALLE ENTRE LES COLONNES VERTICALES -->
       <div class="card">
         <div class="toolbar no-print">
@@ -515,7 +567,7 @@
               <option value="ALERTE">Alertes uniquement</option>
               <option value="CONFORME">Conformes uniquement</option>
             </select>
-            <input type="text" id="search-vendor" placeholder="Rechercher client, fournisseur ou réf..." oninput="afficherTableau()" style="flex:1;min-width:150px;" />
+            <input type="text" id="search-vendor" placeholder="Rechercher client, fournisseur, NCC ou réf..." oninput="afficherTableau()" style="flex:1;min-width:150px;" />
           </div>
           <div class="row">
             <button class="secondary" onclick="exporterCSV()">📥 Exporter CSV</button>
@@ -537,7 +589,7 @@
                 <th class="col-vendor">Client / Fourn.</th>
                 <th class="col-amount th-amount" id="th-amount-label">Montant (XOF)</th>
                 <th class="col-statut th-statut">Statut</th>
-                <th class="col-diag">Diagnostic IA</th>
+                <th class="col-diag">Diagnostic Forensique IA</th>
               </tr>
             </thead>
             <tbody id="audit-tbody"></tbody>
@@ -699,7 +751,70 @@
     }
 
     // =========================================================================
-    // 5. IMPORTATION UNIVERSELLE (EXCEL .XLSX / .XLS ET CSV)
+    // 5. OUTILS FORENSIQUES (LEVENSHTEIN, BENFORD, SHA-256)
+    // =========================================================================
+    function distanceLevenshtein(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+      for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+      for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+          matrix[i][j] = b[i - 1] === a[j - 1]
+            ? matrix[i - 1][j - 1]
+            : Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
+        }
+      }
+      return matrix[b.length][a.length];
+    }
+
+    function analyserLoiDeBenford(rows) {
+      const validAmounts = rows.filter(r => !isNaN(r.amount) && r.amount >= 100);
+      if (validAmounts.length < 15) {
+        return {
+          text: `Échantillon (${validAmounts.length} lignes) — minimum 15 lignes requises pour test Benford complet`,
+          color: '#94a3b8'
+        };
+      }
+      const expected = { 1: 0.301, 2: 0.176, 3: 0.125, 4: 0.097, 5: 0.079, 6: 0.067, 7: 0.058, 8: 0.051, 9: 0.046 };
+      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+      validAmounts.forEach(r => {
+        const firstDigit = parseInt(String(Math.floor(r.amount))[0], 10);
+        if (counts[firstDigit] !== undefined) counts[firstDigit]++;
+      });
+      let maxDiff = 0, suspectDigit = null;
+      for (let d = 1; d <= 9; d++) {
+        const obs = counts[d] / validAmounts.length;
+        const diff = Math.abs(obs - expected[d]);
+        if (diff > maxDiff) { maxDiff = diff; suspectDigit = d; }
+      }
+      if (maxDiff > 0.16) {
+        return {
+          text: `⚠️ Anomalie statistique détectée sur le chiffre ${suspectDigit} (écart ${(maxDiff * 100).toFixed(0)} % — risque de montants fabriqués)`,
+          color: '#fbbf24'
+        };
+      }
+      return {
+        text: `✅ Distribution naturelle conforme à la Loi de Benford (${validAmounts.length} montants analysés)`,
+        color: '#34d399'
+      };
+    }
+
+    async function calculerEmpreinteSHA256(texte) {
+      try {
+        if (!window.crypto || !window.crypto.subtle) return 'LOCAL-' + Date.now().toString(16).toUpperCase();
+        const msgBuffer = new TextEncoder().encode(texte);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16).toUpperCase();
+      } catch {
+        return 'LOCAL-' + Date.now().toString(16).toUpperCase();
+      }
+    }
+
+    // =========================================================================
+    // 6. IMPORTATION UNIVERSELLE (EXCEL .XLSX / .XLS ET CSV)
     // =========================================================================
     function gererFichierImport(event) {
       const file = event.target.files[0];
@@ -734,20 +849,22 @@
     }
 
     function chargerExemple() {
-      document.getElementById('file-loaded-name').textContent = 'Exemple chargé : Registre_PME_Abidjan.xlsx';
+      document.getElementById('file-loaded-name').textContent = 'Exemple chargé : Registre_Forensique_Abidjan.xlsx';
       const demoCSV = [
-        'Date;Fournisseur;Montant;Devise;Reference',
-        '2026-11-02;CIE COTE D IVOIRE;450000;XOF;FAC-101',
-        '2026-11-02;CIE COTE D IVOIRE;450000;XOF;FAC-101',
-        '2026-11-05;ORANGE CI;120000;XOF;FAC-102',
-        '2026-11-09;ORANGE CI;135000;XOF;FAC-103',
-        '2026-11-12;LOGISTIQUE ABIDJAN;200000;XOF;FAC-104',
-        '2026-11-18;LOGISTIQUE ABIDJAN;210000;XOF;FAC-105',
-        '2026-11-25;LOGISTIQUE ABIDJAN;980000;XOF;FAC-106',
-        '2026-12-01;TECH AFRIQUE;350000;EUR;FAC-107',
-        '2026-12-04;AGRO DISTRIBUTION;-50000;XOF;FAC-108',
-        '2027-04-15;BTP IVOIRE;600000;XOF;FAC-109',
-        '2026-12-10;CABINET KONATE;180000;XOF;FAC-110'
+        'Date;Fournisseur;HT;TVA;Montant;Devise;Reference;NCC;Telephone',
+        '2026-11-02;CIE COTE D IVOIRE;381356;68644;450000;XOF;FAC-101;0100155M;0707000101',
+        '2026-11-02;CIE COTE D IVOIRE;381356;68644;450000;XOF;FAC-101;0100155M;0707000101',
+        '2026-11-04;ORANGE CI;101695;18305;120000;XOF;FAC-102;9606611E;0707000202',
+        '2026-11-04;ORANG CI;101695;18305;120000;XOF;FAC-102B;9606611E;0707000202',
+        '2026-11-10;SARL PRESTIGE;200000;55000;255000;XOF;FAC-103;1823491K;0505112233',
+        '2026-11-12;ETS KOUASSI TRAVAUX;207627;37373;245000;XOF;FAC-104;998877;0101445566',
+        '2026-11-15;ETS KOUASSI TRAVAUX;209322;37678;247000;XOF;FAC-105;998877;0101445566',
+        '2026-11-18;LOGISTIQUE ABIDJAN;169492;30508;200000;XOF;FAC-106;1456789P;0708998877',
+        '2026-11-25;LOGISTIQUE ABIDJAN;830508;149492;980000;XOF;FAC-107;1456789P;0708998877',
+        '2026-12-01;TECH AFRIQUE;350000;0;350000;EUR;FAC-108;1928374B;0504332211',
+        '2026-12-04;AGRO DISTRIBUTION;-50000;0;-50000;XOF;FAC-109;1745632C;0102998877',
+        '2027-04-15;BTP IVOIRE;508475;91525;600000;XOF;FAC-110;1654321D;0709112233',
+        '2026-12-10;CABINET KONATE;152542;27458;180000;XOF;FAC-111;1543219F;0506778899'
       ].join('\n');
       lancerAuditCSV(demoCSV);
     }
@@ -760,7 +877,12 @@
       lancerAuditDepuisTableau(rows2D);
     }
 
-    function lancerAuditDepuisTableau(rows2D) {
+    function parseMontant(val) {
+      const str = String(val ?? '').replace(/\s/g, '').replace(',', '.');
+      return str === '' ? NaN : parseFloat(str);
+    }
+
+    async function lancerAuditDepuisTableau(rows2D) {
       const cleanRows = rows2D.filter(r => Array.isArray(r) && r.some(cell => String(cell ?? '').trim() !== ''));
       if (cleanRows.length < 2) return alert('Le tableau ne contient pas assez de lignes.');
 
@@ -768,20 +890,25 @@
       const idxDate = headers.findIndex(h => h.includes('date'));
       const idxVendor = headers.findIndex(h => h.includes('client') || h.includes('fourn') || h.includes('vendor') || h.includes('nom') || h.includes('tiers'));
       const idxAmount = headers.findIndex(h => h.includes('montant') || h.includes('amount') || h.includes('total') || h.includes('ttc'));
+      const idxHT = headers.findIndex(h => h === 'ht' || h.includes('hors taxe') || h.includes('montant_ht') || h.includes('montant ht'));
+      const idxTVA = headers.findIndex(h => h.includes('tva') || h.includes('taxe'));
       const idxCurr = headers.findIndex(h => h.includes('devise') || h.includes('curr') || h.includes('monnaie'));
       const idxRef = headers.findIndex(h => h.includes('ref') || h.includes('num') || h.includes('facture'));
+      const idxNCC = headers.findIndex(h => h.includes('ncc') || h.includes('contribuable') || h.includes('ifu') || h.includes('nif'));
+      const idxPhone = headers.findIndex(h => h.includes('tel') || h.includes('phone') || h.includes('iban') || h.includes('rib') || h.includes('compte'));
 
-      let rawRows = cleanRows.slice(1).map((cols, i) => {
-        const rawAmountStr = String(cols[idxAmount] ?? '').replace(/\s/g, '').replace(',', '.');
-        return {
-          index: i + 1,
-          dateStr: String(cols[idxDate] ?? '').trim(),
-          vendor: (String(cols[idxVendor] ?? 'INCONNU').trim() || 'INCONNU').toUpperCase(),
-          amount: rawAmountStr === '' ? NaN : parseFloat(rawAmountStr),
-          currency: (String(cols[idxCurr] ?? 'XOF').trim() || 'XOF').toUpperCase(),
-          ref: String(cols[idxRef] ?? '').trim() || `L-${i + 1}`
-        };
-      });
+      let rawRows = cleanRows.slice(1).map((cols, i) => ({
+        index: i + 1,
+        dateStr: String(cols[idxDate] ?? '').trim(),
+        vendor: (String(cols[idxVendor] ?? 'INCONNU').trim() || 'INCONNU').toUpperCase(),
+        amount: parseMontant(cols[idxAmount]),
+        ht: idxHT !== -1 ? parseMontant(cols[idxHT]) : NaN,
+        tva: idxTVA !== -1 ? parseMontant(cols[idxTVA]) : NaN,
+        currency: (String(cols[idxCurr] ?? 'XOF').trim() || 'XOF').toUpperCase(),
+        ref: String(cols[idxRef] ?? '').trim() || `L-${i + 1}`,
+        ncc: idxNCC !== -1 ? String(cols[idxNCC] ?? '').trim().toUpperCase() : '',
+        phone: idxPhone !== -1 ? String(cols[idxPhone] ?? '').replace(/\s/g, '') : ''
+      }));
 
       const notice = document.getElementById('limit-notice');
       if (CURRENT_PLAN !== 'PRO' && rawRows.length > 50) {
@@ -796,13 +923,26 @@
       document.getElementById('th-amount-label').textContent = `Montant (${MAIN_CURRENCY})`;
       document.getElementById('header-currency-badge').textContent = `Devise principale : ${MAIN_CURRENCY}`;
 
+      // Calcul des médianes & repérage des identifiants partagés entre fournisseurs différents
       const vendorAmounts = {};
+      const nccVendors = {};
+      const phoneVendors = {};
+
       rawRows.forEach(r => {
         if (!isNaN(r.amount) && r.amount > 0) {
           if (!vendorAmounts[r.vendor]) vendorAmounts[r.vendor] = [];
           vendorAmounts[r.vendor].push(r.amount);
         }
+        if (r.ncc) {
+          if (!nccVendors[r.ncc]) nccVendors[r.ncc] = new Set();
+          nccVendors[r.ncc].add(r.vendor);
+        }
+        if (r.phone) {
+          if (!phoneVendors[r.phone]) phoneVendors[r.phone] = new Set();
+          phoneVendors[r.phone].add(r.vendor);
+        }
       });
+
       const vendorMedians = {};
       for (const [v, arr] of Object.entries(vendorAmounts)) {
         arr.sort((a, b) => a - b);
@@ -810,29 +950,134 @@
         vendorMedians[v] = arr.length % 2 !== 0 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
       }
 
-      const seenExact = new Set(), vendorDates = {}, today = new Date();
+      const seenExact = new Set();
+      const seenHistory = [];
+      const vendorDates = {};
+      const vendorSplitRows = {};
+      const today = new Date();
+      const nccRegexCI = /^[0-9]{7}[A-Z]$/;
+
       AUDIT_RESULTS = rawRows.map(row => {
         const issues = [];
         let severity = 'CONFORME';
-        if (isNaN(row.amount) || row.amount <= 0) { issues.push('Montant manquant, nul ou négatif'); severity = 'CRITIQUE'; }
+
+        // 1. Montant manquant, nul ou négatif
+        if (isNaN(row.amount) || row.amount <= 0) {
+          issues.push('Montant manquant, nul ou négatif');
+          severity = 'CRITIQUE';
+        }
+
+        // 2. Date invalide ou future
         const parsedDate = new Date(row.dateStr);
-        if (!row.dateStr || isNaN(parsedDate.getTime())) { issues.push('Format de date invalide'); severity = 'CRITIQUE'; }
-        else if (parsedDate > today) { issues.push('Date future détectée'); if (severity !== 'CRITIQUE') severity = 'ALERTE'; }
+        if (!row.dateStr || isNaN(parsedDate.getTime())) {
+          issues.push('Format de date invalide');
+          severity = 'CRITIQUE';
+        } else if (parsedDate > today) {
+          issues.push('Date future détectée');
+          if (severity !== 'CRITIQUE') severity = 'ALERTE';
+        }
+
+        // 3. Doublon exact (même fournisseur, même montant, même date)
         const exactKey = `${row.vendor}|${row.amount}|${row.dateStr}`;
-        if (seenExact.has(exactKey)) { issues.push('Doublon exact (même client, montant et date)'); severity = 'CRITIQUE'; }
+        if (seenExact.has(exactKey)) {
+          issues.push('Doublon exact (même tiers, montant et date)');
+          severity = 'CRITIQUE';
+        }
         seenExact.add(exactKey);
+
+        // 4. Fournisseur camouflé (nom quasi-identique via distance de Levenshtein + même montant & date)
+        const disguisedMatch = seenHistory.find(prev =>
+          prev.vendor !== row.vendor &&
+          prev.amount === row.amount &&
+          prev.dateStr === row.dateStr &&
+          row.vendor.length >= 5 &&
+          distanceLevenshtein(prev.vendor, row.vendor) <= 2
+        );
+        if (disguisedMatch) {
+          issues.push(`Fournisseur camouflé suspect (proche de « ${disguisedMatch.vendor} » avec même montant/date)`);
+          severity = 'CRITIQUE';
+        }
+        seenHistory.push(row);
+
+        // 5. Contrôle fiscal TVA Côte d'Ivoire (HT + TVA = TTC & taux légaux 18 % / 9 % / 0 %)
+        if (!isNaN(row.ht) && !isNaN(row.tva) && !isNaN(row.amount) && row.ht > 0) {
+          const expectedTTC = row.ht + row.tva;
+          if (Math.abs(expectedTTC - row.amount) > 5) {
+            issues.push(`Incohérence calcul HT + TVA (${Math.round(expectedTTC).toLocaleString('fr-FR')}) ≠ TTC (${Math.round(row.amount).toLocaleString('fr-FR')})`);
+            severity = 'CRITIQUE';
+          }
+          const tvaRate = (row.tva / row.ht) * 100;
+          const validRates = [0, 9, 18];
+          const isRateValid = validRates.some(r => Math.abs(tvaRate - r) <= 0.6);
+          if (!isRateValid) {
+            issues.push(`Taux de TVA anormal (${tvaRate.toFixed(1)} % — hors taux légaux CI 18 % / 9 %)`);
+            severity = 'CRITIQUE';
+          }
+        }
+
+        // 6. Contrôle NCC ivoirien (7 chiffres + 1 lettre) & identifiants partagés entre fournisseurs
+        if (idxNCC !== -1) {
+          if (!row.ncc) {
+            issues.push('NCC (Compte Contribuable) manquant');
+            if (severity !== 'CRITIQUE') severity = 'ALERTE';
+          } else if (!nccRegexCI.test(row.ncc)) {
+            issues.push(`Format NCC invalide (« ${row.ncc} » — attendu : 7 chiffres + 1 lettre)`);
+            if (severity !== 'CRITIQUE') severity = 'ALERTE';
+          } else if (nccVendors[row.ncc] && nccVendors[row.ncc].size > 1) {
+            issues.push(`Même NCC (${row.ncc}) utilisé par plusieurs fournisseurs différents`);
+            severity = 'CRITIQUE';
+          }
+        }
+        if (row.phone && phoneVendors[row.phone] && phoneVendors[row.phone].size > 1) {
+          issues.push(`Même contact/compte (${row.phone}) partagé entre plusieurs fournisseurs`);
+          severity = 'CRITIQUE';
+        }
+
+        // 7. Opérations rapprochées sous 7 jours & fractionnement sous plafond espèces (250 000 FCFA)
         if (!isNaN(parsedDate.getTime())) {
           if (!vendorDates[row.vendor]) vendorDates[row.vendor] = [];
           if (vendorDates[row.vendor].some(d => { const diff = Math.abs(parsedDate - d) / 86400000; return diff > 0 && diff <= 7; })) {
-            issues.push('Opérations multiples sous 7 jours'); if (severity !== 'CRITIQUE') severity = 'ALERTE';
+            issues.push('Opérations multiples sous 7 jours');
+            if (severity !== 'CRITIQUE') severity = 'ALERTE';
           }
           vendorDates[row.vendor].push(parsedDate);
+
+          // Fractionnement sous plafond espèces CI (235 000 à 250 000 FCFA)
+          if (!isNaN(row.amount) && row.amount >= 235000 && row.amount <= 250000) {
+            if (!vendorSplitRows[row.vendor]) vendorSplitRows[row.vendor] = [];
+            const closeSplit = vendorSplitRows[row.vendor].some(d => Math.abs(parsedDate - d) / 86400000 <= 7);
+            if (closeSplit) {
+              issues.push('Fractionnement suspect juste sous le plafond espèces (250 000 FCFA)');
+              severity = 'CRITIQUE';
+            }
+            vendorSplitRows[row.vendor].push(parsedDate);
+          }
         }
+
+        // 8. Surfacturation statistique (> 3x la médiane du fournisseur)
         const med = vendorMedians[row.vendor];
-        if (!isNaN(row.amount) && med && row.amount > med * 3) { issues.push(`Montant anormal (> 3x médiane : ${Math.round(med).toLocaleString('fr-FR')})`); severity = 'CRITIQUE'; }
-        if (row.currency !== MAIN_CURRENCY) { issues.push(`Devise différente (${row.currency} au lieu de ${MAIN_CURRENCY})`); if (severity !== 'CRITIQUE') severity = 'ALERTE'; }
+        if (!isNaN(row.amount) && med && row.amount > med * 3) {
+          issues.push(`Montant anormal (> 3x médiane : ${Math.round(med).toLocaleString('fr-FR')})`);
+          severity = 'CRITIQUE';
+        }
+
+        // 9. Écart de devise
+        if (row.currency !== MAIN_CURRENCY) {
+          issues.push(`Devise différente (${row.currency} au lieu de ${MAIN_CURRENCY})`);
+          if (severity !== 'CRITIQUE') severity = 'ALERTE';
+        }
+
         return { ...row, severity, diagnostic: issues.length ? issues.join(' • ') : 'Aucune anomalie détectée' };
       });
+
+      // Analyse Loi de Benford & Empreinte SHA-256
+      const benford = analyserLoiDeBenford(AUDIT_RESULTS);
+      const benfordEl = document.getElementById('benford-status');
+      benfordEl.textContent = benford.text;
+      benfordEl.style.color = benford.color;
+
+      const fingerprintPayload = JSON.stringify(AUDIT_RESULTS.map(r => [r.dateStr, r.vendor, r.amount, r.ref]));
+      document.getElementById('file-hash').textContent = await calculerEmpreinteSHA256(fingerprintPayload);
 
       calculerKPIs();
       afficherTableau();
@@ -859,7 +1104,10 @@
     function afficherTableau() {
       const filter = document.getElementById('filter-status').value;
       const search = document.getElementById('search-vendor').value.trim().toUpperCase();
-      const filtered = AUDIT_RESULTS.filter(r => (filter === 'ALL' || r.severity === filter) && (!search || r.vendor.includes(search) || r.ref.toUpperCase().includes(search)));
+      const filtered = AUDIT_RESULTS.filter(r =>
+        (filter === 'ALL' || r.severity === filter) &&
+        (!search || r.vendor.includes(search) || r.ref.toUpperCase().includes(search) || (r.ncc && r.ncc.includes(search)))
+      );
 
       document.getElementById('rows-counter').textContent = `${filtered.length} ligne(s) affichée(s) sur ${AUDIT_RESULTS.length}`;
 
@@ -868,11 +1116,12 @@
         const rowClass = r.severity === 'CRITIQUE' ? 'row-crit' : r.severity === 'ALERTE' ? 'row-warn' : 'row-ok';
         const diffCurrencyTag = r.currency !== MAIN_CURRENCY ? `<span class="alt-curr">${r.currency}</span>` : '';
         const montantFmt = isNaN(r.amount) ? 'N/A' : `${r.amount.toLocaleString('fr-FR')}${diffCurrencyTag}`;
+        const nccTag = r.ncc ? `<span class="sub-ncc">NCC: ${r.ncc}</span>` : '';
         return `
           <tr class="${rowClass}">
             <td class="td-num">${r.index}</td>
             <td>${r.dateStr || '—'}<span class="sub-ref">${r.ref}</span></td>
-            <td><strong>${r.vendor}</strong></td>
+            <td><strong>${r.vendor}</strong>${nccTag}</td>
             <td class="td-amount">${montantFmt}</td>
             <td class="td-statut"><span class="pill ${pillClass}"><span class="pill-dot"></span>${r.severity}</span></td>
             <td>${r.diagnostic}</td>
@@ -883,17 +1132,17 @@
 
     function exporterCSV() {
       if (!AUDIT_RESULTS.length) return;
-      const header = 'Index;Date;Client_Fournisseur;Reference;Montant;Devise;Statut;Diagnostic\n';
-      const rows = AUDIT_RESULTS.map(r => `${r.index};"${r.dateStr}";"${r.vendor}";"${r.ref}";${isNaN(r.amount) ? '' : r.amount};"${r.currency}";"${r.severity}";"${r.diagnostic}"`).join('\n');
+      const header = 'Index;Date;Client_Fournisseur;NCC;Reference;Montant;Devise;Statut;Diagnostic\n';
+      const rows = AUDIT_RESULTS.map(r => `${r.index};"${r.dateStr}";"${r.vendor}";"${r.ncc}";"${r.ref}";${isNaN(r.amount) ? '' : r.amount};"${r.currency}";"${r.severity}";"${r.diagnostic}"`).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `AFRICASHIELD_AUDIT_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `AFRICASHIELD_AUDIT_FORENSIQUE_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
     }
 
     function exporterPDF() {
       if (CURRENT_PLAN !== 'PRO') {
-        alert('L’export du rapport PDF officiel est réservé au plan PRO (2 000 FCFA pour 7 jours via Wave). Effectuez votre règlement puis envoyez votre reçu sur WhatsApp Moov (+225 01 52 83 01 83) pour recevoir votre code.');
+        alert('L’export du rapport PDF officiel certifié SHA-256 est réservé au plan PRO (2 000 FCFA pour 7 jours via Wave). Effectuez votre règlement puis envoyez votre reçu sur WhatsApp Moov (+225 01 52 83 01 83) pour recevoir votre code.');
         return;
       }
       window.print();
