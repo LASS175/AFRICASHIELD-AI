@@ -154,13 +154,22 @@
       gap: 10px; margin-bottom: 12px;
     }
     .table-meta {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
       font-size: 0.78rem; color: var(--muted); margin-bottom: 8px;
+    }
+    .currency-pill {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.74rem;
     }
 
     /* =========================================================================
-       TABLEAU UNIQUE : TOUT VISIBLE SANS DÉFILEMENT GAUCHE/DROITE,
-       DÉFILEMENT VERTICAL FLUIDE POUR BEAUCOUP DE LIGNES
+       TABLEAU UNIQUE : DEVISE EN HAUT, CLIENTS EN COLONNE,
+       ZÉRO DÉFILEMENT GAUCHE/DROITE + DÉFILEMENT VERTICAL FLUIDE
        ========================================================================= */
     .table-scroll-vertical {
       width: 100%;
@@ -202,12 +211,21 @@
       text-align: left;
       border-bottom: 2px solid var(--border);
     }
+    .audit-table thead th.th-amount {
+      text-align: right;
+      color: #6ee7b7;
+    }
     .audit-table td {
       padding: 9px 6px;
       border-bottom: 1px solid rgba(51, 65, 85, 0.75);
       vertical-align: top;
       word-wrap: break-word;
       overflow-wrap: break-word;
+    }
+    .audit-table td.td-amount {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
     }
     .audit-table tbody tr:nth-child(even) {
       background: rgba(255, 255, 255, 0.015);
@@ -225,8 +243,8 @@
     /* Largeurs proportionnelles pour que TOUTES les colonnes tiennent sur mobile & PC */
     .col-num    { width: 7%; }
     .col-date   { width: 15%; }
-    .col-vendor { width: 22%; }
-    .col-amount { width: 18%; }
+    .col-vendor { width: 23%; }
+    .col-amount { width: 17%; }
     .col-statut { width: 14%; }
     .col-diag   { width: 24%; }
 
@@ -236,6 +254,13 @@
       color: var(--muted);
       font-weight: 400;
       margin-top: 2px;
+    }
+    .alt-curr {
+      display: inline-block;
+      margin-left: 3px;
+      font-size: 0.66rem;
+      color: var(--accent);
+      font-weight: 800;
     }
 
     /* Badges Statut */
@@ -367,7 +392,7 @@
           <span class="format-tag">📄 CSV (.csv)</span>
         </div>
         <p style="color: var(--muted); font-size: 0.88rem;">
-          Colonnes reconnues : <strong>Date, Fournisseur, Montant, Devise, Reference</strong>
+          Colonnes reconnues : <strong>Date, Client / Fournisseur, Montant, Devise, Reference</strong>
         </p>
         <div class="upload-actions">
           <input type="file" id="invoice-file" accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" onchange="gererFichierImport(event)" />
@@ -404,7 +429,7 @@
         </div>
       </div>
 
-      <!-- TABLEAU UNIQUE : TOUTES LES COLONNES VISIBLES + DÉFILEMENT VERTICAL -->
+      <!-- TABLEAU UNIQUE : DEVISE EN HAUT, CLIENTS EN COLONNE, DÉFILEMENT VERTICAL -->
       <div class="card">
         <div class="toolbar no-print">
           <div class="row row-mobile-full" style="flex:1;">
@@ -414,7 +439,7 @@
               <option value="ALERTE">Alertes uniquement</option>
               <option value="CONFORME">Conformes uniquement</option>
             </select>
-            <input type="text" id="search-vendor" placeholder="Rechercher fournisseur ou réf..." oninput="afficherTableau()" style="flex:1;min-width:150px;" />
+            <input type="text" id="search-vendor" placeholder="Rechercher client, fournisseur ou réf..." oninput="afficherTableau()" style="flex:1;min-width:150px;" />
           </div>
           <div class="row">
             <button class="secondary" onclick="exporterCSV()">📥 Exporter CSV</button>
@@ -424,7 +449,7 @@
 
         <div class="table-meta">
           <span id="rows-counter">0 ligne affichée</span>
-          <span>↕️ Faites défiler verticalement pour voir toutes les lignes</span>
+          <span id="header-currency-badge" class="currency-pill">Devise principale : XOF</span>
         </div>
 
         <div class="table-scroll-vertical">
@@ -433,8 +458,8 @@
               <tr>
                 <th class="col-num">#</th>
                 <th class="col-date">Date / Réf</th>
-                <th class="col-vendor">Fournisseur</th>
-                <th class="col-amount">Montant</th>
+                <th class="col-vendor">Client / Fourn.</th>
+                <th class="col-amount th-amount" id="th-amount-label">Montant (XOF)</th>
                 <th class="col-statut">Statut</th>
                 <th class="col-diag">Diagnostic IA</th>
               </tr>
@@ -664,7 +689,7 @@
 
       const headers = cleanRows[0].map(h => String(h ?? '').trim().toLowerCase());
       const idxDate = headers.findIndex(h => h.includes('date'));
-      const idxVendor = headers.findIndex(h => h.includes('fourn') || h.includes('vendor') || h.includes('nom') || h.includes('tiers'));
+      const idxVendor = headers.findIndex(h => h.includes('client') || h.includes('fourn') || h.includes('vendor') || h.includes('nom') || h.includes('tiers'));
       const idxAmount = headers.findIndex(h => h.includes('montant') || h.includes('amount') || h.includes('total') || h.includes('ttc'));
       const idxCurr = headers.findIndex(h => h.includes('devise') || h.includes('curr') || h.includes('monnaie'));
       const idxRef = headers.findIndex(h => h.includes('ref') || h.includes('num') || h.includes('facture'));
@@ -691,6 +716,10 @@
       rawRows.forEach(r => { currCounts[r.currency] = (currCounts[r.currency] || 0) + 1; });
       MAIN_CURRENCY = Object.entries(currCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'XOF';
 
+      // Mise à jour de la devise tout en haut du tableau
+      document.getElementById('th-amount-label').textContent = `Montant (${MAIN_CURRENCY})`;
+      document.getElementById('header-currency-badge').textContent = `Devise principale : ${MAIN_CURRENCY}`;
+
       const vendorAmounts = {};
       rawRows.forEach(r => {
         if (!isNaN(r.amount) && r.amount > 0) {
@@ -714,18 +743,18 @@
         if (!row.dateStr || isNaN(parsedDate.getTime())) { issues.push('Format de date invalide'); severity = 'CRITIQUE'; }
         else if (parsedDate > today) { issues.push('Date future détectée'); if (severity !== 'CRITIQUE') severity = 'ALERTE'; }
         const exactKey = `${row.vendor}|${row.amount}|${row.dateStr}`;
-        if (seenExact.has(exactKey)) { issues.push('Doublon exact (même fournisseur, montant et date)'); severity = 'CRITIQUE'; }
+        if (seenExact.has(exactKey)) { issues.push('Doublon exact (même client, montant et date)'); severity = 'CRITIQUE'; }
         seenExact.add(exactKey);
         if (!isNaN(parsedDate.getTime())) {
           if (!vendorDates[row.vendor]) vendorDates[row.vendor] = [];
           if (vendorDates[row.vendor].some(d => { const diff = Math.abs(parsedDate - d) / 86400000; return diff > 0 && diff <= 7; })) {
-            issues.push('Paiements multiples sous 7 jours'); if (severity !== 'CRITIQUE') severity = 'ALERTE';
+            issues.push('Opérations multiples sous 7 jours'); if (severity !== 'CRITIQUE') severity = 'ALERTE';
           }
           vendorDates[row.vendor].push(parsedDate);
         }
         const med = vendorMedians[row.vendor];
         if (!isNaN(row.amount) && med && row.amount > med * 3) { issues.push(`Montant anormal (> 3x médiane : ${Math.round(med).toLocaleString('fr-FR')})`); severity = 'CRITIQUE'; }
-        if (row.currency !== MAIN_CURRENCY) { issues.push(`Devise inhabituelle (${row.currency} vs ${MAIN_CURRENCY})`); if (severity !== 'CRITIQUE') severity = 'ALERTE'; }
+        if (row.currency !== MAIN_CURRENCY) { issues.push(`Devise différente (${row.currency} au lieu de ${MAIN_CURRENCY})`); if (severity !== 'CRITIQUE') severity = 'ALERTE'; }
         return { ...row, severity, diagnostic: issues.length ? issues.join(' • ') : 'Aucune anomalie détectée' };
       });
 
@@ -761,13 +790,14 @@
       document.getElementById('audit-tbody').innerHTML = filtered.map(r => {
         const pillClass = r.severity === 'CRITIQUE' ? 'pill-crit' : r.severity === 'ALERTE' ? 'pill-warn' : 'pill-ok';
         const rowClass = r.severity === 'CRITIQUE' ? 'row-crit' : r.severity === 'ALERTE' ? 'row-warn' : 'row-ok';
-        const montantFmt = isNaN(r.amount) ? 'N/A' : `${r.amount.toLocaleString('fr-FR')} ${r.currency}`;
+        const diffCurrencyTag = r.currency !== MAIN_CURRENCY ? `<span class="alt-curr">${r.currency}</span>` : '';
+        const montantFmt = isNaN(r.amount) ? 'N/A' : `${r.amount.toLocaleString('fr-FR')}${diffCurrencyTag}`;
         return `
           <tr class="${rowClass}">
             <td>${r.index}</td>
             <td>${r.dateStr || '—'}<span class="sub-ref">${r.ref}</span></td>
             <td><strong>${r.vendor}</strong></td>
-            <td><strong>${montantFmt}</strong></td>
+            <td class="td-amount">${montantFmt}</td>
             <td><span class="pill ${pillClass}">${r.severity}</span></td>
             <td>${r.diagnostic}</td>
           </tr>
@@ -777,7 +807,7 @@
 
     function exporterCSV() {
       if (!AUDIT_RESULTS.length) return;
-      const header = 'Index;Date;Fournisseur;Reference;Montant;Devise;Statut;Diagnostic\n';
+      const header = 'Index;Date;Client_Fournisseur;Reference;Montant;Devise;Statut;Diagnostic\n';
       const rows = AUDIT_RESULTS.map(r => `${r.index};"${r.dateStr}";"${r.vendor}";"${r.ref}";${isNaN(r.amount) ? '' : r.amount};"${r.currency}";"${r.severity}";"${r.diagnostic}"`).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' }));
