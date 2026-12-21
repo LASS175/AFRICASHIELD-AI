@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#064e3b" />
   <title>AFRICASHIELD AI — Audit Intelligent de Factures</title>
+  <!-- SDK Supabase & Lecteur Excel (XLSX / XLS) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
@@ -121,6 +123,13 @@
       padding: 24px 16px; text-align: center; background: rgba(31, 41, 55, 0.4);
     }
     .upload-box:hover { border-color: var(--primary); }
+    .format-badges {
+      display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .format-tag {
+      background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+    }
     .upload-actions { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
     /* KPI GRID */
@@ -274,7 +283,7 @@
         <button class="secondary no-print" onclick="genererCodeAdmin()" style="padding:7px 12px;font-size:0.78rem;">
           🔑 Admin
         </button>
-        <span id="plan-badge" class="badge-plan badge-free">Plan : FREE</span>
+        <span id="plan-badge" class="badge-plan badge-free">FREE (50 MAX)</span>
       </div>
     </div>
   </header>
@@ -336,19 +345,24 @@
       <div id="auth-feedback" class="status-msg"></div>
     </section>
 
-    <!-- 2. IMPORTATION CSV -->
+    <!-- 2. IMPORTATION EXCEL & CSV -->
     <section id="upload-section" class="card">
-      <div class="card-title">📂 Importer un registre de factures (CSV)</div>
+      <div class="card-title">📂 Importer un registre de factures (Excel ou CSV)</div>
       <div class="upload-box">
+        <div class="format-badges">
+          <span class="format-tag">📊 Excel (.xlsx / .xls)</span>
+          <span class="format-tag">📄 CSV (.csv)</span>
+        </div>
         <p style="color: var(--muted); font-size: 0.9rem;">
           Colonnes reconnues : <strong>Date, Fournisseur, Montant, Devise, Reference</strong>
         </p>
         <div class="upload-actions">
-          <input type="file" id="csv-file" accept=".csv" style="display:none;" onchange="gererFichierCSV(event)" />
-          <button onclick="document.getElementById('csv-file').click()">Choisir un fichier CSV</button>
-          <button class="secondary" onclick="chargerExemple()">Tester avec un exemple (FCFA)</button>
+          <input type="file" id="invoice-file" accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" onchange="gererFichierImport(event)" />
+          <button onclick="document.getElementById('invoice-file').click()">📁 Choisir un fichier Excel / CSV</button>
+          <button class="secondary" onclick="chargerExemple()">⚡ Tester avec un exemple (FCFA)</button>
         </div>
-        <p id="limit-notice" style="margin-top: 10px; font-size: 0.8rem; color: var(--accent);"></p>
+        <p id="file-loaded-name" style="margin-top: 8px; font-size: 0.82rem; color: #34d399;"></p>
+        <p id="limit-notice" style="margin-top: 6px; font-size: 0.8rem; color: var(--accent);"></p>
       </div>
     </section>
 
@@ -543,7 +557,7 @@
         if (expiresAt && expiryEl) expiryEl.textContent = 'Valide jusqu’au ' + new Date(expiresAt).toLocaleDateString('fr-FR');
       } else {
         badge.className = 'badge-plan badge-free';
-        badge.textContent = 'FREE (50 max)';
+        badge.textContent = 'FREE (50 MAX)';
         if (expiryEl) expiryEl.textContent = '';
       }
     }
@@ -564,17 +578,42 @@
     }
 
     // =========================================================================
-    // 5. PARSING & MOTEUR D'AUDIT FINANCIER CSV
+    // 5. IMPORTATION UNIVERSELLE (EXCEL .XLSX / .XLS ET CSV)
     // =========================================================================
-    function gererFichierCSV(event) {
+    function gererFichierImport(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => lancerAudit(e.target.result);
-      reader.readAsText(file, 'UTF-8');
+
+      document.getElementById('file-loaded-name').textContent = `Fichier chargé : ${file.name}`;
+      const fileName = file.name.toLowerCase();
+
+      if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+        if (typeof XLSX === 'undefined') {
+          return alert('Le module de lecture Excel est en cours de chargement. Vérifiez votre connexion internet et réessayez.');
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const rows2D = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false, dateNF: 'yyyy-mm-dd' });
+            lancerAuditDepuisTableau(rows2D);
+          } catch (err) {
+            alert('Impossible de lire ce fichier Excel : ' + err.message);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => lancerAuditCSV(e.target.result);
+        reader.readAsText(file, 'UTF-8');
+      }
     }
 
     function chargerExemple() {
+      document.getElementById('file-loaded-name').textContent = 'Exemple chargé : Registre_PME_Abidjan.xlsx';
       const demoCSV = [
         'Date;Fournisseur;Montant;Devise;Reference',
         '2026-11-02;CIE COTE D IVOIRE;450000;XOF;FAC-101',
@@ -589,30 +628,37 @@
         '2027-04-15;BTP IVOIRE;600000;XOF;FAC-109',
         '2026-12-10;CABINET KONATE;180000;XOF;FAC-110'
       ].join('\n');
-      lancerAudit(demoCSV);
+      lancerAuditCSV(demoCSV);
     }
 
-    function lancerAudit(csvText) {
+    function lancerAuditCSV(csvText) {
       const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (lines.length < 2) return alert('Le fichier CSV est vide ou invalide.');
+      if (lines.length < 2) return alert('Le fichier est vide ou invalide.');
       const sep = lines[0].includes(';') ? ';' : ',';
-      const headers = lines[0].split(sep).map(h => h.trim().toLowerCase());
-      const idxDate = headers.findIndex(h => h.includes('date'));
-      const idxVendor = headers.findIndex(h => h.includes('fourn') || h.includes('vendor') || h.includes('nom'));
-      const idxAmount = headers.findIndex(h => h.includes('montant') || h.includes('amount') || h.includes('total'));
-      const idxCurr = headers.findIndex(h => h.includes('devise') || h.includes('curr'));
-      const idxRef = headers.findIndex(h => h.includes('ref') || h.includes('num'));
+      const rows2D = lines.map(line => line.split(sep).map(c => c.trim().replace(/^"|"$/g, '')));
+      lancerAuditDepuisTableau(rows2D);
+    }
 
-      let rawRows = lines.slice(1).map((line, i) => {
-        const cols = line.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
-        const rawAmount = (cols[idxAmount] || '').replace(/\s/g, '').replace(',', '.');
+    function lancerAuditDepuisTableau(rows2D) {
+      const cleanRows = rows2D.filter(r => Array.isArray(r) && r.some(cell => String(cell ?? '').trim() !== ''));
+      if (cleanRows.length < 2) return alert('Le tableau ne contient pas assez de lignes.');
+
+      const headers = cleanRows[0].map(h => String(h ?? '').trim().toLowerCase());
+      const idxDate = headers.findIndex(h => h.includes('date'));
+      const idxVendor = headers.findIndex(h => h.includes('fourn') || h.includes('vendor') || h.includes('nom') || h.includes('tiers'));
+      const idxAmount = headers.findIndex(h => h.includes('montant') || h.includes('amount') || h.includes('total') || h.includes('ttc'));
+      const idxCurr = headers.findIndex(h => h.includes('devise') || h.includes('curr') || h.includes('monnaie'));
+      const idxRef = headers.findIndex(h => h.includes('ref') || h.includes('num') || h.includes('facture'));
+
+      let rawRows = cleanRows.slice(1).map((cols, i) => {
+        const rawAmountStr = String(cols[idxAmount] ?? '').replace(/\s/g, '').replace(',', '.');
         return {
           index: i + 1,
-          dateStr: cols[idxDate] || '',
-          vendor: (cols[idxVendor] || 'INCONNU').toUpperCase(),
-          amount: rawAmount === '' ? NaN : parseFloat(rawAmount),
-          currency: (cols[idxCurr] || 'XOF').toUpperCase(),
-          ref: cols[idxRef] || `L-${i + 1}`
+          dateStr: String(cols[idxDate] ?? '').trim(),
+          vendor: (String(cols[idxVendor] ?? 'INCONNU').trim() || 'INCONNU').toUpperCase(),
+          amount: rawAmountStr === '' ? NaN : parseFloat(rawAmountStr),
+          currency: (String(cols[idxCurr] ?? 'XOF').trim() || 'XOF').toUpperCase(),
+          ref: String(cols[idxRef] ?? '').trim() || `L-${i + 1}`
         };
       });
 
