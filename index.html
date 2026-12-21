@@ -36,26 +36,26 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
       padding-bottom: 60px;
     }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 14px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 12px; }
 
     /* HEADER */
     header {
       background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
       border-bottom: 1px solid var(--border);
-      padding: 18px 0;
-      margin-bottom: 20px;
+      padding: 16px 0;
+      margin-bottom: 18px;
     }
     .header-inner {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .brand h1 { font-size: 1.4rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
-    .brand p { color: #a7f3d0; font-size: 0.82rem; margin-top: 2px; }
+    .brand h1 { font-size: 1.35rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
+    .brand p { color: #a7f3d0; font-size: 0.8rem; margin-top: 2px; }
     .badge-plan {
-      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.75rem;
+      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.74rem;
       text-transform: uppercase; letter-spacing: 0.4px;
     }
     .badge-free { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #475569; }
@@ -66,33 +66,33 @@
       background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(6, 78, 59, 0.35));
       border: 1px solid rgba(16, 185, 129, 0.45);
       border-radius: var(--radius);
-      padding: 12px 16px;
-      margin-bottom: 18px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .install-banner p { font-size: 0.88rem; color: #ecfdf5; }
-    .install-banner small { display: block; color: #a7f3d0; font-size: 0.78rem; }
+    .install-banner p { font-size: 0.86rem; color: #ecfdf5; }
+    .install-banner small { display: block; color: #a7f3d0; font-size: 0.76rem; }
 
     /* CARDS */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-    .card-title { font-size: 1.02rem; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 
     /* FORMS & BUTTONS */
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input[type="email"], input[type="password"], input[type="text"], select {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; outline: none; max-width: 100%;
+      padding: 9px 11px; border-radius: 8px; font-size: 0.86rem; outline: none; max-width: 100%;
     }
     input:focus, select:focus { border-color: var(--primary); }
     button, .btn-wave, .btn-wa {
       background: var(--primary); color: #052e16; font-weight: 700; border: none;
-      padding: 10px 14px; border-radius: 8px; cursor: pointer; font-size: 0.86rem;
+      padding: 9px 13px; border-radius: 8px; cursor: pointer; font-size: 0.84rem;
       transition: background 0.15s, transform 0.1s; text-decoration: none;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
@@ -108,140 +108,155 @@
 
     /* WAVE BANNER */
     .wave-box {
-      margin-top: 14px; padding: 14px; border-radius: 10px;
+      margin-top: 12px; padding: 13px; border-radius: 10px;
       background: rgba(29, 200, 243, 0.08); border: 1px solid rgba(29, 200, 243, 0.35);
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .wave-box p { font-size: 0.9rem; color: #e0f2fe; }
-    .wave-box small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 3px; }
-    .contact-phones { margin-top: 6px; font-size: 0.8rem; color: #a7f3d0; }
-    .status-msg { margin-top: 10px; font-size: 0.84rem; font-weight: 500; }
+    .wave-box p { font-size: 0.88rem; color: #e0f2fe; }
+    .wave-box small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
+    .contact-phones { margin-top: 5px; font-size: 0.78rem; color: #a7f3d0; }
+    .status-msg { margin-top: 8px; font-size: 0.82rem; font-weight: 500; }
 
     /* UPLOAD ZONE */
     .upload-box {
       border: 2px dashed var(--border); border-radius: var(--radius);
-      padding: 24px 16px; text-align: center; background: rgba(31, 41, 55, 0.4);
+      padding: 20px 14px; text-align: center; background: rgba(31, 41, 55, 0.4);
     }
     .upload-box:hover { border-color: var(--primary); }
     .format-badges {
-      display: flex; justify-content: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+      display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
     }
     .format-tag {
       background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
     }
-    .upload-actions { margin-top: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .upload-actions { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 
     /* KPI GRID */
     .kpi-grid {
       display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: 12px; margin-bottom: 18px;
+      gap: 10px; margin-bottom: 16px;
     }
     @media (min-width: 768px) {
       .kpi-grid { grid-template-columns: repeat(4, 1fr); }
     }
     .kpi {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 14px;
+      padding: 12px;
     }
-    .kpi .label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.3px; }
-    .kpi .value { font-size: 1.35rem; font-weight: 800; margin-top: 4px; word-break: break-word; }
-    .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .kpi .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi .value { font-size: 1.25rem; font-weight: 800; margin-top: 3px; word-break: break-word; }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
     /* TOOLBAR */
     .toolbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 14px;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .table-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: var(--muted); margin-bottom: 8px;
     }
 
-    /* TABLEAU UNIQUE RÉALISTE & SANS SCROLL HORIZONTAL */
+    /* =========================================================================
+       TABLEAU UNIQUE : TOUT VISIBLE SANS DÉFILEMENT GAUCHE/DROITE,
+       DÉFILEMENT VERTICAL FLUIDE POUR BEAUCOUP DE LIGNES
+       ========================================================================= */
+    .table-scroll-vertical {
+      width: 100%;
+      max-height: 540px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0f172a;
+    }
+    .table-scroll-vertical::-webkit-scrollbar {
+      width: 7px;
+    }
+    .table-scroll-vertical::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .table-scroll-vertical::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+
     .audit-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: 0.8rem;
     }
-    .audit-table th, .audit-table td {
-      padding: 11px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      word-break: break-word;
-    }
-    .audit-table th {
-      background: var(--surface-2);
-      color: var(--muted);
+    .audit-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #1e293b;
+      color: #cbd5e1;
       font-weight: 700;
-      font-size: 0.76rem;
+      font-size: 0.7rem;
       text-transform: uppercase;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
+      padding: 10px 6px;
+      text-align: left;
+      border-bottom: 2px solid var(--border);
     }
-    .audit-table tbody tr {
-      transition: background 0.15s;
+    .audit-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.75);
+      vertical-align: top;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+    .audit-table tbody tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.015);
     }
     .audit-table tbody tr:hover {
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(16, 185, 129, 0.07);
+    }
+    .audit-table tbody tr.row-crit {
+      background: rgba(239, 68, 68, 0.07);
+    }
+    .audit-table tbody tr.row-warn {
+      background: rgba(245, 158, 11, 0.06);
+    }
+
+    /* Largeurs proportionnelles pour que TOUTES les colonnes tiennent sur mobile & PC */
+    .col-num    { width: 7%; }
+    .col-date   { width: 15%; }
+    .col-vendor { width: 22%; }
+    .col-amount { width: 18%; }
+    .col-statut { width: 14%; }
+    .col-diag   { width: 24%; }
+
+    .sub-ref {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 400;
+      margin-top: 2px;
     }
 
     /* Badges Statut */
     .pill {
-      display: inline-block; padding: 3px 10px; border-radius: 999px;
-      font-size: 0.72rem; font-weight: 800; letter-spacing: 0.3px;
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      text-align: center;
     }
-    .pill-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .pill-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .pill-crit { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .pill-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .pill-crit { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
 
-    /* MODE MOBILE : TRANSFORMATION EN CARTES SANS DÉFILEMENT GAUCHE/DROITE */
-    @media (max-width: 767px) {
-      .audit-table thead { display: none; }
-      .audit-table, .audit-table tbody, .audit-table tr, .audit-table td {
-        display: block;
-        width: 100%;
-      }
-      .audit-table tbody tr {
-        background: #0f172a;
-        border: 1px solid var(--border);
-        border-radius: 12px;
-        margin-bottom: 12px;
-        padding: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-      }
-      .audit-table tbody tr.row-crit { border-left: 4px solid var(--danger); }
-      .audit-table tbody tr.row-warn { border-left: 4px solid var(--accent); }
-      .audit-table tbody tr.row-ok { border-left: 4px solid var(--primary); }
-
-      .audit-table td {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 10px;
-        padding: 6px 0;
-        border-bottom: 1px dashed rgba(51, 65, 85, 0.6);
-        text-align: right;
-      }
-      .audit-table td:last-child {
-        border-bottom: none;
-        flex-direction: column;
-        align-items: flex-start;
-        text-align: left;
-        padding-top: 8px;
-      }
-      .audit-table td::before {
-        content: attr(data-label);
-        font-size: 0.72rem;
-        font-weight: 700;
-        color: var(--muted);
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-        flex-shrink: 0;
-        text-align: left;
-      }
-      .audit-table td.diag-cell {
-        background: rgba(31, 41, 55, 0.55);
-        border-radius: 8px;
-        padding: 8px 10px;
-        margin-top: 4px;
-        font-size: 0.82rem;
-      }
+    @media (max-width: 600px) {
+      .audit-table { font-size: 0.72rem; }
+      .audit-table thead th { font-size: 0.62rem; padding: 8px 4px; }
+      .audit-table td { padding: 8px 4px; }
+      .pill { font-size: 0.58rem; padding: 2px 5px; }
       .row-mobile-full > input,
       .row-mobile-full > select,
       .row-mobile-full > button {
@@ -250,8 +265,8 @@
     }
 
     footer {
-      text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 28px;
-      padding-top: 16px; border-top: 1px solid var(--border);
+      text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 26px;
+      padding-top: 14px; border-top: 1px solid var(--border);
     }
 
     @media print {
@@ -260,11 +275,9 @@
       .brand p { color: #333; }
       #auth-section, #upload-section, #install-banner, .no-print { display: none !important; }
       .card, .kpi { background: #fff; border: 1px solid #ccc; color: #000; }
-      .audit-table thead { display: table-header-group; }
-      .audit-table, .audit-table tbody { display: table; }
-      .audit-table tr { display: table-row; }
-      .audit-table td { display: table-cell; border-bottom: 1px solid #ddd; color: #000; text-align: left; }
-      .audit-table td::before { content: none; }
+      .table-scroll-vertical { max-height: none; overflow: visible; border: 1px solid #ccc; }
+      .audit-table thead th { background: #f1f5f9; color: #000; position: static; }
+      .audit-table td { border-bottom: 1px solid #ddd; color: #000; }
     }
   </style>
 </head>
@@ -277,10 +290,10 @@
         <p>Your Money. Your Intelligence. Your Protection.</p>
       </div>
       <div class="row">
-        <button id="btn-install-header" class="no-print" onclick="installerApp()" style="padding:7px 12px;font-size:0.78rem;background:#10b981;color:#052e16;">
+        <button id="btn-install-header" class="no-print" onclick="installerApp()" style="padding:7px 11px;font-size:0.76rem;background:#10b981;color:#052e16;">
           📲 Installer l'app
         </button>
-        <button class="secondary no-print" onclick="genererCodeAdmin()" style="padding:7px 12px;font-size:0.78rem;">
+        <button class="secondary no-print" onclick="genererCodeAdmin()" style="padding:7px 11px;font-size:0.76rem;">
           🔑 Admin
         </button>
         <span id="plan-badge" class="badge-plan badge-free">FREE (50 MAX)</span>
@@ -314,7 +327,7 @@
         <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
           <div>
             Connecté : <strong id="user-email"></strong>
-            <span id="plan-expiry" style="color: var(--muted); font-size: 0.82rem; display: block;"></span>
+            <span id="plan-expiry" style="color: var(--muted); font-size: 0.8rem; display: block;"></span>
           </div>
           <button class="secondary" onclick="deconnecter()">Déconnexion</button>
         </div>
@@ -353,7 +366,7 @@
           <span class="format-tag">📊 Excel (.xlsx / .xls)</span>
           <span class="format-tag">📄 CSV (.csv)</span>
         </div>
-        <p style="color: var(--muted); font-size: 0.9rem;">
+        <p style="color: var(--muted); font-size: 0.88rem;">
           Colonnes reconnues : <strong>Date, Fournisseur, Montant, Devise, Reference</strong>
         </p>
         <div class="upload-actions">
@@ -361,8 +374,8 @@
           <button onclick="document.getElementById('invoice-file').click()">📁 Choisir un fichier Excel / CSV</button>
           <button class="secondary" onclick="chargerExemple()">⚡ Tester avec un exemple (FCFA)</button>
         </div>
-        <p id="file-loaded-name" style="margin-top: 8px; font-size: 0.82rem; color: #34d399;"></p>
-        <p id="limit-notice" style="margin-top: 6px; font-size: 0.8rem; color: var(--accent);"></p>
+        <p id="file-loaded-name" style="margin-top: 8px; font-size: 0.8rem; color: #34d399;"></p>
+        <p id="limit-notice" style="margin-top: 6px; font-size: 0.78rem; color: var(--accent);"></p>
       </div>
     </section>
 
@@ -391,7 +404,7 @@
         </div>
       </div>
 
-      <!-- TABLEAU UNIQUE SANS DÉFILEMENT HORIZONTAL -->
+      <!-- TABLEAU UNIQUE : TOUTES LES COLONNES VISIBLES + DÉFILEMENT VERTICAL -->
       <div class="card">
         <div class="toolbar no-print">
           <div class="row row-mobile-full" style="flex:1;">
@@ -401,7 +414,7 @@
               <option value="ALERTE">Alertes uniquement</option>
               <option value="CONFORME">Conformes uniquement</option>
             </select>
-            <input type="text" id="search-vendor" placeholder="Rechercher fournisseur ou réf..." oninput="afficherTableau()" style="flex:1;min-width:160px;" />
+            <input type="text" id="search-vendor" placeholder="Rechercher fournisseur ou réf..." oninput="afficherTableau()" style="flex:1;min-width:150px;" />
           </div>
           <div class="row">
             <button class="secondary" onclick="exporterCSV()">📥 Exporter CSV</button>
@@ -409,20 +422,26 @@
           </div>
         </div>
 
-        <table class="audit-table">
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Date</th>
-              <th>Fournisseur</th>
-              <th>Réf.</th>
-              <th>Montant</th>
-              <th>Statut</th>
-              <th>Diagnostic IA</th>
-            </tr>
-          </thead>
-          <tbody id="audit-tbody"></tbody>
-        </table>
+        <div class="table-meta">
+          <span id="rows-counter">0 ligne affichée</span>
+          <span>↕️ Faites défiler verticalement pour voir toutes les lignes</span>
+        </div>
+
+        <div class="table-scroll-vertical">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th class="col-num">#</th>
+                <th class="col-date">Date / Réf</th>
+                <th class="col-vendor">Fournisseur</th>
+                <th class="col-amount">Montant</th>
+                <th class="col-statut">Statut</th>
+                <th class="col-diag">Diagnostic IA</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -736,19 +755,21 @@
       const filter = document.getElementById('filter-status').value;
       const search = document.getElementById('search-vendor').value.trim().toUpperCase();
       const filtered = AUDIT_RESULTS.filter(r => (filter === 'ALL' || r.severity === filter) && (!search || r.vendor.includes(search) || r.ref.toUpperCase().includes(search)));
+
+      document.getElementById('rows-counter').textContent = `${filtered.length} ligne(s) affichée(s) sur ${AUDIT_RESULTS.length}`;
+
       document.getElementById('audit-tbody').innerHTML = filtered.map(r => {
         const pillClass = r.severity === 'CRITIQUE' ? 'pill-crit' : r.severity === 'ALERTE' ? 'pill-warn' : 'pill-ok';
         const rowClass = r.severity === 'CRITIQUE' ? 'row-crit' : r.severity === 'ALERTE' ? 'row-warn' : 'row-ok';
         const montantFmt = isNaN(r.amount) ? 'N/A' : `${r.amount.toLocaleString('fr-FR')} ${r.currency}`;
         return `
           <tr class="${rowClass}">
-            <td data-label="Ligne">#${r.index}</td>
-            <td data-label="Date">${r.dateStr || '—'}</td>
-            <td data-label="Fournisseur"><strong>${r.vendor}</strong></td>
-            <td data-label="Réf.">${r.ref}</td>
-            <td data-label="Montant"><strong>${montantFmt}</strong></td>
-            <td data-label="Statut"><span class="pill ${pillClass}">${r.severity}</span></td>
-            <td data-label="Diagnostic IA" class="diag-cell">${r.diagnostic}</td>
+            <td>${r.index}</td>
+            <td>${r.dateStr || '—'}<span class="sub-ref">${r.ref}</span></td>
+            <td><strong>${r.vendor}</strong></td>
+            <td><strong>${montantFmt}</strong></td>
+            <td><span class="pill ${pillClass}">${r.severity}</span></td>
+            <td>${r.diagnostic}</td>
           </tr>
         `;
       }).join('');
