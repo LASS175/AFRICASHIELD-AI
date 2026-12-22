@@ -381,28 +381,30 @@
     @media (max-width: 600px) {
       .table-scroll-vertical { padding: 0 1px 3px 1px; }
       .audit-table {
-        border-spacing: 3px 0;
-        font-size: 0.71rem;
+        border-spacing: 2px 0;
+        font-size: 0.68rem;
       }
-      .audit-table thead th { font-size: 0.59rem; padding: 8px 4px; }
-      .audit-table td { padding: 8px 4px; }
+      .col-num    { width: 5%; }
+      .col-date   { width: 14%; }
+      .col-vendor { width: 21%; }
+      .col-amount { width: 18%; }
+      .col-statut { width: 19%; }
+      .col-diag   { width: 23%; }
+      .audit-table thead th { font-size: 0.56rem; padding: 7px 3px; }
+      .audit-table td { padding: 7px 3px; }
+      .td-amount { font-size: 0.64rem; white-space: nowrap; }
       .pill {
-        font-size: 0.53rem;
-        padding: 3px 5px;
-        gap: 3px;
-        letter-spacing: 0.1px;
+        font-size: 0.47rem;
+        padding: 2px 4px;
+        gap: 2px;
+        letter-spacing: 0;
       }
-      .pill-dot { width: 5px; height: 5px; }
+      .pill-dot { width: 4px; height: 4px; }
       .row-mobile-full > input,
       .row-mobile-full > select,
       .row-mobile-full > button {
         width: 100%;
       }
-    }
-
-    footer {
-      text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 26px;
-      padding-top: 14px; border-top: 1px solid var(--border);
     }
 
     @media print {
