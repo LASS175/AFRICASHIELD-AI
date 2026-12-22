@@ -4,7 +4,55 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#064e3b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AFRICASHIELD AI" />
   <title>AFRICASHIELD AI — Audit Forensique & Fiscal de Factures</title>
+
+  <!-- Icône & Manifeste PWA générés dynamiquement pour installation native en 1 clic -->
+  <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <link id="pwa-manifest" rel="manifest" />
+  <script>
+    (function initPWAManifest() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/>
+            <stop offset="100%" stop-color="#064e3b"/>
+          </linearGradient>
+          <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+        <path d="M256 76L112 138v116c0 96 61 184 144 206 83-22 144-110 144-206V138L256 76z" fill="url(#shield)"/>
+        <path d="M234 316l-56-56 26-26 30 30 74-74 26 26-100 100z" fill="#052e16"/>
+      </svg>`;
+      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      document.getElementById('apple-touch-icon').href = iconDataUrl;
+
+      const manifestObj = {
+        id: '/AFRICASHIELD-AI/',
+        name: 'AFRICASHIELD AI — Audit Forensique & Fiscal',
+        short_name: 'AFRICASHIELD AI',
+        description: 'Audit intelligent, contrôle TVA/NCC et détection de fraudes sur factures Excel & CSV.',
+        start_url: 'https://lass175.github.io/AFRICASHIELD-AI/',
+        scope: 'https://lass175.github.io/AFRICASHIELD-AI/',
+        display: 'standalone',
+        orientation: 'any',
+        background_color: '#0b1120',
+        theme_color: '#064e3b',
+        icons: [
+          { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+        ]
+      };
+      const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
+      document.getElementById('pwa-manifest').href = manifestDataUrl;
+    })();
+  </script>
+
   <!-- SDK Supabase & Lecteur Excel (XLSX / XLS) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -407,6 +455,11 @@
       }
     }
 
+    footer {
+      text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 26px;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+
     @media print {
       body { background: #fff; color: #000; padding: 0; }
       header { background: #fff; color: #000; border-bottom: 2px solid #000; }
@@ -447,9 +500,9 @@
     <div id="install-banner" class="install-banner no-print">
       <div>
         <p><strong>📲 Installer AFRICASHIELD AI sur votre écran d'accueil</strong></p>
-        <small>Accès rapide en 1 clic depuis votre téléphone (Android / iPhone) ou PC Windows.</small>
+        <small>Installation directe en 1 clic sur Android (Chrome) ou PC Windows (Chrome / Edge).</small>
       </div>
-      <button onclick="installerApp()">Installer maintenant</button>
+      <button id="btn-install-banner" onclick="installerApp()">Installer maintenant</button>
     </div>
 
     <!-- 1. AUTHENTIFICATION, PAIEMENT WAVE & CODE PROMO -->
@@ -608,14 +661,33 @@
 
   <script>
     // =========================================================================
-    // 1. GESTION DE L'INSTALLATION PWA ("INSTALLER L'APP")
+    // 1. SERVICE WORKER & INSTALLATION NATIVE PWA EN 1 CLIC
     // =========================================================================
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', (e) => self.skipWaiting());
+        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(fetch(e.request).catch(() => new Response('', { status: 200 })));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
     let deferredPrompt = null;
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
-      document.getElementById('install-banner').style.display = 'flex';
-      document.getElementById('btn-install-header').style.display = 'inline-flex';
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.style.display = 'flex';
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      const banner = document.getElementById('install-banner');
+      if (banner) banner.style.display = 'none';
     });
 
     async function installerApp() {
@@ -623,15 +695,18 @@
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === 'accepted') {
-          document.getElementById('install-banner').style.display = 'none';
+          const banner = document.getElementById('install-banner');
+          if (banner) banner.style.display = 'none';
         }
         deferredPrompt = null;
+      } else if (window.matchMedia('(display-mode: standalone)').matches) {
+        alert('✅ AFRICASHIELD AI est déjà installé sur votre écran d’accueil !');
       } else {
         alert(
-          "📲 Pour installer AFRICASHIELD AI sur votre écran d'accueil :\n\n" +
-          "• Sur Android (Chrome) : appuyez sur les 3 points (⋮) en haut à droite, puis « Ajouter à l'écran d'accueil » ou « Installer l'application ».\n\n" +
-          "• Sur PC Windows (Chrome / Edge) : cliquez sur l'icône d'installation dans la barre d'adresse en haut à droite.\n\n" +
-          "• Sur iPhone (Safari) : appuyez sur Partager, puis « Sur l'écran d'accueil »."
+          "📲 Pour installer AFRICASHIELD AI en 1 clic :\n\n" +
+          "1. Ouvrez ce lien dans Google Chrome (3 points ⋮ en haut à droite → « Ouvrir dans Chrome » si vous êtes dans une autre application).\n\n" +
+          "2. Appuyez sur les 3 points (⋮) en haut à droite de Chrome → « Installer l'application » (ou « Ajouter à l'écran d'accueil »).\n\n" +
+          "• Sur iPhone (Safari) : appuyez sur Partager → « Sur l'écran d'accueil »."
         );
       }
     }
@@ -925,7 +1000,6 @@
       document.getElementById('th-amount-label').textContent = `Montant (${MAIN_CURRENCY})`;
       document.getElementById('header-currency-badge').textContent = `Devise principale : ${MAIN_CURRENCY}`;
 
-      // Calcul des médianes & repérage des identifiants partagés entre fournisseurs différents
       const vendorAmounts = {};
       const nccVendors = {};
       const phoneVendors = {};
@@ -963,13 +1037,11 @@
         const issues = [];
         let severity = 'CONFORME';
 
-        // 1. Montant manquant, nul ou négatif
         if (isNaN(row.amount) || row.amount <= 0) {
           issues.push('Montant manquant, nul ou négatif');
           severity = 'CRITIQUE';
         }
 
-        // 2. Date invalide ou future
         const parsedDate = new Date(row.dateStr);
         if (!row.dateStr || isNaN(parsedDate.getTime())) {
           issues.push('Format de date invalide');
@@ -979,7 +1051,6 @@
           if (severity !== 'CRITIQUE') severity = 'ALERTE';
         }
 
-        // 3. Doublon exact (même fournisseur, même montant, même date)
         const exactKey = `${row.vendor}|${row.amount}|${row.dateStr}`;
         if (seenExact.has(exactKey)) {
           issues.push('Doublon exact (même tiers, montant et date)');
@@ -987,7 +1058,6 @@
         }
         seenExact.add(exactKey);
 
-        // 4. Fournisseur camouflé (nom quasi-identique via distance de Levenshtein + même montant & date)
         const disguisedMatch = seenHistory.find(prev =>
           prev.vendor !== row.vendor &&
           prev.amount === row.amount &&
@@ -1001,7 +1071,6 @@
         }
         seenHistory.push(row);
 
-        // 5. Contrôle fiscal TVA Côte d'Ivoire (HT + TVA = TTC & taux légaux 18 % / 9 % / 0 %)
         if (!isNaN(row.ht) && !isNaN(row.tva) && !isNaN(row.amount) && row.ht > 0) {
           const expectedTTC = row.ht + row.tva;
           if (Math.abs(expectedTTC - row.amount) > 5) {
@@ -1017,7 +1086,6 @@
           }
         }
 
-        // 6. Contrôle NCC ivoirien (7 chiffres + 1 lettre) & identifiants partagés entre fournisseurs
         if (idxNCC !== -1) {
           if (!row.ncc) {
             issues.push('NCC (Compte Contribuable) manquant');
@@ -1035,7 +1103,6 @@
           severity = 'CRITIQUE';
         }
 
-        // 7. Opérations rapprochées sous 7 jours & fractionnement sous plafond espèces (250 000 FCFA)
         if (!isNaN(parsedDate.getTime())) {
           if (!vendorDates[row.vendor]) vendorDates[row.vendor] = [];
           if (vendorDates[row.vendor].some(d => { const diff = Math.abs(parsedDate - d) / 86400000; return diff > 0 && diff <= 7; })) {
@@ -1044,7 +1111,6 @@
           }
           vendorDates[row.vendor].push(parsedDate);
 
-          // Fractionnement sous plafond espèces CI (235 000 à 250 000 FCFA)
           if (!isNaN(row.amount) && row.amount >= 235000 && row.amount <= 250000) {
             if (!vendorSplitRows[row.vendor]) vendorSplitRows[row.vendor] = [];
             const closeSplit = vendorSplitRows[row.vendor].some(d => Math.abs(parsedDate - d) / 86400000 <= 7);
@@ -1056,14 +1122,12 @@
           }
         }
 
-        // 8. Surfacturation statistique (> 3x la médiane du fournisseur)
         const med = vendorMedians[row.vendor];
         if (!isNaN(row.amount) && med && row.amount > med * 3) {
           issues.push(`Montant anormal (> 3x médiane : ${Math.round(med).toLocaleString('fr-FR')})`);
           severity = 'CRITIQUE';
         }
 
-        // 9. Écart de devise
         if (row.currency !== MAIN_CURRENCY) {
           issues.push(`Devise différente (${row.currency} au lieu de ${MAIN_CURRENCY})`);
           if (severity !== 'CRITIQUE') severity = 'ALERTE';
@@ -1072,7 +1136,6 @@
         return { ...row, severity, diagnostic: issues.length ? issues.join(' • ') : 'Aucune anomalie détectée' };
       });
 
-      // Analyse Loi de Benford & Empreinte SHA-256
       const benford = analyserLoiDeBenford(AUDIT_RESULTS);
       const benfordEl = document.getElementById('benford-status');
       benfordEl.textContent = benford.text;
