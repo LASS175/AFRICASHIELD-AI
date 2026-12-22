@@ -7,82 +7,67 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD AI" />
-  <title>AFRICASHIELD AI — Audit Forensique & Fiscal de Factures</title>
+  <title>AFRICASHIELD AI v2.3 — Audit Forensique & Fiscal Côte d'Ivoire</title>
 
-  <!-- =========================================================================
-       1. MANIFESTE PWA & ICÔNE VECTORIELLE (INSTALLATION NATIVE EN 1 CLIC)
-       ========================================================================= -->
+  <!-- LOGO BOUCLIER ÉMERAUDE & OR -->
   <link id="apple-touch-icon" rel="apple-touch-icon" />
   <link id="pwa-manifest" rel="manifest" />
   <script>
-    (function initPWAManifest() {
+    (function initPWA() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <defs>
-          <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#0f172a"/>
-            <stop offset="100%" stop-color="#064e3b"/>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#065f46"/>
+            <stop offset="60%" stop-color="#022c22"/>
+            <stop offset="100%" stop-color="#090d16"/>
           </linearGradient>
-          <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#34d399"/>
-            <stop offset="100%" stop-color="#059669"/>
+          <linearGradient id="goldBorder" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
           </linearGradient>
         </defs>
-        <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-        <path d="M256 76L112 138v116c0 96 61 184 144 206 83-22 144-110 144-206V138L256 76z" fill="url(#shield)"/>
-        <path d="M234 316l-56-56 26-26 30 30 74-74 26 26-100 100z" fill="#052e16"/>
+        <rect width="512" height="512" rx="115" fill="url(#bgGrad)"/>
+        <path d="M256 68 L412 132 V252 C412 356 344 434 256 462 C168 434 100 356 100 252 V132 Z" fill="none" stroke="url(#goldBorder)" stroke-width="18"/>
+        <path d="M196 262 L238 304 L322 212" fill="none" stroke="#34d399" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
-      const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-      document.getElementById('apple-touch-icon').href = iconDataUrl;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      document.getElementById('apple-touch-icon').href = iconUrl;
 
-      const manifestObj = {
-        id: '/AFRICASHIELD-AI/',
-        name: 'AFRICASHIELD AI — Audit Forensique & Fiscal',
-        short_name: 'AFRICASHIELD AI',
-        description: 'Audit intelligent, contrôle TVA/NCC et détection de fraudes sur factures Excel & CSV.',
-        start_url: 'https://lass175.github.io/AFRICASHIELD-AI/',
-        scope: 'https://lass175.github.io/AFRICASHIELD-AI/',
+      const manifest = {
+        name: 'AFRICASHIELD AI — Audit Forensique & DGI',
+        short_name: 'AFRICASHIELD',
+        start_url: '.',
         display: 'standalone',
-        orientation: 'any',
-        background_color: '#0b1120',
+        background_color: '#090d16',
         theme_color: '#064e3b',
         icons: [
-          { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
         ]
       };
-      const manifestDataUrl = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifestObj));
-      document.getElementById('pwa-manifest').href = manifestDataUrl;
+      document.getElementById('pwa-manifest').href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
     })();
   </script>
 
-  <!-- SDK Supabase & Lecteur/Générateur Excel (XLSX / XLS) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
   <style>
-    /* =========================================================================
-       2. VARIABLES & STYLES GLOBAUX
-       ========================================================================= */
     :root {
-      --bg: #0b1120;
+      --bg: #090d16;
       --surface: #111827;
       --surface-2: #1f2937;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #10b981;
-      --primary-hover: #059669;
-      --accent: #f59e0b;
+      --border: #374151;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --gold: #f59e0b;
       --danger: #ef4444;
+      --sky: #38bdf8;
       --wave: #1dc8f3;
-      --wave-hover: #0ea5e9;
       --whatsapp: #25d366;
-      --whatsapp-hover: #1ebe5d;
       --radius: 14px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { overflow-x: hidden; width: 100%; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -90,642 +75,343 @@
       line-height: 1.45;
       padding-bottom: 60px;
     }
-    .container { max-width: 1280px; margin: 0 auto; padding: 0 12px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 12px; }
 
-    /* HEADER */
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #064e3b 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 0;
-      margin-bottom: 16px;
+      background: linear-gradient(135deg, #065f46 0%, #022c22 55%, #090d16 100%);
+      border-bottom: 1px solid #047857;
+      padding: 15px 0;
+      margin-bottom: 14px;
     }
     .header-inner {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .brand h1 { font-size: 1.35rem; letter-spacing: 0.4px; display: flex; align-items: center; gap: 8px; }
-    .brand p { color: #a7f3d0; font-size: 0.8rem; margin-top: 2px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0; }
+    .brand h1 { font-size: 1.16rem; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .brand p { color: #a7f3d0; font-size: 0.76rem; margin-top: 2px; }
+
     .badge-plan {
-      padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 0.74rem;
-      text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; text-transform: uppercase;
     }
-    .badge-free { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; border: 1px solid #475569; }
-    .badge-pro { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+    .badge-free { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid #d97706; }
+    .badge-pro { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid #10b981; }
 
-    /* BANNIÈRES (INSTALLATION & CONFIDENTIALITÉ) */
-    .install-banner {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(6, 78, 59, 0.35));
+    .shield-banner {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(17, 24, 39, 0.95));
       border: 1px solid rgba(16, 185, 129, 0.45);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .install-banner p { font-size: 0.86rem; color: #ecfdf5; }
-    .install-banner small { display: block; color: #a7f3d0; font-size: 0.76rem; }
-
-    .privacy-banner {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 0.79rem;
-      color: #bae6fd;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* SYNTHÈSE IA DIRECTION */
-    .exec-summary {
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
-      border-left: 4px solid var(--accent);
-      border-top: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px 15px;
+      padding: 11px 14px;
       margin-bottom: 14px;
-      font-size: 0.84rem;
-      color: #f1f5f9;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.8rem;
     }
-    .exec-summary-title {
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      color: var(--accent);
-      font-weight: 800;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .seal-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #030712; color: #fde68a; padding: 3px 8px; border-radius: 6px;
+      border: 1px solid #047857; font-size: 0.72rem; font-weight: 700;
     }
 
-    /* CARDS & COMPOSANTS */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
     }
-    .card-title { font-size: 1rem; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card-title {
+      font-size: 0.96rem; font-weight: 700; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+    }
 
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input[type="email"], input[type="password"], input[type="text"], select {
+    input, select, textarea {
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      padding: 9px 11px; border-radius: 8px; font-size: 0.86rem; outline: none; max-width: 100%;
+      padding: 9px 11px; border-radius: 8px; font-size: 0.85rem; outline: none;
     }
-    input:focus, select:focus { border-color: var(--primary); }
-    button, .btn-wave, .btn-wa {
-      background: var(--primary); color: #052e16; font-weight: 700; border: none;
-      padding: 9px 13px; border-radius: 8px; cursor: pointer; font-size: 0.84rem;
-      transition: background 0.15s, transform 0.1s; text-decoration: none;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    button:hover { background: var(--primary-hover); }
-    button:active { transform: scale(0.98); }
-    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    button.secondary:hover { background: #374151; }
-    button.accent { background: var(--accent); color: #451a03; }
-    button.ghost-link {
-      background: transparent; color: #93c5fd; font-weight: 500; padding: 4px 6px;
-      font-size: 0.78rem; text-decoration: underline;
-    }
-    button.ghost-link:hover { background: transparent; color: #bfdbfe; }
-    .btn-wave { background: var(--wave); color: #082f49; }
-    .btn-wave:hover { background: var(--wave-hover); }
-    .btn-wa { background: var(--whatsapp); color: #052e16; }
-    .btn-wa:hover { background: var(--whatsapp-hover); }
+    input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
+    textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.78rem; }
 
-    /* WAVE BANNER */
+    button, .btn-wave, .btn-wa {
+      background: var(--emerald); color: #022c22; font-weight: 800; border: none;
+      padding: 9px 13px; border-radius: 8px; cursor: pointer; font-size: 0.82rem;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    button:hover { background: var(--emerald-dark); color: #fff; }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
+    button.gold { background: var(--gold); color: #291502; }
+    button.danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+    .btn-wave { background: var(--wave); color: #082f49; }
+    .btn-wa { background: var(--whatsapp); color: #052e16; }
+
+    .tabs {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+      padding: 10px 6px; border-radius: 10px; font-weight: 700; font-size: 0.76rem;
+    }
+    .tab-btn.active {
+      background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: #10b981;
+    }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px;
+    }
+    @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px;
+    }
+    .kpi .label { color: var(--muted); font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi .value { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
+    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-2); color: #d1d5db; font-size: 0.72rem; text-transform: uppercase; }
+
+    .pill {
+      padding: 3px 8px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; white-space: nowrap; display: inline-block;
+    }
+    .pill-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid #10b981; }
+    .pill-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+    .pill-crit { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+
+    .benford-grid {
+      display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; align-items: end; height: 95px; margin-top: 10px;
+    }
+    .benford-bar-wrap { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .benford-bar { width: 100%; background: var(--emerald); border-radius: 4px 4px 0 0; min-height: 4px; }
+    .benford-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
+
     .wave-box {
-      margin-top: 12px; padding: 13px; border-radius: 10px;
+      padding: 12px; border-radius: 10px;
       background: rgba(29, 200, 243, 0.08); border: 1px solid rgba(29, 200, 243, 0.35);
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .wave-box p { font-size: 0.88rem; color: #e0f2fe; }
-    .wave-box small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
-    .contact-phones { margin-top: 5px; font-size: 0.78rem; color: #a7f3d0; }
-    .status-msg { margin-top: 10px; font-size: 0.84rem; font-weight: 600; min-height: 20px; }
-
-    /* UPLOAD ZONE */
-    .upload-box {
-      border: 2px dashed var(--border); border-radius: var(--radius);
-      padding: 20px 14px; text-align: center; background: rgba(31, 41, 55, 0.4);
-    }
-    .upload-box:hover { border-color: var(--primary); }
-    .format-badges {
-      display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
-    }
-    .format-tag {
-      background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
-      padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
-    }
-    .upload-actions { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-
-    /* HISTORIQUE DES AUDITS */
-    .history-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 10px;
-    }
-    .history-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .history-item-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 6px;
-      font-size: 0.82rem;
-    }
-    .history-meta { font-size: 0.73rem; color: var(--muted); }
-
-    /* KPI GRID */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr);
-      gap: 10px; margin-bottom: 14px;
-    }
-    @media (min-width: 768px) {
-      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px;
-    }
-    .kpi .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; }
-    .kpi .value { font-size: 1.25rem; font-weight: 800; margin-top: 3px; word-break: break-word; }
-    .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-
-    /* GRAPHIQUES DE DIRECTION */
-    .charts-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    @media (min-width: 820px) {
-      .charts-grid { grid-template-columns: 1fr 1.3fr; }
-    }
-    .chart-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-    .chart-box h3 {
-      font-size: 0.86rem;
-      color: #e2e8f0;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .bar-row {
-      margin-bottom: 9px;
-    }
-    .bar-label-line {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.75rem;
-      margin-bottom: 3px;
-    }
-    .bar-track {
-      width: 100%;
-      height: 9px;
-      background: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    /* BANDEAU FORENSIQUE (LOI DE BENFORD & EMPREINTE SHA-256) */
-    .forensic-bar {
-      background: rgba(15, 23, 42, 0.95);
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 11px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.78rem;
-    }
-    .forensic-item { display: flex; align-items: center; gap: 6px; }
-    .hash-badge {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: #1e293b;
-      color: #93c5fd;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 0.7rem;
-      border: 1px solid #334155;
-    }
-
-    /* TOOLBAR */
-    .toolbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 10px; margin-bottom: 12px;
-    }
-    .table-meta {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-      font-size: 0.78rem; color: var(--muted); margin-bottom: 8px;
-    }
-    .currency-pill {
-      background: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.74rem;
-    }
-
-    /* =========================================================================
-       3. TABLEAU UNIQUE AVEC INTERVALLE ENTRE LES COLONNES VERTICALES
-       ========================================================================= */
-    .table-scroll-vertical {
-      width: 100%;
-      max-height: 540px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      border: 1px solid #475569;
-      border-radius: 10px;
-      background: #080d1a;
-      padding: 0 3px 4px 3px;
-    }
-    @media (min-width: 900px) {
-      .table-scroll-vertical { max-height: 72vh; min-height: 560px; }
-      .audit-table { font-size: 0.86rem; }
-      .audit-table thead th { font-size: 0.75rem; padding: 12px 10px; }
-      .audit-table td { padding: 11px 10px; }
-    }
-    .table-scroll-vertical::-webkit-scrollbar { width: 8px; }
-    .table-scroll-vertical::-webkit-scrollbar-track { background: #080d1a; }
-    .table-scroll-vertical::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
-
-    .audit-table {
-      width: 100%;
-      table-layout: fixed;
-      border-collapse: separate;
-      border-spacing: 6px 0;
-      font-size: 0.8rem;
-    }
-    .audit-table thead th {
-      position: sticky;
-      top: 0;
-      z-index: 5;
-      background: #1e293b;
-      color: #e2e8f0;
-      font-weight: 700;
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      padding: 10px 8px;
-      text-align: left;
-      border-bottom: 2px solid #475569;
-      border-left: 1px solid #334155;
-      border-right: 1px solid #334155;
-    }
-    .audit-table thead th.th-num { text-align: center; }
-    .audit-table thead th.th-amount { text-align: right; color: #6ee7b7; }
-    .audit-table thead th.th-statut { text-align: center; }
-    .audit-table td {
-      background: #0f172a;
-      padding: 10px 8px;
-      border-bottom: 1px solid rgba(71, 85, 105, 0.75);
-      border-left: 1px solid rgba(51, 65, 85, 0.7);
-      border-right: 1px solid rgba(51, 65, 85, 0.7);
-      vertical-align: middle;
-      word-wrap: break-word;
-      overflow-wrap: break-word;
-    }
-    .audit-table td.td-num { text-align: center; color: var(--muted); font-weight: 600; }
-    .audit-table td.td-amount { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
-    .audit-table td.td-statut { text-align: center; padding-left: 4px; padding-right: 4px; }
-    .audit-table tbody tr:nth-child(even) td { background: #131c31; }
-    .audit-table tbody tr:hover td { background: rgba(16, 185, 129, 0.1); }
-    .audit-table tbody tr.row-crit td { background: rgba(239, 68, 68, 0.11); }
-    .audit-table tbody tr.row-warn td { background: rgba(245, 158, 11, 0.09); }
-
-    .col-num    { width: 6.5%; }
-    .col-date   { width: 14%; }
-    .col-vendor { width: 21.5%; }
-    .col-amount { width: 17%; }
-    .col-statut { width: 18%; }
-    .col-diag   { width: 23%; }
-
-    .sub-ref { display: block; font-size: 0.67rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
-    .sub-ncc { display: block; font-size: 0.65rem; color: #6ee7b7; font-weight: 600; margin-top: 2px; }
-    .alt-curr { display: inline-block; margin-left: 3px; font-size: 0.65rem; color: var(--accent); font-weight: 800; }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      white-space: nowrap;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-size: 0.64rem;
-      font-weight: 800;
-      letter-spacing: 0.25px;
-      line-height: 1.1;
-    }
-    .pill-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .pill-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
-    .pill-ok .pill-dot { background: #10b981; }
-    .pill-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
-    .pill-warn .pill-dot { background: #f59e0b; }
-    .pill-crit { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.45); }
-    .pill-crit .pill-dot { background: #ef4444; }
 
     @media (max-width: 600px) {
-      .table-scroll-vertical { padding: 0 1px 3px 1px; }
-      .audit-table { border-spacing: 2px 0; font-size: 0.68rem; }
-      .col-num    { width: 6.5%; }
-      .col-date   { width: 14%; }
-      .col-vendor { width: 20.5%; }
-      .col-amount { width: 17.5%; }
-      .col-statut { width: 18.5%; }
-      .col-diag   { width: 23%; }
-      .audit-table thead th { font-size: 0.56rem; padding: 7px 3px; }
-      .audit-table td { padding: 7px 3px; }
-      .td-amount { font-size: 0.64rem; white-space: nowrap; }
-      .pill { font-size: 0.47rem; padding: 2px 4px; gap: 2px; letter-spacing: 0; }
-      .pill-dot { width: 4px; height: 4px; }
-      .row-mobile-full > input,
-      .row-mobile-full > select,
-      .row-mobile-full > button { width: 100%; }
+      .form-mobile > input, .form-mobile > select, .form-mobile > button, .form-mobile > label { width: 100%; }
+      .tab-btn { font-size: 0.7rem; padding: 9px 4px; }
     }
 
     footer {
-      text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 26px;
+      text-align: center; color: var(--muted); font-size: 0.78rem; margin-top: 24px;
       padding-top: 14px; border-top: 1px solid var(--border);
     }
 
     @media print {
-      body { background: #fff; color: #000; padding: 0; }
+      body { background: #fff; color: #000; }
       header { background: #fff; color: #000; border-bottom: 2px solid #000; }
-      .brand p { color: #333; }
-      #auth-section, #upload-section, #history-section, #install-banner, #privacy-banner, .no-print { display: none !important; }
-      .card, .kpi, .chart-box, .forensic-bar, .exec-summary { background: #fff; border: 1px solid #ccc; color: #000; }
-      .exec-summary { border-left: 4px solid #000; }
-      .exec-summary-title { color: #000; }
-      .hash-badge { background: #f1f5f9; color: #000; border-color: #999; }
-      .table-scroll-vertical { max-height: none; min-height: auto; overflow: visible; border: 1px solid #999; background: #fff; }
-      .audit-table { border-collapse: collapse; }
-      .audit-table thead th { background: #f1f5f9; color: #000; position: static; border: 1px solid #999; }
-      .audit-table td { background: #fff !important; border: 1px solid #ccc; color: #000; }
+      .no-print, .tabs, .wave-box { display: none !important; }
+      .card, .kpi, .shield-banner { background: #fff; border: 1px solid #ccc; color: #000; }
+      th { background: #f3f4f6; color: #000; }
     }
   </style>
 </head>
 <body>
 
-  <!-- =========================================================================
-       EN-TÊTE PRINCIPAL
-       ========================================================================= -->
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <h1>🛡️ AFRICASHIELD AI <span style="font-size:0.68rem;background:rgba(16,185,129,0.22);color:#6ee7b7;padding:2px 8px;border-radius:999px;border:1px solid #10b981;">v2.2 FORENSIQUE</span></h1>
-        <p>Your Money. Your Intelligence. Your Protection.</p>
+        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="hdrBg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#022c22"/>
+            </linearGradient>
+            <linearGradient id="hdrGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="100%" stop-color="#f59e0b"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="115" fill="url(#hdrBg)"/>
+          <path d="M256 68 L412 132 V252 C412 356 344 434 256 462 C168 434 100 356 100 252 V132 Z" fill="none" stroke="url(#hdrGold)" stroke-width="20"/>
+          <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 7px;border-radius:999px;border:1px solid #f59e0b;">v2.3 DGI & AUDIT</span></h1>
+          <p>Votre Argent. Votre Intelligence. Votre Protection. (100 % Hors-Ligne)</p>
+        </div>
       </div>
       <div class="row">
-        <button id="btn-install-header" class="no-print" onclick="installerApp()" style="padding:7px 11px;font-size:0.76rem;background:#10b981;color:#052e16;">
-          📲 Installer l'app
-        </button>
-        <button class="secondary no-print" onclick="genererCodeAdmin()" style="padding:7px 11px;font-size:0.76rem;">
-          🔑 Admin
-        </button>
-        <span id="plan-badge" class="badge-plan badge-free">FREE (50 MAX)</span>
+        <button class="gold no-print" onclick="installerApp()" style="padding:7px 10px;font-size:0.74rem;">📲 Installer</button>
+        <button class="secondary no-print" onclick="genererCodeAdmin()" style="padding:7px 10px;font-size:0.74rem;">🔑 Admin</button>
+        <span id="plan-badge" class="badge-plan badge-free">FREE (25 LIGNES MAX)</span>
       </div>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- BANNIÈRE INSTALLATION PWA -->
-    <div id="install-banner" class="install-banner no-print">
+    <div class="shield-banner">
       <div>
-        <p><strong>📲 Installer AFRICASHIELD AI sur votre écran d'accueil</strong></p>
-        <small>Installation directe en 1 clic sur Android (Chrome) ou PC Windows (Chrome / Edge).</small>
+        <strong>🔒 Confidentialité Totale :</strong>
+        <span>Analyse 100 % locale sur votre appareil (aucune donnée envoyée sur Internet).</span>
       </div>
-      <button id="btn-install-banner" onclick="installerApp()">Installer maintenant</button>
-    </div>
-
-    <!-- BANNIÈRE CONFIDENTIALITÉ ZÉRO SERVEUR -->
-    <div id="privacy-banner" class="privacy-banner no-print">
-      <span>🔒</span>
-      <div>
-        <strong>Confidentialité 100 % garantie :</strong> vos fichiers Excel et CSV sont analysés localement sur votre appareil et ne sont jamais transmis à un serveur tiers.
+      <div class="row">
+        <span style="font-size:0.72rem;color:var(--muted);">Certificat d'audit :</span>
+        <span id="audit-seal" class="seal-code">SHIELD-000000</span>
       </div>
     </div>
 
-    <!-- =========================================================================
-         SECTION 1 : AUTHENTIFICATION, PAIEMENT WAVE & LICENCE PRO
-         ========================================================================= -->
-    <section id="auth-section" class="card">
+    <!-- ONGLETS DE TRAVAIL COMPTABLE -->
+    <div class="tabs no-print">
+      <button id="tab-btn-import" class="tab-btn active" onclick="changerOnglet('import')">📂 Audit CSV / Excel</button>
+      <button id="tab-btn-single" class="tab-btn" onclick="changerOnglet('single')">⚡ Contrôle 1 Facture</button>
+      <button id="tab-btn-benford" class="tab-btn" onclick="changerOnglet('benford')">📊 Loi de Benford</button>
+      <button id="tab-btn-pro" class="tab-btn" onclick="changerOnglet('pro')">💎 Licence PRO</button>
+    </div>
+
+    <!-- ONGLET 1 : IMPORT CSV UNIVERSEL & COPIER-COLLER EXCEL -->
+    <section id="tab-import" class="card no-print">
       <div class="card-title">
-        <span>🔐 Espace Client & Licence PRO</span>
-        <button type="button" class="ghost-link" onclick="motDePasseOublie()">Mot de passe oublié ?</button>
-      </div>
-
-      <div id="view-logged-out" class="row row-mobile-full">
-        <input type="email" id="auth-email" placeholder="Adresse email" autocomplete="email" />
-        <input type="password" id="auth-password" placeholder="Mot de passe (6 car. min)" autocomplete="current-password" />
-        <button onclick="connecter()">Se connecter</button>
-        <button class="secondary" onclick="inscrire()">Créer un compte</button>
-      </div>
-
-      <div id="view-logged-in" style="display: none;">
-        <div class="row" style="justify-content: space-between; margin-bottom: 12px;">
-          <div>
-            Connecté : <strong id="user-email"></strong>
-            <span id="plan-expiry" style="color: var(--muted); font-size: 0.8rem; display: block;"></span>
-          </div>
-          <button class="secondary" onclick="deconnecter()">Déconnexion</button>
-        </div>
-        <div class="row row-mobile-full">
-          <input type="text" id="promo-input" placeholder="Code d'accès (ex: AS-PRO-101)" />
-          <button class="accent" onclick="activerCodePromo()">Activer le code</button>
+        <span>📥 Importer un registre (CSV français `;` ou `,`, ou Copier-Coller Excel)</span>
+        <div class="row">
+          <button class="gold" onclick="chargerExempleComptable()" style="font-size:0.75rem;padding:6px 10px;">⚡ Charger exemple CI (avec fraudes)</button>
+          <button class="secondary" onclick="telechargerModeleCSV()" style="font-size:0.75rem;padding:6px 10px;">📄 Modèle CSV</button>
         </div>
       </div>
 
-      <div class="wave-box">
+      <div class="row form-mobile" style="margin-bottom:10px;">
+        <label style="background:var(--emerald);color:#022c22;font-weight:800;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:0.82rem;text-align:center;">
+          📁 Choisir un fichier CSV
+          <input type="file" id="csv-file" accept=".csv,.txt" onchange="lireFichierCSV(event)" style="display:none;" />
+        </label>
+        <button class="secondary" onclick="basculerZoneExcel()">📋 Coller directement depuis Excel</button>
+        <select id="currency-select" onchange="relancerAudit()">
+          <option value="FCFA" selected>Devise : FCFA (XOF)</option>
+          <option value="EUR">Devise : EUR (€)</option>
+          <option value="USD">Devise : USD ($)</option>
+        </select>
+      </div>
+
+      <div id="excel-paste-box" style="display:none;margin-top:10px;">
+        <textarea id="excel-paste-text" rows="5" placeholder="Copiez vos lignes dans Excel (Colonnes : Date | Fournisseur | N° Facture | Montant HT | TVA | TTC | NCC | FNE/Sticker | Devise) et collez-les ici..."></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button onclick="analyserTexteColle()">🔍 Auditer les lignes collées</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2 : CONTRÔLE EXPRESS D'UNE SEULE FACTURE -->
+    <section id="tab-single" class="card no-print" style="display:none;">
+      <div class="card-title"><span>⚡ Contrôle Express d'une Facture Isolée (Normes DGI Côte d'Ivoire)</span></div>
+      <div class="row form-mobile" style="margin-bottom:10px;">
+        <input type="text" id="s-vendor" placeholder="Nom du Fournisseur" style="flex:1.5;" />
+        <input type="text" id="s-inv" placeholder="N° Facture (ex: FA-2026-089)" style="flex:1;" />
+        <input type="text" id="s-ncc" placeholder="NCC Fournisseur (ex: 1409821A)" style="flex:1;" />
+        <input type="text" id="s-fne" placeholder="N° Sticker / FNE DGI (optionnel)" style="flex:1;" />
+      </div>
+      <div class="row form-mobile" style="margin-bottom:10px;">
+        <input type="number" id="s-ht" placeholder="Montant HT (FCFA)" style="flex:1;" />
+        <select id="s-tva-rate" style="flex:1;">
+          <option value="18" selected>Régime TVA 18 % (Standard)</option>
+          <option value="9">Régime TVA 9 % (Taux réduit)</option>
+          <option value="0">Exonéré de TVA (0 %)</option>
+        </select>
+        <input type="number" id="s-tva" placeholder="TVA affichée sur facture (FCFA)" style="flex:1;" />
+        <input type="number" id="s-ttc" placeholder="Total TTC affiché (FCFA)" style="flex:1;" />
+        <button onclick="verifierFactureUnique()">Vérifier la facture</button>
+      </div>
+      <div id="single-result" style="font-size:0.85rem;"></div>
+    </section>
+
+    <!-- ONGLET 3 : ANALYSE STATISTIQUE LOI DE BENFORD -->
+    <section id="tab-benford" class="card" style="display:none;">
+      <div class="card-title">
+        <span>📊 Analyse Forensique : Loi de Benford (Détection de montants fabriqués)</span>
+        <span id="benford-status" class="pill pill-ok">En attente de données</span>
+      </div>
+      <p style="font-size:0.78rem;color:var(--muted);">Dans une comptabilité réelle non manipulée, environ 30,1 % des montants commencent par le chiffre 1, 17,6 % par 2, et seulement 4,6 % par 9. Un pic anormal indique souvent des factures inventées.</p>
+      <div id="benford-chart" class="benford-grid"></div>
+    </section>
+
+    <!-- ONGLET 4 : LICENCE PRO & MONÉTISATION -->
+    <section id="tab-pro" class="card no-print" style="display:none;">
+      <div class="card-title"><span>💎 Licence PRO Entreprise & Cabinet Comptable (Lignes illimitées)</span></div>
+      <div class="wave-box" style="margin-bottom:12px;">
         <div>
-          <p><strong>PRO Illimité : 2 000 FCFA (7 jours) • 12 000 FCFA / mois (30 jours)</strong></p>
-          <small>1. Réglez via Wave • 2. Envoyez votre reçu sur WhatsApp Moov • 3. Activez votre code PRO</small>
-          <div class="contact-phones">
+          <p><strong>Tarif Audit PRO : 5 000 FCFA / mois • 25 000 FCFA / an</strong></p>
+          <small>Auditez des milliers de factures sans limite et exportez vos rapports certifiés.</small>
+          <div style="margin-top:6px;font-size:0.78rem;color:#fde68a;">
             💬 WhatsApp (Moov) : <strong>+225 01 52 83 01 83</strong> • 🐧 Wave : <strong>+225 05 06 18 59 96</strong> / <strong>+225 01 52 83 01 83</strong>
           </div>
         </div>
-        <div class="row row-mobile-full" style="width:100%;max-width:440px;">
+        <div class="row form-mobile" style="width:100%;">
           <a href="https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/" target="_blank" rel="noopener noreferrer" class="btn-wave" style="flex:1;">
-            🐧 Payer via Wave (2 000 / 12 000)
+            🐧 Payer via Wave (5 000 / 25 000)
           </a>
-          <a href="https://wa.me/2250152830183?text=Bonjour%20AFRICASHIELD%20AI%2C%20je%20viens%20de%20r%C3%A9gler%20mon%20abonnement%20PRO%20via%20Wave.%20Voici%20mon%20re%C3%A7u%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa" style="flex:1;">
+          <a href="https://wa.me/2250152830183?text=Bonjour%20AFRICASHIELD%20AI%2C%20voici%20mon%20re%C3%A7u%20Wave%20pour%20activer%20ma%20licence%20PRO%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa" style="flex:1;">
             💬 Envoyer reçu WhatsApp
           </a>
         </div>
       </div>
-
-      <div id="auth-feedback" class="status-msg"></div>
+      <div class="row form-mobile">
+        <input type="text" id="pro-code-input" placeholder="Code d'activation PRO (ex: AS-PRO-4821-54)" style="flex:1;" />
+        <button onclick="activerLicencePro()">Activer la Licence PRO</button>
+      </div>
     </section>
 
-    <!-- =========================================================================
-         SECTION 2 : IMPORTATION & MODÈLE EXCEL TÉLÉCHARGEABLE
-         ========================================================================= -->
-    <section id="upload-section" class="card">
+    <!-- INDICATEURS CLÉS DE L'AUDIT -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">Factures Auditées</div>
+        <div class="value" id="kpi-total-inv" style="color: var(--sky);">0</div>
+        <div class="sub" id="kpi-total-amount">Volume : 0 FCFA</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Risques Critiques</div>
+        <div class="value" id="kpi-crit" style="color: var(--danger);">0</div>
+        <div class="sub" id="kpi-crit-amount">Montant à risque : 0 FCFA</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Alertes Fiscales / Vigilance</div>
+        <div class="value" id="kpi-warn" style="color: var(--gold);">0</div>
+        <div class="sub">TVA, NCC, FNE ou délais</div>
+      </div>
+      <div class="kpi" style="border-color: var(--emerald);">
+        <div class="label">Score de Fiabilité</div>
+        <div class="value" id="kpi-score" style="color: var(--emerald);">100 %</div>
+        <div class="sub" id="kpi-ok-count">0 facture(s) conforme(s)</div>
+      </div>
+    </div>
+
+    <!-- TABLEAU DES RÉSULTATS D'AUDIT -->
+    <section class="card">
       <div class="card-title">
-        <span>📂 Importer un registre de factures (Excel ou CSV)</span>
-        <button type="button" class="secondary" onclick="telechargerModeleExcel()" style="font-size:0.76rem;padding:6px 10px;">
-          📥 Télécharger un modèle Excel (.xlsx)
-        </button>
-      </div>
-      <div class="upload-box">
-        <div class="format-badges">
-          <span class="format-tag">📊 Excel (.xlsx / .xls)</span>
-          <span class="format-tag">📄 CSV (.csv)</span>
-          <span class="format-tag">🇨🇮 Contrôle TVA 18% & NCC</span>
-          <span class="format-tag">🧠 Loi de Benford</span>
-        </div>
-        <p style="color: var(--muted); font-size: 0.85rem;">
-          Colonnes standards : <strong>Date, Client / Fournisseur, Montant (ou TTC), Devise, Reference</strong><br/>
-          <span style="font-size:0.78rem;color:#93c5fd;">Colonnes fiscales avancées (optionnelles) : <strong>HT, TVA, NCC, Telephone / IBAN</strong></span>
-        </p>
-        <div class="upload-actions">
-          <input type="file" id="invoice-file" accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" onchange="gererFichierImport(event)" />
-          <button onclick="document.getElementById('invoice-file').click()">📁 Choisir un fichier Excel / CSV</button>
-          <button class="secondary" onclick="chargerExemple()">⚡ Tester avec un exemple (FCFA + TVA/NCC)</button>
-        </div>
-        <p id="file-loaded-name" style="margin-top: 8px; font-size: 0.8rem; color: #34d399;"></p>
-        <p id="limit-notice" style="margin-top: 6px; font-size: 0.78rem; color: var(--accent);"></p>
-      </div>
-    </section>
-
-    <!-- =========================================================================
-         SECTION 3 : HISTORIQUE DES AUDITS SAUVEGARDÉS
-         ========================================================================= -->
-    <section id="history-section" class="card no-print" style="display: none;">
-      <div class="card-title">
-        <span>🕒 Historique des audits récents</span>
-        <button type="button" class="secondary" onclick="viderHistorique()" style="font-size:0.74rem;padding:5px 9px;">Effacer l'historique</button>
-      </div>
-      <div id="history-list" class="history-list"></div>
-    </section>
-
-    <!-- =========================================================================
-         SECTION 4 : RÉSULTATS D'AUDIT, SYNTHÈSE IA, GRAPHIQUES & TABLEAU
-         ========================================================================= -->
-    <section id="results-section" style="display: none;">
-      <!-- 4.0 SYNTHÈSE EXÉCUTIVE POUR LA DIRECTION & RAPPORT PDF -->
-      <div class="exec-summary">
-        <div class="exec-summary-title">🧠 Synthèse Exécutive IA — Note de Révision</div>
-        <div id="exec-summary-text">Analyse terminée.</div>
-      </div>
-
-      <!-- 4.1 INDICATEURS CLÉS (KPI) -->
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="label">Score de Risque</div>
-          <div class="value" id="kpi-risk">0 / 100</div>
-          <div class="sub" id="kpi-risk-label">Niveau faible</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Factures Analysées</div>
-          <div class="value" id="kpi-total">0</div>
-          <div class="sub" id="kpi-currency">Devise : XOF</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Anomalies</div>
-          <div class="value" id="kpi-anomalies" style="color: var(--danger);">0</div>
-          <div class="sub" id="kpi-breakdown">0 critiques · 0 alertes</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Montant à Risque</div>
-          <div class="value" id="kpi-amount-risk" style="color: var(--accent);">0 FCFA</div>
-          <div class="sub">Fonds exposés</div>
+        <span>📑 Rapport Détaillé d'Audit Forensique & Fiscal</span>
+        <div class="row no-print">
+          <select id="filter-status" onchange="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;">
+            <option value="ALL">Toutes les lignes</option>
+            <option value="CRITIQUE">🚨 Risques Critiques uniquement</option>
+            <option value="VIGILANCE">⚠️ Vigilance Fiscale uniquement</option>
+            <option value="CONFORME">✅ Conformes uniquement</option>
+          </select>
+          <input type="text" id="search-audit" placeholder="Rechercher fournisseur / N°..." oninput="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;" />
+          <button class="secondary" onclick="exporterCSV()" style="font-size:0.75rem;padding:6px 9px;">⬇️ Export CSV</button>
+          <button class="gold" onclick="window.print()" style="font-size:0.75rem;padding:6px 9px;">🖨️ Rapport PDF</button>
         </div>
       </div>
-
-      <!-- 4.2 GRAPHIQUES VISUELS DE DIRECTION -->
-      <div class="charts-grid">
-        <div class="chart-box">
-          <h3>📊 Répartition des contrôles</h3>
-          <div id="chart-status-bars"></div>
-        </div>
-        <div class="chart-box">
-          <h3>🎯 Top 5 des tiers les plus exposés</h3>
-          <div id="chart-vendors-bars"></div>
-        </div>
-      </div>
-
-      <!-- 4.3 BANDEAU FORENSIQUE (LOI DE BENFORD & EMPREINTE SHA-256) -->
-      <div class="forensic-bar">
-        <div class="forensic-item">
-          <span>📊 <strong>Analyse Loi de Benford :</strong></span>
-          <span id="benford-status" style="color:#34d399;">Distribution naturelle conforme</span>
-        </div>
-        <div class="forensic-item">
-          <span>🔒 <strong>Empreinte d'intégrité SHA-256 :</strong></span>
-          <span id="file-hash" class="hash-badge">—</span>
-        </div>
-      </div>
-
-      <!-- 4.4 TABLEAU FORENSIQUE DÉTAILLÉ -->
-      <div class="card">
-        <div class="toolbar no-print">
-          <div class="row row-mobile-full" style="flex:1;">
-            <select id="filter-status" onchange="afficherTableau()">
-              <option value="ALL">Toutes les lignes</option>
-              <option value="CRITIQUE">Critiques uniquement</option>
-              <option value="ALERTE">Alertes uniquement</option>
-              <option value="CONFORME">Conformes uniquement</option>
-            </select>
-            <input type="text" id="search-vendor" placeholder="Rechercher client, fournisseur, NCC ou réf..." oninput="afficherTableau()" style="flex:1;min-width:150px;" />
-          </div>
-          <div class="row">
-            <button class="secondary" onclick="sauvegarderAuditManuel()">💾 Sauvegarder</button>
-            <button class="secondary" onclick="exporterCSV()">📥 Exporter CSV</button>
-            <button class="accent" onclick="exporterPDF()">🖨️ Rapport PDF (PRO)</button>
-          </div>
-        </div>
-
-        <div class="table-meta">
-          <span id="rows-counter">0 ligne affichée</span>
-          <span id="header-currency-badge" class="currency-pill">Devise principale : XOF</span>
-        </div>
-
-        <div class="table-scroll-vertical">
-          <table class="audit-table">
-            <thead>
-              <tr>
-                <th class="col-num th-num">#</th>
-                <th class="col-date">Date / Réf</th>
-                <th class="col-vendor">Client / Fourn.</th>
-                <th class="col-amount th-amount" id="th-amount-label">Montant (XOF)</th>
-                <th class="col-statut th-statut">Statut</th>
-                <th class="col-diag">Diagnostic Forensique IA</th>
-              </tr>
-            </thead>
-            <tbody id="audit-tbody"></tbody>
-          </table>
-        </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Fournisseur & NCC</th>
+              <th>N° Facture / FNE</th>
+              <th>HT</th>
+              <th>TVA</th>
+              <th>TTC</th>
+              <th>Statut</th>
+              <th>Diagnostic IA & Fiscal</th>
+            </tr>
+          </thead>
+          <tbody id="audit-tbody">
+            <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier CSV/Excel ou cliquez sur « ⚡ Charger exemple CI » pour lancer l'audit.</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -737,884 +423,492 @@
 
   <script>
     // =========================================================================
-    // 1. SERVICE WORKER & INSTALLATION NATIVE PWA EN 1 CLIC
+    // 1. ÉTAT GLOBAL & LICENCE PRO CRYPTOGRAPHIQUE (PIN : 0183)
     // =========================================================================
-    if ('serviceWorker' in navigator) {
-      const swCode = `
-        self.addEventListener('install', (e) => self.skipWaiting());
-        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-        self.addEventListener('fetch', (e) => {
-          e.respondWith(fetch(e.request).catch(() => new Response('', { status: 200 })));
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      const swUrl = URL.createObjectURL(swBlob);
-      navigator.serviceWorker.register(swUrl).catch(() => {});
-    }
+    let IS_PRO = localStorage.getItem('africashield_pro_v23') === 'true';
+    let RAW_ROWS = [];
+    let AUDITED_ROWS = [];
 
     let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const banner = document.getElementById('install-banner');
-      if (banner) banner.style.display = 'flex';
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredPrompt = null;
-      const banner = document.getElementById('install-banner');
-      if (banner) banner.style.display = 'none';
-    });
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
 
     async function installerApp() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-          const banner = document.getElementById('install-banner');
-          if (banner) banner.style.display = 'none';
-        }
+        await deferredPrompt.userChoice;
         deferredPrompt = null;
-      } else if (window.matchMedia('(display-mode: standalone)').matches) {
-        alert('✅ AFRICASHIELD AI est déjà installé sur votre écran d’accueil !');
       } else {
-        alert(
-          "📲 Pour installer AFRICASHIELD AI en 1 clic :\n\n" +
-          "1. Ouvrez ce lien dans Google Chrome (3 points ⋮ en haut à droite → « Ouvrir dans Chrome » si vous êtes dans une autre application).\n\n" +
-          "2. Appuyez sur les 3 points (⋮) en haut à droite de Chrome → « Installer l'application » (ou « Ajouter à l'écran d'accueil »).\n\n" +
-          "• Sur iPhone (Safari) : appuyez sur Partager → « Sur l'écran d'accueil »."
-        );
+        alert("📲 Dans Chrome, appuyez sur les 3 points (⋮) en haut à droite → « Installer l'application ».");
       }
     }
 
-    // =========================================================================
-    // 2. CONFIGURATION SUPABASE (africashield-db) & ÉTAT GLOBAL
-    // =========================================================================
-    const SUPABASE_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_eI-Fv-NNKvP98Gm_9IVeUg_i6iHOCg9';
-
-    let supabaseClient = null;
-    if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
-      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    function calculerSignatureAS(num4) {
+      const n = parseInt(num4, 10);
+      const check = ((n * 23 + 183) % 89) + 10;
+      return String(check);
     }
 
-    let CURRENT_USER = null;
-    let CURRENT_PLAN = 'FREE';
-    let CURRENT_FILE_NAME = 'Audit_Sans_Nom';
-    let CURRENT_FILE_HASH = '';
-    let AUDIT_RESULTS = [];
-    let MAIN_CURRENCY = 'XOF';
-
-    // =========================================================================
-    // 3. GÉNÉRATEUR ADMIN SECRET (CODE PIN : 0183)
-    // =========================================================================
-    async function genererCodeAdmin() {
-      const pin = prompt('Code secret Admin AFRICASHIELD :');
+    function genererCodeAdmin() {
+      const pin = prompt('Code secret Admin :');
       if (pin !== '0183') return alert('Accès refusé.');
-      const choix = prompt('Durée du code PRO :\n1 = 7 jours (2 000 FCFA)\n2 = 30 jours (12 000 FCFA)');
-      if (choix !== '1' && choix !== '2') return;
-      const days = choix === '1' ? 7 : 30;
-      const code = 'AS-PRO-' + Math.floor(1000 + Math.random() * 9000);
-      const { error } = await supabaseClient.from('promo_codes').insert([{ code, plan: 'PRO', days_valid: days }]);
-      if (error) return alert('Erreur : ' + error.message);
+      const num4 = Math.floor(1000 + Math.random() * 9000);
+      const sig = calculerSignatureAS(num4);
+      const code = `AS-PRO-${num4}-${sig}`;
       navigator.clipboard.writeText(code).catch(() => {});
-      alert(`Code PRO généré et copié :\n\n${code}\n\nValable ${days} jours. Colle-le directement sur WhatsApp au client !`);
+      alert(`Code PRO AFRICASHIELD généré et copié :\n\n${code}\n\nColle-le directement sur WhatsApp au client !`);
+    }
+
+    function activerLicencePro() {
+      const raw = document.getElementById('pro-code-input').value.trim().toUpperCase();
+      const match = /^AS-PRO-(\d{4})-(\d{2})$/.exec(raw);
+      if (match && calculerSignatureAS(match[1]) === match[2]) {
+        IS_PRO = true;
+        localStorage.setItem('africashield_pro_v23', 'true');
+        majBadgePro();
+        if (RAW_ROWS.length > 0) relancerAudit();
+        alert('🎉 Licence PRO AFRICASHIELD AI activée ! Audit illimité débloqué.');
+      } else {
+        alert('Code invalide. Réglez via Wave et demandez votre code officiel sur WhatsApp (+225 01 52 83 01 83).');
+      }
+    }
+
+    function majBadgePro() {
+      const b = document.getElementById('plan-badge');
+      b.className = IS_PRO ? 'badge-plan badge-pro' : 'badge-plan badge-free';
+      b.textContent = IS_PRO ? 'PRO ILLIMITÉ' : 'FREE (25 LIGNES MAX)';
     }
 
     // =========================================================================
-    // 4. AUTHENTIFICATION, MOT DE PASSE OUBLIÉ & LICENCE PRO
+    // 2. NAVIGATION ONGLETS
     // =========================================================================
-    function setFeedback(msg, isError = false) {
-      const el = document.getElementById('auth-feedback');
-      el.style.color = isError ? '#f87171' : '#34d399';
-      el.textContent = msg;
-    }
-
-    function traduireErreurAuth(msg) {
-      if (!msg) return 'Une erreur est survenue.';
-      const m = msg.toLowerCase();
-      if (m.includes('invalid login credentials')) return 'Adresse email ou mot de passe incorrect.';
-      if (m.includes('email not confirmed')) return 'Email non confirmé. Vérifiez votre boîte mail ou désactivez la confirmation dans Supabase.';
-      if (m.includes('user already registered')) return 'Ce compte existe déjà. Cliquez sur « Se connecter ».';
-      if (m.includes('password should be at least')) return 'Le mot de passe doit contenir au moins 6 caractères.';
-      if (m.includes('unable to validate email')) return 'Adresse email invalide.';
-      return msg;
-    }
-
-    async function inscrire() {
-      if (!supabaseClient) return setFeedback('Supabase non configuré.', true);
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-
-      if (!email || !password) return setFeedback('⚠️ Veuillez saisir votre adresse email et un mot de passe.', true);
-      if (password.length < 6) return setFeedback('⚠️ Le mot de passe doit contenir au moins 6 caractères.', true);
-
-      setFeedback('Création du compte en cours...', false);
-      const { error } = await supabaseClient.auth.signUp({ email, password });
-      if (error) return setFeedback(traduireErreurAuth(error.message), true);
-
-      setFeedback('✅ Compte créé ! Cliquez maintenant sur « Se connecter ».', false);
-    }
-
-    async function connecter() {
-      if (!supabaseClient) return setFeedback('Supabase non configuré.', true);
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-
-      if (!email || !password) return setFeedback('⚠️ Veuillez entrer votre adresse email et votre mot de passe.', true);
-
-      setFeedback('Connexion en cours...', false);
-      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) return setFeedback(traduireErreurAuth(error.message), true);
-
-      setFeedback('✅ Connexion réussie !');
-      await rafraichirSession();
-    }
-
-    async function motDePasseOublie() {
-      if (!supabaseClient) return setFeedback('Supabase non configuré.', true);
-      const emailInput = document.getElementById('auth-email').value.trim();
-      const email = emailInput || prompt('Entrez votre adresse email pour recevoir un lien de réinitialisation :');
-      if (!email) return;
-
-      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-        redirectTo: 'https://lass175.github.io/AFRICASHIELD-AI/'
+    function changerOnglet(tab) {
+      ['import', 'single', 'benford', 'pro'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+        document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
       });
-      if (error) return setFeedback(traduireErreurAuth(error.message), true);
-      setFeedback(`📧 Un lien de réinitialisation a été envoyé à ${email}.`);
     }
 
-    async function deconnecter() {
-      if (!supabaseClient) return;
-      await supabaseClient.auth.signOut();
-      CURRENT_USER = null;
-      CURRENT_PLAN = 'FREE';
-      setFeedback('Déconnecté.');
-      await rafraichirSession();
-    }
-
-    async function rafraichirSession() {
-      if (!supabaseClient) { majBadgePlan('FREE', null); chargerHistorique(); return; }
-      const { data: { user } } = await supabaseClient.auth.getUser();
-      CURRENT_USER = user || null;
-
-      if (!user) {
-        document.getElementById('view-logged-out').style.display = 'flex';
-        document.getElementById('view-logged-in').style.display = 'none';
-        majBadgePlan('FREE', null);
-        chargerHistorique();
-        return;
-      }
-      document.getElementById('view-logged-out').style.display = 'none';
-      document.getElementById('view-logged-in').style.display = 'block';
-      document.getElementById('user-email').textContent = user.email;
-
-      const { data } = await supabaseClient.from('user_plans').select('plan, expires_at').eq('user_id', user.id).maybeSingle();
-      let plan = 'FREE', expiry = null;
-      if (data && (!data.expires_at || new Date(data.expires_at) > new Date())) {
-        plan = data.plan; expiry = data.expires_at;
-      }
-      majBadgePlan(plan, expiry);
-      chargerHistorique();
-    }
-
-    function majBadgePlan(plan, expiresAt) {
-      CURRENT_PLAN = plan;
-      const badge = document.getElementById('plan-badge');
-      const expiryEl = document.getElementById('plan-expiry');
-      if (plan === 'PRO') {
-        badge.className = 'badge-plan badge-pro';
-        badge.textContent = 'PRO Illimité';
-        if (expiresAt && expiryEl) expiryEl.textContent = 'Valide jusqu’au ' + new Date(expiresAt).toLocaleDateString('fr-FR');
-      } else {
-        badge.className = 'badge-plan badge-free';
-        badge.textContent = 'FREE (50 MAX)';
-        if (expiryEl) expiryEl.textContent = '';
-      }
-    }
-
-    async function activerCodePromo() {
-      if (!supabaseClient) return setFeedback('Supabase non configuré.', true);
-      const code = document.getElementById('promo-input').value.trim();
-      if (!code) return setFeedback('⚠️ Veuillez coller votre code d’accès PRO.', true);
-      const { data, error } = await supabaseClient.rpc('redeem_promo_code', { p_code: code });
-      if (error) return setFeedback('Erreur serveur : ' + error.message, true);
-      if (data && data.success) {
-        setFeedback(`🎉 Succès ! Plan ${data.plan} activé jusqu'au ${new Date(data.expires_at).toLocaleDateString('fr-FR')}.`);
-        document.getElementById('promo-input').value = '';
-        await rafraichirSession();
-      } else {
-        setFeedback(data?.message || 'Code invalide ou déjà utilisé.', true);
-      }
+    function basculerZoneExcel() {
+      const box = document.getElementById('excel-paste-box');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
     // =========================================================================
-    // 5. MODÈLE EXCEL TÉLÉCHARGEABLE EN 1 CLIC
+    // 3. PARSEUR UNIVERSEL FRANÇAIS (; , TAB & MONTANTS AVEC ESPACES)
     // =========================================================================
-    function telechargerModeleExcel() {
-      const modeleData = [
-        ['Date', 'Fournisseur', 'HT', 'TVA', 'Montant', 'Devise', 'Reference', 'NCC', 'Telephone'],
-        ['2026-12-01', 'CIE COTE D IVOIRE', 381356, 68644, 450000, 'XOF', 'FAC-2026-001', '0100155M', '0707000101'],
-        ['2026-12-05', 'ORANGE CI', 101695, 18305, 120000, 'XOF', 'FAC-2026-002', '9606611E', '0707000202'],
-        ['2026-12-10', 'FOURNISSEUR EXEMPLE SARL', 250000, 45000, 295000, 'XOF', 'FAC-2026-003', '1823491K', '0505112233']
-      ];
-
-      if (typeof XLSX !== 'undefined') {
-        const ws = XLSX.utils.aoa_to_sheet(modeleData);
-        ws['!cols'] = [
-          { wch: 13 }, { wch: 26 }, { wch: 12 }, { wch: 12 },
-          { wch: 14 }, { wch: 9 }, { wch: 16 }, { wch: 13 }, { wch: 14 }
-        ];
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Factures_CI');
-        XLSX.writeFile(wb, 'Modele_AFRICASHIELD_CI.xlsx');
-      } else {
-        const csvContent = '\uFEFF' + modeleData.map(r => r.join(';')).join('\n');
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }));
-        a.download = 'Modele_AFRICASHIELD_CI.csv';
-        a.click();
-      }
+    function nettoyerNombre(val) {
+      if (val === undefined || val === null) return NaN;
+      const cleaned = String(val)
+        .replace(/FCFA|XOF|EUR|USD|€|\$/gi, '')
+        .replace(/\s+/g, '')
+        .replace(/\u00A0/g, '')
+        .replace(',', '.');
+      return parseFloat(cleaned);
     }
 
-    // =========================================================================
-    // 6. PARSEUR UNIVERSEL DE DATES (ISO, FR JJ/MM/AAAA SAGE/SAARI) & OUTILS IA
-    // =========================================================================
-    function parserDateUniverselle(str) {
-      if (!str) return null;
-      const clean = String(str).trim().split(' ')[0];
-
-      // Format français JJ/MM/AAAA ou JJ-MM-AAAA (Sage, Saari, Odoo, Excel FR)
-      const frMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
-      if (frMatch) {
-        const day = parseInt(frMatch[1], 10);
-        const month = parseInt(frMatch[2], 10);
-        const year = parseInt(frMatch[3], 10);
-        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-          const d = new Date(year, month - 1, day);
-          if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) {
-            return d;
-          }
-        }
-        return null;
-      }
-
-      // Format ISO AAAA-MM-JJ ou AAAA/MM/JJ
-      const isoMatch = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-      if (isoMatch) {
-        const year = parseInt(isoMatch[1], 10);
-        const month = parseInt(isoMatch[2], 10);
-        const day = parseInt(isoMatch[3], 10);
-        const d = new Date(year, month - 1, day);
-        if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) {
-          return d;
-        }
-        return null;
-      }
-
-      const fallback = new Date(clean);
-      return isNaN(fallback.getTime()) ? null : fallback;
+    function detecterSeparateur(headerLine) {
+      const semi = (headerLine.match(/;/g) || []).length;
+      const tab = (headerLine.match(/\t/g) || []).length;
+      const comma = (headerLine.match(/,/g) || []).length;
+      if (tab >= semi && tab >= comma && tab > 0) return '\t';
+      if (semi >= comma && semi > 0) return ';';
+      return ',';
     }
 
-    function distanceLevenshtein(a, b) {
-      if (a === b) return 0;
-      if (!a.length) return b.length;
-      if (!b.length) return a.length;
-      const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
-      for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
-      for (let i = 1; i <= b.length; i++) {
-        for (let j = 1; j <= a.length; j++) {
-          matrix[i][j] = b[i - 1] === a[j - 1]
-            ? matrix[i - 1][j - 1]
-            : Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
-        }
-      }
-      return matrix[b.length][a.length];
-    }
+    function parseDonneesTabulaires(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return [];
 
-    function analyserLoiDeBenford(rows) {
-      const validAmounts = rows.filter(r => !isNaN(r.amount) && r.amount >= 100);
-      if (validAmounts.length < 15) {
-        return {
-          text: `Échantillon (${validAmounts.length} lignes) — minimum 15 lignes requises pour test Benford complet`,
-          color: '#94a3b8'
-        };
-      }
-      const expected = { 1: 0.301, 2: 0.176, 3: 0.125, 4: 0.097, 5: 0.079, 6: 0.067, 7: 0.058, 8: 0.051, 9: 0.046 };
-      const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
-      validAmounts.forEach(r => {
-        const firstDigit = parseInt(String(Math.floor(r.amount))[0], 10);
-        if (counts[firstDigit] !== undefined) counts[firstDigit]++;
-      });
-      let maxDiff = 0, suspectDigit = null;
-      for (let d = 1; d <= 9; d++) {
-        const obs = counts[d] / validAmounts.length;
-        const diff = Math.abs(obs - expected[d]);
-        if (diff > maxDiff) { maxDiff = diff; suspectDigit = d; }
-      }
-      if (maxDiff > 0.16) {
-        return {
-          text: `⚠️ Anomalie statistique détectée sur le chiffre ${suspectDigit} (écart ${(maxDiff * 100).toFixed(0)} % — risque de montants fabriqués)`,
-          color: '#fbbf24'
-        };
-      }
-      return {
-        text: `✅ Distribution naturelle conforme à la Loi de Benford (${validAmounts.length} montants analysés)`,
-        color: '#34d399'
+      const sep = detecterSeparateur(lines[0]);
+      const headers = lines[0].split(sep).map(h => h.trim().toLowerCase().replace(/^"|"$/g, ''));
+
+      const findCol = (keywords, fallbackIdx) => {
+        const idx = headers.findIndex(h => keywords.some(k => h.includes(k)));
+        return idx !== -1 ? idx : fallbackIdx;
       };
-    }
 
-    async function calculerEmpreinteSHA256(texte) {
-      try {
-        if (!window.crypto || !window.crypto.subtle) return 'LOCAL-' + Date.now().toString(16).toUpperCase();
-        const msgBuffer = new TextEncoder().encode(texte);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16).toUpperCase();
-      } catch {
-        return 'LOCAL-' + Date.now().toString(16).toUpperCase();
+      const idxDate = findCol(['date'], 0);
+      const idxVendor = findCol(['fournisseur', 'vendor', 'tiers', 'nom'], 1);
+      const idxInv = findCol(['facture', 'invoice', 'num', 'n°', 'ref'], 2);
+      const idxHT = findCol(['ht', 'hors'], 3);
+      const idxTVA = findCol(['tva', 'tax'], 4);
+      const idxTTC = findCol(['ttc', 'montant', 'total', 'amount'], 5);
+      const idxNCC = findCol(['ncc', 'contribuable', 'ifu'], 6);
+      const idxFNE = findCol(['fne', 'sticker', 'dgi', 'normalis'], 7);
+      const idxCurr = findCol(['devise', 'curr'], 8);
+
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+        if (cols.length < 2) continue;
+
+        let ht = nettoyerNombre(cols[idxHT]);
+        let tva = nettoyerNombre(cols[idxTVA]);
+        let ttc = nettoyerNombre(cols[idxTTC]);
+
+        // Si le fichier n'a qu'une seule colonne montant (ex. Date;Fournisseur;Facture;Montant)
+        if (isNaN(ttc) && !isNaN(ht)) {
+          ttc = ht;
+          ht = NaN;
+        }
+
+        rows.push({
+          date: cols[idxDate] || '',
+          vendor: cols[idxVendor] || 'Fournisseur Inconnu',
+          invoice: cols[idxInv] || `SANS-NUM-${i}`,
+          ht: isNaN(ht) ? null : ht,
+          tva: isNaN(tva) ? null : tva,
+          ttc: isNaN(ttc) ? null : ttc,
+          ncc: (cols[idxNCC] || '').toUpperCase(),
+          fne: cols[idxFNE] || '',
+          currency: (cols[idxCurr] || document.getElementById('currency-select').value).toUpperCase()
+        });
       }
+      return rows;
     }
 
-    // =========================================================================
-    // 7. IMPORTATION UNIVERSELLE & MOTEUR D'AUDIT FORENSIQUE
-    // =========================================================================
-    function gererFichierImport(event) {
+    function lireFichierCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
-
-      CURRENT_FILE_NAME = file.name;
-      document.getElementById('file-loaded-name').textContent = `Fichier chargé : ${file.name}`;
-      const fileName = file.name.toLowerCase();
-
-      if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
-        if (typeof XLSX === 'undefined') {
-          return alert('Le module de lecture Excel est en cours de chargement. Vérifiez votre connexion internet et réessayez.');
-        }
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const data = new Uint8Array(e.target.result);
-            const workbook = XLSX.read(data, { type: 'array', cellDates: true });
-            const firstSheetName = workbook.SheetNames[0];
-            const worksheet = workbook.Sheets[firstSheetName];
-            const rows2D = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: false, dateNF: 'yyyy-mm-dd' });
-            lancerAuditDepuisTableau(rows2D);
-          } catch (err) {
-            alert('Impossible de lire ce fichier Excel : ' + err.message);
-          }
-        };
-        reader.readAsArrayBuffer(file);
-      } else {
-        const reader = new FileReader();
-        reader.onload = (e) => lancerAuditCSV(e.target.result);
-        reader.readAsText(file, 'UTF-8');
-      }
-    }
-
-    function chargerExemple() {
-      CURRENT_FILE_NAME = 'Registre_Forensique_Abidjan.xlsx';
-      document.getElementById('file-loaded-name').textContent = `Exemple chargé : ${CURRENT_FILE_NAME}`;
-      const demoCSV = [
-        'Date;Fournisseur;HT;TVA;Montant;Devise;Reference;NCC;Telephone',
-        '2026-11-02;CIE COTE D IVOIRE;381356;68644;450000;XOF;FAC-101;0100155M;0707000101',
-        '2026-11-02;CIE COTE D IVOIRE;381356;68644;450000;XOF;FAC-101;0100155M;0707000101',
-        '2026-11-04;ORANGE CI;101695;18305;120000;XOF;FAC-102;9606611E;0707000202',
-        '2026-11-04;ORANG CI;101695;18305;120000;XOF;FAC-102B;9606611E;0707000202',
-        '2026-11-10;SARL PRESTIGE;200000;55000;255000;XOF;FAC-103;1823491K;0505112233',
-        '2026-11-12;ETS KOUASSI TRAVAUX;207627;37373;245000;XOF;FAC-104;998877;0101445566',
-        '2026-11-15;ETS KOUASSI TRAVAUX;209322;37678;247000;XOF;FAC-105;998877;0101445566',
-        '2026-11-18;LOGISTIQUE ABIDJAN;169492;30508;200000;XOF;FAC-106;1456789P;0708998877',
-        '2026-11-25;LOGISTIQUE ABIDJAN;830508;149492;980000;XOF;FAC-107;1456789P;0708998877',
-        '2026-12-01;TECH AFRIQUE;350000;0;350000;EUR;FAC-108;1928374B;0504332211',
-        '2026-12-04;AGRO DISTRIBUTION;-50000;0;-50000;XOF;FAC-109;1745632C;0102998877',
-        '2027-04-15;BTP IVOIRE;508475;91525;600000;XOF;FAC-110;1654321D;0709112233',
-        '2026-12-10;CABINET KONATE;152542;27458;180000;XOF;FAC-111;1543219F;0506778899'
-      ].join('\n');
-      lancerAuditCSV(demoCSV);
-    }
-
-    function lancerAuditCSV(csvText) {
-      const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (lines.length < 2) return alert('Le fichier est vide ou invalide.');
-      const sep = lines[0].includes(';') ? ';' : ',';
-      const rows2D = lines.map(line => line.split(sep).map(c => c.trim().replace(/^"|"$/g, '')));
-      lancerAuditDepuisTableau(rows2D);
-    }
-
-    function parseMontant(val) {
-      const str = String(val ?? '').replace(/\s/g, '').replace(',', '.');
-      return str === '' ? NaN : parseFloat(str);
-    }
-
-    async function lancerAuditDepuisTableau(rows2D) {
-      const cleanRows = rows2D.filter(r => Array.isArray(r) && r.some(cell => String(cell ?? '').trim() !== ''));
-      if (cleanRows.length < 2) return alert('Le tableau ne contient pas assez de lignes.');
-
-      const headers = cleanRows[0].map(h => String(h ?? '').trim().toLowerCase());
-      const idxDate = headers.findIndex(h => h.includes('date'));
-      const idxVendor = headers.findIndex(h => h.includes('client') || h.includes('fourn') || h.includes('vendor') || h.includes('nom') || h.includes('tiers'));
-      const idxAmount = headers.findIndex(h => h.includes('montant') || h.includes('amount') || h.includes('total') || h.includes('ttc'));
-      const idxHT = headers.findIndex(h => h === 'ht' || h.includes('hors taxe') || h.includes('montant_ht') || h.includes('montant ht'));
-      const idxTVA = headers.findIndex(h => h.includes('tva') || h.includes('taxe'));
-      const idxCurr = headers.findIndex(h => h.includes('devise') || h.includes('curr') || h.includes('monnaie'));
-      const idxRef = headers.findIndex(h => h.includes('ref') || h.includes('num') || h.includes('facture'));
-      const idxNCC = headers.findIndex(h => h.includes('ncc') || h.includes('contribuable') || h.includes('ifu') || h.includes('nif'));
-      const idxPhone = headers.findIndex(h => h.includes('tel') || h.includes('phone') || h.includes('iban') || h.includes('rib') || h.includes('compte'));
-
-      let rawRows = cleanRows.slice(1).map((cols, i) => ({
-        index: i + 1,
-        dateStr: String(cols[idxDate] ?? '').trim(),
-        vendor: (String(cols[idxVendor] ?? 'INCONNU').trim() || 'INCONNU').toUpperCase(),
-        amount: parseMontant(cols[idxAmount]),
-        ht: idxHT !== -1 ? parseMontant(cols[idxHT]) : NaN,
-        tva: idxTVA !== -1 ? parseMontant(cols[idxTVA]) : NaN,
-        currency: (String(cols[idxCurr] ?? 'XOF').trim() || 'XOF').toUpperCase(),
-        ref: String(cols[idxRef] ?? '').trim() || `L-${i + 1}`,
-        ncc: idxNCC !== -1 ? String(cols[idxNCC] ?? '').trim().toUpperCase() : '',
-        phone: idxPhone !== -1 ? String(cols[idxPhone] ?? '').replace(/\s/g, '') : ''
-      }));
-
-      const notice = document.getElementById('limit-notice');
-      if (CURRENT_PLAN !== 'PRO' && rawRows.length > 50) {
-        notice.textContent = `Plan FREE : limité aux 50 premières factures sur ${rawRows.length}. Réglez 2 000 FCFA (7j) ou 12 000 FCFA (30j) via Wave pour tout analyser.`;
-        rawRows = rawRows.slice(0, 50);
-      } else { notice.textContent = ''; }
-
-      const currCounts = {};
-      rawRows.forEach(r => { currCounts[r.currency] = (currCounts[r.currency] || 0) + 1; });
-      MAIN_CURRENCY = Object.entries(currCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'XOF';
-
-      document.getElementById('th-amount-label').textContent = `Montant (${MAIN_CURRENCY})`;
-      document.getElementById('header-currency-badge').textContent = `Devise principale : ${MAIN_CURRENCY}`;
-
-      const vendorAmounts = {};
-      const nccVendors = {};
-      const phoneVendors = {};
-
-      rawRows.forEach(r => {
-        if (!isNaN(r.amount) && r.amount > 0) {
-          if (!vendorAmounts[r.vendor]) vendorAmounts[r.vendor] = [];
-          vendorAmounts[r.vendor].push(r.amount);
-        }
-        if (r.ncc) {
-          if (!nccVendors[r.ncc]) nccVendors[r.ncc] = new Set();
-          nccVendors[r.ncc].add(r.vendor);
-        }
-        if (r.phone) {
-          if (!phoneVendors[r.phone]) phoneVendors[r.phone] = new Set();
-          phoneVendors[r.phone].add(r.vendor);
-        }
-      });
-
-      const vendorMedians = {};
-      for (const [v, arr] of Object.entries(vendorAmounts)) {
-        arr.sort((a, b) => a - b);
-        const mid = Math.floor(arr.length / 2);
-        vendorMedians[v] = arr.length % 2 !== 0 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
-      }
-
-      const seenExact = new Set();
-      const seenHistory = [];
-      const vendorDates = {};
-      const vendorSplitRows = {};
-      const today = new Date();
-      const nccRegexCI = /^[0-9]{7}[A-Z]$/;
-
-      AUDIT_RESULTS = rawRows.map(row => {
-        const issues = [];
-        let severity = 'CONFORME';
-
-        if (isNaN(row.amount) || row.amount <= 0) {
-          issues.push('Montant manquant, nul ou négatif');
-          severity = 'CRITIQUE';
-        }
-
-        const parsedDate = parserDateUniverselle(row.dateStr);
-        if (!parsedDate) {
-          issues.push('Format de date invalide');
-          severity = 'CRITIQUE';
-        } else if (parsedDate > today) {
-          issues.push('Date future détectée');
-          if (severity !== 'CRITIQUE') severity = 'ALERTE';
-        }
-
-        const dateNormKey = parsedDate ? parsedDate.toISOString().slice(0, 10) : row.dateStr;
-        const exactKey = `${row.vendor}|${row.amount}|${dateNormKey}`;
-        if (seenExact.has(exactKey)) {
-          issues.push('Doublon exact (même tiers, montant et date)');
-          severity = 'CRITIQUE';
-        }
-        seenExact.add(exactKey);
-
-        const disguisedMatch = seenHistory.find(prev =>
-          prev.vendor !== row.vendor &&
-          prev.amount === row.amount &&
-          prev.dateNormKey === dateNormKey &&
-          row.vendor.length >= 5 &&
-          distanceLevenshtein(prev.vendor, row.vendor) <= 2
-        );
-        if (disguisedMatch) {
-          issues.push(`Fournisseur camouflé suspect (proche de « ${disguisedMatch.vendor} » avec même montant/date)`);
-          severity = 'CRITIQUE';
-        }
-        seenHistory.push({ ...row, dateNormKey });
-
-        if (!isNaN(row.ht) && !isNaN(row.tva) && !isNaN(row.amount) && row.ht > 0) {
-          const expectedTTC = row.ht + row.tva;
-          if (Math.abs(expectedTTC - row.amount) > 5) {
-            issues.push(`Incohérence calcul HT + TVA (${Math.round(expectedTTC).toLocaleString('fr-FR')}) ≠ TTC (${Math.round(row.amount).toLocaleString('fr-FR')})`);
-            severity = 'CRITIQUE';
-          }
-          const tvaRate = (row.tva / row.ht) * 100;
-          const validRates = [0, 9, 18];
-          const isRateValid = validRates.some(r => Math.abs(tvaRate - r) <= 0.6);
-          if (!isRateValid) {
-            issues.push(`Taux de TVA anormal (${tvaRate.toFixed(1)} % — hors taux légaux CI 18 % / 9 %)`);
-            severity = 'CRITIQUE';
-          }
-        }
-
-        if (idxNCC !== -1) {
-          if (!row.ncc) {
-            issues.push('NCC (Compte Contribuable) manquant');
-            if (severity !== 'CRITIQUE') severity = 'ALERTE';
-          } else if (!nccRegexCI.test(row.ncc)) {
-            issues.push(`Format NCC invalide (« ${row.ncc} » — attendu : 7 chiffres + 1 lettre)`);
-            if (severity !== 'CRITIQUE') severity = 'ALERTE';
-          } else if (nccVendors[row.ncc] && nccVendors[row.ncc].size > 1) {
-            issues.push(`Même NCC (${row.ncc}) utilisé par plusieurs fournisseurs différents`);
-            severity = 'CRITIQUE';
-          }
-        }
-        if (row.phone && phoneVendors[row.phone] && phoneVendors[row.phone].size > 1) {
-          issues.push(`Même contact/compte (${row.phone}) partagé entre plusieurs fournisseurs`);
-          severity = 'CRITIQUE';
-        }
-
-        if (parsedDate) {
-          if (!vendorDates[row.vendor]) vendorDates[row.vendor] = [];
-          if (vendorDates[row.vendor].some(d => { const diff = Math.abs(parsedDate - d) / 86400000; return diff > 0 && diff <= 7; })) {
-            issues.push('Opérations multiples sous 7 jours');
-            if (severity !== 'CRITIQUE') severity = 'ALERTE';
-          }
-          vendorDates[row.vendor].push(parsedDate);
-
-          if (!isNaN(row.amount) && row.amount >= 235000 && row.amount <= 250000) {
-            if (!vendorSplitRows[row.vendor]) vendorSplitRows[row.vendor] = [];
-            const closeSplit = vendorSplitRows[row.vendor].some(d => Math.abs(parsedDate - d) / 86400000 <= 7);
-            if (closeSplit) {
-              issues.push('Fractionnement suspect juste sous le plafond espèces (250 000 FCFA)');
-              severity = 'CRITIQUE';
-            }
-            vendorSplitRows[row.vendor].push(parsedDate);
-          }
-        }
-
-        const med = vendorMedians[row.vendor];
-        if (!isNaN(row.amount) && med && row.amount > med * 3) {
-          issues.push(`Montant anormal (> 3x médiane : ${Math.round(med).toLocaleString('fr-FR')})`);
-          severity = 'CRITIQUE';
-        }
-
-        if (row.currency !== MAIN_CURRENCY) {
-          issues.push(`Devise différente (${row.currency} au lieu de ${MAIN_CURRENCY})`);
-          if (severity !== 'CRITIQUE') severity = 'ALERTE';
-        }
-
-        return { ...row, severity, diagnostic: issues.length ? issues.join(' • ') : 'Aucune anomalie détectée' };
-      });
-
-      const benford = analyserLoiDeBenford(AUDIT_RESULTS);
-      const benfordEl = document.getElementById('benford-status');
-      benfordEl.textContent = benford.text;
-      benfordEl.style.color = benford.color;
-
-      const fingerprintPayload = JSON.stringify(AUDIT_RESULTS.map(r => [r.dateStr, r.vendor, r.amount, r.ref]));
-      CURRENT_FILE_HASH = await calculerEmpreinteSHA256(fingerprintPayload);
-      document.getElementById('file-hash').textContent = CURRENT_FILE_HASH;
-
-      const stats = calculerKPIs();
-      genererSyntheseDirection(stats);
-      afficherGraphiques();
-      afficherTableau();
-      document.getElementById('results-section').style.display = 'block';
-
-      await enregistrerAuditDansHistorique(stats);
-    }
-
-    // =========================================================================
-    // 8. SYNTHÈSE EXÉCUTIVE IA, KPI & GRAPHIQUES VISUELS DE DIRECTION
-    // =========================================================================
-    function genererSyntheseDirection(stats) {
-      const el = document.getElementById('exec-summary-text');
-      if (!el) return;
-
-      if (stats.anomalies === 0) {
-        el.innerHTML = `✅ <strong>Dossier conforme :</strong> aucune anomalie comptable, fiscale ou de doublon détectée sur les <strong>${stats.total} écritures</strong> analysées du fichier <em>${CURRENT_FILE_NAME}</em>.`;
-        return;
-      }
-
-      const riskByVendor = {};
-      AUDIT_RESULTS.filter(r => r.severity !== 'CONFORME' && !isNaN(r.amount) && r.amount > 0).forEach(r => {
-        riskByVendor[r.vendor] = (riskByVendor[r.vendor] || 0) + r.amount;
-      });
-      const topTwo = Object.entries(riskByVendor).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([v]) => v);
-      const tiersStr = topTwo.length ? ` en priorité auprès de <strong>${topTwo.join('</strong> et <strong>')}</strong>` : '';
-
-      el.innerHTML = `Sur <strong>${stats.total} lignes</strong> analysées (<em>${CURRENT_FILE_NAME}</em>), l'IA a isolé <strong>${stats.anomalies} anomalie(s)</strong> (dont <strong>${stats.critiques} critique(s)</strong>) exposant un montant total de <strong>${stats.amountAtRisk.toLocaleString('fr-FR')} ${MAIN_CURRENCY}</strong> à vérifier${tiersStr} avant validation ou règlement.`;
-    }
-
-    function calculerKPIs() {
-      const total = AUDIT_RESULTS.length;
-      const critiques = AUDIT_RESULTS.filter(r => r.severity === 'CRITIQUE');
-      const alertes = AUDIT_RESULTS.filter(r => r.severity === 'ALERTE');
-      const amountAtRisk = AUDIT_RESULTS.filter(r => r.severity !== 'CONFORME' && !isNaN(r.amount) && r.amount > 0).reduce((acc, r) => acc + r.amount, 0);
-      const riskScore = total === 0 ? 0 : Math.min(100, Math.round(((critiques.length * 100 + alertes.length * 45) / total)));
-
-      document.getElementById('kpi-risk').textContent = `${riskScore} / 100`;
-      document.getElementById('kpi-risk').style.color = riskScore > 50 ? '#ef4444' : riskScore > 20 ? '#f59e0b' : '#10b981';
-      document.getElementById('kpi-risk-label').textContent = riskScore > 50 ? 'Risque élevé' : riskScore > 20 ? 'Vigilance requise' : 'Portefeuille sain';
-      document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-currency').textContent = `Devise : ${MAIN_CURRENCY}`;
-      document.getElementById('kpi-anomalies').textContent = critiques.length + alertes.length;
-      document.getElementById('kpi-breakdown').textContent = `${critiques.length} critiques · ${alertes.length} alertes`;
-      document.getElementById('kpi-amount-risk').textContent = `${amountAtRisk.toLocaleString('fr-FR')} ${MAIN_CURRENCY}`;
-
-      return { total, critiques: critiques.length, alertes: alertes.length, anomalies: critiques.length + alertes.length, riskScore, amountAtRisk };
-    }
-
-    function afficherGraphiques() {
-      const total = AUDIT_RESULTS.length || 1;
-      const nbCrit = AUDIT_RESULTS.filter(r => r.severity === 'CRITIQUE').length;
-      const nbWarn = AUDIT_RESULTS.filter(r => r.severity === 'ALERTE').length;
-      const nbOk = AUDIT_RESULTS.filter(r => r.severity === 'CONFORME').length;
-
-      const statusItems = [
-        { label: 'Critiques', count: nbCrit, color: '#ef4444' },
-        { label: 'Alertes', count: nbWarn, color: '#f59e0b' },
-        { label: 'Conformes', count: nbOk, color: '#10b981' }
-      ];
-
-      document.getElementById('chart-status-bars').innerHTML = statusItems.map(item => {
-        const pct = Math.round((item.count / total) * 100);
-        return `
-          <div class="bar-row">
-            <div class="bar-label-line">
-              <span>${item.label}</span>
-              <strong>${item.count} (${pct} %)</strong>
-            </div>
-            <div class="bar-track">
-              <div class="bar-fill" style="width:${pct}%;background:${item.color};"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const riskByVendor = {};
-      AUDIT_RESULTS.filter(r => r.severity !== 'CONFORME' && !isNaN(r.amount) && r.amount > 0).forEach(r => {
-        riskByVendor[r.vendor] = (riskByVendor[r.vendor] || 0) + r.amount;
-      });
-      const topVendors = Object.entries(riskByVendor).sort((a, b) => b[1] - a[1]).slice(0, 5);
-      const maxVendorAmt = topVendors[0]?.[1] || 1;
-
-      if (!topVendors.length) {
-        document.getElementById('chart-vendors-bars').innerHTML = `<p style="font-size:0.78rem;color:var(--muted);">Aucun fournisseur à risque détecté.</p>`;
-      } else {
-        document.getElementById('chart-vendors-bars').innerHTML = topVendors.map(([vendor, amt]) => {
-          const pct = Math.max(6, Math.round((amt / maxVendorAmt) * 100));
-          return `
-            <div class="bar-row">
-              <div class="bar-label-line">
-                <span style="max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${vendor}</span>
-                <strong>${amt.toLocaleString('fr-FR')} ${MAIN_CURRENCY}</strong>
-              </div>
-              <div class="bar-track">
-                <div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#f59e0b,#ef4444);"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    // =========================================================================
-    // 9. HISTORIQUE DES AUDITS (SUPABASE CLOUD + REPLI LOCAL)
-    // =========================================================================
-    async function enregistrerAuditDansHistorique(stats) {
-      const entry = {
-        id: 'loc-' + Date.now(),
-        file_name: CURRENT_FILE_NAME,
-        total_rows: stats.total,
-        anomalies_count: stats.anomalies,
-        risk_score: stats.riskScore,
-        amount_at_risk: stats.amountAtRisk,
-        currency: MAIN_CURRENCY,
-        file_hash: CURRENT_FILE_HASH,
-        results_json: AUDIT_RESULTS,
-        created_at: new Date().toISOString()
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        RAW_ROWS = parseDonneesTabulaires(e.target.result);
+        relancerAudit();
       };
-
-      try {
-        const localHist = JSON.parse(localStorage.getItem('as_audit_history') || '[]');
-        const filtered = localHist.filter(h => h.file_hash !== entry.file_hash);
-        filtered.unshift(entry);
-        localStorage.setItem('as_audit_history', JSON.stringify(filtered.slice(0, 6)));
-      } catch {}
-
-      if (supabaseClient && CURRENT_USER) {
-        await supabaseClient.from('audit_history').insert([{
-          user_id: CURRENT_USER.id,
-          file_name: entry.file_name,
-          total_rows: entry.total_rows,
-          anomalies_count: entry.anomalies_count,
-          risk_score: entry.risk_score,
-          amount_at_risk: entry.amount_at_risk,
-          currency: entry.currency,
-          file_hash: entry.file_hash,
-          results_json: entry.results_json
-        }]).catch(() => {});
-      }
-
-      chargerHistorique();
+      reader.readAsText(file, 'UTF-8');
     }
 
-    async function sauvegarderAuditManuel() {
-      if (!AUDIT_RESULTS.length) return;
-      const stats = calculerKPIs();
-      await enregistrerAuditDansHistorique(stats);
-      alert('✅ Audit sauvegardé dans votre historique !');
+    function analyserTexteColle() {
+      const txt = document.getElementById('excel-paste-text').value;
+      RAW_ROWS = parseDonneesTabulaires(txt);
+      if (RAW_ROWS.length === 0) return alert('Aucune ligne exploitable détectée. Vérifiez que la première ligne contient les titres des colonnes.');
+      relancerAudit();
     }
 
-    async function chargerHistorique() {
-      let items = [];
-      if (supabaseClient && CURRENT_USER) {
-        const { data, error } = await supabaseClient
-          .from('audit_history')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(6);
-        if (!error && data && data.length) items = data;
-      }
-      if (!items.length) {
-        try {
-          items = JSON.parse(localStorage.getItem('as_audit_history') || '[]');
-        } catch {}
+    function chargerExempleComptable() {
+      const sample = [
+        'Date;Fournisseur;N° Facture;Montant HT;TVA;Total TTC;NCC;FNE Sticker;Devise',
+        '2026-12-01;SOCOCE DISTRIBUTION;FA-2026-101;100 000;18 000;118 000;1409821A;FNE-9981201;FCFA',
+        '2026-12-03;SOCOCE DISTRIBUTION;FA-2026-101;100 000;18 000;118 000;1409821A;FNE-9981201;FCFA',
+        '2026-12-05;TRANSPORT LAGUNES;TR-884;150 000;0;150 000;1823410B;FNE-9981244;FCFA',
+        '2026-12-08;TRANSPORT LAGUNES;TR-890;150 000;0;150 000;1823410B;FNE-9981290;FCFA',
+        '2026-12-10;QUINCAILLERIE PLATEAU;QP-441;200 000;36 000;250 000;; ;FCFA',
+        '2026-12-12;PAPETERIE IVOIRE;PI-019;50 000;9 000;59 000;1902211C;FNE-9981305;FCFA',
+        '2026-12-14;PAPETERIE IVOIRE;PI-020;55 000;9 900;64 900;1902211C;FNE-9981310;FCFA',
+        '2026-12-16;PAPETERIE IVOIRE;PI-099;480 000;86 400;566 400;1902211C;FNE-9981399;FCFA',
+        '2026-12-28;ENTREPRISE FANTOME SARL;EF-001;300 000;54 000;354 000;INVALID;;FCFA'
+      ].join('\n');
+      RAW_ROWS = parseDonneesTabulaires(sample);
+      relancerAudit();
+    }
+
+    function telechargerModeleCSV() {
+      const csv = 'Date;Fournisseur;N° Facture;Montant HT;TVA;Total TTC;NCC;FNE Sticker;Devise\n2026-12-15;EXEMPLE FOURNISSEUR CI;FA-2026-001;100000;18000;118000;1409821A;FNE-1002003;FCFA\n';
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Modele_Audit_AFRICASHIELD_CI.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 4. MOTEUR D'AUDIT FORENSIQUE & FISCAL (NORMES DGI CÔTE D'IVOIRE)
+    // =========================================================================
+    function mediane(arr) {
+      if (!arr.length) return 0;
+      const s = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(s.length / 2);
+      return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    }
+
+    function relancerAudit() {
+      const targetCurrency = document.getElementById('currency-select').value;
+      const limitRows = IS_PRO ? RAW_ROWS : RAW_ROWS.slice(0, 25);
+
+      if (!IS_PRO && RAW_ROWS.length > 25) {
+        alert(`Version Gratuite : analyse limitée aux 25 premières factures (sur ${RAW_ROWS.length}). Passez en PRO illimité pour auditer tout le fichier !`);
       }
 
-      const section = document.getElementById('history-section');
-      const listEl = document.getElementById('history-list');
-      if (!items.length) {
-        section.style.display = 'none';
+      // Calcul des médianes par fournisseur
+      const vendorAmounts = {};
+      limitRows.forEach(r => {
+        if (r.ttc !== null && r.ttc > 0) {
+          vendorAmounts[r.vendor] = vendorAmounts[r.vendor] || [];
+          vendorAmounts[r.vendor].push(r.ttc);
+        }
+      });
+      const vendorMedians = {};
+      Object.keys(vendorAmounts).forEach(v => {
+        vendorMedians[v] = mediane(vendorAmounts[v]);
+      });
+
+      const seenInvoices = new Map();
+      const vendorDates = {};
+      const today = new Date();
+      today.setHours(23, 59, 59, 999);
+
+      AUDITED_ROWS = limitRows.map((r, idx) => {
+        const critFlags = [];
+        const warnFlags = [];
+
+        // 1. Montant manquant ou négatif
+        if (r.ttc === null || isNaN(r.ttc) || r.ttc <= 0) {
+          critFlags.push('Montant TTC manquant, nul ou négatif');
+        }
+
+        // 2. Exact doublon de facture
+        const invKey = `${r.vendor.toLowerCase()}|${r.invoice.toLowerCase()}`;
+        if (seenInvoices.has(invKey)) {
+          critFlags.push(`Doublon exact de facture (déjà vue ligne #${seenInvoices.get(invKey)})`);
+        } else {
+          seenInvoices.set(invKey, idx + 1);
+        }
+
+        // 3. Date invalide ou future + Paiement répété <= 7 jours
+        const parsedDate = new Date(r.date);
+        if (!r.date || isNaN(parsedDate.getTime())) {
+          warnFlags.push('Date manquante ou format invalide');
+        } else {
+          if (parsedDate > today) {
+            critFlags.push('Date de facture future (antidatage/postdatage suspect)');
+          }
+          vendorDates[r.vendor] = vendorDates[r.vendor] || [];
+          const closePayment = vendorDates[r.vendor].find(prev => {
+            const diffDays = Math.abs((parsedDate - prev.date) / (1000 * 60 * 60 * 24));
+            return diffDays <= 7 && Math.abs(prev.amount - (r.ttc || 0)) < 1;
+          });
+          if (closePayment) {
+            critFlags.push(`Paiement identique répété sous ≤ 7 jours (${closePayment.rawDate})`);
+          }
+          vendorDates[r.vendor].push({ date: parsedDate, rawDate: r.date, amount: r.ttc || 0 });
+        }
+
+        // 4. Anomalie > 3x médiane du fournisseur
+        const med = vendorMedians[r.vendor] || 0;
+        if (med > 0 && r.ttc > med * 3 && vendorAmounts[r.vendor].length >= 2) {
+          critFlags.push(`Montant anormal (> 3× la médiane habituelle de ${Math.round(med).toLocaleString('fr-FR')} ${r.currency})`);
+        }
+
+        // 5. Contrôle arithmétique & TVA Côte d'Ivoire (18 %, 9 %, 0 % Exonéré)
+        if (r.ht !== null && r.tva !== null && r.ttc !== null) {
+          if (Math.abs((r.ht + r.tva) - r.ttc) > 5) {
+            critFlags.push(`Erreur de calcul : HT (${r.ht.toLocaleString('fr-FR')}) + TVA (${r.tva.toLocaleString('fr-FR')}) ≠ TTC (${r.ttc.toLocaleString('fr-FR')})`);
+          }
+          if (r.ht > 0 && r.tva > 0) {
+            const rate = (r.tva / r.ht) * 100;
+            const valid18 = Math.abs(rate - 18) <= 0.6;
+            const valid9 = Math.abs(rate - 9) <= 0.6;
+            if (!valid18 && !valid9) {
+              warnFlags.push(`Taux TVA inhabituel (${rate.toFixed(1)} % au lieu de 18 % ou 9 %)`);
+            }
+          }
+        }
+
+        // 6. Contrôle fiscal DGI (NCC & Sticker FNE)
+        if (r.tva !== null && r.tva > 0) {
+          if (!r.ncc || !/^\d{7}[A-Z]$/.test(r.ncc)) {
+            warnFlags.push('TVA facturée sans numéro NCC conforme (7 chiffres + 1 lettre)');
+          }
+          if (!r.fne) {
+            warnFlags.push('Sticker / FNE DGI manquant (TVA non déductible sans FNE)');
+          }
+        }
+
+        // 7. Devise incohérente
+        if (r.currency && r.currency !== targetCurrency) {
+          warnFlags.push(`Devise différente (${r.currency} au lieu de ${targetCurrency})`);
+        }
+
+        let status = 'CONFORME';
+        if (critFlags.length > 0) status = 'CRITIQUE';
+        else if (warnFlags.length > 0) status = 'VIGILANCE';
+
+        return {
+          ...r,
+          status,
+          reasons: [...critFlags, ...warnFlags]
+        };
+      });
+
+      calculerBenford(AUDITED_ROWS);
+      afficherResultats();
+    }
+
+    // =========================================================================
+    // 5. CONTRÔLE EXPRESS D'UNE SEULE FACTURE
+    // =========================================================================
+    function verifierFactureUnique() {
+      const vendor = document.getElementById('s-vendor').value.trim() || 'Fournisseur';
+      const inv = document.getElementById('s-inv').value.trim() || 'N/A';
+      const ncc = document.getElementById('s-ncc').value.trim().toUpperCase();
+      const fne = document.getElementById('s-fne').value.trim();
+      const ht = parseFloat(document.getElementById('s-ht').value);
+      const rate = parseFloat(document.getElementById('s-tva-rate').value);
+      const tva = parseFloat(document.getElementById('s-tva').value) || 0;
+      const ttc = parseFloat(document.getElementById('s-ttc').value);
+
+      if (isNaN(ht) || isNaN(ttc)) {
+        return alert('Veuillez saisir au minimum le Montant HT et le Total TTC de la facture.');
+      }
+
+      const expectedTva = Math.round(ht * (rate / 100));
+      const expectedTtc = ht + expectedTva;
+      const issues = [];
+
+      if (Math.abs(tva - expectedTva) > 5) {
+        issues.push(`🚨 **Erreur de TVA :** Pour un régime à ${rate} %, la TVA devrait être de **${expectedTva.toLocaleString('fr-FR')} FCFA** (et non ${tva.toLocaleString('fr-FR')} FCFA).`);
+      }
+      if (Math.abs((ht + tva) - ttc) > 5) {
+        issues.push(`🚨 **Erreur d'addition :** HT (${ht.toLocaleString('fr-FR')}) + TVA (${tva.toLocaleString('fr-FR')}) = **${(ht + tva).toLocaleString('fr-FR')} FCFA**, différent du TTC affiché (${ttc.toLocaleString('fr-FR')} FCFA).`);
+      }
+      if (rate > 0 && (!ncc || !/^\d{7}[A-Z]$/.test(ncc))) {
+        issues.push(`⚠️ **Alerte DGI :** Le fournisseur facture la TVA mais son NCC (« ${ncc || 'absent'} ») n'est pas au format réglementaire (7 chiffres + 1 lettre).`);
+      }
+      if (rate > 0 && !fne) {
+        issues.push(`⚠️ **FNE / Sticker manquant :** Pensez à exiger le numéro de Facture Normalisée Électronique (FNE) pour pouvoir déduire cette TVA.`);
+      }
+
+      const resBox = document.getElementById('single-result');
+      if (issues.length === 0) {
+        resBox.innerHTML = `<div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#6ee7b7;">
+          ✅ <strong>FACTURE CONFORME (${vendor} — ${inv}) :</strong><br/>
+          HT : ${ht.toLocaleString('fr-FR')} FCFA + TVA (${rate} %) : ${tva.toLocaleString('fr-FR')} FCFA = <strong>${ttc.toLocaleString('fr-FR')} FCFA TTC</strong>. Normes DGI respectées.
+        </div>`;
+      } else {
+        resBox.innerHTML = `<div style="padding:12px;border-radius:10px;background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#fca5a5;">
+          <strong>Anomalies détectées sur la facture ${inv} (${vendor}) :</strong><br/><br/>
+          ${issues.join('<br/>')}<br/><br/>
+          <span style="color:#fde68a;">💡 Montant TTC exact attendu : <strong>${expectedTtc.toLocaleString('fr-FR')} FCFA</strong></span>
+        </div>`;
+      }
+    }
+
+    // =========================================================================
+    // 6. ANALYSE LOI DE BENFORD
+    // =========================================================================
+    function calculerBenford(rows) {
+      const counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      let total = 0;
+      rows.forEach(r => {
+        if (r.ttc && r.ttc > 0) {
+          const firstDigit = parseInt(String(Math.floor(r.ttc)).replace(/^0+/, '')[0], 10);
+          if (firstDigit >= 1 && firstDigit <= 9) {
+            counts[firstDigit]++;
+            total++;
+          }
+        }
+      });
+
+      const chart = document.getElementById('benford-chart');
+      const status = document.getElementById('benford-status');
+      if (total === 0) {
+        chart.innerHTML = '';
+        status.textContent = 'En attente de données';
         return;
       }
 
-      window._SAVED_AUDITS = items;
-      section.style.display = 'block';
-      listEl.innerHTML = items.map((item, idx) => {
-        const dateFmt = new Date(item.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-        return `
-          <div class="history-item">
-            <div class="history-item-head">
-              <strong>📄 ${item.file_name}</strong>
-              <span style="color:${item.risk_score > 50 ? '#f87171' : '#34d399'};font-weight:700;">${item.risk_score}/100</span>
-            </div>
-            <div class="history-meta">
-              ${dateFmt} • ${item.total_rows} lignes • ${item.anomalies_count} anomalie(s)
-            </div>
-            <button type="button" class="secondary" onclick="rouvrirAudit(${idx})" style="padding:6px 10px;font-size:0.76rem;width:100%;">
-              Rouvrir ce rapport
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
+      let html = '';
+      let maxDeviation = 0;
+      const expected = [0, 30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6];
 
-    function rouvrirAudit(idx) {
-      const item = (window._SAVED_AUDITS || [])[idx];
-      if (!item || !Array.isArray(item.results_json)) return;
-      CURRENT_FILE_NAME = item.file_name;
-      CURRENT_FILE_HASH = item.file_hash || '—';
-      MAIN_CURRENCY = item.currency || 'XOF';
-      AUDIT_RESULTS = item.results_json;
-
-      document.getElementById('file-loaded-name').textContent = `Audit rouvert : ${CURRENT_FILE_NAME}`;
-      document.getElementById('th-amount-label').textContent = `Montant (${MAIN_CURRENCY})`;
-      document.getElementById('header-currency-badge').textContent = `Devise principale : ${MAIN_CURRENCY}`;
-      document.getElementById('file-hash').textContent = CURRENT_FILE_HASH;
-
-      const benford = analyserLoiDeBenford(AUDIT_RESULTS);
-      const benfordEl = document.getElementById('benford-status');
-      benfordEl.textContent = benford.text;
-      benfordEl.style.color = benford.color;
-
-      const stats = calculerKPIs();
-      genererSyntheseDirection(stats);
-      afficherGraphiques();
-      afficherTableau();
-      document.getElementById('results-section').style.display = 'block';
-      document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
-    }
-
-    async function viderHistorique() {
-      localStorage.removeItem('as_audit_history');
-      if (supabaseClient && CURRENT_USER) {
-        await supabaseClient.from('audit_history').delete().eq('user_id', CURRENT_USER.id).catch(() => {});
+      for (let d = 1; d <= 9; d++) {
+        const pct = (counts[d] / total) * 100;
+        const dev = Math.abs(pct - expected[d]);
+        if (dev > maxDeviation) maxDeviation = dev;
+        const h = Math.min(100, Math.max(6, pct * 2.2));
+        html += `<div class="benford-bar-wrap">
+          <div class="benford-bar" style="height:${h}%;background:${dev > 15 ? '#ef4444' : '#10b981'};" title="Chiffre ${d} : ${pct.toFixed(1)}% (Attendu : ${expected[d]}%)"></div>
+          <div class="benford-lbl">${d} (${Math.round(pct)}%)</div>
+        </div>`;
       }
-      chargerHistorique();
+      chart.innerHTML = html;
+      status.className = maxDeviation > 18 ? 'pill pill-warn' : 'pill pill-ok';
+      status.textContent = maxDeviation > 18 ? '⚠️ Distribution atypique détectée' : '✅ Distribution naturelle cohérente';
     }
 
     // =========================================================================
-    // 10. TABLEAU FORENSIQUE & EXPORTS (CSV / PDF PRO)
+    // 7. AFFICHAGE & EXPORT RAPPORT CSV
     // =========================================================================
-    function afficherTableau() {
+    function afficherResultats() {
+      const totalInv = AUDITED_ROWS.length;
+      const totalAmount = AUDITED_ROWS.reduce((acc, r) => acc + (r.ttc || 0), 0);
+      const critRows = AUDITED_ROWS.filter(r => r.status === 'CRITIQUE');
+      const warnRows = AUDITED_ROWS.filter(r => r.status === 'VIGILANCE');
+      const okRows = AUDITED_ROWS.filter(r => r.status === 'CONFORME');
+      const critAmount = critRows.reduce((acc, r) => acc + (r.ttc || 0), 0);
+
+      const score = totalInv === 0 ? 100 : Math.max(0, Math.round(((okRows.length + warnRows.length * 0.5) / totalInv) * 100));
+      const curr = document.getElementById('currency-select').value;
+
+      document.getElementById('kpi-total-inv').textContent = totalInv;
+      document.getElementById('kpi-total-amount').textContent = `Volume : ${Math.round(totalAmount).toLocaleString('fr-FR')} ${curr}`;
+      document.getElementById('kpi-crit').textContent = critRows.length;
+      document.getElementById('kpi-crit-amount').textContent = `Montant à risque : ${Math.round(critAmount).toLocaleString('fr-FR')} ${curr}`;
+      document.getElementById('kpi-warn').textContent = warnRows.length;
+      document.getElementById('kpi-score').textContent = `${score} %`;
+      document.getElementById('kpi-ok-count').textContent = `${okRows.length} facture(s) conforme(s)`;
+
+      // Sceau d'authenticité du rapport
+      const rawSig = `${totalInv}|${Math.round(totalAmount)}|${critRows.length}|${warnRows.length}`;
+      let hash = 0;
+      for (let i = 0; i < rawSig.length; i++) { hash = ((hash << 5) - hash) + rawSig.charCodeAt(i); hash |= 0; }
+      document.getElementById('audit-seal').textContent = 'SHIELD-' + Math.abs(hash).toString(16).toUpperCase().padStart(6, '0');
+
       const filter = document.getElementById('filter-status').value;
-      const search = document.getElementById('search-vendor').value.trim().toUpperCase();
-      const filtered = AUDIT_RESULTS.filter(r =>
-        (filter === 'ALL' || r.severity === filter) &&
-        (!search || r.vendor.includes(search) || r.ref.toUpperCase().includes(search) || (r.ncc && r.ncc.includes(search)))
-      );
+      const search = (document.getElementById('search-audit').value || '').toLowerCase();
 
-      document.getElementById('rows-counter').textContent = `${filtered.length} ligne(s) affichée(s) sur ${AUDIT_RESULTS.length}`;
+      const filtered = AUDITED_ROWS.filter(r => {
+        const matchStatus = filter === 'ALL' || r.status === filter;
+        const matchSearch = r.vendor.toLowerCase().includes(search) || r.invoice.toLowerCase().includes(search);
+        return matchStatus && matchSearch;
+      });
 
-      document.getElementById('audit-tbody').innerHTML = filtered.map(r => {
-        const pillClass = r.severity === 'CRITIQUE' ? 'pill-crit' : r.severity === 'ALERTE' ? 'pill-warn' : 'pill-ok';
-        const rowClass = r.severity === 'CRITIQUE' ? 'row-crit' : r.severity === 'ALERTE' ? 'row-warn' : 'row-ok';
-        const diffCurrencyTag = r.currency !== MAIN_CURRENCY ? `<span class="alt-curr">${r.currency}</span>` : '';
-        const montantFmt = isNaN(r.amount) ? 'N/A' : `${r.amount.toLocaleString('fr-FR')}${diffCurrencyTag}`;
-        const nccTag = r.ncc ? `<span class="sub-ncc">NCC: ${r.ncc}</span>` : '';
+      const tbody = document.getElementById('audit-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">Aucune facture ne correspond à ce filtre.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const pill = r.status === 'CRITIQUE'
+          ? '<span class="pill pill-crit">🚨 CRITIQUE</span>'
+          : r.status === 'VIGILANCE'
+            ? '<span class="pill pill-warn">⚠️ VIGILANCE</span>'
+            : '<span class="pill pill-ok">✅ CONFORME</span>';
+
         return `
-          <tr class="${rowClass}">
-            <td class="td-num">${r.index}</td>
-            <td>${r.dateStr || '—'}<span class="sub-ref">${r.ref}</span></td>
-            <td><strong>${r.vendor}</strong>${nccTag}</td>
-            <td class="td-amount">${montantFmt}</td>
-            <td class="td-statut"><span class="pill ${pillClass}"><span class="pill-dot"></span>${r.severity}</span></td>
-            <td>${r.diagnostic}</td>
+          <tr>
+            <td>${r.date || '—'}</td>
+            <td><strong>${r.vendor}</strong><div style="font-size:0.7rem;color:var(--muted);">NCC : ${r.ncc || 'Non renseigné'}</div></td>
+            <td>${r.invoice}<div style="font-size:0.7rem;color:var(--muted);">FNE : ${r.fne || 'Absent'}</div></td>
+            <td>${r.ht !== null ? r.ht.toLocaleString('fr-FR') : '—'}</td>
+            <td>${r.tva !== null ? r.tva.toLocaleString('fr-FR') : '—'}</td>
+            <td><strong>${r.ttc !== null ? r.ttc.toLocaleString('fr-FR') + ' ' + r.currency : '—'}</strong></td>
+            <td>${pill}</td>
+            <td style="font-size:0.76rem;">${r.reasons.length ? r.reasons.join('<br/>• ') : 'Aucune anomalie détectée'}</td>
           </tr>
         `;
       }).join('');
     }
 
     function exporterCSV() {
-      if (!AUDIT_RESULTS.length) return;
-      const header = 'Index;Date;Client_Fournisseur;NCC;Reference;Montant;Devise;Statut;Diagnostic\n';
-      const rows = AUDIT_RESULTS.map(r => `${r.index};"${r.dateStr}";"${r.vendor}";"${r.ncc}";"${r.ref}";${isNaN(r.amount) ? '' : r.amount};"${r.currency}";"${r.severity}";"${r.diagnostic}"`).join('\n');
+      if (AUDITED_ROWS.length === 0) return alert('Lancez d’abord un audit avant d’exporter.');
+      const lines = ['Date;Fournisseur;NCC;Facture;FNE;HT;TVA;TTC;Devise;Statut;Diagnostic'];
+      AUDITED_ROWS.forEach(r => {
+        lines.push(`${r.date};${r.vendor};${r.ncc};${r.invoice};${r.fne};${r.ht ?? ''};${r.tva ?? ''};${r.ttc ?? ''};${r.currency};${r.status};"${r.reasons.join(' | ')}"`);
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' }));
-      a.download = `AFRICASHIELD_AUDIT_FORENSIQUE_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.href = url;
+      a.download = `Rapport_Audit_AFRICASHIELD_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
+      URL.revokeObjectURL(url);
     }
 
-    function exporterPDF() {
-      if (CURRENT_PLAN !== 'PRO') {
-        alert('L’export du rapport PDF officiel certifié SHA-256 est réservé au plan PRO (2 000 FCFA pour 7 jours ou 12 000 FCFA / mois via Wave). Effectuez votre règlement puis envoyez votre reçu sur WhatsApp Moov (+225 01 52 83 01 83) pour recevoir votre code.');
-        return;
-      }
-      window.print();
-    }
-
-    window.addEventListener('DOMContentLoaded', rafraichirSession);
+    window.addEventListener('DOMContentLoaded', majBadgePro);
   </script>
 </body>
 </html>
