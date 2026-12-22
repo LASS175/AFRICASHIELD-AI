@@ -163,7 +163,7 @@
     .wave-box p { font-size: 0.88rem; color: #e0f2fe; }
     .wave-box small { display: block; color: var(--muted); font-size: 0.76rem; margin-top: 2px; }
     .contact-phones { margin-top: 5px; font-size: 0.78rem; color: #a7f3d0; }
-    .status-msg { margin-top: 8px; font-size: 0.82rem; font-weight: 500; }
+    .status-msg { margin-top: 10px; font-size: 0.84rem; font-weight: 600; min-height: 20px; }
 
     /* UPLOAD ZONE */
     .upload-box {
@@ -510,8 +510,8 @@
       <div class="card-title">🔐 Espace Client & Licence PRO</div>
 
       <div id="view-logged-out" class="row row-mobile-full">
-        <input type="email" id="auth-email" placeholder="Adresse email" />
-        <input type="password" id="auth-password" placeholder="Mot de passe" />
+        <input type="email" id="auth-email" placeholder="Adresse email" autocomplete="email" />
+        <input type="password" id="auth-password" placeholder="Mot de passe (6 car. min)" autocomplete="current-password" />
         <button onclick="connecter()">Se connecter</button>
         <button class="secondary" onclick="inscrire()">Créer un compte</button>
       </div>
@@ -743,7 +743,7 @@
     }
 
     // =========================================================================
-    // 4. AUTHENTIFICATION & GESTION DES PLANS
+    // 4. AUTHENTIFICATION & GESTION DES PLANS (AVEC VALIDATION DES CHAMPS)
     // =========================================================================
     function setFeedback(msg, isError = false) {
       const el = document.getElementById('auth-feedback');
@@ -751,21 +751,50 @@
       el.textContent = msg;
     }
 
+    function traduireErreurAuth(msg) {
+      if (!msg) return 'Une erreur est survenue.';
+      const m = msg.toLowerCase();
+      if (m.includes('invalid login credentials')) return 'Adresse email ou mot de passe incorrect.';
+      if (m.includes('email not confirmed')) return 'Email non confirmé. Vérifiez votre boîte mail ou désactivez la confirmation dans Supabase.';
+      if (m.includes('user already registered')) return 'Ce compte existe déjà. Cliquez sur « Se connecter ».';
+      if (m.includes('password should be at least')) return 'Le mot de passe doit contenir au moins 6 caractères.';
+      if (m.includes('unable to validate email')) return 'Adresse email invalide.';
+      return msg;
+    }
+
     async function inscrire() {
       if (!supabaseClient) return setFeedback('Supabase non configuré.', true);
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
+
+      if (!email || !password) {
+        return setFeedback('⚠️ Veuillez saisir votre adresse email et un mot de passe.', true);
+      }
+      if (password.length < 6) {
+        return setFeedback('⚠️ Le mot de passe doit contenir au moins 6 caractères.', true);
+      }
+
+      setFeedback('Création du compte en cours...', false);
       const { error } = await supabaseClient.auth.signUp({ email, password });
-      setFeedback(error ? error.message : 'Compte créé ! Connectez-vous maintenant.', !!error);
+      if (error) return setFeedback(traduireErreurAuth(error.message), true);
+
+      setFeedback('✅ Compte créé ! Cliquez maintenant sur « Se connecter ».', false);
     }
 
     async function connecter() {
       if (!supabaseClient) return setFeedback('Supabase non configuré.', true);
       const email = document.getElementById('auth-email').value.trim();
       const password = document.getElementById('auth-password').value;
+
+      if (!email || !password) {
+        return setFeedback('⚠️ Veuillez entrer votre adresse email et votre mot de passe.', true);
+      }
+
+      setFeedback('Connexion en cours...', false);
       const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) return setFeedback(error.message, true);
-      setFeedback('Connexion réussie.');
+      if (error) return setFeedback(traduireErreurAuth(error.message), true);
+
+      setFeedback('✅ Connexion réussie !');
       await rafraichirSession();
     }
 
@@ -773,6 +802,7 @@
       if (!supabaseClient) return;
       await supabaseClient.auth.signOut();
       CURRENT_PLAN = 'FREE';
+      setFeedback('Déconnecté.');
       await rafraichirSession();
     }
 
@@ -815,15 +845,15 @@
     async function activerCodePromo() {
       if (!supabaseClient) return setFeedback('Supabase non configuré.', true);
       const code = document.getElementById('promo-input').value.trim();
-      if (!code) return;
+      if (!code) return setFeedback('⚠️ Veuillez coller votre code d’accès PRO.', true);
       const { data, error } = await supabaseClient.rpc('redeem_promo_code', { p_code: code });
       if (error) return setFeedback('Erreur serveur : ' + error.message, true);
       if (data && data.success) {
-        setFeedback(`Succès ! Plan ${data.plan} activé jusqu'au ${new Date(data.expires_at).toLocaleDateString('fr-FR')}.`);
+        setFeedback(`🎉 Succès ! Plan ${data.plan} activé jusqu'au ${new Date(data.expires_at).toLocaleDateString('fr-FR')}.`);
         document.getElementById('promo-input').value = '';
         await rafraichirSession();
       } else {
-        setFeedback(data?.message || 'Code invalide.', true);
+        setFeedback(data?.message || 'Code invalide ou déjà utilisé.', true);
       }
     }
 
