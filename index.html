@@ -231,6 +231,16 @@
       font-size: 0.82rem;
     }
 
+    /* Fenêtre Admin tactile */
+    .admin-modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      z-index: 9999; align-items: center; justify-content: center; padding: 14px;
+    }
+    .admin-modal {
+      background: var(--surface); border: 1px solid var(--gold); border-radius: 14px;
+      max-width: 420px; width: 100%; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+    }
+
     @media (max-width: 600px) {
       .form-mobile > input, .form-mobile > select, .form-mobile > button, .form-mobile > label { width: 100%; }
       .tab-btn { font-size: 0.7rem; padding: 9px 4px; }
@@ -243,7 +253,7 @@
       body { background: #fff; color: #000; padding-bottom: 0; }
       header { background: #fff; color: #000; border-bottom: 2px solid #064e3b; }
       .brand p { color: #064e3b; }
-      .no-print, .tabs, .wave-box, .trial-box { display: none !important; }
+      .no-print, .tabs, .wave-box, .trial-box, .admin-modal-overlay { display: none !important; }
       .print-header { display: block; margin-bottom: 12px; padding: 8px 12px; border: 1px solid #064e3b; background: #f0fdf4; font-size: 0.8rem; }
       .card, .kpi, .shield-banner { background: #fff; border: 1px solid #ccc; color: #000; }
       .seal-code { background: #f3f4f6; color: #000; border-color: #999; }
@@ -467,6 +477,27 @@
 
   </main>
 
+  <!-- Fenêtre Admin simple et tactile -->
+  <div id="admin-modal-overlay" class="admin-modal-overlay no-print">
+    <div class="admin-modal">
+      <div class="card-title" style="color:var(--gold);margin-bottom:8px;">
+        <span>🔐 Générateur Licence PRO (Admin)</span>
+        <button class="secondary" onclick="fermerAdminModal()" style="padding:4px 9px;font-size:0.75rem;">✕</button>
+      </div>
+      <p id="admin-modal-desc" style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;"></p>
+      <input type="password" id="admin-pin-field" placeholder="Entrez votre code PIN..." style="width:100%;margin-bottom:10px;" />
+      <div class="row" style="justify-content:space-between;">
+        <button onclick="validerAdminModal()" style="flex:1;">⚡ Générer & Copier Code</button>
+        <button class="secondary" onclick="reinitialiserPinAdmin()" style="font-size:0.72rem;">Oublié ?</button>
+      </div>
+      <div id="admin-generated-box" style="display:none;margin-top:12px;padding:10px;background:#030712;border:1px solid var(--emerald);border-radius:8px;text-align:center;">
+        <div style="font-size:0.72rem;color:var(--muted);">Code PRO copié automatiquement :</div>
+        <div id="admin-generated-code" style="font-size:1.1rem;font-weight:900;color:#34d399;letter-spacing:1px;margin:4px 0;"></div>
+        <a id="admin-wa-send" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa" style="width:100%;margin-top:6px;font-size:0.78rem;">💬 Envoyer directement sur WhatsApp</a>
+      </div>
+    </div>
+  </div>
+
   <script>
     function escapeHTML(str) {
       return String(str ?? '')
@@ -488,13 +519,7 @@
     const TRIAL_DAYS = 7;
     const MS_PER_DAY = 24 * 60 * 60 * 1000;
     const DEVICE_SALT = (navigator.userAgent || 'AS') + '|' + (screen.width || 360) + 'x' + (screen.height || 800);
-    const ADMIN_PIN_HASH = '11284e84c8e7a8c5794d42b621a8e43c92488e8d98689614a3533489098a3552';
-
-    async function sha256Hex(message) {
-      const msgBuffer = new TextEncoder().encode(message);
-      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
+    const MASTER_RECOVERY_KEY = 'AFRICASHIELD2026';
 
     function signerEtatLocal(val) {
       let h = 2166136261;
@@ -578,15 +603,64 @@
       return String(((n * 23 + 183) % 89) + 10);
     }
 
-    async function genererCodeAdmin() {
-      const pin = prompt('Code secret Admin :');
-      if (!pin) return;
-      const hash = await sha256Hex('AS_ADMIN_SALT_' + pin.trim());
-      if (hash !== ADMIN_PIN_HASH) return alert('Accès refusé.');
+    /* --- GESTION ADMIN SIMPLE --- */
+    function ouvrirAdminModal() {
+      const overlay = document.getElementById('admin-modal-overlay');
+      const desc = document.getElementById('admin-modal-desc');
+      const field = document.getElementById('admin-pin-field');
+      const savedPinSig = localStorage.getItem('as_admin_pin_sig');
+
+      document.getElementById('admin-generated-box').style.display = 'none';
+      field.value = '';
+
+      if (!savedPinSig) {
+        desc.innerHTML = '🆕 <strong>Première configuration :</strong> Choisissez un code PIN secret (ex: 4 à 6 chiffres) pour protéger votre générateur de licences.';
+        field.placeholder = 'Choisissez votre nouveau PIN...';
+      } else {
+        desc.textContent = 'Entrez votre code PIN Admin pour générer un nouveau code PRO.';
+        field.placeholder = 'Entrez votre code PIN...';
+      }
+      overlay.style.display = 'flex';
+      setTimeout(() => field.focus(), 100);
+    }
+
+    function fermerAdminModal() {
+      document.getElementById('admin-modal-overlay').style.display = 'none';
+    }
+
+    function reinitialiserPinAdmin() {
+      const master = prompt('Entrez la clé de secours maître pour réinitialiser votre PIN :');
+      if (master && master.trim().toUpperCase() === MASTER_RECOVERY_KEY) {
+        localStorage.removeItem('as_admin_pin_sig');
+        alert('✅ PIN réinitialisé ! Vous pouvez maintenant définir un nouveau PIN.');
+        ouvrirAdminModal();
+      } else if (master !== null) {
+        alert('❌ Clé de secours incorrecte.');
+      }
+    }
+
+    function validerAdminModal() {
+      const pin = document.getElementById('admin-pin-field').value.trim();
+      if (pin.length < 4) return alert('Le PIN doit contenir au moins 4 caractères.');
+
+      const savedPinSig = localStorage.getItem('as_admin_pin_sig');
+      const inputSig = signerEtatLocal('ADMIN_PIN:' + pin);
+
+      if (!savedPinSig) {
+        localStorage.setItem('as_admin_pin_sig', inputSig);
+      } else if (savedPinSig !== inputSig) {
+        return alert('❌ Code PIN incorrect.');
+      }
+
       const num4 = Math.floor(1000 + Math.random() * 9000);
       const code = `AS-PRO-${num4}-${calculerSignatureAS(num4)}`;
+
       if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
-      alert(`Code PRO AFRICASHIELD généré et copié :\n\n${code}\n\nColle-le directement sur WhatsApp au client !`);
+
+      document.getElementById('admin-generated-code').textContent = code;
+      const waMsg = encodeURIComponent(`Bonjour ! Voici votre code d'activation PRO AFRICASHIELD AI : *${code}*\n\nOuvrez l'onglet « 💎 Licence PRO » dans l'application, collez ce code et cliquez sur « Activer la Licence PRO ». Merci !`);
+      document.getElementById('admin-wa-send').href = `https://wa.me/?text=${waMsg}`;
+      document.getElementById('admin-generated-box').style.display = 'block';
     }
 
     function activerLicencePro() {
@@ -737,7 +811,7 @@
 
       const idxDate   = findColExact(['date'], [], 0);
       const idxVendor = findColExact(['fournisseur', 'vendor', 'tiers', 'nom'], [], 1);
-      const idxInv    = findColExact(['facture', 'invoice', 'num', 'n°', 'ref'], [], 2);
+      const idxInv    = findColExact(['facture', 'invoice', 'num', 'n°', 'ref'], ['ncc', 'contribuable', 'fne', 'sticker'], 2);
       const idxHT     = findColExact(['ht', 'hors'], ['ttc'], 3);
       const idxTVA    = findColExact(['tva', 'tax'], ['ttc', 'ht'], 4);
       const idxTTC    = findColExact(['ttc', 'net à payer', 'net a payer', 'total', 'amount', 'montant'], ['ht', 'hors', 'tva'], 5);
@@ -901,12 +975,14 @@
         } else {
           if (parsedDate > today) critFlags.push('Date de facture future (postdatage suspect)');
           vendorDates[vNorm] = vendorDates[vNorm] || [];
-          const closePayment = vendorDates[vNorm].find(prev => {
-            const diffDays = Math.abs((parsedDate - prev.date) / (1000 * 60 * 60 * 24));
-            return diffDays <= 7 && Math.abs(prev.amount - (r.ttc || 0)) < 1 && prev.invNorm !== invNorm;
-          });
-          if (closePayment) {
-            warnFlags.push(`Montant identique chez ce fournisseur sous ≤ 7 jours (facture ${closePayment.rawInv} du ${closePayment.rawDate})`);
+          if ((r.ttc || 0) > 0) {
+            const closePayment = vendorDates[vNorm].find(prev => {
+              const diffDays = Math.abs((parsedDate - prev.date) / (1000 * 60 * 60 * 24));
+              return diffDays <= 7 && prev.amount > 0 && Math.abs(prev.amount - r.ttc) < 1 && prev.invNorm !== invNorm;
+            });
+            if (closePayment) {
+              warnFlags.push(`Montant identique chez ce fournisseur sous ≤ 7 jours (facture ${closePayment.rawInv} du ${closePayment.rawDate})`);
+            }
           }
           vendorDates[vNorm].push({ date: parsedDate, rawDate: r.date, amount: r.ttc || 0, invNorm, rawInv: r.invoice });
         }
@@ -1131,7 +1207,7 @@
       logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 700);
       if (logoClickCount >= 3) {
         logoClickCount = 0;
-        genererCodeAdmin();
+        ouvrirAdminModal();
       }
     });
 
@@ -1144,7 +1220,7 @@
       majBadgePro();
       const emptyCell = document.getElementById('empty-table-cell');
       if (emptyCell) emptyCell.colSpan = getVisibleColCount();
-      if (location.hash === '#admin') genererCodeAdmin();
+      if (location.hash === '#admin') ouvrirAdminModal();
     });
   </script>
 </body>
