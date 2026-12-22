@@ -136,6 +136,31 @@
       gap: 8px;
     }
 
+    /* SYNTHÈSE IA DIRECTION */
+    .exec-summary {
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+      border-left: 4px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      color: #f1f5f9;
+    }
+    .exec-summary-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     /* CARDS & COMPOSANTS */
     .card {
       background: var(--surface);
@@ -458,7 +483,9 @@
       header { background: #fff; color: #000; border-bottom: 2px solid #000; }
       .brand p { color: #333; }
       #auth-section, #upload-section, #history-section, #install-banner, #privacy-banner, .no-print { display: none !important; }
-      .card, .kpi, .chart-box, .forensic-bar { background: #fff; border: 1px solid #ccc; color: #000; }
+      .card, .kpi, .chart-box, .forensic-bar, .exec-summary { background: #fff; border: 1px solid #ccc; color: #000; }
+      .exec-summary { border-left: 4px solid #000; }
+      .exec-summary-title { color: #000; }
       .hash-badge { background: #f1f5f9; color: #000; border-color: #999; }
       .table-scroll-vertical { max-height: none; min-height: auto; overflow: visible; border: 1px solid #999; background: #fff; }
       .audit-table { border-collapse: collapse; }
@@ -475,7 +502,7 @@
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <h1>🛡️ AFRICASHIELD AI <span style="font-size:0.68rem;background:rgba(16,185,129,0.22);color:#6ee7b7;padding:2px 8px;border-radius:999px;border:1px solid #10b981;">v2.1 FORENSIQUE</span></h1>
+        <h1>🛡️ AFRICASHIELD AI <span style="font-size:0.68rem;background:rgba(16,185,129,0.22);color:#6ee7b7;padding:2px 8px;border-radius:999px;border:1px solid #10b981;">v2.2 FORENSIQUE</span></h1>
         <p>Your Money. Your Intelligence. Your Protection.</p>
       </div>
       <div class="row">
@@ -603,9 +630,15 @@
     </section>
 
     <!-- =========================================================================
-         SECTION 4 : RÉSULTATS D'AUDIT, GRAPHIQUES & TABLEAU FORENSIQUE
+         SECTION 4 : RÉSULTATS D'AUDIT, SYNTHÈSE IA, GRAPHIQUES & TABLEAU
          ========================================================================= -->
     <section id="results-section" style="display: none;">
+      <!-- 4.0 SYNTHÈSE EXÉCUTIVE POUR LA DIRECTION & RAPPORT PDF -->
+      <div class="exec-summary">
+        <div class="exec-summary-title">🧠 Synthèse Exécutive IA — Note de Révision</div>
+        <div id="exec-summary-text">Analyse terminée.</div>
+      </div>
+
       <!-- 4.1 INDICATEURS CLÉS (KPI) -->
       <div class="kpi-grid">
         <div class="kpi">
@@ -945,8 +978,44 @@
     }
 
     // =========================================================================
-    // 6. OUTILS FORENSIQUES (LEVENSHTEIN, BENFORD, SHA-256)
+    // 6. PARSEUR UNIVERSEL DE DATES (ISO, FR JJ/MM/AAAA SAGE/SAARI) & OUTILS IA
     // =========================================================================
+    function parserDateUniverselle(str) {
+      if (!str) return null;
+      const clean = String(str).trim().split(' ')[0];
+
+      // Format français JJ/MM/AAAA ou JJ-MM-AAAA (Sage, Saari, Odoo, Excel FR)
+      const frMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+      if (frMatch) {
+        const day = parseInt(frMatch[1], 10);
+        const month = parseInt(frMatch[2], 10);
+        const year = parseInt(frMatch[3], 10);
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          const d = new Date(year, month - 1, day);
+          if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) {
+            return d;
+          }
+        }
+        return null;
+      }
+
+      // Format ISO AAAA-MM-JJ ou AAAA/MM/JJ
+      const isoMatch = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+      if (isoMatch) {
+        const year = parseInt(isoMatch[1], 10);
+        const month = parseInt(isoMatch[2], 10);
+        const day = parseInt(isoMatch[3], 10);
+        const d = new Date(year, month - 1, day);
+        if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) {
+          return d;
+        }
+        return null;
+      }
+
+      const fallback = new Date(clean);
+      return isNaN(fallback.getTime()) ? null : fallback;
+    }
+
     function distanceLevenshtein(a, b) {
       if (a === b) return 0;
       if (!a.length) return b.length;
@@ -1161,8 +1230,8 @@
           severity = 'CRITIQUE';
         }
 
-        const parsedDate = new Date(row.dateStr);
-        if (!row.dateStr || isNaN(parsedDate.getTime())) {
+        const parsedDate = parserDateUniverselle(row.dateStr);
+        if (!parsedDate) {
           issues.push('Format de date invalide');
           severity = 'CRITIQUE';
         } else if (parsedDate > today) {
@@ -1170,7 +1239,8 @@
           if (severity !== 'CRITIQUE') severity = 'ALERTE';
         }
 
-        const exactKey = `${row.vendor}|${row.amount}|${row.dateStr}`;
+        const dateNormKey = parsedDate ? parsedDate.toISOString().slice(0, 10) : row.dateStr;
+        const exactKey = `${row.vendor}|${row.amount}|${dateNormKey}`;
         if (seenExact.has(exactKey)) {
           issues.push('Doublon exact (même tiers, montant et date)');
           severity = 'CRITIQUE';
@@ -1180,7 +1250,7 @@
         const disguisedMatch = seenHistory.find(prev =>
           prev.vendor !== row.vendor &&
           prev.amount === row.amount &&
-          prev.dateStr === row.dateStr &&
+          prev.dateNormKey === dateNormKey &&
           row.vendor.length >= 5 &&
           distanceLevenshtein(prev.vendor, row.vendor) <= 2
         );
@@ -1188,7 +1258,7 @@
           issues.push(`Fournisseur camouflé suspect (proche de « ${disguisedMatch.vendor} » avec même montant/date)`);
           severity = 'CRITIQUE';
         }
-        seenHistory.push(row);
+        seenHistory.push({ ...row, dateNormKey });
 
         if (!isNaN(row.ht) && !isNaN(row.tva) && !isNaN(row.amount) && row.ht > 0) {
           const expectedTTC = row.ht + row.tva;
@@ -1222,7 +1292,7 @@
           severity = 'CRITIQUE';
         }
 
-        if (!isNaN(parsedDate.getTime())) {
+        if (parsedDate) {
           if (!vendorDates[row.vendor]) vendorDates[row.vendor] = [];
           if (vendorDates[row.vendor].some(d => { const diff = Math.abs(parsedDate - d) / 86400000; return diff > 0 && diff <= 7; })) {
             issues.push('Opérations multiples sous 7 jours');
@@ -1265,6 +1335,7 @@
       document.getElementById('file-hash').textContent = CURRENT_FILE_HASH;
 
       const stats = calculerKPIs();
+      genererSyntheseDirection(stats);
       afficherGraphiques();
       afficherTableau();
       document.getElementById('results-section').style.display = 'block';
@@ -1273,8 +1344,27 @@
     }
 
     // =========================================================================
-    // 8. KPI & GRAPHIQUES VISUELS DE DIRECTION
+    // 8. SYNTHÈSE EXÉCUTIVE IA, KPI & GRAPHIQUES VISUELS DE DIRECTION
     // =========================================================================
+    function genererSyntheseDirection(stats) {
+      const el = document.getElementById('exec-summary-text');
+      if (!el) return;
+
+      if (stats.anomalies === 0) {
+        el.innerHTML = `✅ <strong>Dossier conforme :</strong> aucune anomalie comptable, fiscale ou de doublon détectée sur les <strong>${stats.total} écritures</strong> analysées du fichier <em>${CURRENT_FILE_NAME}</em>.`;
+        return;
+      }
+
+      const riskByVendor = {};
+      AUDIT_RESULTS.filter(r => r.severity !== 'CONFORME' && !isNaN(r.amount) && r.amount > 0).forEach(r => {
+        riskByVendor[r.vendor] = (riskByVendor[r.vendor] || 0) + r.amount;
+      });
+      const topTwo = Object.entries(riskByVendor).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([v]) => v);
+      const tiersStr = topTwo.length ? ` en priorité auprès de <strong>${topTwo.join('</strong> et <strong>')}</strong>` : '';
+
+      el.innerHTML = `Sur <strong>${stats.total} lignes</strong> analysées (<em>${CURRENT_FILE_NAME}</em>), l'IA a isolé <strong>${stats.anomalies} anomalie(s)</strong> (dont <strong>${stats.critiques} critique(s)</strong>) exposant un montant total de <strong>${stats.amountAtRisk.toLocaleString('fr-FR')} ${MAIN_CURRENCY}</strong> à vérifier${tiersStr} avant validation ou règlement.`;
+    }
+
     function calculerKPIs() {
       const total = AUDIT_RESULTS.length;
       const critiques = AUDIT_RESULTS.filter(r => r.severity === 'CRITIQUE');
@@ -1291,7 +1381,7 @@
       document.getElementById('kpi-breakdown').textContent = `${critiques.length} critiques · ${alertes.length} alertes`;
       document.getElementById('kpi-amount-risk').textContent = `${amountAtRisk.toLocaleString('fr-FR')} ${MAIN_CURRENCY}`;
 
-      return { total, anomalies: critiques.length + alertes.length, riskScore, amountAtRisk };
+      return { total, critiques: critiques.length, alertes: alertes.length, anomalies: critiques.length + alertes.length, riskScore, amountAtRisk };
     }
 
     function afficherGraphiques() {
@@ -1458,7 +1548,8 @@
       benfordEl.textContent = benford.text;
       benfordEl.style.color = benford.color;
 
-      calculerKPIs();
+      const stats = calculerKPIs();
+      genererSyntheseDirection(stats);
       afficherGraphiques();
       afficherTableau();
       document.getElementById('results-section').style.display = 'block';
