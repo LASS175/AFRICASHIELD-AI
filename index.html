@@ -7,13 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD AI" />
-  <title>AFRICASHIELD AI v2.6 — Audit Forensique & Fiscal Côte d'Ivoire</title>
+  <title>AFRICASHIELD AI v2.7 — Audit Forensique & Fiscal Côte d'Ivoire</title>
 
-  <!-- LOGO BOUCLIER ÉMERAUDE & OR -->
+  <!-- LOGO BOUCLIER ÉMERAUDE & OR + MANIFESTE + SERVICE WORKER HORS-LIGNE -->
   <link id="apple-touch-icon" rel="apple-touch-icon" />
   <link id="pwa-manifest" rel="manifest" />
   <script>
-    (function initPWA() {
+    (function initPWAAndOffline() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <defs>
           <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
@@ -36,7 +36,8 @@
       const manifest = {
         name: 'AFRICASHIELD AI — Audit Forensique & DGI',
         short_name: 'AFRICASHIELD',
-        start_url: '.',
+        start_url: location.href.split('#')[0],
+        scope: './',
         display: 'standalone',
         background_color: '#090d16',
         theme_color: '#064e3b',
@@ -45,7 +46,47 @@
           { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
         ]
       };
-      document.getElementById('pwa-manifest').href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+
+      // Enregistrement d'un vrai Service Worker hors-ligne compatible hébergement statique
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'africashield-v27-cache';
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]))
+            );
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) => Promise.all(
+                keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+              ))
+            );
+            self.clients.claim();
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              caches.match(event.request).then((cached) => {
+                const networkFetch = fetch(event.request).then((resp) => {
+                  if (resp && resp.status === 200) {
+                    const copy = resp.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                  }
+                  return resp;
+                }).catch(() => cached);
+                return cached || networkFetch;
+              })
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
     })();
   </script>
 
@@ -68,10 +109,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
-    }
+    html, body { max-width: 100%; overflow-x: hidden; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -171,9 +209,7 @@
     .kpi .value { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
     .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
-    /* =====================================================================
-       TABLEAU À EN-TÊTES FIXES (STICKY) & COLONNES STABLES SANS SCROLL LATÉRAL
-       ===================================================================== */
+    /* TABLEAU À EN-TÊTES FIXES & COLONNES STABLES SANS MOUVEMENT HORIZONTAL */
     .table-scroll-box {
       width: 100%;
       max-height: 62vh;
@@ -212,14 +248,9 @@
       word-wrap: break-word;
       overflow-wrap: break-word;
     }
-    tbody tr:nth-child(even) {
-      background: rgba(255, 255, 255, 0.015);
-    }
-    tbody tr:hover {
-      background: rgba(16, 185, 129, 0.07);
-    }
+    tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
+    tbody tr:hover { background: rgba(16, 185, 129, 0.07); }
 
-    /* Répartition équilibrée sur grand écran */
     .col-date    { width: 10%; }
     .col-vendor  { width: 19%; }
     .col-inv     { width: 13%; }
@@ -231,7 +262,6 @@
 
     .mobile-sub-info { display: none; }
 
-    /* Adaptation propre sur téléphone : zéro mouvement horizontal */
     @media (max-width: 820px) {
       .table-scroll-box { max-height: 68vh; }
       thead th { font-size: 0.64rem; padding: 9px 5px; }
@@ -320,7 +350,7 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 7px;border-radius:999px;border:1px solid #f59e0b;">v2.6 DGI & AUDIT</span></h1>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 7px;border-radius:999px;border:1px solid #f59e0b;">v2.7 PRO & DGI</span></h1>
           <p>Votre Argent. Votre Intelligence. Votre Protection. (100 % Hors-Ligne)</p>
         </div>
       </div>
@@ -441,7 +471,7 @@
         </div>
       </div>
       <div class="row form-mobile">
-        <input type="text" id="pro-code-input" placeholder="Code d'activation PRO (ex: AS-PRO-4821-54)" style="flex:1;" />
+        <input type="text" id="pro-code-input" placeholder="Code d'activation PRO (ex: AS-PRO-4821-81)" style="flex:1;" />
         <button onclick="activerLicencePro()">Activer la Licence PRO</button>
       </div>
     </section>
@@ -516,21 +546,88 @@
 
   <script>
     // =========================================================================
-    // 1. GESTION ESSAI GRATUIT 7 JOURS + LICENCE PRO (PIN : 0183)
+    // 0. SÉCURITÉ XSS (ÉCHAPPEMENT STRICT DE TOUTES LES CHAÎNES EXTERNES)
+    // =========================================================================
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // =========================================================================
+    // 1. GESTION ESSAI GRATUIT 7 JOURS + LICENCE PRO SIGNÉE (ANTI-TRICHE)
     // =========================================================================
     const TRIAL_DAYS = 7;
     const MS_PER_DAY = 24 * 60 * 60 * 1000;
+    const DEVICE_SALT = (navigator.userAgent || 'AS') + '|' + (screen.width || 360) + 'x' + (screen.height || 800);
 
-    let IS_PRO = localStorage.getItem('africashield_pro_v26') === 'true';
-    let TRIAL_START = parseInt(localStorage.getItem('africashield_trial_start') || '0', 10);
+    // Empreinte SHA-256 du code Admin (le PIN n'est jamais stocké en clair)
+    const ADMIN_PIN_HASH = '11284e84c8e7a8c5794d42b621a8e43c92488e8d98689614a3533489098a3552';
 
-    if (!TRIAL_START) {
-      TRIAL_START = Date.now();
-      localStorage.setItem('africashield_trial_start', String(TRIAL_START));
+    async function sha256Hex(message) {
+      const msgBuffer = new TextEncoder().encode(message);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
+    function signerEtatLocal(val) {
+      let h = 2166136261;
+      const payload = `${val}::${DEVICE_SALT}::AS_CI_2026`;
+      for (let i = 0; i < payload.length; i++) {
+        h ^= payload.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16).toUpperCase();
+    }
+
+    function verifierLicenceStockee() {
+      const code = localStorage.getItem('as_lic_code') || '';
+      const sig = localStorage.getItem('as_lic_sig') || '';
+      const m = /^AS-PRO-(\d{4})-(\d{2})$/.exec(code);
+      if (!m) return false;
+      if (calculerSignatureAS(m[1]) !== m[2]) return false;
+      return signerEtatLocal(`PRO:${code}`) === sig;
+    }
+
+    function getTrialStartValide() {
+      const rawTs = localStorage.getItem('as_trial_ts');
+      const rawSig = localStorage.getItem('as_trial_sig');
+      const backupTs = sessionStorage.getItem('as_trial_ts_bak');
+      const ts = parseInt(rawTs || '0', 10);
+
+      if (ts > 0 && signerEtatLocal(`TRIAL:${ts}`) === rawSig && ts <= Date.now() + 60000) {
+        return ts;
+      }
+      if (backupTs && parseInt(backupTs, 10) > 0) {
+        const restored = parseInt(backupTs, 10);
+        localStorage.setItem('as_trial_ts', String(restored));
+        localStorage.setItem('as_trial_sig', signerEtatLocal(`TRIAL:${restored}`));
+        return restored;
+      }
+      // Si falsifié manuellement, l'essai est considéré comme démarré il y a 8 jours
+      if (rawTs && signerEtatLocal(`TRIAL:${ts}`) !== rawSig) {
+        const expiredTs = Date.now() - (8 * MS_PER_DAY);
+        localStorage.setItem('as_trial_ts', String(expiredTs));
+        localStorage.setItem('as_trial_sig', signerEtatLocal(`TRIAL:${expiredTs}`));
+        return expiredTs;
+      }
+      const now = Date.now();
+      localStorage.setItem('as_trial_ts', String(now));
+      localStorage.setItem('as_trial_sig', signerEtatLocal(`TRIAL:${now}`));
+      sessionStorage.setItem('as_trial_ts_bak', String(now));
+      return now;
+    }
+
+    let IS_PRO = verifierLicenceStockee();
+    let TRIAL_START = getTrialStartValide();
+
     function getStatutAcces() {
+      IS_PRO = verifierLicenceStockee();
       if (IS_PRO) return { unlimited: true, mode: 'PRO', daysLeft: 999 };
+      TRIAL_START = getTrialStartValide();
       const elapsed = Date.now() - TRIAL_START;
       const daysLeft = Math.ceil((TRIAL_DAYS * MS_PER_DAY - elapsed) / MS_PER_DAY);
       if (daysLeft > 0) {
@@ -551,7 +648,7 @@
         await deferredPrompt.userChoice;
         deferredPrompt = null;
       } else {
-        alert("📲 Dans Chrome, appuyez sur les 3 points (⋮) en haut à droite → « Installer l'application ».");
+        alert("📲 Dans Chrome ou Edge, ouvrez le menu (⋮) → « Installer l'application » pour ajouter AFRICASHIELD AI sur votre écran d'accueil.");
       }
     }
 
@@ -561,9 +658,11 @@
       return String(check);
     }
 
-    function genererCodeAdmin() {
+    async function genererCodeAdmin() {
       const pin = prompt('Code secret Admin :');
-      if (pin !== '0183') return alert('Accès refusé.');
+      if (!pin) return;
+      const hash = await sha256Hex('AS_ADMIN_SALT_' + pin.trim());
+      if (hash !== ADMIN_PIN_HASH) return alert('Accès refusé.');
       const num4 = Math.floor(1000 + Math.random() * 9000);
       const sig = calculerSignatureAS(num4);
       const code = `AS-PRO-${num4}-${sig}`;
@@ -575,8 +674,9 @@
       const raw = document.getElementById('pro-code-input').value.trim().toUpperCase();
       const match = /^AS-PRO-(\d{4})-(\d{2})$/.exec(raw);
       if (match && calculerSignatureAS(match[1]) === match[2]) {
+        localStorage.setItem('as_lic_code', raw);
+        localStorage.setItem('as_lic_sig', signerEtatLocal(`PRO:${raw}`));
         IS_PRO = true;
-        localStorage.setItem('africashield_pro_v26', 'true');
         majBadgePro();
         if (RAW_ROWS.length > 0) relancerAudit();
         alert('🎉 Licence PRO AFRICASHIELD AI activée ! Audit illimité débloqué.');
@@ -621,7 +721,7 @@
     }
 
     // =========================================================================
-    // 3. PARSEUR UNIVERSEL FRANÇAIS (; , TAB, ESPACES & DATES JJ/MM/AAAA)
+    // 3. PARSEUR UNIVERSEL CSV/EXCEL (GUILLEMETS, ; , TAB & DATES JJ/MM/AAAA)
     // =========================================================================
     function nettoyerNombre(val) {
       if (val === undefined || val === null) return NaN;
@@ -669,12 +769,36 @@
       return ',';
     }
 
+    function decouperLigneCSV(line, sep) {
+      const result = [];
+      let current = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === sep && !inQuotes) {
+          result.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
     function parseDonneesTabulaires(text) {
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (lines.length < 2) return [];
 
       const sep = detecterSeparateur(lines[0]);
-      const headers = lines[0].split(sep).map(h => h.trim().toLowerCase().replace(/^"|"$/g, ''));
+      const headers = decouperLigneCSV(lines[0], sep).map(h => h.toLowerCase());
 
       const findCol = (keywords, fallbackIdx) => {
         const idx = headers.findIndex(h => keywords.some(k => h.includes(k)));
@@ -693,7 +817,7 @@
 
       const rows = [];
       for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+        const cols = decouperLigneCSV(lines[i], sep);
         if (cols.length < 2) continue;
 
         let ht = nettoyerNombre(cols[idxHT]);
@@ -885,7 +1009,7 @@
     }
 
     // =========================================================================
-    // 5. CONTRÔLE EXPRESS D'UNE SEULE FACTURE
+    // 5. CONTRÔLE EXPRESS D'UNE SEULE FACTURE (ÉCHAPPEMENT XSS INCLUS)
     // =========================================================================
     function verifierFactureUnique() {
       const vendor = document.getElementById('s-vendor').value.trim() || 'Fournisseur';
@@ -906,27 +1030,27 @@
       const issues = [];
 
       if (Math.abs(tva - expectedTva) > 5) {
-        issues.push(`🚨 **Erreur de TVA :** Pour un régime à ${rate} %, la TVA devrait être de **${expectedTva.toLocaleString('fr-FR')} FCFA** (et non ${tva.toLocaleString('fr-FR')} FCFA).`);
+        issues.push(`🚨 <strong>Erreur de TVA :</strong> Pour un régime à ${rate} %, la TVA devrait être de <strong>${expectedTva.toLocaleString('fr-FR')} FCFA</strong> (et non ${tva.toLocaleString('fr-FR')} FCFA).`);
       }
       if (Math.abs((ht + tva) - ttc) > 5) {
-        issues.push(`🚨 **Erreur d'addition :** HT (${ht.toLocaleString('fr-FR')}) + TVA (${tva.toLocaleString('fr-FR')}) = **${(ht + tva).toLocaleString('fr-FR')} FCFA**, différent du TTC affiché (${ttc.toLocaleString('fr-FR')} FCFA).`);
+        issues.push(`🚨 <strong>Erreur d'addition :</strong> HT (${ht.toLocaleString('fr-FR')}) + TVA (${tva.toLocaleString('fr-FR')}) = <strong>${(ht + tva).toLocaleString('fr-FR')} FCFA</strong>, différent du TTC affiché (${ttc.toLocaleString('fr-FR')} FCFA).`);
       }
       if (rate > 0 && (!ncc || !/^\d{7}[A-Z]$/.test(ncc))) {
-        issues.push(`⚠️ **Alerte DGI :** Le fournisseur facture la TVA mais son NCC (« ${ncc || 'absent'} ») n'est pas au format réglementaire (7 chiffres + 1 lettre).`);
+        issues.push(`⚠️ <strong>Alerte DGI :</strong> Le fournisseur facture la TVA mais son NCC (« ${escapeHTML(ncc || 'absent')} ») n'est pas au format réglementaire (7 chiffres + 1 lettre).`);
       }
       if (rate > 0 && !fne) {
-        issues.push(`⚠️ **FNE / Sticker manquant :** Pensez à exiger le numéro de Facture Normalisée Électronique (FNE) pour pouvoir déduire cette TVA.`);
+        issues.push(`⚠️ <strong>FNE / Sticker manquant :</strong> Pensez à exiger le numéro de Facture Normalisée Électronique (FNE) pour pouvoir déduire cette TVA.`);
       }
 
       const resBox = document.getElementById('single-result');
       if (issues.length === 0) {
         resBox.innerHTML = `<div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#6ee7b7;">
-          ✅ <strong>FACTURE CONFORME (${vendor} — ${inv}) :</strong><br/>
+          ✅ <strong>FACTURE CONFORME (${escapeHTML(vendor)} — ${escapeHTML(inv)}) :</strong><br/>
           HT : ${ht.toLocaleString('fr-FR')} FCFA + TVA (${rate} %) : ${tva.toLocaleString('fr-FR')} FCFA = <strong>${ttc.toLocaleString('fr-FR')} FCFA TTC</strong>. Normes DGI respectées.
         </div>`;
       } else {
         resBox.innerHTML = `<div style="padding:12px;border-radius:10px;background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#fca5a5;">
-          <strong>Anomalies détectées sur la facture ${inv} (${vendor}) :</strong><br/><br/>
+          <strong>Anomalies détectées sur la facture ${escapeHTML(inv)} (${escapeHTML(vendor)}) :</strong><br/><br/>
           ${issues.join('<br/>')}<br/><br/>
           <span style="color:#fde68a;">💡 Montant TTC exact attendu : <strong>${expectedTtc.toLocaleString('fr-FR')} FCFA</strong></span>
         </div>`;
@@ -977,7 +1101,7 @@
     }
 
     // =========================================================================
-    // 7. AFFICHAGE & EXPORT RAPPORT CSV
+    // 7. AFFICHAGE SÉCURISÉ & EXPORT RAPPORT CSV
     // =========================================================================
     function afficherResultats() {
       const totalInv = AUDITED_ROWS.length;
@@ -1027,19 +1151,22 @@
 
         const htTxt = r.ht !== null ? r.ht.toLocaleString('fr-FR') : '—';
         const tvaTxt = r.tva !== null ? r.tva.toLocaleString('fr-FR') : '—';
-        const ttcTxt = r.ttc !== null ? r.ttc.toLocaleString('fr-FR') + ' ' + r.currency : '—';
+        const ttcTxt = r.ttc !== null ? `${r.ttc.toLocaleString('fr-FR')} ${escapeHTML(r.currency)}` : '—';
+        const safeReasons = r.reasons.length
+          ? r.reasons.map(reason => escapeHTML(reason)).join('<br/>• ')
+          : 'Aucune anomalie';
 
         return `
           <tr>
-            <td class="col-date">${r.date || '—'}</td>
+            <td class="col-date">${escapeHTML(r.date || '—')}</td>
             <td class="col-vendor">
-              <strong>${r.vendor}</strong>
-              <div style="font-size:0.68rem;color:var(--muted);">NCC : ${r.ncc || 'Non renseigné'}</div>
-              <div class="mobile-sub-info">📅 ${r.date || '—'}</div>
+              <strong>${escapeHTML(r.vendor)}</strong>
+              <div style="font-size:0.68rem;color:var(--muted);">NCC : ${escapeHTML(r.ncc || 'Non renseigné')}</div>
+              <div class="mobile-sub-info">📅 ${escapeHTML(r.date || '—')}</div>
             </td>
             <td class="col-inv">
-              ${r.invoice}
-              <div style="font-size:0.68rem;color:var(--muted);">FNE : ${r.fne || 'Absent'}</div>
+              ${escapeHTML(r.invoice)}
+              <div style="font-size:0.68rem;color:var(--muted);">FNE : ${escapeHTML(r.fne || 'Absent')}</div>
             </td>
             <td class="col-ht">${htTxt}</td>
             <td class="col-tva">${tvaTxt}</td>
@@ -1048,7 +1175,7 @@
               <div class="mobile-sub-info">HT: ${htTxt}<br/>TVA: ${tvaTxt}</div>
             </td>
             <td class="col-status">${pill}</td>
-            <td class="col-diag" style="font-size:0.74rem;">${r.reasons.length ? r.reasons.join('<br/>• ') : 'Aucune anomalie'}</td>
+            <td class="col-diag" style="font-size:0.74rem;">${safeReasons}</td>
           </tr>
         `;
       }).join('');
@@ -1058,7 +1185,9 @@
       if (AUDITED_ROWS.length === 0) return alert('Lancez d’abord un audit avant d’exporter.');
       const lines = ['Date;Fournisseur;NCC;Facture;FNE;HT;TVA;TTC;Devise;Statut;Diagnostic'];
       AUDITED_ROWS.forEach(r => {
-        lines.push(`${r.date};${r.vendor};${r.ncc};${r.invoice};${r.fne};${r.ht ?? ''};${r.tva ?? ''};${r.ttc ?? ''};${r.currency};${r.status};"${r.reasons.join(' | ')}"`);
+        const cleanReasons = r.reasons.join(' | ').replace(/"/g, '""');
+        const cleanVendor = String(r.vendor).replace(/"/g, '""');
+        lines.push(`${r.date};"${cleanVendor}";${r.ncc};${r.invoice};${r.fne};${r.ht ?? ''};${r.tva ?? ''};${r.ttc ?? ''};${r.currency};${r.status};"${cleanReasons}"`);
       });
       const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
