@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD AI" />
-  <title>AFRICASHIELD AI v2.3 — Audit Forensique & Fiscal Côte d'Ivoire</title>
+  <title>AFRICASHIELD AI v2.5 — Audit Forensique & Fiscal Côte d'Ivoire</title>
 
   <!-- LOGO BOUCLIER ÉMERAUDE & OR -->
   <link id="apple-touch-icon" rel="apple-touch-icon" />
@@ -94,7 +94,8 @@
     .badge-plan {
       padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; text-transform: uppercase;
     }
-    .badge-free { background: rgba(245, 158, 11, 0.16); color: #fde68a; border: 1px solid #d97706; }
+    .badge-trial { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #0284c7; }
+    .badge-free { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444; }
     .badge-pro { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid #10b981; }
 
     .shield-banner {
@@ -191,6 +192,12 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
 
+    .trial-box {
+      padding: 11px 13px; border-radius: 10px; margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.4);
+      font-size: 0.82rem;
+    }
+
     @media (max-width: 600px) {
       .form-mobile > input, .form-mobile > select, .form-mobile > button, .form-mobile > label { width: 100%; }
       .tab-btn { font-size: 0.7rem; padding: 9px 4px; }
@@ -204,7 +211,7 @@
     @media print {
       body { background: #fff; color: #000; }
       header { background: #fff; color: #000; border-bottom: 2px solid #000; }
-      .no-print, .tabs, .wave-box { display: none !important; }
+      .no-print, .tabs, .wave-box, .trial-box { display: none !important; }
       .card, .kpi, .shield-banner { background: #fff; border: 1px solid #ccc; color: #000; }
       th { background: #f3f4f6; color: #000; }
     }
@@ -231,14 +238,14 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 7px;border-radius:999px;border:1px solid #f59e0b;">v2.3 DGI & AUDIT</span></h1>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 7px;border-radius:999px;border:1px solid #f59e0b;">v2.5 DGI & AUDIT</span></h1>
           <p>Votre Argent. Votre Intelligence. Votre Protection. (100 % Hors-Ligne)</p>
         </div>
       </div>
       <div class="row">
         <button class="gold no-print" onclick="installerApp()" style="padding:7px 10px;font-size:0.74rem;">📲 Installer</button>
         <button class="secondary no-print" onclick="genererCodeAdmin()" style="padding:7px 10px;font-size:0.74rem;">🔑 Admin</button>
-        <span id="plan-badge" class="badge-plan badge-free">FREE (25 LIGNES MAX)</span>
+        <span id="plan-badge" class="badge-plan badge-trial">ESSAI GRATUIT : 7J</span>
       </div>
     </div>
   </header>
@@ -305,14 +312,14 @@
         <input type="text" id="s-fne" placeholder="N° Sticker / FNE DGI (optionnel)" style="flex:1;" />
       </div>
       <div class="row form-mobile" style="margin-bottom:10px;">
-        <input type="number" id="s-ht" placeholder="Montant HT (FCFA)" style="flex:1;" />
+        <input type="text" inputmode="decimal" id="s-ht" placeholder="Montant HT (FCFA)" style="flex:1;" />
         <select id="s-tva-rate" style="flex:1;">
           <option value="18" selected>Régime TVA 18 % (Standard)</option>
           <option value="9">Régime TVA 9 % (Taux réduit)</option>
           <option value="0">Exonéré de TVA (0 %)</option>
         </select>
-        <input type="number" id="s-tva" placeholder="TVA affichée sur facture (FCFA)" style="flex:1;" />
-        <input type="number" id="s-ttc" placeholder="Total TTC affiché (FCFA)" style="flex:1;" />
+        <input type="text" inputmode="decimal" id="s-tva" placeholder="TVA affichée sur facture (FCFA)" style="flex:1;" />
+        <input type="text" inputmode="decimal" id="s-ttc" placeholder="Total TTC affiché (FCFA)" style="flex:1;" />
         <button onclick="verifierFactureUnique()">Vérifier la facture</button>
       </div>
       <div id="single-result" style="font-size:0.85rem;"></div>
@@ -328,12 +335,15 @@
       <div id="benford-chart" class="benford-grid"></div>
     </section>
 
-    <!-- ONGLET 4 : LICENCE PRO & MONÉTISATION -->
+    <!-- ONGLET 4 : LICENCE PRO, ESSAI 7 JOURS & MONÉTISATION -->
     <section id="tab-pro" class="card no-print" style="display:none;">
-      <div class="card-title"><span>💎 Licence PRO Entreprise & Cabinet Comptable (Lignes illimitées)</span></div>
+      <div class="card-title"><span>💎 Licence PRO Entreprise & Cabinet Comptable</span></div>
+
+      <div id="trial-status-box" class="trial-box"></div>
+
       <div class="wave-box" style="margin-bottom:12px;">
         <div>
-          <p><strong>Tarif Audit PRO : 5 000 FCFA / mois • 25 000 FCFA / an</strong></p>
+          <p><strong>Après l'essai gratuit de 1 semaine : 5 000 FCFA / mois • 25 000 FCFA / an</strong></p>
           <small>Auditez des milliers de factures sans limite et exportez vos rapports certifiés.</small>
           <div style="margin-top:6px;font-size:0.78rem;color:#fde68a;">
             💬 WhatsApp (Moov) : <strong>+225 01 52 83 01 83</strong> • 🐧 Wave : <strong>+225 05 06 18 59 96</strong> / <strong>+225 01 52 83 01 83</strong>
@@ -343,7 +353,7 @@
           <a href="https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/" target="_blank" rel="noopener noreferrer" class="btn-wave" style="flex:1;">
             🐧 Payer via Wave (5 000 / 25 000)
           </a>
-          <a href="https://wa.me/2250152830183?text=Bonjour%20AFRICASHIELD%20AI%2C%20voici%20mon%20re%C3%A7u%20Wave%20pour%20activer%20ma%20licence%20PRO%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa" style="flex:1;">
+          <a href="https://wa.me/2250152830183?text=Bonjour%20AFRICASHIELD%20AI%2C%20voici%20mon%20re%C3%A7u%20Wave%20pour%20activer%20ma%20licence%20PRO%20(5%20000%20%2F%2025%20000%20FCFA)%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa" style="flex:1;">
             💬 Envoyer reçu WhatsApp
           </a>
         </div>
@@ -416,16 +426,36 @@
     </section>
 
     <footer>
-      AFRICASHIELD AI — Conçu par <strong>Lanciné Doumbia</strong> • Côte d'Ivoire • WhatsApp (Moov) : +225 01 52 83 01 83 • Wave : +225 05 06 18 59 96 / +225 01 52 83 01 83
+      AFRICASHIELD AI — Conçu par <strong>Lanciné Doumbia</strong> • Côte d'Ivoire • Essai gratuit 7 jours puis 5 000 FCFA/mois ou 25 000 FCFA/an • WhatsApp : +225 01 52 83 01 83 • Wave : +225 05 06 18 59 96 / +225 01 52 83 01 83
     </footer>
 
   </main>
 
   <script>
     // =========================================================================
-    // 1. ÉTAT GLOBAL & LICENCE PRO CRYPTOGRAPHIQUE (PIN : 0183)
+    // 1. GESTION ESSAI GRATUIT 7 JOURS + LICENCE PRO (PIN : 0183)
     // =========================================================================
-    let IS_PRO = localStorage.getItem('africashield_pro_v23') === 'true';
+    const TRIAL_DAYS = 7;
+    const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+    let IS_PRO = localStorage.getItem('africashield_pro_v25') === 'true';
+    let TRIAL_START = parseInt(localStorage.getItem('africashield_trial_start') || '0', 10);
+
+    if (!TRIAL_START) {
+      TRIAL_START = Date.now();
+      localStorage.setItem('africashield_trial_start', String(TRIAL_START));
+    }
+
+    function getStatutAcces() {
+      if (IS_PRO) return { unlimited: true, mode: 'PRO', daysLeft: 999 };
+      const elapsed = Date.now() - TRIAL_START;
+      const daysLeft = Math.ceil((TRIAL_DAYS * MS_PER_DAY - elapsed) / MS_PER_DAY);
+      if (daysLeft > 0) {
+        return { unlimited: true, mode: 'TRIAL', daysLeft };
+      }
+      return { unlimited: false, mode: 'EXPIRED', daysLeft: 0 };
+    }
+
     let RAW_ROWS = [];
     let AUDITED_ROWS = [];
 
@@ -463,19 +493,33 @@
       const match = /^AS-PRO-(\d{4})-(\d{2})$/.exec(raw);
       if (match && calculerSignatureAS(match[1]) === match[2]) {
         IS_PRO = true;
-        localStorage.setItem('africashield_pro_v23', 'true');
+        localStorage.setItem('africashield_pro_v25', 'true');
         majBadgePro();
         if (RAW_ROWS.length > 0) relancerAudit();
         alert('🎉 Licence PRO AFRICASHIELD AI activée ! Audit illimité débloqué.');
       } else {
-        alert('Code invalide. Réglez via Wave et demandez votre code officiel sur WhatsApp (+225 01 52 83 01 83).');
+        alert('Code invalide. Réglez 5 000 FCFA/mois ou 25 000 FCFA/an via Wave et demandez votre code sur WhatsApp (+225 01 52 83 01 83).');
       }
     }
 
     function majBadgePro() {
       const b = document.getElementById('plan-badge');
-      b.className = IS_PRO ? 'badge-plan badge-pro' : 'badge-plan badge-free';
-      b.textContent = IS_PRO ? 'PRO ILLIMITÉ' : 'FREE (25 LIGNES MAX)';
+      const trialBox = document.getElementById('trial-status-box');
+      const acces = getStatutAcces();
+
+      if (acces.mode === 'PRO') {
+        b.className = 'badge-plan badge-pro';
+        b.textContent = 'PRO ILLIMITÉ ✓';
+        trialBox.innerHTML = '✅ <strong>Licence PRO Active :</strong> Votre accès illimité est activé sans restriction de durée ni de volume.';
+      } else if (acces.mode === 'TRIAL') {
+        b.className = 'badge-plan badge-trial';
+        b.textContent = `ESSAI GRATUIT : ${acces.daysLeft}J RESTANT(S)`;
+        trialBox.innerHTML = `🎁 <strong>Essai Gratuit de 1 Semaine en cours :</strong> Il vous reste <strong>${acces.daysLeft} jour(s)</strong> d'accès complet et illimité pour tester toutes les fonctions sur vos propres fichiers.`;
+      } else {
+        b.className = 'badge-plan badge-free';
+        b.textContent = 'ESSAI TERMINÉ (25 LIGNES)';
+        trialBox.innerHTML = '⏳ <strong>Votre essai gratuit de 7 jours est terminé :</strong> L’analyse est désormais limitée à 25 lignes par fichier. Activez votre licence PRO (<strong>5 000 FCFA / mois</strong> ou <strong>25 000 FCFA / an</strong>) ci-dessous.';
+      }
     }
 
     // =========================================================================
@@ -494,7 +538,7 @@
     }
 
     // =========================================================================
-    // 3. PARSEUR UNIVERSEL FRANÇAIS (; , TAB & MONTANTS AVEC ESPACES)
+    // 3. PARSEUR UNIVERSEL FRANÇAIS (; , TAB, ESPACES & DATES JJ/MM/AAAA)
     // =========================================================================
     function nettoyerNombre(val) {
       if (val === undefined || val === null) return NaN;
@@ -504,6 +548,35 @@
         .replace(/\u00A0/g, '')
         .replace(',', '.');
       return parseFloat(cleaned);
+    }
+
+    function parserDateUniverselle(str) {
+      if (!str) return null;
+      const clean = str.trim();
+      // Format français JJ/MM/AAAA ou JJ-MM-AAAA
+      const frMatch = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/.exec(clean);
+      if (frMatch) {
+        const day = parseInt(frMatch[1], 10);
+        const month = parseInt(frMatch[2], 10);
+        const year = parseInt(frMatch[3], 10);
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+          const d = new Date(year, month - 1, day);
+          if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) return d;
+        }
+        return null;
+      }
+      // Format ISO AAAA-MM-JJ
+      const isoMatch = /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/.exec(clean);
+      if (isoMatch) {
+        const year = parseInt(isoMatch[1], 10);
+        const month = parseInt(isoMatch[2], 10);
+        const day = parseInt(isoMatch[3], 10);
+        const d = new Date(year, month - 1, day);
+        if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) return d;
+        return null;
+      }
+      const fallback = new Date(clean);
+      return isNaN(fallback.getTime()) ? null : fallback;
     }
 
     function detecterSeparateur(headerLine) {
@@ -546,7 +619,6 @@
         let tva = nettoyerNombre(cols[idxTVA]);
         let ttc = nettoyerNombre(cols[idxTTC]);
 
-        // Si le fichier n'a qu'une seule colonne montant (ex. Date;Fournisseur;Facture;Montant)
         if (isNaN(ttc) && !isNaN(ht)) {
           ttc = ht;
           ht = NaN;
@@ -573,6 +645,7 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         RAW_ROWS = parseDonneesTabulaires(e.target.result);
+        event.target.value = '';
         relancerAudit();
       };
       reader.readAsText(file, 'UTF-8');
@@ -588,23 +661,23 @@
     function chargerExempleComptable() {
       const sample = [
         'Date;Fournisseur;N° Facture;Montant HT;TVA;Total TTC;NCC;FNE Sticker;Devise',
-        '2026-12-01;SOCOCE DISTRIBUTION;FA-2026-101;100 000;18 000;118 000;1409821A;FNE-9981201;FCFA',
-        '2026-12-03;SOCOCE DISTRIBUTION;FA-2026-101;100 000;18 000;118 000;1409821A;FNE-9981201;FCFA',
-        '2026-12-05;TRANSPORT LAGUNES;TR-884;150 000;0;150 000;1823410B;FNE-9981244;FCFA',
-        '2026-12-08;TRANSPORT LAGUNES;TR-890;150 000;0;150 000;1823410B;FNE-9981290;FCFA',
-        '2026-12-10;QUINCAILLERIE PLATEAU;QP-441;200 000;36 000;250 000;; ;FCFA',
-        '2026-12-12;PAPETERIE IVOIRE;PI-019;50 000;9 000;59 000;1902211C;FNE-9981305;FCFA',
-        '2026-12-14;PAPETERIE IVOIRE;PI-020;55 000;9 900;64 900;1902211C;FNE-9981310;FCFA',
-        '2026-12-16;PAPETERIE IVOIRE;PI-099;480 000;86 400;566 400;1902211C;FNE-9981399;FCFA',
-        '2026-12-28;ENTREPRISE FANTOME SARL;EF-001;300 000;54 000;354 000;INVALID;;FCFA'
+        '01/12/2026;SOCOCE DISTRIBUTION;FA-2026-101;100 000;18 000;118 000;1409821A;FNE-9981201;FCFA',
+        '03/12/2026;SOCOCE DISTRIBUTION;FA-2026-101;100 000;18 000;118 000;1409821A;FNE-9981201;FCFA',
+        '05/12/2026;TRANSPORT LAGUNES;TR-884;150 000;0;150 000;1823410B;FNE-9981244;FCFA',
+        '08/12/2026;TRANSPORT LAGUNES;TR-890;150 000;0;150 000;1823410B;FNE-9981290;FCFA',
+        '10/12/2026;QUINCAILLERIE PLATEAU;QP-441;200 000;36 000;250 000;; ;FCFA',
+        '12/12/2026;PAPETERIE IVOIRE;PI-019;50 000;9 000;59 000;1902211C;FNE-9981305;FCFA',
+        '14/12/2026;PAPETERIE IVOIRE;PI-020;55 000;9 900;64 900;1902211C;FNE-9981310;FCFA',
+        '16/12/2026;PAPETERIE IVOIRE;PI-099;480 000;86 400;566 400;1902211C;FNE-9981399;FCFA',
+        '28/12/2026;ENTREPRISE FANTOME SARL;EF-001;300 000;54 000;354 000;INVALID;;FCFA'
       ].join('\n');
       RAW_ROWS = parseDonneesTabulaires(sample);
       relancerAudit();
     }
 
     function telechargerModeleCSV() {
-      const csv = 'Date;Fournisseur;N° Facture;Montant HT;TVA;Total TTC;NCC;FNE Sticker;Devise\n2026-12-15;EXEMPLE FOURNISSEUR CI;FA-2026-001;100000;18000;118000;1409821A;FNE-1002003;FCFA\n';
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const csv = 'Date;Fournisseur;N° Facture;Montant HT;TVA;Total TTC;NCC;FNE Sticker;Devise\n15/12/2026;EXEMPLE FOURNISSEUR CI;FA-2026-001;100000;18000;118000;1409821A;FNE-1002003;FCFA\n';
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -625,13 +698,14 @@
 
     function relancerAudit() {
       const targetCurrency = document.getElementById('currency-select').value;
-      const limitRows = IS_PRO ? RAW_ROWS : RAW_ROWS.slice(0, 25);
+      const acces = getStatutAcces();
+      const limitRows = acces.unlimited ? RAW_ROWS : RAW_ROWS.slice(0, 25);
 
-      if (!IS_PRO && RAW_ROWS.length > 25) {
-        alert(`Version Gratuite : analyse limitée aux 25 premières factures (sur ${RAW_ROWS.length}). Passez en PRO illimité pour auditer tout le fichier !`);
+      if (!acces.unlimited && RAW_ROWS.length > 25) {
+        changerOnglet('pro');
+        alert(`Votre essai gratuit de 7 jours est terminé. L'analyse est limitée aux 25 premières factures (sur ${RAW_ROWS.length}). Passez en PRO (5 000 FCFA/mois ou 25 000 FCFA/an) pour auditer tout le fichier !`);
       }
 
-      // Calcul des médianes par fournisseur
       const vendorAmounts = {};
       limitRows.forEach(r => {
         if (r.ttc !== null && r.ttc > 0) {
@@ -653,12 +727,10 @@
         const critFlags = [];
         const warnFlags = [];
 
-        // 1. Montant manquant ou négatif
         if (r.ttc === null || isNaN(r.ttc) || r.ttc <= 0) {
           critFlags.push('Montant TTC manquant, nul ou négatif');
         }
 
-        // 2. Exact doublon de facture
         const invKey = `${r.vendor.toLowerCase()}|${r.invoice.toLowerCase()}`;
         if (seenInvoices.has(invKey)) {
           critFlags.push(`Doublon exact de facture (déjà vue ligne #${seenInvoices.get(invKey)})`);
@@ -666,9 +738,8 @@
           seenInvoices.set(invKey, idx + 1);
         }
 
-        // 3. Date invalide ou future + Paiement répété <= 7 jours
-        const parsedDate = new Date(r.date);
-        if (!r.date || isNaN(parsedDate.getTime())) {
+        const parsedDate = parserDateUniverselle(r.date);
+        if (!parsedDate) {
           warnFlags.push('Date manquante ou format invalide');
         } else {
           if (parsedDate > today) {
@@ -685,13 +756,11 @@
           vendorDates[r.vendor].push({ date: parsedDate, rawDate: r.date, amount: r.ttc || 0 });
         }
 
-        // 4. Anomalie > 3x médiane du fournisseur
         const med = vendorMedians[r.vendor] || 0;
         if (med > 0 && r.ttc > med * 3 && vendorAmounts[r.vendor].length >= 2) {
           critFlags.push(`Montant anormal (> 3× la médiane habituelle de ${Math.round(med).toLocaleString('fr-FR')} ${r.currency})`);
         }
 
-        // 5. Contrôle arithmétique & TVA Côte d'Ivoire (18 %, 9 %, 0 % Exonéré)
         if (r.ht !== null && r.tva !== null && r.ttc !== null) {
           if (Math.abs((r.ht + r.tva) - r.ttc) > 5) {
             critFlags.push(`Erreur de calcul : HT (${r.ht.toLocaleString('fr-FR')}) + TVA (${r.tva.toLocaleString('fr-FR')}) ≠ TTC (${r.ttc.toLocaleString('fr-FR')})`);
@@ -706,7 +775,6 @@
           }
         }
 
-        // 6. Contrôle fiscal DGI (NCC & Sticker FNE)
         if (r.tva !== null && r.tva > 0) {
           if (!r.ncc || !/^\d{7}[A-Z]$/.test(r.ncc)) {
             warnFlags.push('TVA facturée sans numéro NCC conforme (7 chiffres + 1 lettre)');
@@ -716,7 +784,6 @@
           }
         }
 
-        // 7. Devise incohérente
         if (r.currency && r.currency !== targetCurrency) {
           warnFlags.push(`Devise différente (${r.currency} au lieu de ${targetCurrency})`);
         }
@@ -744,10 +811,10 @@
       const inv = document.getElementById('s-inv').value.trim() || 'N/A';
       const ncc = document.getElementById('s-ncc').value.trim().toUpperCase();
       const fne = document.getElementById('s-fne').value.trim();
-      const ht = parseFloat(document.getElementById('s-ht').value);
+      const ht = nettoyerNombre(document.getElementById('s-ht').value);
       const rate = parseFloat(document.getElementById('s-tva-rate').value);
-      const tva = parseFloat(document.getElementById('s-tva').value) || 0;
-      const ttc = parseFloat(document.getElementById('s-ttc').value);
+      const tva = nettoyerNombre(document.getElementById('s-tva').value) || 0;
+      const ttc = nettoyerNombre(document.getElementById('s-ttc').value);
 
       if (isNaN(ht) || isNaN(ttc)) {
         return alert('Veuillez saisir au minimum le Montant HT et le Total TTC de la facture.');
@@ -850,7 +917,6 @@
       document.getElementById('kpi-score').textContent = `${score} %`;
       document.getElementById('kpi-ok-count').textContent = `${okRows.length} facture(s) conforme(s)`;
 
-      // Sceau d'authenticité du rapport
       const rawSig = `${totalInv}|${Math.round(totalAmount)}|${critRows.length}|${warnRows.length}`;
       let hash = 0;
       for (let i = 0; i < rawSig.length; i++) { hash = ((hash << 5) - hash) + rawSig.charCodeAt(i); hash |= 0; }
