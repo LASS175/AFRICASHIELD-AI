@@ -397,9 +397,9 @@
     .audit-table tbody tr.row-crit td { background: rgba(239, 68, 68, 0.11); }
     .audit-table tbody tr.row-warn td { background: rgba(245, 158, 11, 0.09); }
 
-    .col-num    { width: 6%; }
+    .col-num    { width: 6.5%; }
     .col-date   { width: 14%; }
-    .col-vendor { width: 22%; }
+    .col-vendor { width: 21.5%; }
     .col-amount { width: 17%; }
     .col-statut { width: 18%; }
     .col-diag   { width: 23%; }
@@ -432,11 +432,11 @@
     @media (max-width: 600px) {
       .table-scroll-vertical { padding: 0 1px 3px 1px; }
       .audit-table { border-spacing: 2px 0; font-size: 0.68rem; }
-      .col-num    { width: 5%; }
+      .col-num    { width: 6.5%; }
       .col-date   { width: 14%; }
-      .col-vendor { width: 21%; }
-      .col-amount { width: 18%; }
-      .col-statut { width: 19%; }
+      .col-vendor { width: 20.5%; }
+      .col-amount { width: 17.5%; }
+      .col-statut { width: 18.5%; }
       .col-diag   { width: 23%; }
       .audit-table thead th { font-size: 0.56rem; padding: 7px 3px; }
       .audit-table td { padding: 7px 3px; }
@@ -697,7 +697,7 @@
     </section>
 
     <footer>
-      AFRICASHIELD AI — Côte d'Ivoire • WhatsApp (Moov) : +225 01 52 83 01 83 • Wave : +225 05 06 18 59 96 / +225 01 52 83 01 83
+      AFRICASHIELD AI — Conçu par <strong>Lanciné Doumbia</strong> • Côte d'Ivoire • WhatsApp (Moov) : +225 01 52 83 01 83 • Wave : +225 05 06 18 59 96 / +225 01 52 83 01 83
     </footer>
 
   </main>
@@ -1365,7 +1365,6 @@
         created_at: new Date().toISOString()
       };
 
-      // Sauvegarde locale (max 6 derniers audits)
       try {
         const localHist = JSON.parse(localStorage.getItem('as_audit_history') || '[]');
         const filtered = localHist.filter(h => h.file_hash !== entry.file_hash);
@@ -1373,7 +1372,6 @@
         localStorage.setItem('as_audit_history', JSON.stringify(filtered.slice(0, 6)));
       } catch {}
 
-      // Sauvegarde Cloud Supabase si connecté
       if (supabaseClient && CURRENT_USER) {
         await supabaseClient.from('audit_history').insert([{
           user_id: CURRENT_USER.id,
