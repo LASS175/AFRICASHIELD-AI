@@ -11,6 +11,7 @@
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script>
     (function initAppleIcon() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -352,7 +353,7 @@
 
     <section id="tab-import" class="card no-print">
       <div class="card-title">
-        <span>📥 Importer un registre (CSV français point-virgule ou virgule, ou Excel)</span>
+        <span>📥 Importer un registre (Excel .xlsx / .xls, CSV point-virgule ou virgule)</span>
         <div class="row">
           <button class="gold" onclick="chargerExempleComptable()" style="font-size:0.75rem;padding:6px 10px;">⚡ Charger exemple CI</button>
           <button class="secondary" onclick="telechargerModeleCSV()" style="font-size:0.75rem;padding:6px 10px;">📄 Modèle CSV</button>
@@ -361,8 +362,8 @@
 
       <div class="row form-mobile" style="margin-bottom:10px;">
         <label style="background:linear-gradient(135deg,#10b981,#059669);color:#022c22;font-weight:800;padding:9px 14px;border-radius:9px;cursor:pointer;font-size:0.82rem;text-align:center;">
-          📁 Choisir un fichier CSV
-          <input type="file" id="csv-file" accept=".csv,.txt" onchange="lireFichierCSV(event)" style="display:none;" />
+          📁 Importer CSV / Excel (.xlsx)
+          <input type="file" id="csv-file" accept=".csv,.txt,.xlsx,.xls" onchange="lireFichierCSV(event)" style="display:none;" />
         </label>
         <button class="secondary" onclick="basculerZoneExcel()">📋 Coller depuis Excel</button>
         <select id="currency-select" onchange="relancerAudit()">
@@ -473,6 +474,7 @@
           </select>
           <input type="text" id="search-audit" placeholder="Rechercher fournisseur / N°..." oninput="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;" />
           <button class="btn-wa" onclick="partagerBilanWhatsApp()" style="font-size:0.75rem;padding:6px 10px;">💬 Partager WhatsApp</button>
+          <button class="secondary" onclick="exporterExcel()" style="font-size:0.75rem;padding:6px 9px;">📊 Export Excel</button>
           <button class="secondary" onclick="exporterCSV()" style="font-size:0.75rem;padding:6px 9px;">⬇️ Export CSV</button>
           <button class="secondary" onclick="reinitialiserAudit()" style="font-size:0.75rem;padding:6px 9px;">🔄 Nouveau test</button>
           <button class="gold" onclick="imprimerRapport()" style="font-size:0.75rem;padding:6px 9px;">🖨️ PDF</button>
@@ -494,7 +496,7 @@
             </tr>
           </thead>
           <tbody id="audit-tbody">
-            <tr><td id="empty-table-cell" colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier CSV/Excel ou cliquez sur « ⚡ Charger exemple CI » pour lancer l'audit.</td></tr>
+            <tr><td id="empty-table-cell" colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier Excel/CSV ou cliquez sur « ⚡ Charger exemple CI » pour lancer l'audit.</td></tr>
           </tbody>
         </table>
       </div>
@@ -847,10 +849,42 @@
     }
 
     function lireFichierCSV(event) {
-      const file = event.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => { RAW_ROWS = parseDonneesTabulaires(e.target.result); event.target.value = ''; relancerAudit(); };
-      reader.readAsText(file, 'UTF-8');
+      const file = event.target.files[0];
+      if (!file) return;
+      const ext = file.name.split('.').pop().toLowerCase();
+
+      if (ext === 'xlsx' || ext === 'xls') {
+        if (typeof XLSX === 'undefined') {
+          alert('Connectez-vous une fois à Internet pour charger le lecteur Excel (SheetJS), ou utilisez un fichier CSV.');
+          event.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+            const csvText = XLSX.utils.sheet_to_csv(firstSheet, { FS: ';' });
+            RAW_ROWS = parseDonneesTabulaires(csvText);
+            event.target.value = '';
+            if (RAW_ROWS.length === 0) return alert('Aucune ligne exploitable trouvée dans la première feuille Excel.');
+            relancerAudit();
+          } catch (err) {
+            alert('Impossible de lire ce fichier Excel : ' + err.message);
+            event.target.value = '';
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      } else {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          RAW_ROWS = parseDonneesTabulaires(e.target.result);
+          event.target.value = '';
+          relancerAudit();
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
     }
 
     function analyserTexteColle() {
@@ -1078,6 +1112,30 @@
       }).join('');
     }
 
+    function exporterExcel() {
+      if (AUDITED_ROWS.length === 0) return alert('Lancez d’abord un audit.');
+      if (typeof XLSX === 'undefined') return alert('Module Excel indisponible hors-ligne. Utilisez « Export CSV ».');
+
+      const data = AUDITED_ROWS.map(r => ({
+        'Date': r.date,
+        'Fournisseur': r.vendor,
+        'NCC': r.ncc,
+        'N° Facture': r.invoice,
+        'FNE / Sticker': r.fne,
+        'HT': r.ht ?? '',
+        'TVA': r.tva ?? '',
+        'Total TTC': r.ttc ?? '',
+        'Devise': r.currency,
+        'Statut': r.status,
+        'Diagnostic IA & Fiscal': r.reasons.join(' | ') || 'Aucune anomalie'
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(data);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Rapport Audit');
+      XLSX.writeFile(wb, `Rapport_Audit_AFRICASHIELD_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
     function exporterCSV() {
       if (AUDITED_ROWS.length === 0) return alert('Lancez d’abord un audit.');
       const lines = ['Date;Fournisseur;NCC;Facture;FNE;HT;TVA;TTC;Devise;Statut;Diagnostic'];
@@ -1085,7 +1143,7 @@
       declencherTelechargement(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `Rapport_Audit_AFRICASHIELD_${new Date().toISOString().slice(0, 10)}.csv`);
     }
 
-    // === RETOUR ACCUEIL, NOUVEAU TEST & ACTUALISATION ===
+    // === RETOUR ACCUEIL, NOUVEAU TEST & ACTUALISATION SÉCURISÉE ===
     function revenirAccueil() {
       changerOnglet('import', false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1115,12 +1173,16 @@
       document.getElementById('benford-status').className = 'pill pill-ok';
       document.getElementById('benford-status').textContent = 'En attente de données';
       document.getElementById('audit-tbody').innerHTML =
-        `<tr><td id="empty-table-cell" colspan="${getVisibleColCount()}" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier CSV/Excel ou cliquez sur « ⚡ Charger exemple CI » pour lancer l'audit.</td></tr>`;
+        `<tr><td id="empty-table-cell" colspan="${getVisibleColCount()}" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier Excel/CSV ou cliquez sur « ⚡ Charger exemple CI » pour lancer l'audit.</td></tr>`;
 
       revenirAccueil();
     }
 
     async function actualiserApp() {
+      if (!navigator.onLine) {
+        alert('📡 Vous êtes hors-ligne. Reconnectez-vous à Internet pour télécharger la dernière version.');
+        return;
+      }
       try {
         if ('caches' in window) {
           const keys = await caches.keys();
