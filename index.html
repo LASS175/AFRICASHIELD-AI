@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
-  <title>AFRICASHIELD AI v3.2 — Audit Forensique & Fiscal Côte d'Ivoire</title>
+  <title>AFRICASHIELD AI v3.3 — Audit Forensique & Fiscal Côte d'Ivoire</title>
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
@@ -306,12 +306,14 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v3.2 PRO & DGI</span></h1>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v3.3 PRO & DGI</span></h1>
           <p>Votre Argent. Votre Intelligence. Votre Protection. (100 % Hors-Ligne)</p>
         </div>
       </div>
       <div class="row">
-        <button id="pwa-install-btn" class="gold no-print" onclick="installerApp()" style="padding:7px 12px;font-size:0.74rem;">📲 Installer l'App</button>
+        <button class="secondary no-print" onclick="revenirAccueil()" style="padding:7px 11px;font-size:0.74rem;">↩️ Accueil</button>
+        <button class="secondary no-print" onclick="actualiserApp()" style="padding:7px 11px;font-size:0.74rem;" title="Actualiser l'application">🔄 Actualiser</button>
+        <button id="pwa-install-btn" class="gold no-print" onclick="installerApp()" style="padding:7px 12px;font-size:0.74rem;">📲 Installer</button>
         <span id="plan-badge" class="badge-plan badge-free">GRATUIT (AVEC PUBS)</span>
       </div>
     </div>
@@ -472,6 +474,7 @@
           <input type="text" id="search-audit" placeholder="Rechercher fournisseur / N°..." oninput="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;" />
           <button class="btn-wa" onclick="partagerBilanWhatsApp()" style="font-size:0.75rem;padding:6px 10px;">💬 Partager WhatsApp</button>
           <button class="secondary" onclick="exporterCSV()" style="font-size:0.75rem;padding:6px 9px;">⬇️ Export CSV</button>
+          <button class="secondary" onclick="reinitialiserAudit()" style="font-size:0.75rem;padding:6px 9px;">🔄 Nouveau test</button>
           <button class="gold" onclick="imprimerRapport()" style="font-size:0.75rem;padding:6px 9px;">🖨️ PDF</button>
         </div>
       </div>
@@ -571,20 +574,17 @@
     let IS_PRO = verifierLicenceStockee();
 
     // === GESTION INTELLIGENTE DES PUBS ADSTERRA ===
-    // Si PRO (5 000 FCFA payé) -> Zéro script publicitaire chargé, zéro notification !
     function chargerPubsSiGratuit() {
       if (IS_PRO) return;
       const slot = document.getElementById('ad-banner-slot');
       if (slot) slot.style.display = 'flex';
 
-      // Native Banner Adsterra
       const s1 = document.createElement('script');
       s1.async = true;
       s1.setAttribute('data-cfasync', 'false');
       s1.src = 'https://czernik.org/21/b3af32ab987d483544ae36f45ba5cf3c';
       document.body.appendChild(s1);
 
-      // Social Bar / Notifications Adsterra
       const s2 = document.createElement('script');
       s2.setAttribute('data-cfasync', 'false');
       s2.src = 'https://czernik.org/14/d003651cb8baa3c0a92c53685437183e';
@@ -741,11 +741,14 @@
       }
     }
 
-    function changerOnglet(tab) {
+    function changerOnglet(tab, push = true) {
       ['import', 'single', 'benford', 'pro'].forEach(t => {
         document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
         document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
       });
+      if (push) {
+        try { history.pushState({ tab }, '', '#' + tab); } catch (e) {}
+      }
     }
 
     function basculerZoneExcel() {
@@ -893,7 +896,7 @@
 
     function relancerAudit() {
       const targetCurrency = document.getElementById('currency-select').value;
-      const limitRows = RAW_ROWS; // 100 % illimité en gratuit (avec pubs) et en PRO
+      const limitRows = RAW_ROWS;
 
       const uniqueSeenForMedian = new Set(), vendorAmounts = {}, vendorHasTVA = {};
       limitRows.forEach(r => {
@@ -1081,6 +1084,64 @@
       AUDITED_ROWS.forEach(r => lines.push(`${r.date};"${String(r.vendor).replace(/"/g, '""')}";${r.ncc};${r.invoice};${r.fne};${r.ht ?? ''};${r.tva ?? ''};${r.ttc ?? ''};${r.currency};${r.status};"${r.reasons.join(' | ').replace(/"/g, '""')}"`));
       declencherTelechargement(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `Rapport_Audit_AFRICASHIELD_${new Date().toISOString().slice(0, 10)}.csv`);
     }
+
+    // === RETOUR ACCUEIL, NOUVEAU TEST & ACTUALISATION ===
+    function revenirAccueil() {
+      changerOnglet('import', false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function reinitialiserAudit() {
+      RAW_ROWS = [];
+      AUDITED_ROWS = [];
+      const search = document.getElementById('search-audit');
+      const filter = document.getElementById('filter-status');
+      const paste = document.getElementById('excel-paste-text');
+      const sRes = document.getElementById('single-result');
+      if (search) search.value = '';
+      if (filter) filter.value = 'ALL';
+      if (paste) paste.value = '';
+      if (sRes) sRes.innerHTML = '';
+
+      document.getElementById('kpi-total-inv').textContent = '0';
+      document.getElementById('kpi-total-amount').textContent = 'Volume : 0 ' + document.getElementById('currency-select').value;
+      document.getElementById('kpi-crit').textContent = '0';
+      document.getElementById('kpi-crit-amount').textContent = 'Risque : 0 ' + document.getElementById('currency-select').value;
+      document.getElementById('kpi-warn').textContent = '0';
+      document.getElementById('kpi-score').textContent = '100 %';
+      document.getElementById('kpi-ok-count').textContent = '0 conforme(s)';
+      document.getElementById('audit-seal').textContent = 'SHIELD-000000';
+      document.getElementById('benford-chart').innerHTML = '';
+      document.getElementById('benford-status').className = 'pill pill-ok';
+      document.getElementById('benford-status').textContent = 'En attente de données';
+      document.getElementById('audit-tbody').innerHTML =
+        `<tr><td id="empty-table-cell" colspan="${getVisibleColCount()}" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier CSV/Excel ou cliquez sur « ⚡ Charger exemple CI » pour lancer l'audit.</td></tr>`;
+
+      revenirAccueil();
+    }
+
+    async function actualiserApp() {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.update()));
+        }
+      } catch (e) {}
+      location.reload();
+    }
+
+    // Gestion du bouton Retour Android (sans quitter l'appli)
+    window.addEventListener('popstate', (e) => {
+      if (e.state && e.state.tab) {
+        changerOnglet(e.state.tab, false);
+      } else {
+        changerOnglet('import', false);
+      }
+    });
 
     let logoClickCount = 0, logoClickTimer = null;
     document.getElementById('brand-logo-trigger').addEventListener('click', () => {
