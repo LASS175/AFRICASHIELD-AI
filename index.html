@@ -6,19 +6,18 @@
   <meta name="theme-color" content="#064e3b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AFRICASHIELD AI" />
-  <title>AFRICASHIELD AI v3.0 — Audit Forensique & Fiscal Côte d'Ivoire</title>
+  <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
+  <title>AFRICASHIELD AI v3.2 — Audit Forensique & Fiscal Côte d'Ivoire</title>
 
+  <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
-  <link id="pwa-manifest" rel="manifest" />
   <script>
-    (function initIconsAndManifest() {
+    (function initAppleIcon() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
         <defs>
           <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#065f46"/>
-            <stop offset="60%" stop-color="#022c22"/>
-            <stop offset="100%" stop-color="#090d16"/>
+            <stop offset="0%" stop-color="#059669"/>
+            <stop offset="100%" stop-color="#022c22"/>
           </linearGradient>
           <linearGradient id="goldBorder" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#fde68a"/>
@@ -26,37 +25,22 @@
           </linearGradient>
         </defs>
         <rect width="512" height="512" rx="115" fill="url(#bgGrad)"/>
-        <path d="M256 68 L412 132 V252 C412 356 344 434 256 462 C168 434 100 356 100 252 V132 Z" fill="none" stroke="url(#goldBorder)" stroke-width="18"/>
-        <path d="M196 262 L238 304 L322 212" fill="none" stroke="#34d399" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M256 76 L406 138 V254 C406 352 342 426 256 454 C170 426 106 352 106 254 V138 Z" fill="none" stroke="url(#goldBorder)" stroke-width="22"/>
+        <path d="M194 262 L236 304 L320 212" fill="none" stroke="#34d399" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-      document.getElementById('apple-touch-icon').href = iconUrl;
-
-      const manifest = {
-        name: 'AFRICASHIELD AI — Audit Forensique & DGI',
-        short_name: 'AFRICASHIELD',
-        start_url: location.href.split('#')[0],
-        display: 'standalone',
-        background_color: '#090d16',
-        theme_color: '#064e3b',
-        icons: [
-          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-        ]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+      document.getElementById('apple-touch-icon').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
     })();
   </script>
 
   <style>
     :root {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-2: #1f2937;
-      --border: #374151;
+      --bg: #050b14;
+      --surface: rgba(13, 21, 36, 0.78);
+      --surface-2: rgba(23, 33, 52, 0.85);
+      --border: rgba(52, 211, 153, 0.22);
+      --border-soft: rgba(255, 255, 255, 0.08);
       --text: #f9fafb;
-      --muted: #9ca3af;
+      --muted: #94a3b8;
       --emerald: #10b981;
       --emerald-dark: #059669;
       --gold: #f59e0b;
@@ -64,58 +48,83 @@
       --sky: #38bdf8;
       --wave: #1dc8f3;
       --whatsapp: #25d366;
-      --radius: 14px;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { max-width: 100%; overflow-x: hidden; }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.12) 0%, transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.45;
       padding-bottom: 60px;
+      min-height: 100vh;
     }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 10px; }
+
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 12px; }
 
     header {
-      background: linear-gradient(135deg, #065f46 0%, #022c22 55%, #090d16 100%);
-      border-bottom: 1px solid #047857;
-      padding: 15px 0;
-      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(6, 95, 70, 0.92) 0%, rgba(2, 44, 34, 0.94) 55%, rgba(5, 11, 20, 0.95) 100%);
+      border-bottom: 1px solid rgba(52, 211, 153, 0.35);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(12px);
+      padding: 16px 0;
+      margin-bottom: 16px;
     }
     .header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
-    .brand-logo { width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0; }
-    .brand h1 { font-size: 1.15rem; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; letter-spacing: 0.2px; }
+    .brand-logo { width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0; box-shadow: 0 0 16px rgba(16, 185, 129, 0.4); }
+    .brand h1 { font-size: 1.18rem; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; letter-spacing: 0.2px; }
     .brand p { color: #a7f3d0; font-size: 0.76rem; margin-top: 2px; }
 
-    .badge-plan { padding: 5px 10px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; text-transform: uppercase; }
-    .badge-trial { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #0284c7; }
-    .badge-free { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid #ef4444; }
+    .badge-plan { padding: 5px 11px; border-radius: 999px; font-weight: 800; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.3px; }
+    .badge-free { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #0284c7; }
     .badge-pro { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid #10b981; }
 
     .shield-banner {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.14), rgba(17, 24, 39, 0.95));
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      border-radius: 12px;
-      padding: 11px 14px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(13, 21, 36, 0.85));
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 12px 14px;
       margin-bottom: 14px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
       font-size: 0.8rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
     .seal-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: #030712; color: #fde68a; padding: 3px 8px; border-radius: 6px;
+      background: #030712; color: #fde68a; padding: 4px 9px; border-radius: 7px;
       border: 1px solid #047857; font-size: 0.72rem; font-weight: 700;
     }
 
+    .ad-slot {
+      width: 100%; min-height: 55px; margin-bottom: 14px; padding: 8px;
+      background: rgba(13, 21, 36, 0.7); border: 1px dashed rgba(245, 158, 11, 0.35);
+      border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      overflow: hidden; text-align: center;
+    }
+    .ad-label { font-size: 0.65rem; color: #fbbf24; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-radius: var(--radius);
-      padding: 14px;
+      padding: 15px;
       margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
     .card-title {
       font-size: 0.95rem; font-weight: 700; margin-bottom: 12px;
@@ -124,56 +133,67 @@
 
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input, select, textarea {
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
-      padding: 9px 11px; border-radius: 8px; font-size: 0.85rem; outline: none;
+      background: var(--surface-2); border: 1px solid rgba(255,255,255,0.12); color: var(--text);
+      padding: 9px 11px; border-radius: 9px; font-size: 0.85rem; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
     textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.78rem; }
 
     button, .btn-wave, .btn-wa {
-      background: var(--emerald); color: #022c22; font-weight: 800; border: none;
-      padding: 9px 13px; border-radius: 8px; cursor: pointer; font-size: 0.82rem;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22; font-weight: 800; border: none;
+      padding: 9px 13px; border-radius: 9px; cursor: pointer; font-size: 0.82rem;
       text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      transition: opacity 0.15s ease;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    button:hover { background: var(--emerald-dark); color: #fff; }
-    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); font-weight: 600; }
-    button.gold { background: var(--gold); color: #291502; }
-    .btn-wave { background: var(--wave); color: #082f49; }
-    .btn-wa { background: var(--whatsapp); color: #052e16; }
+    button:active { transform: scale(0.97); }
+    button:hover { opacity: 0.94; }
+    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.14); font-weight: 600; }
+    button.gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #291502; }
+    .btn-wave { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #082f49; }
+    .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; }
 
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 14px; }
     .tab-btn {
-      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-      padding: 10px 6px; border-radius: 10px; font-weight: 700; font-size: 0.76rem;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border-soft);
+      backdrop-filter: blur(10px);
+      padding: 10px 6px; border-radius: 12px; font-weight: 700; font-size: 0.76rem;
     }
-    .tab-btn.active { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: #10b981; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.45));
+      color: #6ee7b7; border-color: #10b981;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.2);
+    }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border-soft);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius); padding: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
     .kpi .label { color: var(--muted); font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.3px; }
-    .kpi .value { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
+    .kpi .value { font-size: 1.2rem; font-weight: 800; margin-top: 3px; }
     .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
     .table-scroll-box {
       width: 100%; max-height: 62vh; overflow-y: auto; overflow-x: hidden;
-      border: 1px solid var(--border); border-radius: 10px; background: #0d1320;
+      border: 1px solid var(--border-soft); border-radius: 12px; background: rgba(7, 13, 24, 0.9);
     }
     table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 0.8rem; }
     thead th {
-      position: sticky; top: 0; z-index: 10; background: #1e293b; color: #f3f4f6;
+      position: sticky; top: 0; z-index: 10; background: #132035; color: #f3f4f6;
       font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
-      padding: 10px 7px; border-bottom: 2px solid #047857; border-right: 1px solid #293548; text-align: left;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      padding: 10px 7px; border-bottom: 2px solid #059669; border-right: 1px solid rgba(255,255,255,0.06); text-align: left;
     }
     thead th:last-child, tbody td:last-child { border-right: none; }
     tbody td {
-      padding: 10px 7px; border-bottom: 1px solid #263042; border-right: 1px solid #1c2536;
+      padding: 10px 7px; border-bottom: 1px solid rgba(255,255,255,0.06); border-right: 1px solid rgba(255,255,255,0.04);
       vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;
     }
     tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
-    tbody tr:hover { background: rgba(16, 185, 129, 0.07); }
+    tbody tr:hover { background: rgba(16, 185, 129, 0.08); }
 
     .col-date    { width: 9%; }
     .col-vendor  { width: 19%; }
@@ -213,7 +233,7 @@
     .diag-list li { position: relative; padding-left: 10px; margin-bottom: 4px; font-size: 0.72rem; line-height: 1.35; }
     .diag-list li:last-child { margin-bottom: 0; }
     .diag-list li::before { content: "•"; position: absolute; left: 0; color: var(--gold); font-weight: 900; }
-    .diag-ok { color: #9ca3af; font-size: 0.72rem; }
+    .diag-ok { color: #94a3b8; font-size: 0.72rem; }
 
     .benford-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; align-items: end; height: 95px; margin-top: 10px; }
     .benford-bar-wrap { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
@@ -221,7 +241,7 @@
     .benford-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
 
     .wave-box {
-      padding: 12px; border-radius: 10px;
+      padding: 13px; border-radius: 12px;
       background: rgba(29, 200, 243, 0.08); border: 1px solid rgba(29, 200, 243, 0.35);
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     }
@@ -231,14 +251,13 @@
       font-size: 0.82rem;
     }
 
-    /* Fenêtre Admin tactile */
     .admin-modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82);
       z-index: 9999; align-items: center; justify-content: center; padding: 14px;
     }
     .admin-modal {
-      background: var(--surface); border: 1px solid var(--gold); border-radius: 14px;
-      max-width: 420px; width: 100%; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+      background: #0d1524; border: 1px solid var(--gold); border-radius: 16px;
+      max-width: 420px; width: 100%; padding: 18px; box-shadow: 0 12px 36px rgba(0,0,0,0.75);
     }
 
     @media (max-width: 600px) {
@@ -247,18 +266,18 @@
     }
 
     .print-header { display: none; }
-    footer { text-align: center; color: var(--muted); font-size: 0.76rem; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); }
+    footer { text-align: center; color: var(--muted); font-size: 0.76rem; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
 
     @media print {
-      body { background: #fff; color: #000; padding-bottom: 0; }
-      header { background: #fff; color: #000; border-bottom: 2px solid #064e3b; }
+      body { background: #fff !important; color: #000; padding-bottom: 0; }
+      header { background: #fff; color: #000; border-bottom: 2px solid #064e3b; box-shadow: none; }
       .brand p { color: #064e3b; }
-      .no-print, .tabs, .wave-box, .trial-box, .admin-modal-overlay { display: none !important; }
+      .no-print, .tabs, .wave-box, .trial-box, .admin-modal-overlay, .ad-slot { display: none !important; }
       .print-header { display: block; margin-bottom: 12px; padding: 8px 12px; border: 1px solid #064e3b; background: #f0fdf4; font-size: 0.8rem; }
-      .card, .kpi, .shield-banner { background: #fff; border: 1px solid #ccc; color: #000; }
+      .card, .kpi, .shield-banner { background: #fff; border: 1px solid #ccc; color: #000; box-shadow: none; }
       .seal-code { background: #f3f4f6; color: #000; border-color: #999; }
-      .table-scroll-box { max-height: none; overflow: visible; border: 1px solid #999; }
-      thead th { position: static; background: #e5e7eb; color: #000; box-shadow: none; border-bottom: 1px solid #666; }
+      .table-scroll-box { max-height: none; overflow: visible; border: 1px solid #999; background: #fff; }
+      thead th { position: static; background: #e5e7eb; color: #000; border-bottom: 1px solid #666; }
       tbody td { border-color: #ccc; color: #000; }
       .col-date, .col-ht, .col-tva { display: table-cell !important; }
       .mobile-sub-info { display: none !important; }
@@ -287,13 +306,13 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 7px;border-radius:999px;border:1px solid #f59e0b;">v3.0 PRO & DGI</span></h1>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v3.2 PRO & DGI</span></h1>
           <p>Votre Argent. Votre Intelligence. Votre Protection. (100 % Hors-Ligne)</p>
         </div>
       </div>
       <div class="row">
-        <button class="gold no-print" onclick="installerApp()" style="padding:7px 10px;font-size:0.74rem;">📲 Installer</button>
-        <span id="plan-badge" class="badge-plan badge-trial">ESSAI GRATUIT : 7J</span>
+        <button id="pwa-install-btn" class="gold no-print" onclick="installerApp()" style="padding:7px 12px;font-size:0.74rem;">📲 Installer l'App</button>
+        <span id="plan-badge" class="badge-plan badge-free">GRATUIT (AVEC PUBS)</span>
       </div>
     </div>
   </header>
@@ -316,28 +335,34 @@
       </div>
     </div>
 
+    <!-- EMPLACEMENT PUB ADSTERRA (Caché automatiquement pour les clients PRO 5 000 FCFA) -->
+    <div id="ad-banner-slot" class="ad-slot no-print" style="display:none;">
+      <div class="ad-label">Sponsorisé • Passez PRO (5 000 FCFA) pour retirer toutes les pubs & notifications</div>
+      <div id="container-b3af32ab987d483544ae36f45ba5cf3c"></div>
+    </div>
+
     <div class="tabs no-print">
       <button id="tab-btn-import" class="tab-btn active" onclick="changerOnglet('import')">📂 Audit CSV / Excel</button>
       <button id="tab-btn-single" class="tab-btn" onclick="changerOnglet('single')">⚡ Contrôle 1 Facture</button>
       <button id="tab-btn-benford" class="tab-btn" onclick="changerOnglet('benford')">📊 Loi de Benford</button>
-      <button id="tab-btn-pro" class="tab-btn" onclick="changerOnglet('pro')">💎 Licence PRO</button>
+      <button id="tab-btn-pro" class="tab-btn" onclick="changerOnglet('pro')">💎 Sans Pub (5 000 F)</button>
     </div>
 
     <section id="tab-import" class="card no-print">
       <div class="card-title">
         <span>📥 Importer un registre (CSV français point-virgule ou virgule, ou Excel)</span>
         <div class="row">
-          <button class="gold" onclick="chargerExempleComptable()" style="font-size:0.75rem;padding:6px 10px;">⚡ Charger exemple CI (avec fraudes)</button>
+          <button class="gold" onclick="chargerExempleComptable()" style="font-size:0.75rem;padding:6px 10px;">⚡ Charger exemple CI</button>
           <button class="secondary" onclick="telechargerModeleCSV()" style="font-size:0.75rem;padding:6px 10px;">📄 Modèle CSV</button>
         </div>
       </div>
 
       <div class="row form-mobile" style="margin-bottom:10px;">
-        <label style="background:var(--emerald);color:#022c22;font-weight:800;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:0.82rem;text-align:center;">
+        <label style="background:linear-gradient(135deg,#10b981,#059669);color:#022c22;font-weight:800;padding:9px 14px;border-radius:9px;cursor:pointer;font-size:0.82rem;text-align:center;">
           📁 Choisir un fichier CSV
           <input type="file" id="csv-file" accept=".csv,.txt" onchange="lireFichierCSV(event)" style="display:none;" />
         </label>
-        <button class="secondary" onclick="basculerZoneExcel()">📋 Coller directement depuis Excel</button>
+        <button class="secondary" onclick="basculerZoneExcel()">📋 Coller depuis Excel</button>
         <select id="currency-select" onchange="relancerAudit()">
           <option value="FCFA" selected>Devise : FCFA (XOF)</option>
           <option value="EUR">Devise : EUR (€)</option>
@@ -346,7 +371,7 @@
       </div>
 
       <div id="excel-paste-box" style="display:none;margin-top:10px;">
-        <textarea id="excel-paste-text" rows="5" placeholder="Copiez vos lignes dans Excel (Colonnes : Date | Fournisseur | N° Facture | Montant HT | TVA | Total TTC | NCC | FNE/Sticker | Devise) et collez-les ici..."></textarea>
+        <textarea id="excel-paste-text" rows="5" placeholder="Copiez vos lignes dans Excel (Date | Fournisseur | N° Facture | HT | TVA | TTC | NCC | FNE/Sticker | Devise) et collez-les ici..."></textarea>
         <div class="row" style="margin-top:8px;">
           <button onclick="analyserTexteColle()">🔍 Auditer les lignes collées</button>
         </div>
@@ -368,9 +393,9 @@
           <option value="9">Régime TVA 9 % (Taux réduit)</option>
           <option value="0">Exonéré de TVA (0 %)</option>
         </select>
-        <input type="text" inputmode="decimal" id="s-tva" placeholder="TVA affichée sur facture (FCFA)" style="flex:1;" />
+        <input type="text" inputmode="decimal" id="s-tva" placeholder="TVA affichée (FCFA)" style="flex:1;" />
         <input type="text" inputmode="decimal" id="s-ttc" placeholder="Total TTC affiché (FCFA)" style="flex:1;" />
-        <button onclick="verifierFactureUnique()">Vérifier la facture</button>
+        <button onclick="verifierFactureUnique()">Vérifier</button>
       </div>
       <div id="single-result" style="font-size:0.85rem;"></div>
     </section>
@@ -385,28 +410,28 @@
     </section>
 
     <section id="tab-pro" class="card no-print" style="display:none;">
-      <div class="card-title"><span>💎 Licence PRO Entreprise & Cabinet Comptable</span></div>
-      <div id="trial-status-box" class="trial-box"></div>
+      <div class="card-title"><span>💎 Licence PRO — Zéro Pub & Zéro Notification (5 000 FCFA)</span></div>
+      <div id="pro-status-box" class="trial-box"></div>
       <div class="wave-box" style="margin-bottom:12px;">
         <div>
-          <p><strong>Après l'essai gratuit de 1 semaine : 5 000 FCFA / mois • 25 000 FCFA / an</strong></p>
-          <small>Auditez des milliers de factures sans limite et exportez vos rapports certifiés.</small>
+          <p><strong>Débloquez l'expérience 100 % propre : 5 000 FCFA</strong></p>
+          <small>Supprime définitivement toutes les publicités Adsterra et notifications pour travailler en toute sérénité.</small>
           <div style="margin-top:6px;font-size:0.78rem;color:#fde68a;">
             💬 WhatsApp (Moov) : <strong>+225 01 52 83 01 83</strong> • 🐧 Wave : <strong>+225 05 06 18 59 96</strong> / <strong>+225 01 52 83 01 83</strong>
           </div>
         </div>
         <div class="row form-mobile" style="width:100%;">
           <a href="https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/" target="_blank" rel="noopener noreferrer" class="btn-wave" style="flex:1;">
-            🐧 Payer via Wave (5 000 / 25 000)
+            🐧 Payer 5 000 FCFA via Wave
           </a>
-          <a href="https://wa.me/2250152830183?text=Bonjour%20AFRICASHIELD%20AI%2C%20voici%20mon%20re%C3%A7u%20Wave%20pour%20activer%20ma%20licence%20PRO%20(5%20000%20%2F%2025%20000%20FCFA)%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa" style="flex:1;">
+          <a href="https://wa.me/2250152830183?text=Bonjour%20AFRICASHIELD%20AI%2C%20voici%20mon%20re%C3%A7u%20Wave%20de%205%20000%20FCFA%20pour%20activer%20la%20version%20PRO%20sans%20publicit%C3%A9%20%3A" target="_blank" rel="noopener noreferrer" class="btn-wa" style="flex:1;">
             💬 Envoyer reçu WhatsApp
           </a>
         </div>
       </div>
       <div class="row form-mobile">
         <input type="text" id="pro-code-input" placeholder="Code d'activation PRO (ex: AS-PRO-4821-81)" style="flex:1;" />
-        <button onclick="activerLicencePro()">Activer la Licence PRO</button>
+        <button onclick="activerLicencePro()">Activer Sans Pub</button>
         <button id="btn-copy-lic" class="secondary" onclick="copierMaLicence()" style="display:none;">📋 Sauvegarder mon code</button>
       </div>
     </section>
@@ -427,7 +452,7 @@
         <div class="value" id="kpi-warn" style="color: var(--gold);">0</div>
         <div class="sub">TVA, NCC, FNE ou délais</div>
       </div>
-      <div class="kpi" style="border-color: var(--emerald);">
+      <div class="kpi" style="border-color: rgba(16, 185, 129, 0.5);">
         <div class="label">Score de Fiabilité</div>
         <div class="value" id="kpi-score" style="color: var(--emerald);">100 %</div>
         <div class="sub" id="kpi-ok-count">0 facture(s) conforme(s)</div>
@@ -440,13 +465,14 @@
         <div class="row no-print">
           <select id="filter-status" onchange="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;">
             <option value="ALL">Toutes les lignes</option>
-            <option value="CRITIQUE">🚨 Risques Critiques uniquement</option>
-            <option value="VIGILANCE">⚠️ Vigilance Fiscale uniquement</option>
-            <option value="CONFORME">✅ Conformes uniquement</option>
+            <option value="CRITIQUE">🚨 Risques Critiques</option>
+            <option value="VIGILANCE">⚠️ Vigilance Fiscale</option>
+            <option value="CONFORME">✅ Conformes</option>
           </select>
           <input type="text" id="search-audit" placeholder="Rechercher fournisseur / N°..." oninput="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;" />
+          <button class="btn-wa" onclick="partagerBilanWhatsApp()" style="font-size:0.75rem;padding:6px 10px;">💬 Partager WhatsApp</button>
           <button class="secondary" onclick="exporterCSV()" style="font-size:0.75rem;padding:6px 9px;">⬇️ Export CSV</button>
-          <button class="gold" onclick="imprimerRapport()" style="font-size:0.75rem;padding:6px 9px;">🖨️ Rapport PDF</button>
+          <button class="gold" onclick="imprimerRapport()" style="font-size:0.75rem;padding:6px 9px;">🖨️ PDF</button>
         </div>
       </div>
 
@@ -472,12 +498,12 @@
     </section>
 
     <footer>
-      AFRICASHIELD AI — Conçu par <strong>Lanciné Doumbia</strong> • Côte d'Ivoire • Essai gratuit 7 jours puis 5 000 FCFA/mois ou 25 000 FCFA/an • WhatsApp : +225 01 52 83 01 83 • Wave : +225 05 06 18 59 96 / +225 01 52 83 01 83
+      AFRICASHIELD AI — Conçu par <strong>Lanciné Doumbia</strong> • Côte d'Ivoire • Gratuit (avec pubs) ou PRO Sans Pub à 5 000 FCFA • WhatsApp : +225 01 52 83 01 83 • Wave : +225 05 06 18 59 96 / +225 01 52 83 01 83
     </footer>
 
   </main>
 
-  <!-- Fenêtre Admin simple et tactile -->
+  <!-- Fenêtre Admin -->
   <div id="admin-modal-overlay" class="admin-modal-overlay no-print">
     <div class="admin-modal">
       <div class="card-title" style="color:var(--gold);margin-bottom:8px;">
@@ -501,25 +527,23 @@
   <script>
     function escapeHTML(str) {
       return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function normaliserTexte(str) {
       return String(str ?? '').trim().replace(/\s+/g, ' ').toLowerCase();
     }
 
+    function normaliserRefFacture(str) {
+      return String(str ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
     function getVisibleColCount() {
       return window.innerWidth <= 820 ? 5 : 8;
     }
 
-    const TRIAL_DAYS = 7;
-    const MS_PER_DAY = 24 * 60 * 60 * 1000;
     const DEVICE_SALT = (navigator.userAgent || 'AS') + '|' + (screen.width || 360) + 'x' + (screen.height || 800);
-    const MASTER_RECOVERY_KEY = 'AFRICASHIELD2026';
 
     function signerEtatLocal(val) {
       let h = 2166136261;
@@ -531,6 +555,11 @@
       return (h >>> 0).toString(16).toUpperCase();
     }
 
+    function calculerSignatureAS(num4) {
+      const n = parseInt(num4, 10);
+      return String(((n * 23 + 183) % 89) + 10);
+    }
+
     function verifierLicenceStockee() {
       const code = localStorage.getItem('as_lic_code') || '';
       const sig = localStorage.getItem('as_lic_sig') || '';
@@ -539,58 +568,58 @@
       return signerEtatLocal(`PRO:${code}`) === sig;
     }
 
-    function getTrialStartValide() {
-      const rawTs = localStorage.getItem('as_trial_ts');
-      const rawSig = localStorage.getItem('as_trial_sig');
-      const backupTs = sessionStorage.getItem('as_trial_ts_bak');
-      const ts = parseInt(rawTs || '0', 10);
-
-      if (ts > 0 && signerEtatLocal(`TRIAL:${ts}`) === rawSig && ts <= Date.now() + 60000) return ts;
-      if (backupTs && parseInt(backupTs, 10) > 0) {
-        const restored = parseInt(backupTs, 10);
-        localStorage.setItem('as_trial_ts', String(restored));
-        localStorage.setItem('as_trial_sig', signerEtatLocal(`TRIAL:${restored}`));
-        return restored;
-      }
-      if (rawTs && signerEtatLocal(`TRIAL:${ts}`) !== rawSig) {
-        const expiredTs = Date.now() - (8 * MS_PER_DAY);
-        localStorage.setItem('as_trial_ts', String(expiredTs));
-        localStorage.setItem('as_trial_sig', signerEtatLocal(`TRIAL:${expiredTs}`));
-        return expiredTs;
-      }
-      const now = Date.now();
-      localStorage.setItem('as_trial_ts', String(now));
-      localStorage.setItem('as_trial_sig', signerEtatLocal(`TRIAL:${now}`));
-      sessionStorage.setItem('as_trial_ts_bak', String(now));
-      return now;
-    }
-
     let IS_PRO = verifierLicenceStockee();
-    let TRIAL_START = getTrialStartValide();
 
-    function getStatutAcces() {
-      IS_PRO = verifierLicenceStockee();
-      if (IS_PRO) return { unlimited: true, mode: 'PRO', daysLeft: 999 };
-      TRIAL_START = getTrialStartValide();
-      const elapsed = Date.now() - TRIAL_START;
-      const daysLeft = Math.ceil((TRIAL_DAYS * MS_PER_DAY - elapsed) / MS_PER_DAY);
-      return daysLeft > 0 ? { unlimited: true, mode: 'TRIAL', daysLeft } : { unlimited: false, mode: 'EXPIRED', daysLeft: 0 };
+    // === GESTION INTELLIGENTE DES PUBS ADSTERRA ===
+    // Si PRO (5 000 FCFA payé) -> Zéro script publicitaire chargé, zéro notification !
+    function chargerPubsSiGratuit() {
+      if (IS_PRO) return;
+      const slot = document.getElementById('ad-banner-slot');
+      if (slot) slot.style.display = 'flex';
+
+      // Native Banner Adsterra
+      const s1 = document.createElement('script');
+      s1.async = true;
+      s1.setAttribute('data-cfasync', 'false');
+      s1.src = 'https://czernik.org/21/b3af32ab987d483544ae36f45ba5cf3c';
+      document.body.appendChild(s1);
+
+      // Social Bar / Notifications Adsterra
+      const s2 = document.createElement('script');
+      s2.setAttribute('data-cfasync', 'false');
+      s2.src = 'https://czernik.org/14/d003651cb8baa3c0a92c53685437183e';
+      document.body.appendChild(s2);
     }
 
     let RAW_ROWS = [];
     let AUDITED_ROWS = [];
     let deferredPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
 
     async function installerApp() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.getElementById('pwa-install-btn').style.display = 'none';
+        }
         deferredPrompt = null;
+      } else if (isStandalone) {
+        alert('✅ AFRICASHIELD AI est déjà installé sur votre téléphone !');
       } else {
-        alert("📲 Dans Chrome ou Edge, ouvrez le menu (⋮) → « Ajouter à l'écran d'accueil » ou « Installer l'application » pour installer AFRICASHIELD AI.");
+        alert("📲 Sur Chrome Android : menu (⋮) → « Installer l'application » ou « Ajouter à l'écran d'accueil ».\nSur iPhone Safari : bouton Partager → « Sur l'écran d'accueil ».");
       }
     }
+
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('pwa-install-btn').style.display = 'none';
+      deferredPrompt = null;
+    });
 
     function imprimerRapport() {
       const now = new Date();
@@ -598,23 +627,39 @@
       window.print();
     }
 
-    function calculerSignatureAS(num4) {
-      const n = parseInt(num4, 10);
-      return String(((n * 23 + 183) % 89) + 10);
+    function partagerBilanWhatsApp() {
+      if (AUDITED_ROWS.length === 0) return alert('Lancez d’abord un audit avant de partager le bilan.');
+      const total = AUDITED_ROWS.length;
+      const crit = AUDITED_ROWS.filter(r => r.status === 'CRITIQUE');
+      const warn = AUDITED_ROWS.filter(r => r.status === 'VIGILANCE');
+      const ok = AUDITED_ROWS.filter(r => r.status === 'CONFORME');
+      const critAmount = crit.reduce((acc, r) => acc + (r.ttc || 0), 0);
+      const score = total === 0 ? 100 : Math.max(0, Math.round(((ok.length + warn.length * 0.5) / total) * 100));
+      const curr = document.getElementById('currency-select').value;
+      const seal = document.getElementById('audit-seal').textContent;
+
+      const msg = [
+        `🛡️ *BILAN D'AUDIT AFRICASHIELD AI*`,
+        `📜 Certificat : ${seal}`,
+        `📊 Factures auditées : ${total}`,
+        `🚨 Risques critiques : ${crit.length} (${Math.round(critAmount).toLocaleString('fr-FR')} ${curr} à risque)`,
+        `⚠️ Vigilance fiscale : ${warn.length}`,
+        `✅ Conformes : ${ok.length}`,
+        `🎯 Score de fiabilité : *${score} %*`
+      ].join('\n');
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    /* --- GESTION ADMIN SIMPLE --- */
     function ouvrirAdminModal() {
       const overlay = document.getElementById('admin-modal-overlay');
       const desc = document.getElementById('admin-modal-desc');
       const field = document.getElementById('admin-pin-field');
       const savedPinSig = localStorage.getItem('as_admin_pin_sig');
-
       document.getElementById('admin-generated-box').style.display = 'none';
       field.value = '';
-
       if (!savedPinSig) {
-        desc.innerHTML = '🆕 <strong>Première configuration :</strong> Choisissez un code PIN secret (ex: 4 à 6 chiffres) pour protéger votre générateur de licences.';
+        desc.innerHTML = '🆕 <strong>Première configuration :</strong> Choisissez un code PIN secret (4 à 6 chiffres) pour protéger votre générateur.';
         field.placeholder = 'Choisissez votre nouveau PIN...';
       } else {
         desc.textContent = 'Entrez votre code PIN Admin pour générer un nouveau code PRO.';
@@ -624,41 +669,34 @@
       setTimeout(() => field.focus(), 100);
     }
 
-    function fermerAdminModal() {
-      document.getElementById('admin-modal-overlay').style.display = 'none';
-    }
+    function fermerAdminModal() { document.getElementById('admin-modal-overlay').style.display = 'none'; }
 
     function reinitialiserPinAdmin() {
-      const master = prompt('Entrez la clé de secours maître pour réinitialiser votre PIN :');
-      if (master && master.trim().toUpperCase() === MASTER_RECOVERY_KEY) {
+      const master = prompt('Entrez votre clé de secours Admin :');
+      if (master && master.trim().toUpperCase() === 'AFRICASHIELD2026') {
         localStorage.removeItem('as_admin_pin_sig');
-        alert('✅ PIN réinitialisé ! Vous pouvez maintenant définir un nouveau PIN.');
+        alert('✅ PIN réinitialisé ! Définissez un nouveau PIN.');
         ouvrirAdminModal();
       } else if (master !== null) {
-        alert('❌ Clé de secours incorrecte.');
+        alert('❌ Clé incorrecte.');
       }
     }
 
     function validerAdminModal() {
       const pin = document.getElementById('admin-pin-field').value.trim();
       if (pin.length < 4) return alert('Le PIN doit contenir au moins 4 caractères.');
-
       const savedPinSig = localStorage.getItem('as_admin_pin_sig');
       const inputSig = signerEtatLocal('ADMIN_PIN:' + pin);
-
       if (!savedPinSig) {
         localStorage.setItem('as_admin_pin_sig', inputSig);
       } else if (savedPinSig !== inputSig) {
         return alert('❌ Code PIN incorrect.');
       }
-
       const num4 = Math.floor(1000 + Math.random() * 9000);
       const code = `AS-PRO-${num4}-${calculerSignatureAS(num4)}`;
-
       if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
-
       document.getElementById('admin-generated-code').textContent = code;
-      const waMsg = encodeURIComponent(`Bonjour ! Voici votre code d'activation PRO AFRICASHIELD AI : *${code}*\n\nOuvrez l'onglet « 💎 Licence PRO » dans l'application, collez ce code et cliquez sur « Activer la Licence PRO ». Merci !`);
+      const waMsg = encodeURIComponent(`Bonjour ! Voici votre code d'activation PRO (Sans Pub) AFRICASHIELD AI : *${code}*\n\nOuvrez l'onglet « 💎 Sans Pub (5 000 F) » dans l'application, collez ce code et cliquez sur « Activer Sans Pub ». Merci !`);
       document.getElementById('admin-wa-send').href = `https://wa.me/?text=${waMsg}`;
       document.getElementById('admin-generated-box').style.display = 'block';
     }
@@ -670,11 +708,10 @@
         localStorage.setItem('as_lic_code', raw);
         localStorage.setItem('as_lic_sig', signerEtatLocal(`PRO:${raw}`));
         IS_PRO = true;
-        majBadgePro();
-        if (RAW_ROWS.length > 0) relancerAudit();
-        alert('🎉 Licence PRO AFRICASHIELD AI activée ! Audit illimité débloqué.\n\nConservez bien votre code : ' + raw);
+        alert('🎉 Licence PRO activée ! La page va se recharger sans aucune publicité ni notification.\n\nConservez bien votre code : ' + raw);
+        location.reload();
       } else {
-        alert('Code invalide. Réglez 5 000 FCFA/mois ou 25 000 FCFA/an via Wave et demandez votre code sur WhatsApp (+225 01 52 83 01 83).');
+        alert('Code invalide. Réglez 5 000 FCFA via Wave et demandez votre code sur WhatsApp (+225 01 52 83 01 83).');
       }
     }
 
@@ -682,30 +719,24 @@
       const code = localStorage.getItem('as_lic_code') || '';
       if (!code) return;
       if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
-      alert(`Votre code de licence PRO est : ${code}\n\nIl a été copié. Conservez-le précieusement en cas de changement de téléphone ou de nettoyage du navigateur.`);
+      alert(`Code PRO copié : ${code}`);
     }
 
     function majBadgePro() {
       const b = document.getElementById('plan-badge');
-      const trialBox = document.getElementById('trial-status-box');
+      const statusBox = document.getElementById('pro-status-box');
       const copyBtn = document.getElementById('btn-copy-lic');
-      const acces = getStatutAcces();
-
-      if (acces.mode === 'PRO') {
+      IS_PRO = verifierLicenceStockee();
+      if (IS_PRO) {
         const savedCode = localStorage.getItem('as_lic_code') || '';
         b.className = 'badge-plan badge-pro';
-        b.textContent = 'PRO ILLIMITÉ ✓';
-        trialBox.innerHTML = `✅ <strong>Licence PRO Active (${escapeHTML(savedCode)}) :</strong> Votre accès illimité est activé sans restriction de durée ni de volume.`;
+        b.textContent = 'PRO SANS PUB ✓';
+        statusBox.innerHTML = `✅ <strong>Version PRO Active (${escapeHTML(savedCode)}) :</strong> Toutes les publicités et notifications sont définitivement désactivées.`;
         if (copyBtn) copyBtn.style.display = 'inline-flex';
-      } else if (acces.mode === 'TRIAL') {
-        b.className = 'badge-plan badge-trial';
-        b.textContent = `ESSAI GRATUIT : ${acces.daysLeft}J RESTANT(S)`;
-        trialBox.innerHTML = `🎁 <strong>Essai Gratuit de 1 Semaine en cours :</strong> Il vous reste <strong>${acces.daysLeft} jour(s)</strong> d'accès complet et illimité pour tester toutes les fonctions sur vos propres fichiers.`;
-        if (copyBtn) copyBtn.style.display = 'none';
       } else {
         b.className = 'badge-plan badge-free';
-        b.textContent = 'ESSAI TERMINÉ (25 LIGNES)';
-        trialBox.innerHTML = '⏳ <strong>Votre essai gratuit de 7 jours est terminé :</strong> L’analyse est désormais limitée à 25 lignes par fichier. Activez votre licence PRO (<strong>5 000 FCFA / mois</strong> ou <strong>25 000 FCFA / an</strong>) ci-dessous.';
+        b.textContent = 'GRATUIT (AVEC PUBS)';
+        statusBox.innerHTML = `🆓 <strong>Version Gratuite Active :</strong> Toutes les fonctions d'audit sont illimitées avec publicités Adsterra. Passez à la version <strong>PRO à 5 000 FCFA</strong> pour supprimer définitivement toutes les pubs et notifications.`;
         if (copyBtn) copyBtn.style.display = 'none';
       }
     }
@@ -724,12 +755,7 @@
 
     function nettoyerNombre(val) {
       if (val === undefined || val === null) return NaN;
-      const cleaned = String(val)
-        .replace(/FCFA|XOF|EUR|USD|€|\$/gi, '')
-        .replace(/\s+/g, '')
-        .replace(/\u00A0/g, '')
-        .replace(',', '.');
-      return parseFloat(cleaned);
+      return parseFloat(String(val).replace(/FCFA|XOF|EUR|USD|€|\$/gi, '').replace(/\s+/g, '').replace(/\u00A0/g, '').replace(',', '.'));
     }
 
     function parserDateUniverselle(str) {
@@ -737,29 +763,17 @@
       const clean = str.trim();
       const slashMatch = /^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/.exec(clean);
       if (slashMatch) {
-        let p1 = parseInt(slashMatch[1], 10);
-        let p2 = parseInt(slashMatch[2], 10);
-        const year = parseInt(slashMatch[3], 10);
-        let day = p1;
-        let month = p2;
-        if (p2 > 12 && p1 <= 12) {
-          month = p1;
-          day = p2;
-        }
-        if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
-          const d = new Date(year, month - 1, day);
-          if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) return d;
-        }
-        return null;
+        let p1 = parseInt(slashMatch[1], 10), p2 = parseInt(slashMatch[2], 10), year = parseInt(slashMatch[3], 10);
+        let day = p1, month = p2;
+        if (p2 > 12 && p1 <= 12) { month = p1; day = p2; }
+        const d = new Date(year, month - 1, day);
+        return (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) ? d : null;
       }
       const isoMatch = /^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/.exec(clean);
       if (isoMatch) {
-        const year = parseInt(isoMatch[1], 10);
-        const month = parseInt(isoMatch[2], 10);
-        const day = parseInt(isoMatch[3], 10);
+        const year = parseInt(isoMatch[1], 10), month = parseInt(isoMatch[2], 10), day = parseInt(isoMatch[3], 10);
         const d = new Date(year, month - 1, day);
-        if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) return d;
-        return null;
+        return (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) ? d : null;
       }
       const fallback = new Date(clean);
       return isNaN(fallback.getTime()) ? null : fallback;
@@ -775,20 +789,14 @@
     }
 
     function decouperLigneCSV(line, sep) {
-      const result = [];
-      let current = '';
-      let inQuotes = false;
+      const result = []; let current = ''; let inQuotes = false;
       for (let i = 0; i < line.length; i++) {
         const ch = line[i];
         if (ch === '"') {
           if (inQuotes && line[i + 1] === '"') { current += '"'; i++; }
           else { inQuotes = !inQuotes; }
-        } else if (ch === sep && !inQuotes) {
-          result.push(current.trim());
-          current = '';
-        } else {
-          current += ch;
-        }
+        } else if (ch === sep && !inQuotes) { result.push(current.trim()); current = ''; }
+        else { current += ch; }
       }
       result.push(current.trim());
       return result;
@@ -797,10 +805,8 @@
     function parseDonneesTabulaires(text) {
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (lines.length < 2) return [];
-
       const sep = detecterSeparateur(lines[0]);
       const headers = decouperLigneCSV(lines[0], sep).map(h => h.toLowerCase());
-
       const findColExact = (keywords, excludeWords, fallbackIdx) => {
         for (const kw of keywords) {
           const idx = headers.findIndex(h => h.includes(kw) && !excludeWords.some(ex => h.includes(ex)));
@@ -808,35 +814,27 @@
         }
         return fallbackIdx;
       };
-
-      const idxDate   = findColExact(['date'], [], 0);
+      const idxDate = findColExact(['date'], [], 0);
       const idxVendor = findColExact(['fournisseur', 'vendor', 'tiers', 'nom'], [], 1);
-      const idxInv    = findColExact(['facture', 'invoice', 'num', 'n°', 'ref'], ['ncc', 'contribuable', 'fne', 'sticker'], 2);
-      const idxHT     = findColExact(['ht', 'hors'], ['ttc'], 3);
-      const idxTVA    = findColExact(['tva', 'tax'], ['ttc', 'ht'], 4);
-      const idxTTC    = findColExact(['ttc', 'net à payer', 'net a payer', 'total', 'amount', 'montant'], ['ht', 'hors', 'tva'], 5);
-      const idxNCC    = findColExact(['ncc', 'contribuable', 'ifu'], [], 6);
-      const idxFNE    = findColExact(['fne', 'sticker', 'dgi', 'normalis'], [], 7);
-      const idxCurr   = findColExact(['devise', 'curr'], [], 8);
+      const idxInv = findColExact(['facture', 'invoice', 'num', 'n°', 'ref'], ['ncc', 'contribuable', 'fne', 'sticker'], 2);
+      const idxHT = findColExact(['ht', 'hors'], ['ttc'], 3);
+      const idxTVA = findColExact(['tva', 'tax'], ['ttc', 'ht'], 4);
+      const idxTTC = findColExact(['ttc', 'net à payer', 'net a payer', 'total', 'amount', 'montant'], ['ht', 'hors', 'tva'], 5);
+      const idxNCC = findColExact(['ncc', 'contribuable', 'ifu'], [], 6);
+      const idxFNE = findColExact(['fne', 'sticker', 'dgi', 'normalis'], [], 7);
+      const idxCurr = findColExact(['devise', 'curr'], [], 8);
 
       const rows = [];
       for (let i = 1; i < lines.length; i++) {
         const cols = decouperLigneCSV(lines[i], sep);
         if (cols.length < 2) continue;
-
-        let ht = nettoyerNombre(cols[idxHT]);
-        let tva = nettoyerNombre(cols[idxTVA]);
-        let ttc = nettoyerNombre(cols[idxTTC]);
-
+        let ht = nettoyerNombre(cols[idxHT]), tva = nettoyerNombre(cols[idxTVA]), ttc = nettoyerNombre(cols[idxTTC]);
         if (isNaN(ttc) && !isNaN(ht)) { ttc = ht; ht = NaN; }
-
         rows.push({
           date: cols[idxDate] || '',
           vendor: (cols[idxVendor] || 'Fournisseur Inconnu').trim(),
           invoice: (cols[idxInv] || `SANS-NUM-${i}`).trim(),
-          ht: isNaN(ht) ? null : ht,
-          tva: isNaN(tva) ? null : tva,
-          ttc: isNaN(ttc) ? null : ttc,
+          ht: isNaN(ht) ? null : ht, tva: isNaN(tva) ? null : tva, ttc: isNaN(ttc) ? null : ttc,
           ncc: (cols[idxNCC] || '').trim().toUpperCase(),
           fne: (cols[idxFNE] || '').trim().toUpperCase(),
           currency: (cols[idxCurr] || document.getElementById('currency-select').value).trim().toUpperCase()
@@ -846,21 +844,15 @@
     }
 
     function lireFichierCSV(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+      const file = event.target.files[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = (e) => {
-        RAW_ROWS = parseDonneesTabulaires(e.target.result);
-        event.target.value = '';
-        relancerAudit();
-      };
+      reader.onload = (e) => { RAW_ROWS = parseDonneesTabulaires(e.target.result); event.target.value = ''; relancerAudit(); };
       reader.readAsText(file, 'UTF-8');
     }
 
     function analyserTexteColle() {
-      const txt = document.getElementById('excel-paste-text').value;
-      RAW_ROWS = parseDonneesTabulaires(txt);
-      if (RAW_ROWS.length === 0) return alert('Aucune ligne exploitable détectée. Vérifiez que la première ligne contient les titres des colonnes.');
+      RAW_ROWS = parseDonneesTabulaires(document.getElementById('excel-paste-text').value);
+      if (RAW_ROWS.length === 0) return alert('Aucune ligne exploitable détectée.');
       relancerAudit();
     }
 
@@ -868,7 +860,7 @@
       const sample = [
         'Date;Fournisseur;N° Facture;Montant HT;TVA;Total TTC;NCC;FNE Sticker;Devise',
         '01/12/2026;SOCOCE DISTRIBUTION;FA-2026-101;100 000;18 000;118 000;1409821A;FNE-9981201;FCFA',
-        '03/12/2026;Sococe Distribution;FA-2026-101;100 000;18 000;118 000;1409821A;FNE-9981201;FCFA',
+        '03/12/2026;Sococe Distribution;FA 2026 101;100 000;18 000;118 000;1409821A;FNE-9981201;FCFA',
         '05/12/2026;TRANSPORT LAGUNES;TR-884;150 000;0;150 000;1823410B;FNE-9981244;FCFA',
         '08/12/2026;TRANSPORT LAGUNES;TR-890;150 000;0;150 000;1823410B;FNE-9981290;FCFA',
         '10/12/2026;QUINCAILLERIE PLATEAU;QP-441;200 000;36 000;250 000;; ;FCFA',
@@ -883,49 +875,31 @@
 
     function declencherTelechargement(blob, filename) {
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      a.style.display = 'none';
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 250);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
     }
 
     function telechargerModeleCSV() {
       const csv = 'Date;Fournisseur;N° Facture;Montant HT;TVA;Total TTC;NCC;FNE Sticker;Devise\n15/12/2026;EXEMPLE FOURNISSEUR CI;FA-2026-001;100000;18000;118000;1409821A;FNE-1002003;FCFA\n';
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      declencherTelechargement(blob, 'Modele_Audit_AFRICASHIELD_CI.csv');
+      declencherTelechargement(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), 'Modele_Audit_AFRICASHIELD_CI.csv');
     }
 
     function mediane(arr) {
       if (!arr.length) return 0;
-      const s = [...arr].sort((a, b) => a - b);
-      const mid = Math.floor(s.length / 2);
+      const s = [...arr].sort((a, b) => a - b); const mid = Math.floor(s.length / 2);
       return s.length % 2 !== 0 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
     }
 
     function relancerAudit() {
       const targetCurrency = document.getElementById('currency-select').value;
-      const acces = getStatutAcces();
-      const limitRows = acces.unlimited ? RAW_ROWS : RAW_ROWS.slice(0, 25);
+      const limitRows = RAW_ROWS; // 100 % illimité en gratuit (avec pubs) et en PRO
 
-      if (!acces.unlimited && RAW_ROWS.length > 25) {
-        alert(`Votre essai gratuit de 7 jours est terminé : seules les 25 premières lignes (sur ${RAW_ROWS.length}) ont été auditées. Ouvrez l'onglet « 💎 Licence PRO » pour débloquer tout le fichier.`);
-      }
-
-      const uniqueSeenForMedian = new Set();
-      const vendorAmounts = {};
-      const vendorHasTVA = {};
-
+      const uniqueSeenForMedian = new Set(), vendorAmounts = {}, vendorHasTVA = {};
       limitRows.forEach(r => {
         const vNorm = normaliserTexte(r.vendor);
-        const invKey = `${vNorm}|${normaliserTexte(r.invoice)}`;
+        const invKey = `${vNorm}|${normaliserRefFacture(r.invoice)}`;
         if (r.tva !== null && r.tva > 0) vendorHasTVA[vNorm] = true;
-
         if (!uniqueSeenForMedian.has(invKey) && r.ttc !== null && r.ttc > 0) {
           uniqueSeenForMedian.add(invKey);
           vendorAmounts[vNorm] = vendorAmounts[vNorm] || [];
@@ -936,43 +910,33 @@
       const vendorMedians = {};
       Object.keys(vendorAmounts).forEach(v => { vendorMedians[v] = mediane(vendorAmounts[v]); });
 
-      const seenInvoices = new Map();
-      const seenFNE = new Map();
-      const vendorDates = {};
-      const today = new Date();
-      today.setHours(23, 59, 59, 999);
+      const seenInvoices = new Map(), seenFNE = new Map(), vendorDates = {};
+      const today = new Date(); today.setHours(23, 59, 59, 999);
 
       AUDITED_ROWS = limitRows.map((r, idx) => {
-        const critFlags = [];
-        const warnFlags = [];
+        const critFlags = [], warnFlags = [];
         const vNorm = normaliserTexte(r.vendor);
-        const invNorm = normaliserTexte(r.invoice);
+        const invNorm = normaliserRefFacture(r.invoice);
 
-        if (r.ttc === null || isNaN(r.ttc) || r.ttc <= 0) {
-          critFlags.push('Montant TTC manquant, nul ou négatif');
-        }
+        if (r.ttc === null || isNaN(r.ttc) || r.ttc <= 0) critFlags.push('Montant TTC manquant, nul ou négatif');
 
         const invKey = `${vNorm}|${invNorm}`;
         let isExactDuplicate = false;
         if (seenInvoices.has(invKey)) {
           isExactDuplicate = true;
-          critFlags.push(`Doublon exact de facture (déjà vue ligne #${seenInvoices.get(invKey)})`);
+          critFlags.push(`Doublon de facture détecté (identique ligne #${seenInvoices.get(invKey)})`);
         } else {
           seenInvoices.set(invKey, idx + 1);
         }
 
         if (r.fne && r.fne !== 'ABSENT' && r.fne !== '-') {
-          if (seenFNE.has(r.fne) && !isExactDuplicate) {
-            critFlags.push(`Sticker / FNE DGI réutilisé (déjà utilisé ligne #${seenFNE.get(r.fne)})`);
-          } else if (!seenFNE.has(r.fne)) {
-            seenFNE.set(r.fne, idx + 1);
-          }
+          if (seenFNE.has(r.fne) && !isExactDuplicate) critFlags.push(`Sticker / FNE DGI réutilisé (ligne #${seenFNE.get(r.fne)})`);
+          else if (!seenFNE.has(r.fne)) seenFNE.set(r.fne, idx + 1);
         }
 
         const parsedDate = parserDateUniverselle(r.date);
-        if (!parsedDate) {
-          warnFlags.push('Date manquante ou format invalide');
-        } else {
+        if (!parsedDate) warnFlags.push('Date manquante ou format invalide');
+        else {
           if (parsedDate > today) critFlags.push('Date de facture future (postdatage suspect)');
           vendorDates[vNorm] = vendorDates[vNorm] || [];
           if ((r.ttc || 0) > 0) {
@@ -980,45 +944,34 @@
               const diffDays = Math.abs((parsedDate - prev.date) / (1000 * 60 * 60 * 24));
               return diffDays <= 7 && prev.amount > 0 && Math.abs(prev.amount - r.ttc) < 1 && prev.invNorm !== invNorm;
             });
-            if (closePayment) {
-              warnFlags.push(`Montant identique chez ce fournisseur sous ≤ 7 jours (facture ${closePayment.rawInv} du ${closePayment.rawDate})`);
-            }
+            if (closePayment) warnFlags.push(`Montant identique sous ≤ 7 jours (${closePayment.rawInv} du ${closePayment.rawDate})`);
           }
           vendorDates[vNorm].push({ date: parsedDate, rawDate: r.date, amount: r.ttc || 0, invNorm, rawInv: r.invoice });
         }
 
         const med = vendorMedians[vNorm] || 0;
         if (med > 0 && r.ttc > med * 3 && vendorAmounts[vNorm].length >= 2) {
-          critFlags.push(`Montant anormal (> 3× la médiane habituelle de ${Math.round(med).toLocaleString('fr-FR')} ${r.currency})`);
+          critFlags.push(`Montant anormal (> 3× médiane : ${Math.round(med).toLocaleString('fr-FR')} ${r.currency})`);
         }
 
         if (r.ht !== null && r.tva !== null && r.ttc !== null) {
-          if (Math.abs((r.ht + r.tva) - r.ttc) > 5) {
-            critFlags.push(`Erreur de calcul : HT (${r.ht.toLocaleString('fr-FR')}) + TVA (${r.tva.toLocaleString('fr-FR')}) ≠ TTC (${r.ttc.toLocaleString('fr-FR')})`);
-          }
+          if (Math.abs((r.ht + r.tva) - r.ttc) > 5) critFlags.push(`Erreur de calcul HT + TVA ≠ TTC`);
           if (r.ht > 0 && r.tva > 0) {
             const rate = (r.tva / r.ht) * 100;
-            const valid18 = Math.abs(rate - 18) <= 0.6;
-            const valid9 = Math.abs(rate - 9) <= 0.6;
-            if (!valid18 && !valid9) warnFlags.push(`Taux TVA inhabituel (${rate.toFixed(1)} % au lieu de 18 % ou 9 %)`);
+            if (Math.abs(rate - 18) > 0.6 && Math.abs(rate - 9) > 0.6) warnFlags.push(`Taux TVA inhabituel (${rate.toFixed(1)} %)`);
           }
         }
 
         if (r.tva !== null && r.tva > 0) {
-          if (!r.ncc || !/^\d{7}[A-Z]$/.test(r.ncc)) warnFlags.push('TVA facturée sans numéro NCC conforme (7 chiffres + 1 lettre)');
-          if (!r.fne) warnFlags.push('Sticker / FNE DGI manquant (TVA non déductible sans FNE)');
+          if (!r.ncc || !/^\d{7}[A-Z]$/.test(r.ncc)) warnFlags.push('TVA sans NCC conforme (7 chiffres + 1 lettre)');
+          if (!r.fne) warnFlags.push('Sticker / FNE DGI manquant');
         } else if (vendorHasTVA[vNorm] && (r.tva === null || r.tva === 0)) {
-          warnFlags.push('Absence de TVA inhabituelle (ce fournisseur facture habituellement la TVA)');
+          warnFlags.push('Absence de TVA inhabituelle');
         }
 
-        if (r.currency && r.currency !== targetCurrency) {
-          warnFlags.push(`Devise différente (${r.currency} au lieu de ${targetCurrency})`);
-        }
+        if (r.currency && r.currency !== targetCurrency) warnFlags.push(`Devise différente (${r.currency})`);
 
-        let status = 'CONFORME';
-        if (critFlags.length > 0) status = 'CRITIQUE';
-        else if (warnFlags.length > 0) status = 'VIGILANCE';
-
+        let status = critFlags.length > 0 ? 'CRITIQUE' : warnFlags.length > 0 ? 'VIGILANCE' : 'CONFORME';
         return { ...r, status, reasons: [...critFlags, ...warnFlags] };
       });
 
@@ -1035,78 +988,41 @@
       const rate = parseFloat(document.getElementById('s-tva-rate').value);
       const tva = nettoyerNombre(document.getElementById('s-tva').value) || 0;
       const ttc = nettoyerNombre(document.getElementById('s-ttc').value);
-
-      if (isNaN(ht) || isNaN(ttc)) return alert('Veuillez saisir au minimum le Montant HT et le Total TTC de la facture.');
+      if (isNaN(ht) || isNaN(ttc)) return alert('Saisissez au minimum le Montant HT et le Total TTC.');
 
       const expectedTva = Math.round(ht * (rate / 100));
       const expectedTtc = ht + expectedTva;
       const issues = [];
+      if (Math.abs(tva - expectedTva) > 5) issues.push(`🚨 Erreur TVA : attendu <strong>${expectedTva.toLocaleString('fr-FR')} FCFA</strong>.`);
+      if (Math.abs((ht + tva) - ttc) > 5) issues.push(`🚨 Erreur addition : HT + TVA = <strong>${(ht + tva).toLocaleString('fr-FR')} FCFA</strong>.`);
+      if (rate > 0 && (!ncc || !/^\d{7}[A-Z]$/.test(ncc))) issues.push(`⚠️ NCC non conforme (7 chiffres + 1 lettre).`);
+      if (rate > 0 && !fne) issues.push(`⚠️ Sticker / FNE DGI manquant.`);
 
-      if (Math.abs(tva - expectedTva) > 5) {
-        issues.push(`🚨 <strong>Erreur de TVA :</strong> Pour un régime à ${rate} %, la TVA devrait être de <strong>${expectedTva.toLocaleString('fr-FR')} FCFA</strong> (et non ${tva.toLocaleString('fr-FR')} FCFA).`);
-      }
-      if (Math.abs((ht + tva) - ttc) > 5) {
-        issues.push(`🚨 <strong>Erreur d'addition :</strong> HT (${ht.toLocaleString('fr-FR')}) + TVA (${tva.toLocaleString('fr-FR')}) = <strong>${(ht + tva).toLocaleString('fr-FR')} FCFA</strong>, différent du TTC affiché (${ttc.toLocaleString('fr-FR')} FCFA).`);
-      }
-      if (rate > 0 && (!ncc || !/^\d{7}[A-Z]$/.test(ncc))) {
-        issues.push(`⚠️ <strong>Alerte DGI :</strong> Le fournisseur facture la TVA mais son NCC (« ${escapeHTML(ncc || 'absent')} ») n'est pas au format réglementaire (7 chiffres + 1 lettre).`);
-      }
-      if (rate > 0 && !fne) {
-        issues.push(`⚠️ <strong>FNE / Sticker manquant :</strong> Pensez à exiger le numéro de Facture Normalisée Électronique (FNE) pour pouvoir déduire cette TVA.`);
-      }
-
-      const resBox = document.getElementById('single-result');
-      if (issues.length === 0) {
-        resBox.innerHTML = `<div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#6ee7b7;">
-          ✅ <strong>FACTURE CONFORME (${escapeHTML(vendor)} — ${escapeHTML(inv)}) :</strong><br/>
-          HT : ${ht.toLocaleString('fr-FR')} FCFA + TVA (${rate} %) : ${tva.toLocaleString('fr-FR')} FCFA = <strong>${ttc.toLocaleString('fr-FR')} FCFA TTC</strong>. Normes DGI respectées.
-        </div>`;
-      } else {
-        resBox.innerHTML = `<div style="padding:12px;border-radius:10px;background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#fca5a5;">
-          <strong>Anomalies détectées sur la facture ${escapeHTML(inv)} (${escapeHTML(vendor)}) :</strong><br/><br/>
-          ${issues.join('<br/>')}<br/><br/>
-          <span style="color:#fde68a;">💡 Montant TTC exact attendu : <strong>${expectedTtc.toLocaleString('fr-FR')} FCFA</strong></span>
-        </div>`;
-      }
+      document.getElementById('single-result').innerHTML = issues.length === 0
+        ? `<div style="padding:12px;border-radius:10px;background:rgba(16,185,129,0.15);border:1px solid #10b981;color:#6ee7b7;">✅ <strong>FACTURE CONFORME (${escapeHTML(vendor)} — ${escapeHTML(inv)}) :</strong> ${ttc.toLocaleString('fr-FR')} FCFA TTC.</div>`
+        : `<div style="padding:12px;border-radius:10px;background:rgba(239,68,68,0.15);border:1px solid #ef4444;color:#fca5a5;"><strong>Anomalies (${escapeHTML(inv)}) :</strong><br/>${issues.join('<br/>')}<br/>💡 TTC attendu : <strong>${expectedTtc.toLocaleString('fr-FR')} FCFA</strong></div>`;
     }
 
     function calculerBenford(rows) {
-      const counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-      let total = 0;
+      const counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; let total = 0;
       rows.forEach(r => {
         if (r.ttc && r.ttc > 0) {
-          const firstDigit = parseInt(String(Math.floor(r.ttc)).replace(/^0+/, '')[0], 10);
-          if (firstDigit >= 1 && firstDigit <= 9) { counts[firstDigit]++; total++; }
+          const d = parseInt(String(Math.floor(r.ttc)).replace(/^0+/, '')[0], 10);
+          if (d >= 1 && d <= 9) { counts[d]++; total++; }
         }
       });
-
-      const chart = document.getElementById('benford-chart');
-      const status = document.getElementById('benford-status');
-      if (total === 0) { chart.innerHTML = ''; status.textContent = 'En attente de données'; return; }
-
-      let html = '';
-      let maxDeviation = 0;
+      const chart = document.getElementById('benford-chart'), status = document.getElementById('benford-status');
+      if (total === 0) { chart.innerHTML = ''; status.textContent = 'En attente'; return; }
       const expected = [0, 30.1, 17.6, 12.5, 9.7, 7.9, 6.7, 5.8, 5.1, 4.6];
-
+      let html = '', maxDeviation = 0;
       for (let d = 1; d <= 9; d++) {
-        const pct = (counts[d] / total) * 100;
-        const dev = Math.abs(pct - expected[d]);
+        const pct = (counts[d] / total) * 100, dev = Math.abs(pct - expected[d]);
         if (dev > maxDeviation) maxDeviation = dev;
-        const h = Math.min(100, Math.max(6, pct * 2.2));
-        html += `<div class="benford-bar-wrap">
-          <div class="benford-bar" style="height:${h}%;background:${dev > 15 && total >= 20 ? '#ef4444' : '#10b981'};" title="Chiffre ${d} : ${pct.toFixed(1)}% (Attendu : ${expected[d]}%)"></div>
-          <div class="benford-lbl">${d} (${Math.round(pct)}%)</div>
-        </div>`;
+        html += `<div class="benford-bar-wrap"><div class="benford-bar" style="height:${Math.min(100, Math.max(6, pct * 2.2))}%;background:${dev > 15 && total >= 20 ? '#ef4444' : '#10b981'};"></div><div class="benford-lbl">${d} (${Math.round(pct)}%)</div></div>`;
       }
       chart.innerHTML = html;
-
-      if (total < 20) {
-        status.className = 'pill pill-warn';
-        status.textContent = `ℹ️ Échantillon réduit (${total}/20 factures min. pour Benford)`;
-      } else {
-        status.className = maxDeviation > 18 ? 'pill pill-warn' : 'pill pill-ok';
-        status.textContent = maxDeviation > 18 ? '⚠️ Distribution atypique détectée' : '✅ Distribution naturelle cohérente';
-      }
+      status.className = total < 20 ? 'pill pill-warn' : maxDeviation > 18 ? 'pill pill-warn' : 'pill pill-ok';
+      status.textContent = total < 20 ? `Échantillon (${total}/20)` : maxDeviation > 18 ? '⚠️ Atypique' : '✅ Cohérent';
     }
 
     function afficherResultats() {
@@ -1116,112 +1032,77 @@
       const warnRows = AUDITED_ROWS.filter(r => r.status === 'VIGILANCE');
       const okRows = AUDITED_ROWS.filter(r => r.status === 'CONFORME');
       const critAmount = critRows.reduce((acc, r) => acc + (r.ttc || 0), 0);
-
       const score = totalInv === 0 ? 100 : Math.max(0, Math.round(((okRows.length + warnRows.length * 0.5) / totalInv) * 100));
       const curr = document.getElementById('currency-select').value;
 
       document.getElementById('kpi-total-inv').textContent = totalInv;
       document.getElementById('kpi-total-amount').textContent = `Volume : ${Math.round(totalAmount).toLocaleString('fr-FR')} ${curr}`;
       document.getElementById('kpi-crit').textContent = critRows.length;
-      document.getElementById('kpi-crit-amount').textContent = `Montant à risque : ${Math.round(critAmount).toLocaleString('fr-FR')} ${curr}`;
+      document.getElementById('kpi-crit-amount').textContent = `Risque : ${Math.round(critAmount).toLocaleString('fr-FR')} ${curr}`;
       document.getElementById('kpi-warn').textContent = warnRows.length;
       document.getElementById('kpi-score').textContent = `${score} %`;
-      document.getElementById('kpi-ok-count').textContent = `${okRows.length} facture(s) conforme(s)`;
+      document.getElementById('kpi-ok-count').textContent = `${okRows.length} conforme(s)`;
 
       const rawSig = `${totalInv}|${Math.round(totalAmount)}|${critRows.length}|${warnRows.length}`;
-      let hash = 0;
-      for (let i = 0; i < rawSig.length; i++) { hash = ((hash << 5) - hash) + rawSig.charCodeAt(i); hash |= 0; }
+      let hash = 0; for (let i = 0; i < rawSig.length; i++) { hash = ((hash << 5) - hash) + rawSig.charCodeAt(i); hash |= 0; }
       document.getElementById('audit-seal').textContent = 'SHIELD-' + Math.abs(hash).toString(16).toUpperCase().padStart(6, '0');
 
       const filter = document.getElementById('filter-status').value;
       const search = (document.getElementById('search-audit').value || '').toLowerCase();
-
-      const filtered = AUDITED_ROWS.filter(r => {
-        const matchStatus = filter === 'ALL' || r.status === filter;
-        const matchSearch = r.vendor.toLowerCase().includes(search) || r.invoice.toLowerCase().includes(search);
-        return matchStatus && matchSearch;
-      });
+      const filtered = AUDITED_ROWS.filter(r => (filter === 'ALL' || r.status === filter) && (r.vendor.toLowerCase().includes(search) || r.invoice.toLowerCase().includes(search)));
 
       const tbody = document.getElementById('audit-tbody');
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${getVisibleColCount()}" style="text-align:center;color:var(--muted);padding:18px;">Aucune facture ne correspond à ce filtre.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${getVisibleColCount()}" style="text-align:center;color:var(--muted);padding:18px;">Aucune facture trouvée.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = filtered.map(r => {
-        const pill = r.status === 'CRITIQUE'
-          ? '<span class="pill pill-crit">🚨 CRITIQUE</span>'
-          : r.status === 'VIGILANCE'
-            ? '<span class="pill pill-warn">⚠️ VIGILANCE</span>'
-            : '<span class="pill pill-ok">✅ CONFORME</span>';
-
+        const pill = r.status === 'CRITIQUE' ? '<span class="pill pill-crit">🚨 CRITIQUE</span>' : r.status === 'VIGILANCE' ? '<span class="pill pill-warn">⚠️ VIGILANCE</span>' : '<span class="pill pill-ok">✅ CONFORME</span>';
         const htTxt = r.ht !== null ? r.ht.toLocaleString('fr-FR') : '—';
         const tvaTxt = r.tva !== null ? r.tva.toLocaleString('fr-FR') : '—';
         const ttcTxt = r.ttc !== null ? `${r.ttc.toLocaleString('fr-FR')} ${escapeHTML(r.currency)}` : '—';
-        const diagHTML = r.reasons.length
-          ? `<ul class="diag-list">${r.reasons.map(reason => `<li>${escapeHTML(reason)}</li>`).join('')}</ul>`
-          : '<span class="diag-ok">Aucune anomalie</span>';
-
-        return `
-          <tr>
-            <td class="col-date">${escapeHTML(r.date || '—')}</td>
-            <td class="col-vendor">
-              <strong>${escapeHTML(r.vendor)}</strong>
-              <div style="font-size:0.66rem;color:var(--muted);">NCC : ${escapeHTML(r.ncc || 'Non renseigné')}</div>
-              <div class="mobile-sub-info">📅 ${escapeHTML(r.date || '—')}</div>
-            </td>
-            <td class="col-inv">
-              ${escapeHTML(r.invoice)}
-              <div style="font-size:0.66rem;color:var(--muted);">FNE : ${escapeHTML(r.fne || 'Absent')}</div>
-            </td>
-            <td class="col-ht">${htTxt}</td>
-            <td class="col-tva">${tvaTxt}</td>
-            <td class="col-ttc">
-              <strong>${ttcTxt}</strong>
-              <div class="mobile-sub-info">HT: ${htTxt}<br/>TVA: ${tvaTxt}</div>
-            </td>
-            <td class="col-status">${pill}</td>
-            <td class="col-diag">${diagHTML}</td>
-          </tr>
-        `;
+        const diagHTML = r.reasons.length ? `<ul class="diag-list">${r.reasons.map(reason => `<li>${escapeHTML(reason)}</li>`).join('')}</ul>` : '<span class="diag-ok">Aucune anomalie</span>';
+        return `<tr>
+          <td class="col-date">${escapeHTML(r.date || '—')}</td>
+          <td class="col-vendor"><strong>${escapeHTML(r.vendor)}</strong><div style="font-size:0.66rem;color:var(--muted);">NCC : ${escapeHTML(r.ncc || 'Non renseigné')}</div><div class="mobile-sub-info">📅 ${escapeHTML(r.date || '—')}</div></td>
+          <td class="col-inv">${escapeHTML(r.invoice)}<div style="font-size:0.66rem;color:var(--muted);">FNE : ${escapeHTML(r.fne || 'Absent')}</div></td>
+          <td class="col-ht">${htTxt}</td>
+          <td class="col-tva">${tvaTxt}</td>
+          <td class="col-ttc"><strong>${ttcTxt}</strong><div class="mobile-sub-info">HT: ${htTxt}<br/>TVA: ${tvaTxt}</div></td>
+          <td class="col-status">${pill}</td>
+          <td class="col-diag">${diagHTML}</td>
+        </tr>`;
       }).join('');
     }
 
     function exporterCSV() {
-      if (AUDITED_ROWS.length === 0) return alert('Lancez d’abord un audit avant d’exporter.');
+      if (AUDITED_ROWS.length === 0) return alert('Lancez d’abord un audit.');
       const lines = ['Date;Fournisseur;NCC;Facture;FNE;HT;TVA;TTC;Devise;Statut;Diagnostic'];
-      AUDITED_ROWS.forEach(r => {
-        const cleanReasons = r.reasons.join(' | ').replace(/"/g, '""');
-        const cleanVendor = String(r.vendor).replace(/"/g, '""');
-        lines.push(`${r.date};"${cleanVendor}";${r.ncc};${r.invoice};${r.fne};${r.ht ?? ''};${r.tva ?? ''};${r.ttc ?? ''};${r.currency};${r.status};"${cleanReasons}"`);
-      });
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      declencherTelechargement(blob, `Rapport_Audit_AFRICASHIELD_${new Date().toISOString().slice(0, 10)}.csv`);
+      AUDITED_ROWS.forEach(r => lines.push(`${r.date};"${String(r.vendor).replace(/"/g, '""')}";${r.ncc};${r.invoice};${r.fne};${r.ht ?? ''};${r.tva ?? ''};${r.ttc ?? ''};${r.currency};${r.status};"${r.reasons.join(' | ').replace(/"/g, '""')}"`));
+      declencherTelechargement(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `Rapport_Audit_AFRICASHIELD_${new Date().toISOString().slice(0, 10)}.csv`);
     }
 
-    let logoClickCount = 0;
-    let logoClickTimer = null;
+    let logoClickCount = 0, logoClickTimer = null;
     document.getElementById('brand-logo-trigger').addEventListener('click', () => {
-      logoClickCount++;
-      clearTimeout(logoClickTimer);
-      logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 700);
-      if (logoClickCount >= 3) {
-        logoClickCount = 0;
-        ouvrirAdminModal();
-      }
+      logoClickCount++; clearTimeout(logoClickTimer); logoClickTimer = setTimeout(() => { logoClickCount = 0; }, 700);
+      if (logoClickCount >= 3) { logoClickCount = 0; ouvrirAdminModal(); }
     });
 
-    window.addEventListener('resize', () => {
-      const emptyCell = document.getElementById('empty-table-cell');
-      if (emptyCell) emptyCell.colSpan = getVisibleColCount();
-    });
-
+    window.addEventListener('resize', () => { const e = document.getElementById('empty-table-cell'); if (e) e.colSpan = getVisibleColCount(); });
     window.addEventListener('DOMContentLoaded', () => {
       majBadgePro();
-      const emptyCell = document.getElementById('empty-table-cell');
-      if (emptyCell) emptyCell.colSpan = getVisibleColCount();
+      chargerPubsSiGratuit();
+      if (isStandalone) document.getElementById('pwa-install-btn').style.display = 'none';
+      const e = document.getElementById('empty-table-cell'); if (e) e.colSpan = getVisibleColCount();
       if (location.hash === '#admin') ouvrirAdminModal();
     });
+
+    // Enregistrement du Service Worker pour PWA hors-ligne
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
   </script>
 </body>
 </html>
