@@ -7,11 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
-  <title>AFRICASHIELD AI v3.9 — Audit Forensique & Fiscal UEMOA / Côte d'Ivoire</title>
+  <title>AFRICASHIELD AI v4.0 — Audit Forensique & Fiscal UEMOA / Côte d'Ivoire</title>
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     (function initAppleIcon() {
@@ -346,8 +348,8 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v3.9 PRO & UEMOA</span></h1>
-          <p>Doublons • Antidatées • Devises • Erreurs de calcul • Tickets</p>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.0 PRO & UEMOA</span></h1>
+          <p>Excel • CSV • Word (.docx) • PDF • Tickets • Doublons</p>
         </div>
       </div>
       <div class="row">
@@ -370,7 +372,7 @@
     <div class="shield-banner">
       <div>
         <strong>🔒 Confidentialité Totale :</strong>
-        <span>Analyse 100 % locale sur votre appareil (sauvegarde automatique hors-ligne).</span>
+        <span>Analyse 100 % locale sur votre appareil (Excel, CSV, Word .docx, PDF).</span>
       </div>
       <div class="row">
         <span style="font-size:0.72rem;color:var(--muted);">Certificat d'audit :</span>
@@ -384,7 +386,7 @@
     </div>
 
     <div class="tabs no-print">
-      <button id="tab-btn-import" class="tab-btn active" onclick="changerOnglet('import')">📂 Audit CSV / Excel</button>
+      <button id="tab-btn-import" class="tab-btn active" onclick="changerOnglet('import')">📂 Audit Fichiers</button>
       <button id="tab-btn-single" class="tab-btn" onclick="changerOnglet('single')">⚡ Contrôle 1 Facture</button>
       <button id="tab-btn-benford" class="tab-btn" onclick="changerOnglet('benford')">📊 Loi de Benford</button>
       <button id="tab-btn-pro" class="tab-btn" onclick="changerOnglet('pro')">💎 Sans Pub (5 000 F)</button>
@@ -392,7 +394,7 @@
 
     <section id="tab-import" class="card no-print">
       <div class="card-title">
-        <span>📥 Importer un tableau (Excel .xlsx / .xls ou CSV)</span>
+        <span>📥 Importer un document PME (Excel, CSV, Word .docx ou PDF)</span>
         <div class="row">
           <button class="gold" onclick="chargerExempleComptable()" style="font-size:0.75rem;padding:6px 10px;">⚡ Charger exemple CI</button>
           <button class="secondary" onclick="telechargerModeleCSV()" style="font-size:0.75rem;padding:6px 10px;">📄 Modèle CSV</button>
@@ -401,16 +403,16 @@
 
       <div class="row form-mobile" style="margin-bottom:10px;">
         <label style="background:linear-gradient(135deg,#10b981,#059669);color:#022c22;font-weight:800;padding:9px 14px;border-radius:9px;cursor:pointer;font-size:0.82rem;text-align:center;">
-          📁 Importer CSV / Excel (.xlsx)
+          📁 Importer Excel / CSV / Word / PDF
           <input
             type="file"
             id="csv-file"
-            accept=".csv,.txt,.xlsx,.xls,text/csv,text/plain,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*"
+            accept=".csv,.txt,.xlsx,.xls,.docx,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv,*/*"
             onchange="lireFichierCSV(event)"
             style="display:none;"
           />
         </label>
-        <button class="secondary" onclick="basculerZoneExcel()">📋 Coller depuis Excel</button>
+        <button class="secondary" onclick="basculerZoneExcel()">📋 Coller depuis Excel / Word</button>
         <select id="currency-select" onchange="relancerAudit()">
           <option value="FCFA" selected>Devise : FCFA (XOF)</option>
           <option value="EUR">Devise : EUR (€)</option>
@@ -432,7 +434,7 @@
       </div>
 
       <div id="excel-paste-box" style="display:none;margin-top:10px;">
-        <textarea id="excel-paste-text" rows="5" placeholder="Copiez vos lignes depuis Excel, un relevé caisse ou Mobile Money et collez-les ici..."></textarea>
+        <textarea id="excel-paste-text" rows="5" placeholder="Copiez vos lignes depuis Excel, Word, un relevé caisse ou Mobile Money et collez-les ici..."></textarea>
         <div class="row" style="margin-top:8px;">
           <button onclick="analyserTexteColle()">🔍 Auditer les lignes collées</button>
         </div>
@@ -568,7 +570,7 @@
             </tr>
           </thead>
           <tbody id="audit-tbody">
-            <tr><td id="empty-table-cell" colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier Excel/CSV ou cliquez sur « ⚡ Charger exemple CI » pour lancer l'audit.</td></tr>
+            <tr><td id="empty-table-cell" colspan="8" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier Excel, CSV, Word (.docx) ou PDF pour lancer l'audit.</td></tr>
           </tbody>
         </table>
       </div>
@@ -624,7 +626,6 @@
     let SORT_TTC_DIR = 'NONE';
     let toastTimer = null;
 
-    // === RÉFÉRENTIEL FISCAL PAR PAYS (ZONE UEMOA) ===
     const UEMOA_RULES = {
       CI: { name: "Côte d'Ivoire", authority: "DGI", idLabel: "NCC", idExample: "1409821A", idRegex: /^\d{7}[A-Z]$/, normLabel: "Sticker / FNE DGI", tvaRates: [18, 9], tvaText: "18 % (normal) ou 9 % (réduit)" },
       SN: { name: "Sénégal", authority: "DGID", idLabel: "NINEA", idExample: "004812345 2V3", idRegex: /^[A-Z0-9\s\-]{7,18}$/, normLabel: "Mentions fiscales DGID", tvaRates: [18, 10], tvaText: "18 % (normal) ou 10 % (réduit)" },
@@ -1057,7 +1058,62 @@
       return result;
     }
 
-    // === MOTEUR D'ANALYSE STRUCTURELLE UNIVERSELLE ===
+    // Conversion fiable des tableaux HTML (Word .docx) vers CSV avec textContent
+    function htmlTablesToCSV(htmlString) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlString, 'text/html');
+      const tables = Array.from(doc.querySelectorAll('table'));
+      if (tables.length === 0) return '';
+
+      const lines = [];
+      tables.forEach(table => {
+        const trs = Array.from(table.querySelectorAll('tr'));
+        trs.forEach(tr => {
+          const cells = Array.from(tr.querySelectorAll('th, td')).map(td =>
+            (td.textContent || '').replace(/\s+/g, ' ').replace(/;/g, ',').trim()
+          );
+          if (cells.some(c => c !== '')) lines.push(cells.join(';'));
+        });
+      });
+      return lines.join('\n');
+    }
+
+    // Reconstruction géométrique fiable des lignes & colonnes PDF (coordonnées X/Y)
+    function reconstructPdfRows(items) {
+      const rows = [];
+      items.forEach(it => {
+        const str = (it.str || '').trim();
+        if (!str) return;
+        const x = it.transform ? it.transform[4] : 0;
+        const y = it.transform ? it.transform[5] : 0;
+        let row = rows.find(r => Math.abs(r.y - y) <= 4);
+        if (!row) {
+          row = { y, items: [] };
+          rows.push(row);
+        }
+        row.items.push({ x, w: it.width || 0, str });
+      });
+
+      rows.sort((a, b) => b.y - a.y);
+      return rows.map(r => {
+        r.items.sort((a, b) => a.x - b.x);
+        const cells = [];
+        let cur = '';
+        let prevEnd = null;
+        for (const it of r.items) {
+          if (prevEnd !== null && (it.x - prevEnd) > 12) {
+            cells.push(cur.trim());
+            cur = it.str;
+          } else {
+            cur = cur ? `${cur} ${it.str}` : it.str;
+          }
+          prevEnd = it.x + it.w;
+        }
+        if (cur.trim()) cells.push(cur.trim());
+        return cells.join(';');
+      }).filter(Boolean);
+    }
+
     function scoreStructureColonne(values) {
       let dateCount = 0, nccCount = 0, fneCount = 0, numCount = 0, textCount = 0, invCount = 0;
       const numericVals = [];
@@ -1079,7 +1135,7 @@
     function detecterLigneEntete(rawLines, sep) {
       const keywords = ['date', 'fournisseur', 'client', 'tiers', 'nom', 'libelle', 'libellé', 'article', 'produit', 'quantite', 'qte', 'facture', 'ticket', 'ref', 'num', 'ht', 'tva', 'ttc', 'montant', 'total', 'debit', 'credit', 'solde', 'ncc', 'ifu', 'ninea', 'nif', 'fne', 'sticker', 'mecef'];
       let bestIdx = 0, bestScore = -1;
-      for (let i = 0; i < Math.min(rawLines.length, 10); i++) {
+      for (let i = 0; i < Math.min(rawLines.length, 15); i++) {
         const cols = decouperLigneCSV(rawLines[i], sep);
         if (cols.length < 2) continue;
         let score = 0;
@@ -1152,7 +1208,6 @@
         const vendorRaw = idxVendor !== -1 ? (cols[idxVendor] || '').trim() : '';
         const firstNonEmpty = (cols.find(c => c.trim()) || '').toLowerCase();
 
-        // Ignorer automatiquement les lignes "TOTAL" / "SOUS-TOTAL"
         if (/^(total|sous[\s\-]?total|totaux|grand total|report)\b/i.test(vendorRaw) ||
             /^(total|sous[\s\-]?total|totaux|grand total)\b/i.test(firstNonEmpty)) {
           skippedTotals++;
@@ -1239,37 +1294,122 @@
       if (sel && sel.value) chargerFeuilleExcel(sel.value);
     }
 
-    // === LECTEUR DE FICHIER BLINDÉ (DÉTECTION BINAIRE ANTI-BUG) ===
-    function lireFichierCSV(event) {
+    // === LECTEUR UNIVERSEL v4.0 : EXCEL, CSV, WORD (.docx), PDF (LIGNES RECONSTRUITES) ===
+    async function lireFichierCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
       const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
       const mime = (file.type || '').toLowerCase();
+      CURRENT_SOURCE_NAME = file.name.replace(/\.[^.]+$/, '');
 
-      if (['docx', 'doc', 'pdf', 'jpg', 'jpeg', 'png', 'zip'].includes(ext) ||
-          mime.includes('wordprocessingml') || mime.includes('pdf') || mime.startsWith('image/')) {
+      if (['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext) || mime.startsWith('image/')) {
         event.target.value = '';
         return alert(
-          `⚠️ Format non pris en charge (${ext.toUpperCase() || file.type}).\n\n` +
-          `Exportez ou enregistrez d'abord ce document en Excel (.xlsx / .xls) ou en CSV (.csv) avant de l'importer.`
+          `⚠️ Les photos (${ext.toUpperCase() || 'image'}) nécessitent un OCR et ne sont pas encore lues.\n\n` +
+          `Utilisez un fichier Excel (.xlsx), CSV, Word (.docx) ou PDF texte.`
         );
       }
 
+      if (ext === 'doc') {
+        event.target.value = '';
+        return alert(
+          `⚠️ L'ancien format Word (.doc) n'est pas lisible directement.\n\n` +
+          `Enregistrez-le en .docx, .pdf ou .xlsx, ou copiez-collez le tableau avec « 📋 Coller depuis Excel / Word ».`
+        );
+      }
+
+      const buffer = await file.arrayBuffer();
+      const header = new Uint8Array(buffer.slice(0, 4));
+      const isZip = header[0] === 0x50 && header[1] === 0x4B; // .xlsx ou .docx
+      const isOle = header[0] === 0xD0 && header[1] === 0xCF; // Ancien .xls
+      const isPdf = ext === 'pdf' || mime.includes('pdf') ||
+        (header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46);
+
+      // 1. WORD (.docx)
+      if (ext === 'docx' || mime.includes('wordprocessingml')) {
+        if (typeof mammoth === 'undefined') {
+          event.target.value = '';
+          return alert('Connectez-vous une fois à Internet pour charger le lecteur Word (.docx).');
+        }
+        try {
+          document.getElementById('excel-sheet-select').style.display = 'none';
+          CURRENT_WORKBOOK = null;
+          const htmlResult = await mammoth.convertToHtml({ arrayBuffer: buffer });
+          let csvText = htmlTablesToCSV(htmlResult.value);
+
+          if (!csvText.trim()) {
+            const rawResult = await mammoth.extractRawText({ arrayBuffer: buffer });
+            csvText = rawResult.value || '';
+          }
+
+          RAW_ROWS = parseDonneesTabulaires(csvText);
+          if (RAW_ROWS.length === 0) {
+            return showToast('⚠️ Aucun tableau structuré trouvé dans ce fichier Word (.docx).');
+          }
+          relancerAudit(true, true);
+          showToast(`📝 ${RAW_ROWS.length} ligne(s) extraite(s) depuis Word (.docx)`);
+        } catch (err) {
+          alert('Impossible de lire ce fichier Word (.docx) : ' + err.message);
+        }
+        event.target.value = '';
+        return;
+      }
+
+      // 2. PDF (.pdf) avec reconstruction géométrique des lignes & colonnes
+      if (isPdf) {
+        if (typeof pdfjsLib === 'undefined') {
+          event.target.value = '';
+          return alert('Connectez-vous une fois à Internet pour charger le lecteur PDF.');
+        }
+        try {
+          document.getElementById('excel-sheet-select').style.display = 'none';
+          CURRENT_WORKBOOK = null;
+          pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+          const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+          const allRows = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            const pageRows = reconstructPdfRows(content.items || []);
+            allRows.push(...pageRows);
+          }
+
+          if (allRows.length === 0) {
+            event.target.value = '';
+            return alert('⚠️ Ce PDF semble être un scan (image sans texte). Utilisez un PDF généré par logiciel, Excel ou Word.');
+          }
+
+          RAW_ROWS = parseDonneesTabulaires(allRows.join('\n'));
+          if (RAW_ROWS.length === 0) {
+            return showToast('⚠️ Aucune ligne de tableau exploitable détectée dans ce PDF.');
+          }
+          relancerAudit(true, true);
+          showToast(`📄 ${RAW_ROWS.length} ligne(s) extraite(s) depuis PDF`);
+        } catch (err) {
+          alert('Impossible de lire ce fichier PDF : ' + err.message);
+        }
+        event.target.value = '';
+        return;
+      }
+
+      // 3. EXCEL (.xlsx / .xls)
       const isExcelExt = ['xlsx', 'xls'].includes(ext) ||
         mime.includes('spreadsheetml') || mime.includes('ms-excel');
 
-      const lireEnExcel = (arrayBuffer) => {
+      if (isExcelExt || isZip || isOle) {
         if (typeof XLSX === 'undefined') {
-          alert('Connectez-vous une fois à Internet pour charger le lecteur Excel (SheetJS), ou utilisez un fichier CSV.');
-          return;
+          event.target.value = '';
+          return alert('Connectez-vous une fois à Internet pour charger le lecteur Excel (SheetJS).');
         }
         try {
-          const data = new Uint8Array(arrayBuffer);
-          CURRENT_WORKBOOK = XLSX.read(data, { type: 'array' });
-          CURRENT_SOURCE_NAME = file.name.replace(/\.[^.]+$/, '');
+          CURRENT_WORKBOOK = XLSX.read(new Uint8Array(buffer), { type: 'array' });
           const sel = document.getElementById('excel-sheet-select');
           if (CURRENT_WORKBOOK.SheetNames.length > 1) {
-            sel.innerHTML = CURRENT_WORKBOOK.SheetNames.map(n => `<option value="${escapeHTML(n)}">Onglet Excel : ${escapeHTML(n)}</option>`).join('');
+            sel.innerHTML = CURRENT_WORKBOOK.SheetNames
+              .map(n => `<option value="${escapeHTML(n)}">Onglet Excel : ${escapeHTML(n)}</option>`)
+              .join('');
             sel.style.display = 'block';
           } else {
             sel.style.display = 'none';
@@ -1278,33 +1418,23 @@
         } catch (err) {
           alert('Impossible de lire ce fichier Excel : ' + err.message);
         }
-      };
-
-      const probeReader = new FileReader();
-      probeReader.onload = (e) => {
-        const buffer = e.target.result;
-        const header = new Uint8Array(buffer.slice(0, 4));
-        const isZip = header[0] === 0x50 && header[1] === 0x4B;
-        const isOle = header[0] === 0xD0 && header[1] === 0xCF;
-
-        if (isExcelExt || isZip || isOle) {
-          lireEnExcel(buffer);
-        } else {
-          document.getElementById('excel-sheet-select').style.display = 'none';
-          CURRENT_WORKBOOK = null;
-          CURRENT_SOURCE_NAME = file.name.replace(/\.[^.]+$/, '');
-          const text = new TextDecoder('utf-8').decode(buffer);
-          if (text.includes('docProps/app.xml') || text.includes('\u0000')) {
-            return alert('⚠️ Ce fichier est binaire (Word/PDF/ZIP) et ne peut pas être lu comme un tableau CSV.');
-          }
-          RAW_ROWS = parseDonneesTabulaires(text);
-          if (RAW_ROWS.length === 0) return showToast('⚠️ Aucune ligne exploitable trouvée.');
-          relancerAudit(true, true);
-          showToast(`✅ ${RAW_ROWS.length} lignes importées`);
-        }
         event.target.value = '';
-      };
-      probeReader.readAsArrayBuffer(file);
+        return;
+      }
+
+      // 4. CSV / TXT
+      document.getElementById('excel-sheet-select').style.display = 'none';
+      CURRENT_WORKBOOK = null;
+      const text = new TextDecoder('utf-8').decode(buffer);
+      if (text.includes('docProps/app.xml') || text.includes('\u0000')) {
+        event.target.value = '';
+        return alert('⚠️ Fichier binaire non reconnu. Utilisez Excel (.xlsx), CSV, Word (.docx) ou PDF.');
+      }
+      RAW_ROWS = parseDonneesTabulaires(text);
+      if (RAW_ROWS.length === 0) return showToast('⚠️ Aucune ligne exploitable trouvée.');
+      relancerAudit(true, true);
+      showToast(`✅ ${RAW_ROWS.length} lignes importées`);
+      event.target.value = '';
     }
 
     function analyserTexteColle() {
@@ -1351,7 +1481,6 @@
       showToast('📄 Modèle CSV téléchargé');
     }
 
-    // === MOTEUR D'AUDIT v3.9 : DOUBLONS (EXACT + FLOUE), ANTIDATÉES, DEVISES (BCEAO), CALCULS ===
     function relancerAudit(save = true, pushHist = false) {
       if (save) sauvegarderAuditLocal();
       if (pushHist && RAW_ROWS.length > 0) ajouterAHistorique(CURRENT_SOURCE_NAME, RAW_ROWS);
@@ -1368,7 +1497,6 @@
         const vNorm = normaliserTexte(r.vendor);
         const invNorm = normaliserRefFacture(r.invoice);
 
-        // 1. DOUBLONS
         const invKey = `${vNorm}|${invNorm}`;
         let isExactDuplicate = false;
         if (seenInvoices.has(invKey)) {
@@ -1398,7 +1526,6 @@
           }
         }
 
-        // 2. DATES ANTIDATÉES / FUTURES
         const parsedDate = parserDateUniverselle(r.date);
         if (!parsedDate) {
           warnFlags.push('Date absente ou illisible');
@@ -1430,7 +1557,6 @@
           vendorDates[vNorm].push({ date: parsedDate, rawDate: r.date, amount: r.ttc || 0, invNorm, rawInv: r.invoice });
         }
 
-        // 3. AUTRE DEVISE ÉTRANGÈRE (avec conversion fixe BCEAO EUR -> FCFA)
         const rowCurr = (r.currency || targetCurrency).trim().toUpperCase();
         if (rowCurr !== targetCurrency) {
           let convNote = 'vérifier le taux BCEAO';
@@ -1441,7 +1567,6 @@
           tags.push('DEVISE');
         }
 
-        // 4. ERREURS DE CALCUL
         if (r.ttc === null || isNaN(r.ttc) || r.ttc <= 0) {
           critFlags.push('ERREUR DE CALCUL : montant TTC absent, nul ou négatif');
           tags.push('CALCUL');
@@ -1700,7 +1825,7 @@
       document.getElementById('benford-status').className = 'pill pill-ok';
       document.getElementById('benford-status').textContent = 'En attente de données';
       document.getElementById('audit-tbody').innerHTML =
-        `<tr><td id="empty-table-cell" colspan="${getVisibleColCount()}" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier Excel/CSV ou cliquez sur « ⚡ Charger exemple CI » pour lancer l'audit.</td></tr>`;
+        `<tr><td id="empty-table-cell" colspan="${getVisibleColCount()}" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier Excel, CSV, Word (.docx) ou PDF pour lancer l'audit.</td></tr>`;
       showToast('🔄 Audit réinitialisé');
       revenirAccueil();
     }
