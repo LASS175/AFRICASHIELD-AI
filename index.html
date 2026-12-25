@@ -396,7 +396,8 @@
       <div class="card-title">
         <span>📥 Importer un document PME (Excel, CSV, Word .docx ou PDF)</span>
         <div class="row">
-          <button class="gold" onclick="chargerExempleComptable()" style="font-size:0.75rem;padding:6px 10px;">⚡ Charger exemple CI</button>
+          <button class="gold" onclick="chargerExempleComptable()" style="font-size:0.75rem;padding:6px 10px;">⚡ Exemple Factures</button>
+          <button class="secondary" onclick="chargerExempleTicket()" style="font-size:0.75rem;padding:6px 10px;border-color:rgba(16,185,129,0.5);color:#6ee7b7;">🧾 Exemple Ticket CI</button>
           <button class="secondary" onclick="telechargerModeleCSV()" style="font-size:0.75rem;padding:6px 10px;">📄 Modèle CSV</button>
         </div>
       </div>
@@ -1058,7 +1059,6 @@
       return result;
     }
 
-    // Conversion fiable des tableaux HTML (Word .docx) vers CSV avec textContent
     function htmlTablesToCSV(htmlString) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(htmlString, 'text/html');
@@ -1078,7 +1078,6 @@
       return lines.join('\n');
     }
 
-    // Reconstruction géométrique fiable des lignes & colonnes PDF (coordonnées X/Y)
     function reconstructPdfRows(items) {
       const rows = [];
       items.forEach(it => {
@@ -1234,7 +1233,6 @@
         });
       }
 
-      // === REGROUPEMENT AUTOMATIQUE DES TICKETS (DÉTAIL D'ARTICLES) ===
       const hasArticle = normHeaders.some(h => /\b(article|produit|designation|item)\b/.test(h));
       const hasQty = normHeaders.some(h => /\b(quantite|qte|qty)\b/.test(h));
 
@@ -1294,7 +1292,6 @@
       if (sel && sel.value) chargerFeuilleExcel(sel.value);
     }
 
-    // === LECTEUR UNIVERSEL v4.0 : EXCEL, CSV, WORD (.docx), PDF (LIGNES RECONSTRUITES) ===
     async function lireFichierCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -1320,12 +1317,11 @@
 
       const buffer = await file.arrayBuffer();
       const header = new Uint8Array(buffer.slice(0, 4));
-      const isZip = header[0] === 0x50 && header[1] === 0x4B; // .xlsx ou .docx
-      const isOle = header[0] === 0xD0 && header[1] === 0xCF; // Ancien .xls
+      const isZip = header[0] === 0x50 && header[1] === 0x4B;
+      const isOle = header[0] === 0xD0 && header[1] === 0xCF;
       const isPdf = ext === 'pdf' || mime.includes('pdf') ||
         (header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46);
 
-      // 1. WORD (.docx)
       if (ext === 'docx' || mime.includes('wordprocessingml')) {
         if (typeof mammoth === 'undefined') {
           event.target.value = '';
@@ -1355,7 +1351,6 @@
         return;
       }
 
-      // 2. PDF (.pdf) avec reconstruction géométrique des lignes & colonnes
       if (isPdf) {
         if (typeof pdfjsLib === 'undefined') {
           event.target.value = '';
@@ -1394,7 +1389,6 @@
         return;
       }
 
-      // 3. EXCEL (.xlsx / .xls)
       const isExcelExt = ['xlsx', 'xls'].includes(ext) ||
         mime.includes('spreadsheetml') || mime.includes('ms-excel');
 
@@ -1422,7 +1416,6 @@
         return;
       }
 
-      // 4. CSV / TXT
       document.getElementById('excel-sheet-select').style.display = 'none';
       CURRENT_WORKBOOK = null;
       const text = new TextDecoder('utf-8').decode(buffer);
@@ -1449,7 +1442,7 @@
 
     function chargerExempleComptable() {
       CURRENT_WORKBOOK = null;
-      CURRENT_SOURCE_NAME = 'Exemple CI';
+      CURRENT_SOURCE_NAME = 'Exemple Factures CI';
       document.getElementById('excel-sheet-select').style.display = 'none';
       const sample = [
         'Date;Fournisseur;N° Facture;Montant HT;TVA;Total TTC;NCC;FNE Sticker;Devise',
@@ -1466,6 +1459,23 @@
       RAW_ROWS = parseDonneesTabulaires(sample);
       relancerAudit(true, true);
       showToast('⚡ Exemple chargé (Levenshtein, Antidatée, EUR→FCFA, TOTAL ignoré)');
+    }
+
+    function chargerExempleTicket() {
+      CURRENT_WORKBOOK = null;
+      CURRENT_SOURCE_NAME = 'Ticket TK-884120';
+      document.getElementById('excel-sheet-select').style.display = 'none';
+      const ticketSample = [
+        'Date;Fournisseur;Ticket;Article;Quantite;Prix Unitaire;Total;NCC;Devise',
+        '25/12/2026;SUPERMARCHE IVOIRE;TK-884120;Riz 5kg;2;4500;9000;1928374M;FCFA',
+        '25/12/2026;SUPERMARCHE IVOIRE;TK-884120;Huile 1L;3;1800;5400;1928374M;FCFA',
+        '25/12/2026;SUPERMARCHE IVOIRE;TK-884120;Sucre 1kg;5;800;4000;1928374M;FCFA',
+        '25/12/2026;SUPERMARCHE IVOIRE;TK-884120;Lait 1L;4;1200;4800;1928374M;FCFA',
+        'TOTAL;;;;;;;23200;FCFA'
+      ].join('\n');
+      RAW_ROWS = parseDonneesTabulaires(ticketSample);
+      relancerAudit(true, true);
+      showToast('🧾 Ticket TK-884120 chargé : 4 articles regroupés → 23 200 FCFA');
     }
 
     function declencherTelechargement(blob, filename) {
