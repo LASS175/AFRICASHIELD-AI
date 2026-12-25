@@ -751,10 +751,17 @@
       document.getElementById('admin-generated-box').style.display = 'none';
       field.value = '';
       overlay.style.display = 'flex';
+      try { history.pushState({ modal: 'admin' }, '', '#admin'); } catch (e) {}
       setTimeout(() => field.focus(), 100);
     }
 
-    function fermerAdminModal() { document.getElementById('admin-modal-overlay').style.display = 'none'; }
+    function fermerAdminModal() {
+      const overlay = document.getElementById('admin-modal-overlay');
+      if (overlay) overlay.style.display = 'none';
+      if (location.hash === '#admin') {
+        try { history.replaceState({ tab: 'import' }, '', '#import'); } catch (e) {}
+      }
+    }
 
     // === GÉNÉRATION ADMIN -> ENREGISTREMENT SUPABASE (SANS SECRET EN DUR) ===
     async function validerAdminModal() {
@@ -881,7 +888,7 @@
         document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
         document.getElementById('tab-btn-' + t).classList.toggle('active', t === tab);
       });
-      if (push) {
+      if (push && location.hash !== '#' + tab) {
         try { history.pushState({ tab }, '', '#' + tab); } catch (e) {}
       }
     }
@@ -1302,6 +1309,7 @@
     // === RETOUR ACCUEIL, NOUVEAU TEST & ACTUALISATION SÉCURISÉE ===
     function revenirAccueil() {
       changerOnglet('import', false);
+      try { history.replaceState({ tab: 'import' }, '', '#import'); } catch (e) {}
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1358,12 +1366,16 @@
       location.reload();
     }
 
+    // === GESTION PROPRE DE LA TOUCHE RETOUR (ANDROID / NAVIGATEUR) ===
     window.addEventListener('popstate', (e) => {
-      if (e.state && e.state.tab) {
-        changerOnglet(e.state.tab, false);
-      } else {
-        changerOnglet('import', false);
+      const adminOverlay = document.getElementById('admin-modal-overlay');
+      if (adminOverlay && adminOverlay.style.display === 'flex') {
+        adminOverlay.style.display = 'none';
+        return;
       }
+      const targetTab = (e.state && e.state.tab) ? e.state.tab : 'import';
+      changerOnglet(targetTab, false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
     let logoClickCount = 0, logoClickTimer = null;
@@ -1374,6 +1386,11 @@
 
     window.addEventListener('resize', () => { const e = document.getElementById('empty-table-cell'); if (e) e.colSpan = getVisibleColCount(); });
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if (!history.state || !history.state.tab) {
+          history.replaceState({ tab: 'import' }, '', '#import');
+        }
+      } catch (e) {}
       majBadgePro();
       chargerPubsSiGratuit();
       restaurerAuditLocal();
