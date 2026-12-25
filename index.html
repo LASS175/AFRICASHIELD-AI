@@ -265,7 +265,6 @@
       max-width: 420px; width: 100%; padding: 18px; box-shadow: 0 12px 36px rgba(0,0,0,0.75);
     }
 
-    /* Notification Toast */
     #as-toast {
       position: fixed;
       bottom: 18px;
@@ -366,7 +365,6 @@
       </div>
     </div>
 
-    <!-- EMPLACEMENT PUB ADSTERRA (Caché automatiquement pour les clients PRO 5 000 FCFA) -->
     <div id="ad-banner-slot" class="ad-slot no-print" style="display:none;">
       <div class="ad-label">Sponsorisé • Passez PRO (5 000 FCFA) pour retirer toutes les pubs & notifications</div>
       <div id="container-b3af32ab987d483544ae36f45ba5cf3c"></div>
@@ -500,11 +498,12 @@
             <option value="VIGILANCE">⚠️ Vigilance Fiscale</option>
             <option value="CONFORME">✅ Conformes</option>
           </select>
-          <input type="text" id="search-audit" placeholder="Rechercher fournisseur / N°..." oninput="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;" />
+          <input type="text" id="search-audit" placeholder="Rechercher fournisseur / N° / NCC / FNE..." oninput="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;" />
           <button class="btn-wa" onclick="partagerBilanWhatsApp()" style="font-size:0.75rem;padding:6px 10px;">💬 Partager WhatsApp</button>
           <button class="secondary" onclick="exporterExcel()" style="font-size:0.75rem;padding:6px 9px;">📊 Export Excel</button>
           <button class="secondary" onclick="exporterCSV()" style="font-size:0.75rem;padding:6px 9px;">⬇️ Export CSV</button>
           <button class="secondary" onclick="reinitialiserAudit()" style="font-size:0.75rem;padding:6px 9px;">🔄 Nouveau test</button>
+          <button class="secondary" onclick="effacerToutEtReset()" style="font-size:0.75rem;padding:6px 9px;border-color:rgba(239,68,68,0.45);color:#fca5a5;">🗑️ Tout effacer</button>
           <button class="gold" onclick="imprimerRapport()" style="font-size:0.75rem;padding:6px 9px;">🖨️ PDF</button>
         </div>
       </div>
@@ -536,10 +535,8 @@
 
   </main>
 
-  <!-- Notification Toast -->
   <div id="as-toast" class="no-print"></div>
 
-  <!-- Fenêtre Admin (Secret envoyé directement à Supabase, non stocké dans le code) -->
   <div id="admin-modal-overlay" class="admin-modal-overlay no-print">
     <div class="admin-modal">
       <div class="card-title" style="color:var(--gold);margin-bottom:8px;">
@@ -562,7 +559,6 @@
   </div>
 
   <script>
-    // === CONNEXION SUPABASE (AFRICASHIELD-DB) ===
     const SUPABASE_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_eI-Fv-NNKvP98Gm_9IVeUg_i6iHOCg9';
     let sb = null;
@@ -575,7 +571,7 @@
     }
 
     const STORAGE_AUDIT_KEY = 'as_last_audit_rows';
-    let SORT_TTC_DIR = 'NONE'; // 'NONE' | 'DESC' | 'ASC'
+    let SORT_TTC_DIR = 'NONE';
     let toastTimer = null;
 
     function showToast(msg, duration = 2600) {
@@ -594,7 +590,9 @@
     }
 
     function csvCell(val) {
-      return `"${String(val ?? '').replace(/"/g, '""')}"`;
+      let s = String(val ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
     }
 
     function normaliserTexte(str) {
@@ -667,7 +665,6 @@
 
     let IS_PRO = verifierLicenceStockee();
 
-    // === GESTION INTELLIGENTE DES PUBS ADSTERRA ===
     function chargerPubsSiGratuit() {
       if (IS_PRO) return;
       const slot = document.getElementById('ad-banner-slot');
@@ -759,11 +756,10 @@
       const overlay = document.getElementById('admin-modal-overlay');
       if (overlay) overlay.style.display = 'none';
       if (location.hash === '#admin') {
-        try { history.replaceState({ tab: 'import' }, '', '#import'); } catch (e) {}
+        try { history.replaceState({ tab: 'import', resetOnBack: true }, '', '#import'); } catch (e) {}
       }
     }
 
-    // === GÉNÉRATION ADMIN -> ENREGISTREMENT SUPABASE (SANS SECRET EN DUR) ===
     async function validerAdminModal() {
       const adminSecret = document.getElementById('admin-secret-field').value.trim();
       if (!adminSecret) return alert('Entrez votre clé secrète Admin.');
@@ -808,7 +804,6 @@
       }
     }
 
-    // === ACTIVATION CLIENT -> USAGE UNIQUE SUPABASE ===
     async function activerLicencePro() {
       const raw = document.getElementById('pro-code-input').value.trim().toUpperCase();
       const match = /^AS-PRO-(\d{4})-(\d{2})$/.exec(raw);
@@ -1161,7 +1156,6 @@
       calculerBenford(AUDITED_ROWS);
       afficherResultats();
 
-      // Crée une étape d'historique uniquement si on est sur l'onglet import/accueil
       const isImportVisible = document.getElementById('tab-import').style.display !== 'none';
       if (save && isImportVisible && AUDITED_ROWS.length > 0 && location.hash !== '#rapport') {
         try { history.pushState({ tab: 'import', view: 'rapport' }, '', '#rapport'); } catch (e) {}
@@ -1240,7 +1234,15 @@
 
       const filter = document.getElementById('filter-status').value;
       const search = (document.getElementById('search-audit').value || '').toLowerCase();
-      let filtered = AUDITED_ROWS.filter(r => (filter === 'ALL' || r.status === filter) && (r.vendor.toLowerCase().includes(search) || r.invoice.toLowerCase().includes(search)));
+      let filtered = AUDITED_ROWS.filter(r =>
+        (filter === 'ALL' || r.status === filter) &&
+        (
+          r.vendor.toLowerCase().includes(search) ||
+          r.invoice.toLowerCase().includes(search) ||
+          (r.ncc || '').toLowerCase().includes(search) ||
+          (r.fne || '').toLowerCase().includes(search)
+        )
+      );
 
       if (SORT_TTC_DIR === 'DESC') filtered.sort((a, b) => (b.ttc || 0) - (a.ttc || 0));
       else if (SORT_TTC_DIR === 'ASC') filtered.sort((a, b) => (a.ttc || 0) - (b.ttc || 0));
@@ -1314,10 +1316,9 @@
       showToast('⬇️ Rapport CSV exporté');
     }
 
-    // === RETOUR ACCUEIL, NOUVEAU TEST & ACTUALISATION SÉCURISÉE ===
     function revenirAccueil() {
       changerOnglet('import', false);
-      try { history.replaceState({ tab: 'import' }, '', '#import'); } catch (e) {}
+      try { history.replaceState({ tab: 'import', resetOnBack: true }, '', '#import'); } catch (e) {}
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1339,10 +1340,11 @@
       if (paste) paste.value = '';
       if (sRes) sRes.innerHTML = '';
 
+      const curr = document.getElementById('currency-select').value;
       document.getElementById('kpi-total-inv').textContent = '0';
-      document.getElementById('kpi-total-amount').textContent = 'Volume : 0 ' + document.getElementById('currency-select').value;
+      document.getElementById('kpi-total-amount').textContent = `Volume : 0 ${curr}`;
       document.getElementById('kpi-crit').textContent = '0';
-      document.getElementById('kpi-crit-amount').textContent = 'Risque : 0 ' + document.getElementById('currency-select').value;
+      document.getElementById('kpi-crit-amount').textContent = `Risque : 0 ${curr}`;
       document.getElementById('kpi-warn').textContent = '0';
       document.getElementById('kpi-score').textContent = '100 %';
       document.getElementById('kpi-ok-count').textContent = '0 conforme(s)';
@@ -1355,6 +1357,47 @@
 
       showToast('🔄 Audit réinitialisé');
       revenirAccueil();
+    }
+
+    function effacerToutEtReset() {
+      if (!confirm('Effacer définitivement le dernier audit sauvegardé et réinitialiser l’écran ?')) return;
+      try {
+        localStorage.removeItem(STORAGE_AUDIT_KEY);
+      } catch (e) {}
+      RAW_ROWS = [];
+      AUDITED_ROWS = [];
+      SORT_TTC_DIR = 'NONE';
+      const icon = document.getElementById('sort-ttc-icon');
+      if (icon) icon.textContent = '↕';
+
+      ['search-audit', 'excel-paste-text', 's-vendor', 's-inv', 's-ncc', 's-fne', 's-ht', 's-tva', 's-ttc'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const filter = document.getElementById('filter-status');
+      if (filter) filter.value = 'ALL';
+      const sRes = document.getElementById('single-result');
+      if (sRes) sRes.innerHTML = '';
+
+      const curr = document.getElementById('currency-select').value;
+      document.getElementById('kpi-total-inv').textContent = '0';
+      document.getElementById('kpi-total-amount').textContent = `Volume : 0 ${curr}`;
+      document.getElementById('kpi-crit').textContent = '0';
+      document.getElementById('kpi-crit-amount').textContent = `Risque : 0 ${curr}`;
+      document.getElementById('kpi-warn').textContent = '0';
+      document.getElementById('kpi-score').textContent = '100 %';
+      document.getElementById('kpi-ok-count').textContent = '0 conforme(s)';
+      document.getElementById('audit-seal').textContent = 'SHIELD-000000';
+      document.getElementById('benford-chart').innerHTML = '';
+      document.getElementById('benford-status').className = 'pill pill-ok';
+      document.getElementById('benford-status').textContent = 'En attente de données';
+      document.getElementById('audit-tbody').innerHTML =
+        `<tr><td id="empty-table-cell" colspan="${getVisibleColCount()}" style="text-align:center;color:var(--muted);padding:20px;">Importez un fichier Excel/CSV ou cliquez sur « ⚡ Charger exemple CI » pour lancer l'audit.</td></tr>`;
+
+      changerOnglet('import', false);
+      try { history.replaceState({ tab: 'import', resetOnBack: true }, '', '#import'); } catch (e) {}
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('🗑️ Mémoire locale et écran entièrement vidés');
     }
 
     async function actualiserApp() {
@@ -1374,7 +1417,6 @@
       location.reload();
     }
 
-    // === GESTION PROPRE DE LA TOUCHE RETOUR (ANDROID / NAVIGATEUR) ===
     window.addEventListener('popstate', (e) => {
       const adminOverlay = document.getElementById('admin-modal-overlay');
       if (adminOverlay && adminOverlay.style.display === 'flex') {
@@ -1382,17 +1424,22 @@
         return;
       }
 
-      if (!e.state || e.state.tab === 'import') {
-        if (location.hash === '#import' || location.hash === '') {
-          changerOnglet('import', false);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+      const hash = location.hash;
+      if (hash === '#import' || hash === '') {
+        if (AUDITED_ROWS.length > 0 && e.state && e.state.resetOnBack) {
+          reinitialiserAudit();
           return;
         }
+        changerOnglet('import', false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
       }
 
-      const targetTab = (e.state && e.state.tab) ? e.state.tab : 'import';
-      changerOnglet(targetTab, false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const targetTab = (e.state && e.state.tab) ? e.state.tab : hash.replace('#', '');
+      if (['import', 'single', 'benford', 'pro'].includes(targetTab)) {
+        changerOnglet(targetTab, false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     });
 
     let logoClickCount = 0, logoClickTimer = null;
@@ -1405,21 +1452,24 @@
       const e = document.getElementById('empty-table-cell');
       if (e) e.colSpan = getVisibleColCount();
     });
+
     window.addEventListener('DOMContentLoaded', () => {
       try {
         if (!history.state || !history.state.tab) {
-          history.replaceState({ tab: 'import' }, '', '#import');
+          history.replaceState({ tab: 'import', resetOnBack: true }, '', '#import');
         }
       } catch (e) {}
       majBadgePro();
       chargerPubsSiGratuit();
       restaurerAuditLocal();
+      if (AUDITED_ROWS.length > 0 && location.hash !== '#rapport') {
+        try { history.pushState({ tab: 'import', view: 'rapport' }, '', '#rapport'); } catch (e) {}
+      }
       if (isStandalone) document.getElementById('pwa-install-btn').style.display = 'none';
       const e = document.getElementById('empty-table-cell'); if (e) e.colSpan = getVisibleColCount();
       if (location.hash === '#admin') ouvrirAdminModal();
     });
 
-    // Enregistrement du Service Worker pour PWA hors-ligne
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
