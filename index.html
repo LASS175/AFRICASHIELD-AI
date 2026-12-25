@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
-  <title>AFRICASHIELD AI v3.8 — Audit Forensique & Fiscal UEMOA / Côte d'Ivoire</title>
+  <title>AFRICASHIELD AI v3.9 — Audit Forensique & Fiscal UEMOA / Côte d'Ivoire</title>
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
@@ -180,7 +180,6 @@
     .kpi .value { font-size: 1.2rem; font-weight: 800; margin-top: 3px; }
     .kpi .sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
 
-    /* Mini-puces de filtrage rapide */
     .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .chip-btn {
       background: var(--surface-2); color: var(--muted); border: 1px solid rgba(255,255,255,0.12);
@@ -347,8 +346,8 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v3.8 PRO & UEMOA</span></h1>
-          <p>Doublons • Antidatées • Devises • Erreurs de calcul</p>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v3.9 PRO & UEMOA</span></h1>
+          <p>Doublons • Antidatées • Devises • Erreurs de calcul • Tickets</p>
         </div>
       </div>
       <div class="row">
@@ -532,7 +531,7 @@
       <div class="card-title">
         <span>📑 Rapport Détaillé d'Audit <span id="doc-type-badge" class="pill pill-ok" style="display:none;margin-left:4px;"></span></span>
         <div class="row no-print">
-          <select id="filter-status" onchange="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;">
+          <select id="filter-status" onchange="majQuickChips();afficherResultats()" style="padding:6px 9px;font-size:0.78rem;">
             <option value="ALL">Toutes les lignes</option>
             <option value="CRITIQUE">🚨 Risques Critiques</option>
             <option value="VIGILANCE">⚠️ Vigilance</option>
@@ -694,7 +693,6 @@
       return String(str ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
-    // Distance de Levenshtein rapide pour détecter les doublons avec faute de frappe
     function levenshtein(a, b) {
       if (a === b) return 0;
       if (!a.length) return b.length;
@@ -1071,7 +1069,7 @@
         if (/^(FNE|DGI|STK|STICKER|MECEF)[\s\-]?[A-Z0-9]+/i.test(v)) { fneCount++; continue; }
         const n = nettoyerNombre(v);
         if (!isNaN(n) && /^[\s\d.,+\-FCFAXOF€$]+$/i.test(v)) { numCount++; numericVals.push(n); continue; }
-        if (/^(FA|FAC|FC|TR|BL|BC|RECU|REC|QP|PI|EF|INV|NUM)[\s\-\/]*\d+/i.test(v) || (/\d/.test(v) && /[A-Z]/i.test(v) && v.length <= 22)) { invCount++; }
+        if (/^(FA|FAC|FC|TR|BL|BC|TK|RECU|REC|QP|PI|EF|INV|NUM)[\s\-\/]*\d+/i.test(v) || (/\d/.test(v) && /[A-Z]/i.test(v) && v.length <= 22)) { invCount++; }
         else { textCount++; }
       }
       const avg = numericVals.length ? numericVals.reduce((a, b) => a + Math.abs(b), 0) / numericVals.length : 0;
@@ -1079,7 +1077,7 @@
     }
 
     function detecterLigneEntete(rawLines, sep) {
-      const keywords = ['date', 'fournisseur', 'client', 'tiers', 'nom', 'libelle', 'libellé', 'facture', 'ref', 'num', 'ht', 'tva', 'ttc', 'montant', 'total', 'debit', 'credit', 'solde', 'ncc', 'ifu', 'ninea', 'nif', 'fne', 'sticker', 'mecef'];
+      const keywords = ['date', 'fournisseur', 'client', 'tiers', 'nom', 'libelle', 'libellé', 'article', 'produit', 'quantite', 'qte', 'facture', 'ticket', 'ref', 'num', 'ht', 'tva', 'ttc', 'montant', 'total', 'debit', 'credit', 'solde', 'ncc', 'ifu', 'ninea', 'nif', 'fne', 'sticker', 'mecef'];
       let bestIdx = 0, bestScore = -1;
       for (let i = 0; i < Math.min(rawLines.length, 10); i++) {
         const cols = decouperLigneCSV(rawLines[i], sep);
@@ -1102,24 +1100,26 @@
       const sep = detecterSeparateur(rawLines[0]);
       const headerIdx = detecterLigneEntete(rawLines, sep);
       const headers = decouperLigneCSV(rawLines[headerIdx], sep).map(h => h.toLowerCase());
+      const normHeaders = headers.map(h => h.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
       const dataLines = rawLines.slice(headerIdx + 1).map(l => decouperLigneCSV(l, sep)).filter(cols => cols.length >= 2);
       if (dataLines.length === 0) return [];
 
       const maxCols = Math.max(headers.length, ...dataLines.map(r => r.length));
       const findColExact = (keywords, excludeWords) => {
         for (const kw of keywords) {
-          const idx = headers.findIndex(h => h.includes(kw) && !excludeWords.some(ex => h.includes(ex)));
+          const idx = normHeaders.findIndex(h => h.includes(kw) && !excludeWords.some(ex => h.includes(ex)));
           if (idx !== -1) return idx;
         }
         return -1;
       };
 
       let idxDate   = findColExact(['date', 'jour', 'periode'], []);
-      let idxVendor = findColExact(['fournisseur', 'vendor', 'tiers', 'client', 'beneficiaire', 'nom', 'libelle', 'libellé', 'designation'], []);
-      let idxInv    = findColExact(['facture', 'invoice', 'num', 'n°', 'ref', 'piece', 'pièce'], ['ncc', 'contribuable', 'fne', 'sticker', 'ifu', 'ninea', 'nif', 'mecef']);
+      let idxVendor = findColExact(['fournisseur', 'vendor', 'tiers', 'client', 'beneficiaire', 'magasin', 'nom', 'libelle', 'designation'], []);
+      let idxTicket = findColExact(['ticket', 'bon', 'recu', 'caisse'], ['ncc', 'fne', 'sticker']);
+      let idxInv    = findColExact(['facture', 'invoice', 'num', 'n°', 'ref', 'piece'], ['ncc', 'contribuable', 'fne', 'sticker', 'ifu', 'ninea', 'nif', 'mecef']);
       let idxHT     = findColExact(['ht', 'hors'], ['ttc']);
       let idxTVA    = findColExact(['tva', 'tax'], ['ttc', 'ht']);
-      let idxTTC    = findColExact(['ttc', 'net à payer', 'net a payer', 'total', 'amount', 'montant', 'debit', 'débit'], ['ht', 'hors', 'tva']);
+      let idxTTC    = findColExact(['ttc', 'net a payer', 'total', 'amount', 'montant', 'debit'], ['ht', 'hors', 'tva']);
       let idxNCC    = findColExact(['ncc', 'contribuable', 'ifu', 'ninea', 'nif', 'rccm'], []);
       let idxFNE    = findColExact(['fne', 'sticker', 'dgi', 'normalis', 'mecef'], []);
       let idxCurr   = findColExact(['devise', 'curr', 'monnaie'], []);
@@ -1134,7 +1134,7 @@
       if (idxInv === -1) { const b = colStats.filter(s => ![idxDate, idxNCC, idxFNE].includes(s.idx)).sort((a, b) => b.invCount - a.invCount)[0]; if (b && b.invCount > 0) idxInv = b.idx; }
       if (idxVendor === -1) { const b = colStats.filter(s => ![idxDate, idxNCC, idxFNE, idxInv].includes(s.idx)).sort((a, b) => b.textCount - a.textCount)[0]; if (b && b.textCount > 0) idxVendor = b.idx; }
 
-      const numCols = colStats.filter(s => ![idxDate, idxNCC, idxFNE, idxInv, idxVendor].includes(s.idx) && s.numCount > 0).sort((a, b) => b.avg - a.avg);
+      const numCols = colStats.filter(s => ![idxDate, idxNCC, idxFNE, idxInv, idxVendor, idxTicket].includes(s.idx) && s.numCount > 0).sort((a, b) => b.avg - a.avg);
       if (idxTTC === -1 && numCols.length > 0) idxTTC = numCols[0].idx;
       if (idxHT === -1 && numCols.length >= 2) idxHT = numCols[1].idx;
       if (idxTVA === -1 && numCols.length >= 3) idxTVA = numCols[2].idx;
@@ -1164,10 +1164,13 @@
         let ttc = idxTTC !== -1 ? nettoyerNombre(cols[idxTTC]) : NaN;
         if (isNaN(ttc) && !isNaN(ht)) { ttc = ht; ht = NaN; }
 
+        const ticketVal = idxTicket !== -1 ? (cols[idxTicket] || '').trim() : '';
+
         rows.push({
           date: idxDate !== -1 ? (cols[idxDate] || '') : '',
           vendor: vendorRaw || 'Entrée sans libellé',
-          invoice: idxInv !== -1 ? (cols[idxInv] || `SANS-REF-${i + 1}`).trim() : `REF-${i + 1}`,
+          invoice: idxInv !== -1 ? (cols[idxInv] || ticketVal || `SANS-REF-${i + 1}`).trim() : (ticketVal || `REF-${i + 1}`),
+          ticket: ticketVal,
           ht: isNaN(ht) ? null : ht, tva: isNaN(tva) ? null : tva, ttc: isNaN(ttc) ? null : ttc,
           ncc: idxNCC !== -1 ? (cols[idxNCC] || '').trim().toUpperCase() : '',
           fne: idxFNE !== -1 ? (cols[idxFNE] || '').trim().toUpperCase() : '',
@@ -1175,6 +1178,49 @@
           structureMismatch: cols.length < headers.length - 1
         });
       }
+
+      // === REGROUPEMENT AUTOMATIQUE DES TICKETS (DÉTAIL D'ARTICLES) ===
+      const hasArticle = normHeaders.some(h => /\b(article|produit|designation|item)\b/.test(h));
+      const hasQty = normHeaders.some(h => /\b(quantite|qte|qty)\b/.test(h));
+
+      if (hasArticle && hasQty && rows.length > 0) {
+        const groupes = {};
+        let ticketCounter = 0;
+
+        rows.forEach(r => {
+          const ticketKey = (r.ticket || r.invoice || `TICKET-${++ticketCounter}`).trim();
+          if (!groupes[ticketKey]) {
+            groupes[ticketKey] = {
+              date: r.date || '',
+              vendor: (r.vendor && r.vendor !== 'Entrée sans libellé') ? r.vendor : 'SUPERMARCHÉ / CAISSE',
+              invoice: ticketKey,
+              ht: r.ht !== null ? 0 : null,
+              tva: r.tva !== null ? 0 : null,
+              ttc: 0,
+              ncc: r.ncc || '',
+              fne: r.fne || '',
+              currency: r.currency || document.getElementById('currency-select').value,
+              structureMismatch: false,
+              articlesCount: 0
+            };
+          }
+          const g = groupes[ticketKey];
+          if (r.ht !== null) g.ht = (g.ht || 0) + r.ht;
+          if (r.tva !== null) g.tva = (g.tva || 0) + r.tva;
+          g.ttc += r.ttc || 0;
+          g.articlesCount += 1;
+          if (r.structureMismatch) g.structureMismatch = true;
+        });
+
+        const groupedRows = Object.values(groupes);
+        if (badge) {
+          badge.textContent = `Tickets regroupés (${rows.length} articles → ${groupedRows.length})`;
+          badge.style.display = 'inline-flex';
+        }
+        showToast(`🧾 ${rows.length} articles regroupés en ${groupedRows.length} ticket(s)`);
+        return groupedRows;
+      }
+
       if (skippedTotals > 0) showToast(`ℹ️ ${skippedTotals} ligne(s) TOTAL ignorée(s) automatiquement`);
       return rows;
     }
@@ -1305,7 +1351,7 @@
       showToast('📄 Modèle CSV téléchargé');
     }
 
-    // === MOTEUR D'AUDIT v3.8 : DOUBLONS (EXACT + FLOUE), ANTIDATÉES, DEVISES (BCEAO), CALCULS ===
+    // === MOTEUR D'AUDIT v3.9 : DOUBLONS (EXACT + FLOUE), ANTIDATÉES, DEVISES (BCEAO), CALCULS ===
     function relancerAudit(save = true, pushHist = false) {
       if (save) sauvegarderAuditLocal();
       if (pushHist && RAW_ROWS.length > 0) ajouterAHistorique(CURRENT_SOURCE_NAME, RAW_ROWS);
@@ -1322,7 +1368,7 @@
         const vNorm = normaliserTexte(r.vendor);
         const invNorm = normaliserRefFacture(r.invoice);
 
-        // 1. DOUBLONS (Exacts, quasi-identiques Levenshtein, FNE réutilisé, même montant ≤ 7j)
+        // 1. DOUBLONS
         const invKey = `${vNorm}|${invNorm}`;
         let isExactDuplicate = false;
         if (seenInvoices.has(invKey)) {
@@ -1330,7 +1376,6 @@
           critFlags.push(`DOUBLON : même fournisseur et N° facture que la ligne #${seenInvoices.get(invKey)}`);
           tags.push('DOUBLON');
         } else {
-          // Vérification quasi-doublon (faute de frappe ex: FA-101 vs FA-10I)
           const fuzzy = seenInvList.find(prev =>
             prev.invNorm.length >= 4 && invNorm.length >= 4 &&
             levenshtein(prev.vNorm, vNorm) <= 1 &&
@@ -1559,12 +1604,13 @@
         const tvaTxt = r.tva !== null ? r.tva.toLocaleString('fr-FR') : '—';
         const ttcTxt = r.ttc !== null ? `${r.ttc.toLocaleString('fr-FR')} ${escapeHTML(r.currency)}` : '—';
         const diagHTML = r.reasons.length ? `<ul class="diag-list">${r.reasons.map(reason => `<li>${escapeHTML(reason)}</li>`).join('')}</ul>` : '<span class="diag-ok">Aucune anomalie</span>';
+        const artInfo = r.articlesCount ? `<div style="font-size:0.64rem;color:#6ee7b7;">${r.articlesCount} article(s) regroupé(s)</div>` : '';
         const waBtn = r.status !== 'CONFORME'
           ? `<a class="row-wa-btn no-print" href="https://wa.me/?text=${encodeURIComponent(`Bonjour, pouvez-vous vérifier la facture ${r.invoice} (${r.vendor}) du ${r.date || 'N/A'} — ${r.ttc ?? 0} ${r.currency} ?\nAnomalie détectée : ${r.reasons.join(' | ')}`)}" target="_blank" rel="noopener noreferrer">💬 Alerter</a>`
           : '';
         return `<tr>
           <td class="col-date">${escapeHTML(r.date || '—')}</td>
-          <td class="col-vendor"><strong>${escapeHTML(r.vendor)}</strong><div style="font-size:0.66rem;color:var(--muted);">${regle.idLabel} : ${escapeHTML(r.ncc || 'Non renseigné')}</div><div class="mobile-sub-info">📅 ${escapeHTML(r.date || '—')}</div></td>
+          <td class="col-vendor"><strong>${escapeHTML(r.vendor)}</strong><div style="font-size:0.66rem;color:var(--muted);">${regle.idLabel} : ${escapeHTML(r.ncc || 'Non renseigné')}</div>${artInfo}<div class="mobile-sub-info">📅 ${escapeHTML(r.date || '—')}</div></td>
           <td class="col-inv">${escapeHTML(r.invoice)}<div style="font-size:0.66rem;color:var(--muted);">FNE : ${escapeHTML(r.fne || 'Absent')}</div></td>
           <td class="col-ht">${htTxt}</td>
           <td class="col-tva">${tvaTxt}</td>
