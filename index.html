@@ -29,7 +29,7 @@
           </linearGradient>
         </defs>
         <rect width="512" height="512" rx="115" fill="url(#bgGrad)"/>
-        <path d="M256 76 L406 138 V254 C406 352 342 426 256 454 C170 426 106 352 106 254 V138 Z" fill="none" stroke="url(#goldBorder)" stroke-width="22"/>
+        <path d="M256 76 L406 138 V254 C406 352 344 426 256 454 C170 426 106 352 106 254 V138 Z" fill="none" stroke="url(#goldBorder)" stroke-width="22"/>
         <path d="M194 262 L236 304 L320 212" fill="none" stroke="#34d399" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
       document.getElementById('apple-touch-icon').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
@@ -1077,18 +1077,23 @@
       let headerIdx = -1;
       let colQty = -1, colPrice = -1, colDisc = -1, colTotal = -1, colDesc = -1;
 
-      for (let i = 0; i < Math.min(grid.length, 20); i++) {
+      for (let i = 0; i < Math.min(grid.length, 30); i++) {
         const norm = grid[i].map(c =>
-          String(c ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
+          String(c ?? '')
+            .toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
         );
         const q = norm.findIndex(c => /\b(qte|quantite|qty|nbre|nombre)\b/.test(c));
-        const p = norm.findIndex(c => /prix\s*unitaire|\bp\.?\s*u\.?\b|\bprix\b/.test(c));
+        const p = norm.findIndex(c => /\b(prix|pu|p u)\b/.test(c));
         if (q !== -1 && p !== -1) {
           headerIdx = i;
           colQty = q;
           colPrice = p;
           colDisc = norm.findIndex(c => /remise|discount|rabais/.test(c));
-          colTotal = norm.findIndex(c => /\btotal\b|montant/.test(c));
+          colTotal = norm.findIndex(c => /\b(total|montant)\b/.test(c));
           colDesc = norm.findIndex(c => /designation|article|produit|libelle/.test(c));
           break;
         }
@@ -1102,7 +1107,7 @@
         .join('\n');
 
       const dateMatch = headerText.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/);
-      const invMatch = headerText.match(/facture\s*n°?\s*[:\-]?\s*([A-Z0-9\-\/]{4,24})/i);
+      const invMatch = headerText.match(/facture\s*n°?\s*[:\-]?\s*([A-Z0-9\-\/]{4,20})/i);
       const nccMatch = headerText.match(/(?:ncc|ifu|ninea|nif|rccm|dfe)\s*[:\-]?\s*([A-Z0-9]{6,18})/i);
       const fneMatch = headerText.match(/(?:fne|sticker|mecef)\s*[:\-]?\s*([A-Z0-9\-]{5,24})/i);
 
