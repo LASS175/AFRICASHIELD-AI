@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
-  <title>AFRICASHIELD AI v4.2 — Audit Forensique & Anti-Fraude PME (UEMOA)</title>
+  <title>AFRICASHIELD AI v4.3 — Audit Forensique & Moteur IA PME (UEMOA)</title>
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
@@ -187,12 +187,8 @@
       background: var(--surface-2); color: var(--muted); border: 1px solid rgba(255,255,255,0.12);
       padding: 5px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
     }
-    .chip-btn.active {
-      background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: #10b981;
-    }
-    .chip-btn.active-crit {
-      background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: #ef4444;
-    }
+    .chip-btn.active { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: #10b981; }
+    .chip-btn.active-crit { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: #ef4444; }
 
     .history-wrap { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(255,255,255,0.1); }
     .history-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
@@ -246,6 +242,7 @@
     .pill-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid #10b981; }
     .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid #f59e0b; }
     .pill-crit { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid #ef4444; }
+    .conf-badge { font-size: 0.6rem; font-weight: 700; margin-top: 4px; display: block; color: #94a3b8; }
 
     @media (max-width: 820px) {
       .table-scroll-box { max-height: 68vh; }
@@ -348,8 +345,8 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.2 MULTI-ONGLETS</span></h1>
-          <p>Excel • CSV • Word (.docx) • PDF • Zéro Fausse Alerte</p>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.3 MOTEUR IA</span></h1>
+          <p>Ordonner • Décrypter • Analyser • Multi-Onglets</p>
         </div>
       </div>
       <div class="row">
@@ -372,7 +369,7 @@
     <div class="shield-banner">
       <div>
         <strong>🔒 Confidentialité Totale :</strong>
-        <span>Analyse 100 % locale (Excel multi-onglets, CSV, Word .docx, PDF) avec détection anti-fuites PME.</span>
+        <span>Analyse 100 % locale (Excel multi-onglets, CSV, Word .docx, PDF) avec moteur IA anti-fuites PME.</span>
       </div>
       <div class="row">
         <span style="font-size:0.72rem;color:var(--muted);">Certificat d'audit :</span>
@@ -507,6 +504,8 @@
         <button id="btn-copy-lic" class="secondary" onclick="copierMaLicence()" style="display:none;">📋 Sauvegarder mon code</button>
       </div>
     </section>
+
+    <div id="ai-executive-summary" class="shield-banner" style="border-color:rgba(56,189,248,0.45);background:linear-gradient(90deg,rgba(14,165,233,0.16),rgba(13,21,36,0.9));display:none;"></div>
 
     <div class="kpi-grid">
       <div class="kpi">
@@ -1082,8 +1081,8 @@
         const norm = grid[i].map(c =>
           String(c ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim()
         );
-        const q = norm.findIndex(c => /\b(qte|quantite|qty)\b/.test(c));
-        const p = norm.findIndex(c => /prix\s*unitaire|\bpu\b|\bprix\b/.test(c));
+        const q = norm.findIndex(c => /\b(qte|quantite|qty|nbre|nombre)\b/.test(c));
+        const p = norm.findIndex(c => /prix\s*unitaire|\bp\.?\s*u\.?\b|\bprix\b/.test(c));
         if (q !== -1 && p !== -1) {
           headerIdx = i;
           colQty = q;
@@ -1665,6 +1664,95 @@
       showToast('📄 Modèle CSV téléchargé');
     }
 
+    // === MOTEUR IA AFRICASHIELD v4.3 : ORDONNER, DÉCRYPTER, ANALYSER ===
+    function nettoyerEtOrdonnerLigneIA(r) {
+      const anomaliesLecture = [];
+      let invoice = String(r.invoice || '').trim();
+      const vendor = String(r.vendor || '').trim();
+
+      if (invoice.length > 20 || (invoice.match(/\s+/g) || []).length >= 2) {
+        anomaliesLecture.push('N° de facture invalide (phrase/texte légal détecté → ignoré)');
+        invoice = 'NON-VALIDE';
+      }
+
+      const ttcVal = (r.ttc !== null && !isNaN(r.ttc)) ? Number(r.ttc) : null;
+      if (ttcVal !== null && ttcVal > 0 && ttcVal < 100) {
+        anomaliesLecture.push(`Montant suspect très bas (${ttcVal} ${r.currency || 'FCFA'}) : possible confusion avec une quantité`);
+      }
+
+      return { ...r, invoice, vendor, anomaliesLecture };
+    }
+
+    function executerMoteurIA(auditedRows) {
+      const invByVendors = {};
+      auditedRows.forEach(r => {
+        const ref = normaliserRefFacture(r.invoice);
+        if (!ref || ref === 'nonvalide' || ref.length < 4) return;
+        const vNorm = normaliserTexte(r.vendor);
+        if (!invByVendors[ref]) invByVendors[ref] = new Set();
+        invByVendors[ref].add(vNorm);
+      });
+
+      let fiables = 0, aVerifier = 0, rejetees = 0;
+
+      const enriched = auditedRows.map(r => {
+        const propre = nettoyerEtOrdonnerLigneIA(r);
+        const ref = normaliserRefFacture(propre.invoice);
+        const extraReasons = [...propre.anomaliesLecture];
+        const tags = [...(propre.tags || [])];
+
+        if (ref && invByVendors[ref] && invByVendors[ref].size > 1) {
+          extraReasons.push(`MÊME N° SUR PLUSIEURS FOURNISSEURS : "${propre.invoice}" apparaît chez ${invByVendors[ref].size} fournisseurs différents`);
+          if (!tags.includes('DOUBLON')) tags.push('DOUBLON');
+        }
+
+        let confiance = 100;
+        if (propre.anomaliesLecture.length > 0) confiance -= 50;
+        if (!propre.date) confiance -= 10;
+        if (!propre.ncc) confiance -= 10;
+        if (propre.ttc === null || propre.ttc <= 0) confiance -= 40;
+        confiance = Math.max(0, confiance);
+
+        let niveauConfiance = 'FIABLE';
+        if (confiance < 50) { niveauConfiance = 'REJETÉE'; rejetees++; }
+        else if (confiance < 80) { niveauConfiance = 'À VÉRIFIER'; aVerifier++; }
+        else { fiables++; }
+
+        const allReasons = [...propre.reasons, ...extraReasons];
+        const hasWarnTrigger = extraReasons.some(msg => msg.includes('MÊME N°') || msg.includes('Montant suspect') || msg.includes('invalide'));
+        const status = propre.status === 'CRITIQUE' ? 'CRITIQUE' : (hasWarnTrigger ? 'VIGILANCE' : propre.status);
+
+        return {
+          ...propre,
+          status,
+          tags,
+          reasons: allReasons,
+          confiance,
+          niveauConfiance
+        };
+      });
+
+      const resumeEl = document.getElementById('ai-executive-summary');
+      if (resumeEl) {
+        if (enriched.length === 0) {
+          resumeEl.style.display = 'none';
+        } else {
+          const crit = enriched.filter(x => x.status === 'CRITIQUE').length;
+          const warn = enriched.filter(x => x.status === 'VIGILANCE').length;
+          const volume = enriched.reduce((a, x) => a + (x.ttc || 0), 0);
+          const curr = document.getElementById('currency-select')?.value || 'FCFA';
+          resumeEl.style.display = 'flex';
+          resumeEl.innerHTML =
+            `<div><strong>🧠 Synthèse IA en temps réel :</strong> ${enriched.length} facture(s) ordonnée(s) • ` +
+            `Volume : <strong>${Math.round(volume).toLocaleString('fr-FR')} ${curr}</strong> • ` +
+            `Confiance de lecture : <strong>${fiables} fiable(s)</strong>, ${aVerifier} à vérifier, ${rejetees} rejetée(s) • ` +
+            `Alertes : <span style="color:#f87171;font-weight:800;">${crit} critique(s)</span>, <span style="color:#fbbf24;font-weight:800;">${warn} vigilance(s)</span>.</div>`;
+        }
+      }
+
+      return enriched;
+    }
+
     function relancerAudit(save = true, pushHist = false) {
       if (save) sauvegarderAuditLocal();
       if (pushHist && RAW_ROWS.length > 0) ajouterAHistorique(CURRENT_SOURCE_NAME, RAW_ROWS);
@@ -1677,7 +1765,7 @@
       today.setHours(23, 59, 59, 999);
       const currentYear = today.getFullYear();
 
-      AUDITED_ROWS = RAW_ROWS.map((r, idx) => {
+      const baseAudited = RAW_ROWS.map((r, idx) => {
         const critFlags = [], warnFlags = [], tags = [];
         const vNorm = normaliserTexte(r.vendor);
         const invNorm = normaliserRefFacture(r.invoice);
@@ -1801,6 +1889,8 @@
         const status = critFlags.length > 0 ? 'CRITIQUE' : warnFlags.length > 0 ? 'VIGILANCE' : 'CONFORME';
         return { ...r, status, tags, reasons: [...critFlags, ...warnFlags] };
       });
+
+      AUDITED_ROWS = executerMoteurIA(baseAudited);
 
       calculerBenford(AUDITED_ROWS);
       majQuickChips();
@@ -1939,6 +2029,7 @@
         const ttcTxt = r.ttc !== null ? `${r.ttc.toLocaleString('fr-FR')} ${escapeHTML(r.currency)}` : '—';
         const diagHTML = r.reasons.length ? `<ul class="diag-list">${r.reasons.map(reason => `<li>${escapeHTML(reason)}</li>`).join('')}</ul>` : '<span class="diag-ok">Aucune anomalie</span>';
         const artInfo = r.articlesCount ? `<div style="font-size:0.64rem;color:#6ee7b7;">${r.articlesCount} article(s) regroupé(s)</div>` : '';
+        const confTxt = typeof r.confiance === 'number' ? `<span class="conf-badge">IA : ${r.confiance}% (${escapeHTML(r.niveauConfiance)})</span>` : '';
         const waBtn = r.status !== 'CONFORME'
           ? `<a class="row-wa-btn no-print" href="https://wa.me/?text=${encodeURIComponent(`Bonjour, pouvez-vous vérifier la facture ${r.invoice} (${r.vendor}) du ${r.date || 'N/A'} — ${r.ttc ?? 0} ${r.currency} ?\nAnomalie détectée : ${r.reasons.join(' | ')}`)}" target="_blank" rel="noopener noreferrer">💬 Alerter</a>`
           : '';
@@ -1949,7 +2040,7 @@
           <td class="col-ht">${htTxt}</td>
           <td class="col-tva">${tvaTxt}</td>
           <td class="col-ttc"><strong>${ttcTxt}</strong><div class="mobile-sub-info">HT: ${htTxt}<br/>TVA: ${tvaTxt}</div></td>
-          <td class="col-status">${pill}${waBtn}</td>
+          <td class="col-status">${pill}${confTxt}${waBtn}</td>
           <td class="col-diag">${diagHTML}</td>
         </tr>`;
       }).join('');
@@ -1982,7 +2073,8 @@
       const data = AUDITED_ROWS.map(r => ({
         'Date': r.date, 'Fournisseur': r.vendor, [regle.idLabel]: r.ncc, 'N° Facture': r.invoice,
         'FNE / Sticker': r.fne, 'HT': r.ht ?? '', 'TVA': r.tva ?? '', 'Total TTC': r.ttc ?? '',
-        'Devise': r.currency, 'Statut': r.status, 'Diagnostic IA & Anti-Fuites': r.reasons.join(' | ') || 'Aucune anomalie'
+        'Devise': r.currency, 'Statut': r.status, 'Confiance IA': `${r.confiance ?? 100}% (${r.niveauConfiance ?? 'FIABLE'})`,
+        'Diagnostic IA & Anti-Fuites': r.reasons.join(' | ') || 'Aucune anomalie'
       }));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Synthèse');
@@ -1994,11 +2086,11 @@
     function exporterCSV() {
       if (AUDITED_ROWS.length === 0) return showToast('⚠️ Lancez d’abord un audit.');
       const regle = getReglePays();
-      const lines = [`Date;Fournisseur;${regle.idLabel};Facture;FNE;HT;TVA;TTC;Devise;Statut;Diagnostic`];
+      const lines = [`Date;Fournisseur;${regle.idLabel};Facture;FNE;HT;TVA;TTC;Devise;Statut;ConfianceIA;Diagnostic`];
       AUDITED_ROWS.forEach(r => lines.push([
         csvCell(r.date), csvCell(r.vendor), csvCell(r.ncc), csvCell(r.invoice), csvCell(r.fne),
         csvCell(r.ht ?? ''), csvCell(r.tva ?? ''), csvCell(r.ttc ?? ''), csvCell(r.currency),
-        csvCell(r.status), csvCell(r.reasons.join(' | '))
+        csvCell(r.status), csvCell(`${r.confiance ?? 100}%`), csvCell(r.reasons.join(' | '))
       ].join(';')));
       declencherTelechargement(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `Rapport_Audit_AFRICASHIELD_${regle.authority}_${new Date().toISOString().slice(0, 10)}.csv`);
       showToast('⬇️ Rapport CSV exporté');
@@ -2016,6 +2108,7 @@
       const badge = document.getElementById('doc-type-badge'); if (badge) badge.style.display = 'none';
       const sheetSel = document.getElementById('excel-sheet-select'); if (sheetSel) sheetSel.style.display = 'none';
       const allBtn = document.getElementById('btn-audit-all-sheets'); if (allBtn) allBtn.style.display = 'none';
+      const aiSum = document.getElementById('ai-executive-summary'); if (aiSum) aiSum.style.display = 'none';
       const icon = document.getElementById('sort-ttc-icon'); if (icon) icon.textContent = '↕';
       ['search-audit', 'excel-paste-text'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       const filter = document.getElementById('filter-status'); if (filter) filter.value = 'ALL';
