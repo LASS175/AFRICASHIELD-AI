@@ -742,7 +742,7 @@
         `🎯 Score de fiabilité : *${score} %*`
       ].join('\n');
 
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
     function ouvrirAdminModal() {
@@ -1161,8 +1161,9 @@
       calculerBenford(AUDITED_ROWS);
       afficherResultats();
 
-      // Crée une étape d'historique pour que la touche Retour Android ramène à l'accueil
-      if (save && AUDITED_ROWS.length > 0 && location.hash !== '#rapport') {
+      // Crée une étape d'historique uniquement si on est sur l'onglet import/accueil
+      const isImportVisible = document.getElementById('tab-import').style.display !== 'none';
+      if (save && isImportVisible && AUDITED_ROWS.length > 0 && location.hash !== '#rapport') {
         try { history.pushState({ tab: 'import', view: 'rapport' }, '', '#rapport'); } catch (e) {}
       }
     }
@@ -1176,7 +1177,9 @@
       const rate = parseFloat(document.getElementById('s-tva-rate').value);
       const tva = nettoyerNombre(document.getElementById('s-tva').value) || 0;
       const ttc = nettoyerNombre(document.getElementById('s-ttc').value);
-      if (isNaN(ht) || isNaN(ttc)) return alert('Saisissez au minimum le Montant HT et le Total TTC.');
+      if (isNaN(ht) || isNaN(ttc) || ht <= 0 || ttc <= 0) {
+        return alert('Saisissez un Montant HT et un Total TTC valides (supérieurs à 0).');
+      }
 
       const expectedTva = Math.round(ht * (rate / 100));
       const expectedTtc = ht + expectedTva;
@@ -1398,7 +1401,10 @@
       if (logoClickCount >= 3) { logoClickCount = 0; ouvrirAdminModal(); }
     });
 
-    window.addEventListener('resize', () => { const e = document.getElementById('empty-table-cell'); if (e) e.colSpan = getVisibleColCount(); });
+    window.addEventListener('resize', () => {
+      const e = document.getElementById('empty-table-cell');
+      if (e) e.colSpan = getVisibleColCount();
+    });
     window.addEventListener('DOMContentLoaded', () => {
       try {
         if (!history.state || !history.state.tab) {
