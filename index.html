@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
-  <title>AFRICASHIELD AI v4.3 — Audit Forensique & Moteur IA PME (UEMOA)</title>
+  <title>AFRICASHIELD AI v4.4 — Compteur IA & Audit Forensique PME (UEMOA)</title>
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
@@ -345,8 +345,8 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.3 MOTEUR IA</span></h1>
-          <p>Ordonner • Décrypter • Analyser • Multi-Onglets</p>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.4 COMPTEUR IA</span></h1>
+          <p>Ordonner • Fuites Techniques • Colonnes Exactes • Multi-Onglets</p>
         </div>
       </div>
       <div class="row">
@@ -369,7 +369,7 @@
     <div class="shield-banner">
       <div>
         <strong>🔒 Confidentialité Totale :</strong>
-        <span>Analyse 100 % locale (Excel multi-onglets, CSV, Word .docx, PDF) avec moteur IA anti-fuites PME.</span>
+        <span>Analyse 100 % locale (Excel multi-onglets, CSV, Word .docx, PDF) avec compteur IA anti-fuites techniques.</span>
       </div>
       <div class="row">
         <span style="font-size:0.72rem;color:var(--muted);">Certificat d'audit :</span>
@@ -507,6 +507,36 @@
 
     <div id="ai-executive-summary" class="shield-banner" style="border-color:rgba(56,189,248,0.45);background:linear-gradient(90deg,rgba(14,165,233,0.16),rgba(13,21,36,0.9));display:none;"></div>
 
+    <!-- COMPTEUR IA v4.4 -->
+    <section id="ia-counter-panel" class="card" style="display:none;border-color:rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(14,165,233,0.12),rgba(13,21,36,0.92));">
+      <div class="card-title" style="margin-bottom:10px;">
+        <span>🧠 Compteur IA en Temps Réel</span>
+        <span id="ia-counter-badge" class="pill pill-ok">Analyse active</span>
+      </div>
+      <div class="kpi-grid" style="margin-bottom:0;">
+        <div class="kpi" style="padding:10px;">
+          <div class="label">Colonnes Exactes</div>
+          <div class="value" id="ia-cnt-cols" style="color:var(--sky);">0</div>
+          <div class="sub">Détectées dans l'en-tête</div>
+        </div>
+        <div class="kpi" style="padding:10px;">
+          <div class="label">Factures / Articles</div>
+          <div class="value" id="ia-cnt-inv" style="color:#6ee7b7;">0</div>
+          <div class="sub" id="ia-cnt-art">0 article(s) regroupé(s)</div>
+        </div>
+        <div class="kpi" style="padding:10px;">
+          <div class="label">Fuites Techniques</div>
+          <div class="value" id="ia-cnt-tech" style="color:var(--gold);">0</div>
+          <div class="sub">Erreurs, décalages, ≤ 0</div>
+        </div>
+        <div class="kpi" style="padding:10px;">
+          <div class="label">Doublons / Risques</div>
+          <div class="value" id="ia-cnt-dup" style="color:var(--danger);">0</div>
+          <div class="sub" id="ia-cnt-conf">Confiance IA : 100 %</div>
+        </div>
+      </div>
+    </section>
+
     <div class="kpi-grid">
       <div class="kpi">
         <div class="label">Factures Auditées</div>
@@ -529,6 +559,9 @@
         <div class="sub" id="kpi-ok-count">0 facture(s) conforme(s)</div>
       </div>
     </div>
+
+    <!-- TABLEAU SIMPLE DES ANOMALIES & FICHE FOURNISSEUR COMPLÈTE -->
+    <div id="simple-audit-output" style="margin-bottom:14px;"></div>
 
     <section class="card">
       <div class="card-title">
@@ -1037,12 +1070,183 @@
       return null;
     }
 
+    // === MOTEUR v4.4 : INFOS FOURNISSEUR COMPLÈTES & FUITES TECHNIQUES ===
+    function extraireInfosFournisseur(zoneTexte, lignesHeader) {
+      const txt = String(zoneTexte || '');
+      const getMatch = (regex) => {
+        const m = txt.match(regex);
+        return m ? m[1].trim() : '';
+      };
+
+      const nom = (lignesHeader || [])
+        .map(r => String(r[0] ?? '').trim())
+        .find(t => t.length >= 3 && !/^(facture|mod[eè]le|adresse|contact|t[eé]l|email|d[eé]tail)/i.test(t)) || '';
+
+      return {
+        nom: nom.slice(0, 60),
+        ncc: getMatch(/(?:ncc|ifu|ninea|nif|dfe)\s*[:\-]?\s*([A-Z0-9\-\s]{6,18})/i).toUpperCase(),
+        rccm: getMatch(/rccm\s*[:\-]?\s*([A-Z0-9\-\/\.]{6,25})/i).toUpperCase(),
+        fne: getMatch(/(?:fne|sticker|mecef)\s*[:\-]?\s*([A-Z0-9\-]{5,24})/i).toUpperCase(),
+        tel: getMatch(/(?:t[eé]l(?:[eé]phone)?|cel|phone|whatsapp)\s*[:\-]?\s*(\+?[\d\s\-\.]{8,18})/i),
+        email: getMatch(/([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/),
+        adresse: getMatch(/(?:adresse|bp|quartier|commune|ville)\s*[:\-]?\s*([^\n]{4,60})/i),
+        paiement: getMatch(/(?:wave|orange\s*money|mtn\s*momo|moov\s*money|iban|rib|compte)\s*[:\-]?\s*([A-Z0-9\s\-]{6,26})/i)
+      };
+    }
+
+    function analyserGrilleTechnique(grid, headerIdx) {
+      const entete = grid[headerIdx] || [];
+      const nbColonnesExact = entete.filter(c => String(c ?? '').trim() !== '').length;
+      const fuitesTechniques = [];
+      const erreursExcel = ['#REF!', '#VALUE!', '#N/A', '#DIV/0!', '#NAME?', '#NUM!', '#NULL!'];
+      const empreintesLignes = new Map();
+
+      for (let i = headerIdx + 1; i < grid.length; i++) {
+        const row = grid[i] || [];
+        const nonVides = row.filter(c => String(c ?? '').trim() !== '');
+        if (nonVides.length === 0) continue;
+
+        const txtLigne = row.map(c => String(c ?? '')).join(' ').trim();
+        if (/\btotal\s*[aà]\s*payer\b|\bsous[\s\-]?total\b|\bgrand\s*total\b/i.test(txtLigne)) break;
+
+        const errTrouvee = erreursExcel.find(err => txtLigne.toUpperCase().includes(err));
+        if (errTrouvee) {
+          fuitesTechniques.push(`Ligne ${i + 1} : Erreur de formule Excel (${errTrouvee})`);
+        }
+
+        if (nbColonnesExact > 0 && row.length < nbColonnesExact) {
+          fuitesTechniques.push(`Ligne ${i + 1} : Colonne(s) manquante(s) (${row.length}/${nbColonnesExact} colonnes)`);
+        }
+
+        const key = row.map(c => String(c ?? '').trim().toLowerCase()).join('|');
+        if (empreintesLignes.has(key)) {
+          fuitesTechniques.push(`Ligne ${i + 1} : Doublon accidentel (copie exacte de la ligne ${empreintesLignes.get(key)})`);
+        } else {
+          empreintesLignes.set(key, i + 1);
+        }
+      }
+
+      return { nbColonnesExact, fuitesTechniques };
+    }
+
+    function mettreAJourCompteurIA(rows, nbColonnesExact = 0) {
+      const panel = document.getElementById('ia-counter-panel');
+      if (!panel) return;
+
+      if (!Array.isArray(rows) || rows.length === 0) {
+        panel.style.display = 'none';
+        return;
+      }
+
+      const totalFactures = rows.length;
+      const totalArticles = rows.reduce((sum, r) => sum + (r.articlesCount || 1), 0);
+      const maxCols = nbColonnesExact || Math.max(0, ...rows.map(r => r.nbColonnesExact || 0));
+
+      const fuitesTechniques = rows.reduce((sum, r) => {
+        const techList = (r.fuitesTechniques || []).length;
+        const lectureList = (r.anomaliesLecture || []).length;
+        return sum + techList + lectureList;
+      }, 0);
+
+      const doublons = rows.filter(r => r.tags && r.tags.includes('DOUBLON')).length;
+      const avgConf = Math.round(rows.reduce((sum, r) => sum + (r.confiance ?? 100), 0) / totalFactures);
+
+      document.getElementById('ia-cnt-cols').textContent = maxCols > 0 ? maxCols : 'Auto';
+      document.getElementById('ia-cnt-inv').textContent = totalFactures;
+      document.getElementById('ia-cnt-art').textContent = `${totalArticles} ligne(s)/article(s) lu(s)`;
+      document.getElementById('ia-cnt-tech').textContent = fuitesTechniques;
+      document.getElementById('ia-cnt-dup').textContent = doublons;
+      document.getElementById('ia-cnt-conf').textContent = `Confiance IA : ${avgConf} %`;
+
+      const badge = document.getElementById('ia-counter-badge');
+      if (fuitesTechniques > 0 || doublons > 0) {
+        badge.className = 'pill pill-crit';
+        badge.textContent = `${fuitesTechniques + doublons} alerte(s) détectée(s)`;
+      } else {
+        badge.className = 'pill pill-ok';
+        badge.textContent = 'Structure saine';
+      }
+
+      panel.style.display = 'block';
+    }
+
+    function afficherTableauSimpleAnomalies(rows, nbColonnesDetectees) {
+      const container = document.getElementById('simple-audit-output');
+      if (!container) return;
+
+      if (!Array.isArray(rows) || rows.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const total = rows.length;
+      const maxCols = nbColonnesDetectees || Math.max(0, ...rows.map(r => r.nbColonnesExact || 0));
+      const anomalies = rows.filter(r => r.status !== 'CONFORME' || (r.fuitesTechniques && r.fuitesTechniques.length > 0));
+
+      const lignesHTML = rows.map(r => {
+        const f = r.fournisseurComplet || {};
+        const infosFournisseur = [
+          `<strong>${escapeHTML(f.nom || r.vendor || 'Non renseigné')}</strong>`,
+          f.ncc || r.ncc ? `ID Fiscal : ${escapeHTML(f.ncc || r.ncc)}` : '',
+          f.rccm ? `RCCM : ${escapeHTML(f.rccm)}` : '',
+          f.fne || r.fne ? `FNE : ${escapeHTML(f.fne || r.fne)}` : '',
+          f.tel ? `Tél : ${escapeHTML(f.tel)}` : '',
+          f.email ? `Email : ${escapeHTML(f.email)}` : '',
+          f.adresse ? `Adresse : ${escapeHTML(f.adresse)}` : '',
+          f.paiement ? `Paiement : ${escapeHTML(f.paiement)}` : ''
+        ].filter(Boolean).join('<br/>');
+
+        const listeAnomalies = [
+          ...(r.reasons || []),
+          ...(r.fuitesTechniques || [])
+        ];
+
+        const badge = r.status === 'CRITIQUE'
+          ? '<span class="pill pill-crit">CRITIQUE</span>'
+          : (listeAnomalies.length > 0 ? '<span class="pill pill-warn">ANOMALIE</span>' : '<span class="pill pill-ok">OK</span>');
+
+        return `
+          <tr>
+            <td>${escapeHTML(r.invoice || '—')}</td>
+            <td>${infosFournisseur}</td>
+            <td style="text-align:right;font-weight:700;">${r.ttc !== null ? Math.round(r.ttc).toLocaleString('fr-FR') + ' ' + escapeHTML(r.currency || 'FCFA') : '—'}</td>
+            <td style="text-align:center;">${r.nbColonnesExact || maxCols || '—'} col.</td>
+            <td style="text-align:center;">${badge}</td>
+            <td>${listeAnomalies.length ? `<ul class="diag-list">${listeAnomalies.map(a => `<li>${escapeHTML(a)}</li>`).join('')}</ul>` : '<span class="diag-ok">Aucune anomalie</span>'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="shield-banner" style="margin-bottom:10px;border-color:rgba(16,185,129,0.5);">
+          <div>
+            <strong>📋 Tableau simple d'audit :</strong>
+            ${total} facture(s) • <strong>${anomalies.length} avec anomalie(s)</strong> •
+            Colonnes exactes détectées : <strong style="color:#6ee7b7;">${maxCols || 'Auto'} colonne(s)</strong>
+          </div>
+        </div>
+        <div class="table-scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:12%;">N° Facture</th>
+                <th style="width:26%;">Fournisseur (Toutes infos)</th>
+                <th style="width:14%;text-align:right;">Total TTC</th>
+                <th style="width:10%;text-align:center;">Colonnes</th>
+                <th style="width:11%;text-align:center;">Statut</th>
+                <th style="width:27%;">Anomalies / Fuites / Doublons</th>
+              </tr>
+            </thead>
+            <tbody>${lignesHTML}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function extraireFactureUniqueDepuisTexte(rawText, fallbackName) {
       const txt = String(rawText || '').replace(/\r/g, '\n');
       const dateMatch = txt.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/);
       const invMatch = txt.match(/(?:facture|ticket|n°|no|ref)[\s:.\-]*([A-Z0-9\-\/]{4,22})/i);
-      const nccMatch = txt.match(/(?:ncc|ifu|ninea|nif)[\s:.\-]*([A-Z0-9]{7,14})/i);
-      const fneMatch = txt.match(/(?:fne|sticker|mecef)[\s:.\-]*([A-Z0-9\-]{5,24})/i);
       const ttcMatch = txt.match(/(?:total\s*ttc|net\s*[aà]\s*payer|total\s*g[eé]n[eé]ral)[^\d]*([\d\s.,]{3,16})/i);
       const htMatch = txt.match(/(?:total\s*ht|montant\s*ht|hors\s*taxe)[^\d]*([\d\s.,]{3,16})/i);
       const tvaMatch = txt.match(/(?:dont\s*tva|tva(?:\s*18\s*%)?)[^\d]*([\d\s.,]{2,14})/i);
@@ -1053,20 +1257,23 @@
       if (isNaN(ttc) && isNaN(ht)) return null;
 
       const lines = txt.split('\n').map(l => l.trim()).filter(l => l.length >= 3);
-      const vendor = lines.find(l => !/facture|date|ticket|ncc|tel|total/i.test(l)) || fallbackName || 'Document Importé';
+      const fournisseurComplet = extraireInfosFournisseur(txt, lines.map(l => [l]));
 
       return {
         date: dateMatch ? dateMatch[1] : '',
-        vendor: vendor.slice(0, 48),
+        vendor: fournisseurComplet.nom || fallbackName || 'Document Importé',
+        fournisseurComplet,
         invoice: invMatch ? invMatch[1].trim() : (fallbackName || 'DOC-001'),
         ticket: '',
         ht: isNaN(ht) ? null : ht,
         tva: isNaN(tva) ? null : tva,
         ttc: isNaN(ttc) ? (isNaN(ht) ? null : ht + (isNaN(tva) ? 0 : tva)) : ttc,
-        ncc: nccMatch ? nccMatch[1].trim().toUpperCase() : '',
-        fne: fneMatch ? fneMatch[1].trim().toUpperCase() : '',
+        ncc: fournisseurComplet.ncc || '',
+        fne: fournisseurComplet.fne || '',
         currency: document.getElementById('currency-select').value,
-        structureMismatch: false
+        structureMismatch: false,
+        nbColonnesExact: 0,
+        fuitesTechniques: []
       };
     }
 
@@ -1101,19 +1308,17 @@
 
       if (headerIdx === -1) return null;
 
-      const headerText = grid.slice(0, headerIdx)
+      const headerRows = grid.slice(0, headerIdx);
+      const headerText = headerRows
         .map(row => row.filter(Boolean).join(' '))
         .filter(Boolean)
         .join('\n');
 
+      const fournisseurComplet = extraireInfosFournisseur(headerText, headerRows);
+      const { nbColonnesExact, fuitesTechniques } = analyserGrilleTechnique(grid, headerIdx);
+
       const dateMatch = headerText.match(/(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2})/);
       const invMatch = headerText.match(/facture\s*n°?\s*[:\-]?\s*([A-Z0-9\-\/]{4,20})/i);
-      const nccMatch = headerText.match(/(?:ncc|ifu|ninea|nif|rccm|dfe)\s*[:\-]?\s*([A-Z0-9]{6,18})/i);
-      const fneMatch = headerText.match(/(?:fne|sticker|mecef)\s*[:\-]?\s*([A-Z0-9\-]{5,24})/i);
-
-      const vendorLine = grid.slice(0, headerIdx)
-        .map(row => String(row[0] ?? '').trim())
-        .find(txt => txt.length >= 3 && !/^(facture|mod[eè]le|adresse|contact|d[eé]tail)/i.test(txt));
 
       let totalTTC = 0;
       let articlesCount = 0;
@@ -1133,8 +1338,11 @@
 
         const rowCalc = qty * price * (1 - disc);
         const rowTotalCell = colTotal !== -1 ? nettoyerNombre(row[colTotal]) : NaN;
-        const lineAmount = (!isNaN(rowTotalCell) && rowTotalCell > 0) ? rowTotalCell : rowCalc;
+        if (!isNaN(rowTotalCell) && rowTotalCell > 0 && Math.abs(rowTotalCell - rowCalc) > 10) {
+          fuitesTechniques.push(`Ligne ${i + 1} (${desc || 'article'}) : Calcul incohérent (${Math.round(rowCalc).toLocaleString('fr-FR')} ≠ ${Math.round(rowTotalCell).toLocaleString('fr-FR')})`);
+        }
 
+        const lineAmount = (!isNaN(rowTotalCell) && rowTotalCell > 0) ? rowTotalCell : rowCalc;
         totalTTC += Math.round(lineAmount);
         if (desc || price > 0) articlesCount++;
       }
@@ -1143,17 +1351,20 @@
 
       return {
         date: dateMatch ? dateMatch[1] : '',
-        vendor: (vendorLine || fallbackName || 'Fournisseur Excel').slice(0, 48),
+        vendor: (fournisseurComplet.nom || fallbackName || 'Fournisseur Excel').slice(0, 48),
+        fournisseurComplet,
         invoice: invMatch ? invMatch[1].trim() : fallbackName,
         ticket: '',
         ht: totalTTC,
         tva: 0,
         ttc: totalTTC,
-        ncc: nccMatch ? nccMatch[1].trim().toUpperCase() : '',
-        fne: fneMatch ? fneMatch[1].trim().toUpperCase() : '',
+        ncc: fournisseurComplet.ncc || '',
+        fne: fournisseurComplet.fne || '',
         currency: document.getElementById('currency-select').value,
         structureMismatch: false,
-        articlesCount
+        articlesCount,
+        nbColonnesExact,
+        fuitesTechniques
       };
     }
 
@@ -1299,6 +1510,7 @@
       const sep = detecterSeparateur(rawLines[0]);
       const headerIdx = detecterLigneEntete(rawLines, sep);
       const headers = decouperLigneCSV(rawLines[headerIdx], sep).map(h => h.toLowerCase());
+      const nbColonnesExact = headers.filter(h => h.trim() !== '').length;
       const normHeaders = headers.map(h => h.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
       const dataLines = rawLines.slice(headerIdx + 1).map(l => decouperLigneCSV(l, sep)).filter(cols => cols.length >= 2);
       if (dataLines.length === 0) return [];
@@ -1363,17 +1575,22 @@
         if (isNaN(ttc) && !isNaN(ht)) { ttc = ht; ht = NaN; }
 
         const ticketVal = idxTicket !== -1 ? (cols[idxTicket] || '').trim() : '';
+        const nccVal = idxNCC !== -1 ? (cols[idxNCC] || '').trim().toUpperCase() : '';
+        const fneVal = idxFNE !== -1 ? (cols[idxFNE] || '').trim().toUpperCase() : '';
 
         rows.push({
           date: idxDate !== -1 ? (cols[idxDate] || '') : '',
           vendor: vendorRaw || 'Entrée sans libellé',
+          fournisseurComplet: { nom: vendorRaw || 'Entrée sans libellé', ncc: nccVal, fne: fneVal },
           invoice: idxInv !== -1 ? (cols[idxInv] || ticketVal || `SANS-REF-${i + 1}`).trim() : (ticketVal || `REF-${i + 1}`),
           ticket: ticketVal,
           ht: isNaN(ht) ? null : ht, tva: isNaN(tva) ? null : tva, ttc: isNaN(ttc) ? null : ttc,
-          ncc: idxNCC !== -1 ? (cols[idxNCC] || '').trim().toUpperCase() : '',
-          fne: idxFNE !== -1 ? (cols[idxFNE] || '').trim().toUpperCase() : '',
+          ncc: nccVal,
+          fne: fneVal,
           currency: idxCurr !== -1 ? (cols[idxCurr] || document.getElementById('currency-select').value).trim().toUpperCase() : document.getElementById('currency-select').value,
-          structureMismatch: cols.length < headers.length - 1
+          structureMismatch: cols.length < headers.length - 1,
+          nbColonnesExact,
+          fuitesTechniques: cols.length < headers.length - 1 ? [`Colonne(s) manquante(s) (${cols.length}/${nbColonnesExact})`] : []
         });
       }
 
@@ -1390,6 +1607,7 @@
             groupes[ticketKey] = {
               date: r.date || '',
               vendor: (r.vendor && r.vendor !== 'Entrée sans libellé') ? r.vendor : 'SUPERMARCHÉ / CAISSE',
+              fournisseurComplet: r.fournisseurComplet,
               invoice: ticketKey,
               ht: r.ht !== null ? 0 : null,
               tva: r.tva !== null ? 0 : null,
@@ -1398,7 +1616,9 @@
               fne: r.fne || '',
               currency: r.currency || document.getElementById('currency-select').value,
               structureMismatch: false,
-              articlesCount: 0
+              articlesCount: 0,
+              nbColonnesExact,
+              fuitesTechniques: []
             };
           }
           const g = groupes[ticketKey];
@@ -1407,6 +1627,7 @@
           g.ttc += r.ttc || 0;
           g.articlesCount += 1;
           if (r.structureMismatch) g.structureMismatch = true;
+          if (r.fuitesTechniques?.length) g.fuitesTechniques.push(...r.fuitesTechniques);
         });
 
         const groupedRows = Object.values(groupes);
@@ -1669,7 +1890,7 @@
       showToast('📄 Modèle CSV téléchargé');
     }
 
-    // === MOTEUR IA AFRICASHIELD v4.3 : ORDONNER, DÉCRYPTER, ANALYSER ===
+    // === MOTEUR IA AFRICASHIELD v4.4 ===
     function nettoyerEtOrdonnerLigneIA(r) {
       const anomaliesLecture = [];
       let invoice = String(r.invoice || '').trim();
@@ -1713,6 +1934,7 @@
 
         let confiance = 100;
         if (propre.anomaliesLecture.length > 0) confiance -= 50;
+        if ((propre.fuitesTechniques || []).length > 0) confiance -= 20;
         if (!propre.date) confiance -= 10;
         if (!propre.ncc) confiance -= 10;
         if (propre.ttc === null || propre.ttc <= 0) confiance -= 40;
@@ -1724,7 +1946,7 @@
         else { fiables++; }
 
         const allReasons = [...propre.reasons, ...extraReasons];
-        const hasWarnTrigger = extraReasons.some(msg => msg.includes('MÊME N°') || msg.includes('Montant suspect') || msg.includes('invalide'));
+        const hasWarnTrigger = extraReasons.some(msg => msg.includes('MÊME N°') || msg.includes('Montant suspect') || msg.includes('invalide')) || (propre.fuitesTechniques || []).length > 0;
         const status = propre.status === 'CRITIQUE' ? 'CRITIQUE' : (hasWarnTrigger ? 'VIGILANCE' : propre.status);
 
         return {
@@ -1754,6 +1976,9 @@
             `Alertes : <span style="color:#f87171;font-weight:800;">${crit} critique(s)</span>, <span style="color:#fbbf24;font-weight:800;">${warn} vigilance(s)</span>.</div>`;
         }
       }
+
+      mettreAJourCompteurIA(enriched);
+      afficherTableauSimpleAnomalies(enriched);
 
       return enriched;
     }
@@ -2078,8 +2303,9 @@
       const data = AUDITED_ROWS.map(r => ({
         'Date': r.date, 'Fournisseur': r.vendor, [regle.idLabel]: r.ncc, 'N° Facture': r.invoice,
         'FNE / Sticker': r.fne, 'HT': r.ht ?? '', 'TVA': r.tva ?? '', 'Total TTC': r.ttc ?? '',
-        'Devise': r.currency, 'Statut': r.status, 'Confiance IA': `${r.confiance ?? 100}% (${r.niveauConfiance ?? 'FIABLE'})`,
-        'Diagnostic IA & Anti-Fuites': r.reasons.join(' | ') || 'Aucune anomalie'
+        'Devise': r.currency, 'Statut': r.status, 'Colonnes': r.nbColonnesExact ?? '',
+        'Confiance IA': `${r.confiance ?? 100}% (${r.niveauConfiance ?? 'FIABLE'})`,
+        'Diagnostic IA & Fuites': [...(r.reasons || []), ...(r.fuitesTechniques || [])].join(' | ') || 'Aucune anomalie'
       }));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Synthèse');
@@ -2091,11 +2317,12 @@
     function exporterCSV() {
       if (AUDITED_ROWS.length === 0) return showToast('⚠️ Lancez d’abord un audit.');
       const regle = getReglePays();
-      const lines = [`Date;Fournisseur;${regle.idLabel};Facture;FNE;HT;TVA;TTC;Devise;Statut;ConfianceIA;Diagnostic`];
+      const lines = [`Date;Fournisseur;${regle.idLabel};Facture;FNE;HT;TVA;TTC;Devise;Colonnes;Statut;ConfianceIA;Diagnostic`];
       AUDITED_ROWS.forEach(r => lines.push([
         csvCell(r.date), csvCell(r.vendor), csvCell(r.ncc), csvCell(r.invoice), csvCell(r.fne),
         csvCell(r.ht ?? ''), csvCell(r.tva ?? ''), csvCell(r.ttc ?? ''), csvCell(r.currency),
-        csvCell(r.status), csvCell(`${r.confiance ?? 100}%`), csvCell(r.reasons.join(' | '))
+        csvCell(r.nbColonnesExact ?? ''), csvCell(r.status), csvCell(`${r.confiance ?? 100}%`),
+        csvCell([...(r.reasons || []), ...(r.fuitesTechniques || [])].join(' | '))
       ].join(';')));
       declencherTelechargement(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `Rapport_Audit_AFRICASHIELD_${regle.authority}_${new Date().toISOString().slice(0, 10)}.csv`);
       showToast('⬇️ Rapport CSV exporté');
@@ -2114,6 +2341,8 @@
       const sheetSel = document.getElementById('excel-sheet-select'); if (sheetSel) sheetSel.style.display = 'none';
       const allBtn = document.getElementById('btn-audit-all-sheets'); if (allBtn) allBtn.style.display = 'none';
       const aiSum = document.getElementById('ai-executive-summary'); if (aiSum) aiSum.style.display = 'none';
+      const iaPanel = document.getElementById('ia-counter-panel'); if (iaPanel) iaPanel.style.display = 'none';
+      const simpleOut = document.getElementById('simple-audit-output'); if (simpleOut) simpleOut.innerHTML = '';
       const icon = document.getElementById('sort-ttc-icon'); if (icon) icon.textContent = '↕';
       ['search-audit', 'excel-paste-text'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       const filter = document.getElementById('filter-status'); if (filter) filter.value = 'ALL';
