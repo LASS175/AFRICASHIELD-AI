@@ -1120,7 +1120,7 @@
         const parsedDate = parserDateUniverselle(r.date);
         if (!parsedDate) warnFlags.push('Date manquante ou format invalide');
         else {
-          if (parsedDate > today) critFlags.push('Date de facture future (postdatage suspect)');
+          if (parsedDate > today) critFlags.push('Date de facture future');
           vendorDates[vNorm] = vendorDates[vNorm] || [];
           if ((r.ttc || 0) > 0) {
             const closePayment = vendorDates[vNorm].find(prev => {
@@ -1160,6 +1160,11 @@
 
       calculerBenford(AUDITED_ROWS);
       afficherResultats();
+
+      // Crée une étape d'historique pour que la touche Retour Android ramène à l'accueil
+      if (save && AUDITED_ROWS.length > 0 && location.hash !== '#rapport') {
+        try { history.pushState({ tab: 'import', view: 'rapport' }, '', '#rapport'); } catch (e) {}
+      }
     }
 
     function verifierFactureUnique() {
@@ -1373,6 +1378,15 @@
         adminOverlay.style.display = 'none';
         return;
       }
+
+      if (!e.state || e.state.tab === 'import') {
+        if (location.hash === '#import' || location.hash === '') {
+          changerOnglet('import', false);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+      }
+
       const targetTab = (e.state && e.state.tab) ? e.state.tab : 'import';
       changerOnglet(targetTab, false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
