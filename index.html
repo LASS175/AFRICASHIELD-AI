@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
-  <title>AFRICASHIELD AI v4.6 — Compteur IA & Audit Forensique PME (UEMOA)</title>
+  <title>AFRICASHIELD AI v4.7 — Compteur IA & Audit Forensique PME (UEMOA)</title>
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
@@ -345,7 +345,7 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.6 AUDIT STRICT</span></h1>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.7 AUDIT STRICT</span></h1>
           <p>Ordonner • Fuites Exactes • Zéro Faux Positif • Multi-Onglets</p>
         </div>
       </div>
@@ -1052,7 +1052,7 @@
     }
 
     // === FONCTION OFFICIELLE STRICTEMENT CALIBRÉE : auditerFacture ===
-    function auditerFacture(f, toutesLesFactures) {
+    function auditerFacture(f, toutesLesFactures, index) {
       const anomalies = [];
       let risque = 0; // toujours l'écart, jamais le total (sauf doublon exact)
 
@@ -1080,14 +1080,17 @@
         }
       });
 
-      // 2. DOUBLON EXACT : même fournisseur + même numéro
+      // 2. DOUBLON EXACT : même fournisseur + même numéro (signale uniquement la copie)
       const fNorm = normaliserTexte(f.fournisseur);
       const numNorm = normaliserRefFacture(f.numero);
-      const doublon = (numNorm && numNorm !== 'nonvalide') ? toutesLesFactures.find(x =>
-        x !== f && normaliserTexte(x.fournisseur) === fNorm && normaliserRefFacture(x.numero) === numNorm
-      ) : null;
-      if (doublon) {
-        ajouter('CRITIQUE', `DOUBLON EXACT : ${f.numero} déjà enregistré`, f.ttc || 0, 'DOUBLON');
+      if (numNorm && numNorm !== 'nonvalide') {
+        const premiereOccurrence = toutesLesFactures.findIndex(x =>
+          normaliserTexte(x.fournisseur) === fNorm && normaliserRefFacture(x.numero) === numNorm
+        );
+        if (premiereOccurrence !== -1 && premiereOccurrence < index) {
+          ajouter('CRITIQUE', `DOUBLON EXACT : ${f.numero} déjà enregistré (ligne #${premiereOccurrence + 1})`, f.ttc || 0, 'DOUBLON');
+        }
+        // si premiereOccurrence === index, c'est l'originale : rien à signaler
       }
 
       // 3. QUASI-DOUBLON strict : même fournisseur, TTC à moins de 1%, dates à 1 jour max
@@ -1918,7 +1921,7 @@
       ].join('\n');
       RAW_ROWS = parseDonneesTabulaires(sample);
       relancerAudit(true, true);
-      showToast('🕵️ Test strict chargé : QM-102 n’est plus un faux doublon !');
+      showToast('🕵️ Test strict chargé : seule la copie est doublon, QM-102 reste TVA !');
     }
 
     function chargerExempleTicket() {
@@ -1952,7 +1955,7 @@
       showToast('📄 Modèle CSV téléchargé');
     }
 
-    // === MOTEUR IA AFRICASHIELD v4.6 ===
+    // === MOTEUR IA AFRICASHIELD v4.7 ===
     function nettoyerEtOrdonnerLigneIA(r) {
       const anomaliesLecture = [];
       let invoice = String(r.invoice || '').trim();
@@ -1990,9 +1993,9 @@
 
       let fiables = 0, aVerifier = 0, rejetees = 0;
 
-      AUDITED_ROWS = toutesLesFactures.map(f => {
+      AUDITED_ROWS = toutesLesFactures.map((f, idx) => {
         const propre = nettoyerEtOrdonnerLigneIA(f.raw);
-        const res = auditerFacture(f, toutesLesFactures);
+        const res = auditerFacture(f, toutesLesFactures, idx);
         const rowCurr = (propre.currency || targetCurrency).trim().toUpperCase();
 
         const extraReasons = [...propre.anomaliesLecture];
