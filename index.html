@@ -31,7 +31,7 @@
         </defs>
         <rect width="512" height="512" rx="115" fill="url(#bgGrad)"/>
         <path d="M256 76 L406 132 V254 C406 352 344 426 256 454 C170 426 100 352 100 254 V138 Z" fill="none" stroke="url(#goldBorder)" stroke-width="22"/>
-        <path d="M194 262 L236 304 L320 212" fill="none" stroke="#34d399" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M194 262 L236 304 L322 212" fill="none" stroke="#34d399" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
       document.getElementById('apple-touch-icon').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
     })();
@@ -2625,14 +2625,9 @@
     }
 
     function remplirTableau() {
-      const table = document.querySelector('table');
-      if (!table) return;
-      let corps = table.querySelector('tbody');
-      if (!corps) {
-        corps = document.createElement('tbody');
-        table.appendChild(corps);
-      }
-      if (!window.resultats.length) return;
+      const corps = document.getElementById('audit-tbody');
+      if (!corps) return;
+      if (!window.resultats || !window.resultats.length) return;
 
       corps.innerHTML = window.resultats.map(f => {
         const pill = f.niveau === 'critique'
@@ -2641,7 +2636,7 @@
             ? '<span class="pill pill-warn">⚠️ VIGILANCE</span>'
             : '<span class="pill pill-ok">✅ CONFORME</span>';
 
-        const diag = f.details.length
+        const diag = (f.details && f.details.length)
           ? `<ul class="diag-list">${f.details.map(d => `<li><b>${d.titre}</b> : ${d.signification}</li>`).join('')}</ul>`
           : '<span class="diag-ok">Aucune anomalie</span>';
 
