@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
-  <title>AFRICASHIELD AI v4.7 — Compteur IA & Audit Forensique PME (UEMOA)</title>
+  <title>AFRICASHIELD AI v4.8 — ShieldAudit PRO (UEMOA)</title>
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
@@ -346,7 +346,7 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.7 AUDIT STRICT</span></h1>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.8 AUDIT STRICT</span></h1>
           <p>Ordonner • Fuites Exactes • Zéro Faux Positif • Multi-Onglets</p>
         </div>
       </div>
@@ -448,7 +448,7 @@
       <div id="excel-paste-box" style="display:none;margin-top:6px;">
         <textarea id="excel-paste-text" rows="5" placeholder="Copiez vos lignes depuis Excel, Word, un relevé caisse ou Mobile Money et collez-les ici..."></textarea>
         <div class="row" style="margin-top:8px;">
-          <button onclick="analyserTexteColle()">🔍 Auditer les lignes collées</button>
+          <button id="btn-audit-paste" type="button">🔍 Auditer les lignes collées</button>
         </div>
       </div>
 
@@ -1093,7 +1093,7 @@
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
-    /* 9. MOTEUR D'AUDIT STRICT (CONTRADICTIONS CORRIGÉES) */
+    /* 9. MOTEUR D'AUDIT STRICT (ZERO CONTRADICTION ALGORITHMIQUE) */
     function nettoyerEtOrdonnerLigneIA(r) {
       const anomaliesLecture = [];
       let invoice = String(r.invoice || '').trim();
@@ -1119,12 +1119,12 @@
       };
 
       const regle = getReglePays();
-      const date = parserDateUniverselle(f.date); // Strict : jamais de new Date(f.date) ambigu
+      const date = parserDateUniverselle(f.date);
       const dateValide = date !== null && !isNaN(date.getTime());
       const aujourdHui = new Date();
       aujourdHui.setHours(0, 0, 0, 0);
 
-      // 0. MONTANT TTC NUL OU NÉGATIF (cohérence compteur IA ≤ 0)
+      // 0. MONTANT TTC NUL OU NÉGATIF
       if (f.ttc !== null && f.ttc <= 0) {
         ajouter('CRITIQUE', `MONTANT INVALIDE (≤ 0) : TTC affiché ${f.ttc}`, 0, 'CALCUL');
       }
@@ -1142,21 +1142,21 @@
         }
       });
 
-      // 2. DOUBLON EXACT : signale uniquement la copie (premiereOccurrence < index)
+      // 2. DOUBLON EXACT : signale uniquement la copie (j < index)
       const fNorm = normaliserTexte(f.fournisseur);
       const numNorm = normaliserRefFacture(f.numero);
       if (numNorm && numNorm !== 'nonvalide') {
-        const premiereOccurrence = toutesLesFactures.findIndex(x =>
-          normaliserTexte(x.fournisseur) === fNorm && normaliserRefFacture(x.numero) === numNorm
+        const premiereOccurrence = toutesLesFactures.findIndex((x, j) =>
+          j < index && normaliserTexte(x.fournisseur) === fNorm && normaliserRefFacture(x.numero) === numNorm
         );
-        if (premiereOccurrence !== -1 && premiereOccurrence < index) {
+        if (premiereOccurrence !== -1) {
           ajouter('CRITIQUE', `DOUBLON EXACT : ${f.numero} déjà enregistré (ligne #${premiereOccurrence + 1})`, Math.max(0, f.ttc || 0), 'DOUBLON');
         }
       }
 
-      // 3. QUASI-DOUBLON strict : même fournisseur, TTC à moins de 1%, dates à 1 jour max
-      const quasi = (f.ttc > 0 && dateValide) ? toutesLesFactures.find(x => {
-        if (x === f || normaliserTexte(x.fournisseur) !== fNorm || normaliserRefFacture(x.numero) === numNorm) return false;
+      // 3. QUASI-DOUBLON strict : uniquement contre une ligne précédente (j < index)
+      const quasi = (f.ttc > 0 && dateValide) ? toutesLesFactures.find((x, j) => {
+        if (j >= index || normaliserTexte(x.fournisseur) !== fNorm || normaliserRefFacture(x.numero) === numNorm) return false;
         const dx = parserDateUniverselle(x.date);
         if (!dx || !x.ttc || x.ttc <= 0) return false;
         const ecartTTC = Math.abs(x.ttc - f.ttc) / f.ttc;
@@ -1167,8 +1167,10 @@
         ajouter('VIGILANCE', `DOUBLON QUASI-IDENTIQUE : très proche de ${quasi.numero}`, 0, 'DOUBLON');
       }
 
-      // 4. TVA : taux du pays (compare au taux valide le plus proche)
-      if (f.ht > 0 && f.tva > 0) {
+      // 4. TVA & HT : incohérence TVA présente sans HT
+      if (f.tva > 0 && f.ht <= 0) {
+        ajouter('CRITIQUE', `ERREUR TVA/HT : TVA affichée (${f.tva}) sans montant HT valide`, f.tva, 'CALCUL');
+      } else if (f.ht > 0 && f.tva > 0) {
         const taux = (f.tva / f.ht) * 100;
         const tauxValide = regle.tvaRates.some(vr => Math.abs(taux - vr) <= 0.5);
         if (!tauxValide) {
@@ -1230,7 +1232,7 @@
       // ÉTAPE 1 : Nettoyage IA AVANT la comparaison de doublons
       const lignesPropres = RAW_ROWS.map(r => nettoyerEtOrdonnerLigneIA(r));
 
-      // ÉTAPE 2 : Normalisation de la liste complète pour l'audit croisé
+      // ÉTAPE 2 : Normalisation
       const toutesLesFactures = lignesPropres.map(p => ({
         raw: p,
         date: p.date || '',
@@ -1900,17 +1902,6 @@
       event.target.value = '';
     }
 
-    function analyserTexteColle() {
-      CURRENT_WORKBOOK = null;
-      CURRENT_SOURCE_NAME = 'Copier-Coller';
-      document.getElementById('excel-sheet-select').style.display = 'none';
-      document.getElementById('btn-audit-all-sheets').style.display = 'none';
-      RAW_ROWS = parseDonneesTabulaires(document.getElementById('excel-paste-text').value);
-      if (RAW_ROWS.length === 0) return showToast('⚠️ Aucune ligne exploitable détectée.');
-      relancerAudit(true, true);
-      showToast(`✅ ${RAW_ROWS.length} lignes auditées`);
-    }
-
     /* 11. JEUX DE TEST & MODÈLES */
     function chargerTest5Fuites() {
       CURRENT_WORKBOOK = null;
@@ -2145,7 +2136,9 @@
 
       const rawSig = `${regle.authority}|${totalInv}|${Math.round(totalAmount)}|${critRows.length}|${warnRows.length}|${Math.round(totalRisque)}`;
       let hash = 0; for (let i = 0; i < rawSig.length; i++) { hash = ((hash << 5) - hash) + rawSig.charCodeAt(i); hash |= 0; }
-      document.getElementById('audit-seal').textContent = 'SHIELD-' + Math.abs(hash).toString(16).toUpperCase().padStart(6, '0');
+      const sealCode = 'SHIELD-' + Math.abs(hash).toString(16).toUpperCase().padStart(6, '0');
+      document.getElementById('audit-seal').textContent = sealCode;
+      window.certificat = sealCode;
 
       const filter = document.getElementById('filter-status').value;
       const search = (document.getElementById('search-audit').value || '').toLowerCase();
@@ -2260,6 +2253,7 @@
         const el = document.getElementById(id); if (el) el.style.display = 'none';
       });
       const simpleOut = document.getElementById('simple-audit-output'); if (simpleOut) simpleOut.innerHTML = '';
+      const panneau = document.getElementById('panneau-shield'); if (panneau) panneau.remove();
       const icon = document.getElementById('sort-ttc-icon'); if (icon) icon.textContent = '↕';
       ['search-audit', 'excel-paste-text'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       const filter = document.getElementById('filter-status'); if (filter) filter.value = 'ALL';
@@ -2275,6 +2269,7 @@
       document.getElementById('kpi-score').textContent = '100 %';
       document.getElementById('kpi-ok-count').textContent = '0 conforme(s)';
       document.getElementById('audit-seal').textContent = 'SHIELD-000000';
+      window.certificat = 'SHIELD-000000';
       document.getElementById('benford-chart').innerHTML = '';
       document.getElementById('benford-status').className = 'pill pill-ok';
       document.getElementById('benford-status').textContent = 'En attente de données';
@@ -2307,7 +2302,96 @@
       location.reload();
     }
 
-    /* 15. ÉCOUTEURS D'ÉVÉNEMENTS & DÉMARRAGE */
+    /* 15. ADAPTATEUR SHIELDAUDIT PRO (UNIFIÉ SUR LE MOTEUR PRINCIPAL) */
+    (function initAdaptateurShieldAudit() {
+      const fmt = (n) => {
+        const val = Number(n);
+        if (!Number.isFinite(val)) return '—';
+        const curr = document.getElementById('currency-select')?.value || 'FCFA';
+        return `${Math.round(val).toLocaleString('fr-FR')} ${curr}`;
+      };
+
+      const zoneTexte = document.getElementById('excel-paste-text');
+      const btnAudit  = document.getElementById('btn-audit-paste');
+      if (!zoneTexte || !btnAudit) return;
+
+      window.nomEntrepriseAdaptateur = getNomEntreprise;
+
+      btnAudit.addEventListener('click', () => {
+        const txt = String(zoneTexte.value || '').trim();
+        const erreurs = [];
+        let factures = [];
+
+        if (!txt) {
+          erreurs.push('La zone de collage est vide.');
+        } else {
+          CURRENT_WORKBOOK = null;
+          CURRENT_SOURCE_NAME = 'Copier-Coller';
+          document.getElementById('excel-sheet-select').style.display = 'none';
+          document.getElementById('btn-audit-all-sheets').style.display = 'none';
+          factures = parseDonneesTabulaires(txt);
+          if (!factures.length) {
+            erreurs.push('Aucune facture exploitable détectée. Vérifiez les colonnes (Date, Fournisseur, Facture, HT, TVA, TTC).');
+          }
+        }
+
+        if (factures.length) {
+          RAW_ROWS = factures;
+          relancerAudit(true, true);
+          window.resultats = AUDITED_ROWS.map(r => ({
+            numero: r.invoice || '-',
+            client: r.vendor || '-',
+            ttc: r.ttc ?? 0,
+            niveau: (r.status || 'CONFORME').toLowerCase(),
+            anomalie: (r.reasons && r.reasons.length) ? r.reasons.join(' | ') : 'Aucune anomalie'
+          }));
+          showToast(`✅ ${RAW_ROWS.length} lignes auditées`);
+        } else {
+          window.resultats = [];
+        }
+
+        let panneau = document.getElementById('panneau-shield');
+        if (!panneau) {
+          panneau = document.createElement('div');
+          panneau.id = 'panneau-shield';
+          panneau.style.cssText =
+            'background:#0f2748;color:#fff;border:1px solid rgba(52,211,153,0.3);' +
+            'border-radius:12px;padding:14px;margin-top:12px;font-size:14px;overflow-x:auto;';
+          btnAudit.parentElement.after(panneau);
+        }
+
+        const total = window.resultats.length;
+        const crit  = window.resultats.filter(f => f.niveau === 'critique').length;
+        const vig   = window.resultats.filter(f => f.niveau === 'vigilance').length;
+        const conf  = window.resultats.filter(f => f.niveau === 'conforme').length;
+        const score = total ? Math.max(0, Math.round(((conf + vig * 0.5) / total) * 100)) : 0;
+        const seal  = document.getElementById('audit-seal').textContent;
+        const couleur = n => n === 'critique' ? '#f87171' : n === 'vigilance' ? '#fbbf24' : '#4ade80';
+
+        panneau.innerHTML =
+          `<b>🏢 ${escapeHTML(getNomEntreprise())}</b><br>` +
+          `Factures : ${total} | 🔴 ${crit} | 🟠 ${vig} | 🟢 ${conf} | Score : <b>${score}%</b><br>` +
+          `Certificat : <b>${escapeHTML(seal)}</b>` +
+          (erreurs.length
+            ? `<div style="color:#f87171;margin-top:8px">⚠️ ${erreurs.map(escapeHTML).join('<br>')}</div>`
+            : '') +
+          (total
+            ? `<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:13px;">` +
+              window.resultats.map(f =>
+                `<tr style="border-bottom:1px solid #1e3a5f">
+                   <td style="padding:6px">${escapeHTML(f.numero)}</td>
+                   <td style="padding:6px">${escapeHTML(f.client)}</td>
+                   <td style="padding:6px;white-space:nowrap">${escapeHTML(fmt(f.ttc))}</td>
+                   <td style="padding:6px;color:${couleur(f.niveau)};font-weight:bold">${escapeHTML(f.niveau.toUpperCase())}</td>
+                   <td style="padding:6px">${escapeHTML(f.anomalie)}</td>
+                 </tr>`
+              ).join('') +
+              `</table>`
+            : '');
+      });
+    })();
+
+    /* 16. ÉCOUTEURS D'ÉVÉNEMENTS & DÉMARRAGE */
     window.addEventListener('popstate', (e) => {
       const adminOverlay = document.getElementById('admin-modal-overlay');
       if (adminOverlay && adminOverlay.style.display === 'flex') { adminOverlay.style.display = 'none'; return; }
