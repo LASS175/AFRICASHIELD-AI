@@ -311,7 +311,7 @@
       header { background: #fff; color: #000; border-bottom: 2px solid #064e3b; box-shadow: none; }
       .brand p { color: #064e3b; }
       .no-print, .tabs, .wave-box, .trial-box, .admin-modal-overlay, .ad-slot, #as-toast, .quick-chips, .row-wa-btn, .history-wrap { display: none !important; }
-      .print-header { display: block; margin-bottom: 12px; padding: 8px 12px; border: 1px solid #064e3b; background: #f0fdf4; font-size: 0.8rem; }
+      .print-header { display: block; margin-bottom: 12px; padding: 10px 14px; border: 1px solid #064e3b; background: #f0fdf4; font-size: 0.82rem; text-align: center; }
       .print-watermark.show-free { display: block; text-align: center; font-size: 0.72rem; color: #64748b; margin-top: 10px; border-top: 1px dashed #ccc; padding-top: 6px; }
       .card, .kpi, .shield-banner { background: #fff; border: 1px solid #ccc; color: #000; box-shadow: none; }
       .seal-code { background: #f3f4f6; color: #000; border-color: #999; }
@@ -326,6 +326,7 @@
 </head>
 <body>
 
+  <!-- ============================= HEADER ============================= -->
   <header>
     <div class="container header-inner">
       <div class="brand" id="brand-logo-trigger" title="AFRICASHIELD AI">
@@ -360,12 +361,14 @@
 
   <main class="container">
 
+    <!-- EN-TÊTE OFFICIEL PDF -->
     <div class="print-header">
-      <strong id="print-company-line"></strong>
-      <strong>RAPPORT OFFICIEL D'AUDIT FORENSIQUE & CONFORMITÉ FISCALE (<span id="print-country">CÔTE D'IVOIRE — DGI</span>)</strong><br/>
-      Édité localement via AFRICASHIELD AI • Date d'édition : <span id="print-date"></span>
+      <div style="font-size:1rem;font-weight:800;margin-bottom:4px;">RAPPORT D'AUDIT — ShieldAudit PRO (<span id="print-country">CÔTE D'IVOIRE — DGI</span>)</div>
+      <div id="print-company-line" style="font-size:0.95rem;font-weight:800;color:#064e3b;margin-bottom:4px;"></div>
+      <div style="font-size:0.75rem;color:#334155;">Édité localement via AFRICASHIELD AI • Date d'édition : <span id="print-date"></span></div>
     </div>
 
+    <!-- BANDEAU CONFIDENTIALITÉ -->
     <div class="shield-banner">
       <div>
         <strong>🔒 Confidentialité Totale :</strong>
@@ -377,11 +380,13 @@
       </div>
     </div>
 
+    <!-- PUBLICITÉ (GRATUIT) -->
     <div id="ad-banner-slot" class="ad-slot no-print" style="display:none;">
       <div class="ad-label">Sponsorisé • Passez PRO (5 000 FCFA) pour retirer toutes les pubs & filigrane PDF</div>
       <div id="container-b3af32ab987d483544ae36f45ba5cf3c"></div>
     </div>
 
+    <!-- ONGLETS -->
     <div class="tabs no-print">
       <button id="tab-btn-import" class="tab-btn active" onclick="changerOnglet('import')">📂 Audit Fichiers</button>
       <button id="tab-btn-single" class="tab-btn" onclick="changerOnglet('single')">⚡ Contrôle 1 Facture</button>
@@ -389,6 +394,7 @@
       <button id="tab-btn-pro" class="tab-btn" onclick="changerOnglet('pro')">💎 Sans Pub (5 000 F)</button>
     </div>
 
+    <!-- ONGLET 1 : IMPORT -->
     <section id="tab-import" class="card no-print">
       <div class="card-title">
         <span>📥 Importer un document PME (Excel, CSV, Word .docx ou PDF)</span>
@@ -427,12 +433,19 @@
       </div>
 
       <div class="row form-mobile" style="margin-bottom:8px;">
-        <input type="text" id="company-name-input" placeholder="Nom de votre entreprise / cabinet (pour le PDF)" oninput="sauvegarderNomEntreprise()" style="flex:1;" />
         <select id="excel-sheet-select" onchange="changerFeuilleExcel()" style="display:none;flex:1;"></select>
         <button id="btn-audit-all-sheets" class="gold" onclick="auditerTousOngletsExcel()" style="display:none;font-size:0.78rem;padding:8px 12px;">📚 Tout auditer (tous onglets)</button>
       </div>
 
-      <div id="excel-paste-box" style="display:none;margin-top:10px;">
+      <!-- SHIELDAUDIT PRO - Champ Nom de l'entreprise (mémorisé automatiquement) -->
+      <input
+        type="text"
+        id="entreprise"
+        placeholder="Nom de l'entreprise auditée (ex : ETS KONÉ)"
+        style="width:100%;padding:12px;border-radius:8px;margin-top:4px;margin-bottom:10px;font-size:16px;"
+      />
+
+      <div id="excel-paste-box" style="display:none;margin-top:6px;">
         <textarea id="excel-paste-text" rows="5" placeholder="Copiez vos lignes depuis Excel, Word, un relevé caisse ou Mobile Money et collez-les ici..."></textarea>
         <div class="row" style="margin-top:8px;">
           <button onclick="analyserTexteColle()">🔍 Auditer les lignes collées</button>
@@ -445,6 +458,7 @@
       </div>
     </section>
 
+    <!-- ONGLET 2 : CONTRÔLE 1 FACTURE -->
     <section id="tab-single" class="card no-print" style="display:none;">
       <div class="card-title"><span>⚡ Contrôle Express d'une Facture Isolée (Normes UEMOA / DGI)</span></div>
       <div class="row form-mobile" style="margin-bottom:10px;">
@@ -469,6 +483,7 @@
       <div id="single-result" style="font-size:0.85rem;"></div>
     </section>
 
+    <!-- ONGLET 3 : BENFORD -->
     <section id="tab-benford" class="card" style="display:none;">
       <div class="card-title">
         <span>📊 Analyse Forensique : Loi de Benford (Détection de montants fabriqués)</span>
@@ -478,6 +493,7 @@
       <div id="benford-chart" class="benford-grid"></div>
     </section>
 
+    <!-- ONGLET 4 : LICENCE PRO -->
     <section id="tab-pro" class="card no-print" style="display:none;">
       <div class="card-title"><span>💎 Licence PRO — Zéro Pub & Zéro Filigrane PDF (5 000 FCFA)</span></div>
       <div id="pro-status-box" class="trial-box"></div>
@@ -505,6 +521,7 @@
       </div>
     </section>
 
+    <!-- SYNTHÈSE IA -->
     <div id="ai-executive-summary" class="shield-banner" style="border-color:rgba(56,189,248,0.45);background:linear-gradient(90deg,rgba(14,165,233,0.16),rgba(13,21,36,0.9));display:none;"></div>
 
     <!-- COMPTEUR IA -->
@@ -537,6 +554,7 @@
       </div>
     </section>
 
+    <!-- KPI PRINCIPAUX -->
     <div class="kpi-grid">
       <div class="kpi">
         <div class="label">Factures Auditées</div>
@@ -560,8 +578,10 @@
       </div>
     </div>
 
+    <!-- TABLEAU SIMPLE SYNTHÉTIQUE -->
     <div id="simple-audit-output" style="margin-bottom:14px;"></div>
 
+    <!-- RAPPORT DÉTAILLÉ -->
     <section class="card">
       <div class="card-title">
         <span>📑 Rapport Détaillé d'Audit <span id="doc-type-badge" class="pill pill-ok" style="display:none;margin-left:4px;"></span></span>
@@ -618,6 +638,7 @@
 
   <div id="as-toast" class="no-print"></div>
 
+  <!-- MODAL ADMIN -->
   <div id="admin-modal-overlay" class="admin-modal-overlay no-print">
     <div class="admin-modal">
       <div class="card-title" style="color:var(--gold);margin-bottom:8px;">
@@ -639,7 +660,9 @@
     </div>
   </div>
 
+  <!-- ============================= SCRIPT PRINCIPAL ============================= -->
   <script>
+    /* 1. CONFIGURATION & ÉTAT GLOBAL */
     const SUPABASE_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_eI-Fv-NNKvP98Gm_9IVeUg_i6iHOCg9';
     let sb = null;
@@ -651,14 +674,31 @@
 
     const STORAGE_AUDIT_KEY = 'as_last_audit_rows';
     const STORAGE_HISTORY_KEY = 'as_audit_history_v1';
-    const STORAGE_COMPANY_KEY = 'as_company_name';
     const EUR_TO_XOF = 655.957;
 
     let CURRENT_WORKBOOK = null;
     let CURRENT_SOURCE_NAME = 'Audit';
     let SORT_TTC_DIR = 'NONE';
+    let RAW_ROWS = [];
+    let AUDITED_ROWS = [];
+    let deferredPrompt = null;
     let toastTimer = null;
 
+    /* 2. SHIELDAUDIT PRO — MÉMOIRE DU NOM DE L'ENTREPRISE */
+    const champEntreprise = document.getElementById('entreprise');
+    if (champEntreprise) {
+      champEntreprise.value = localStorage.getItem('entreprise') || '';
+      champEntreprise.addEventListener('input', () => {
+        localStorage.setItem('entreprise', champEntreprise.value);
+      });
+    }
+
+    function getNomEntreprise() {
+      const el = document.getElementById('entreprise');
+      return (el && el.value.trim()) ? el.value.trim() : 'Entreprise auditée';
+    }
+
+    /* 3. RÈGLES FISCALES UEMOA */
     const UEMOA_RULES = {
       CI: { name: "Côte d'Ivoire", authority: "DGI", idLabel: "NCC", idExample: "1409821A", idRegex: /^\d{7}[A-Z]$/, normLabel: "Sticker / FNE DGI", tvaRates: [18, 9], tvaText: "18 % (normal) ou 9 % (réduit)" },
       SN: { name: "Sénégal", authority: "DGID", idLabel: "NINEA", idExample: "004812345 2V3", idRegex: /^[A-Z0-9\s\-]{7,18}$/, normLabel: "Mentions fiscales DGID", tvaRates: [18, 10], tvaText: "18 % (normal) ou 10 % (réduit)" },
@@ -679,19 +719,7 @@
       if (RAW_ROWS.length > 0) relancerAudit();
     }
 
-    function sauvegarderNomEntreprise() {
-      const val = (document.getElementById('company-name-input').value || '').trim();
-      try { localStorage.setItem(STORAGE_COMPANY_KEY, val); } catch (e) {}
-    }
-
-    function restaurerNomEntreprise() {
-      try {
-        const val = localStorage.getItem(STORAGE_COMPANY_KEY) || '';
-        const el = document.getElementById('company-name-input');
-        if (el) el.value = val;
-      } catch (e) {}
-    }
-
+    /* 4. UTILITAIRES GÉNÉRAUX */
     function showToast(msg, duration = 2800) {
       const el = document.getElementById('as-toast');
       if (!el) return;
@@ -731,6 +759,41 @@
       return window.innerWidth <= 820 ? 5 : 8;
     }
 
+    function nettoyerNombre(val) {
+      if (val === undefined || val === null) return NaN;
+      return parseFloat(String(val).replace(/FCFA|XOF|EUR|USD|€|\$/gi, '').replace(/\s+/g, '').replace(/\u00A0/g, '').replace(',', '.'));
+    }
+
+    function parserDateUniverselle(str) {
+      if (!str) return null;
+      const clean = String(str).trim();
+      const slashMatch = /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/.exec(clean);
+      if (slashMatch) {
+        let p1 = parseInt(slashMatch[1], 10), p2 = parseInt(slashMatch[2], 10), year = parseInt(slashMatch[3], 10);
+        if (year < 1990 || year > 2100) return null;
+        let day = p1, month = p2;
+        if (p2 > 12 && p1 <= 12) { month = p1; day = p2; }
+        const d = new Date(year, month - 1, day);
+        return (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) ? d : null;
+      }
+      const isoMatch = /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/.exec(clean);
+      if (isoMatch) {
+        const year = parseInt(isoMatch[1], 10), month = parseInt(isoMatch[2], 10), day = parseInt(isoMatch[3], 10);
+        if (year < 1990 || year > 2100) return null;
+        const d = new Date(year, month - 1, day);
+        return (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) ? d : null;
+      }
+      return null;
+    }
+
+    function declencherTelechargement(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
+    }
+
+    /* 5. TRI, HISTORIQUE & PERSISTANCE */
     function basculerTriTTC() {
       if (SORT_TTC_DIR === 'NONE' || SORT_TTC_DIR === 'ASC') SORT_TTC_DIR = 'DESC';
       else SORT_TTC_DIR = 'ASC';
@@ -802,6 +865,7 @@
       } catch (e) {}
     }
 
+    /* 6. LICENCE PRO, PUBS & ADMIN */
     const DEVICE_SALT = (navigator.userAgent || 'AS') + '|' + (screen.width || 360) + 'x' + (screen.height || 800);
 
     function signerEtatLocal(val) {
@@ -841,69 +905,6 @@
       s2.setAttribute('data-cfasync', 'false');
       s2.src = 'https://czernik.org/14/d003651cb8baa3c0a92c53685437183e';
       document.body.appendChild(s2);
-    }
-
-    let RAW_ROWS = [];
-    let AUDITED_ROWS = [];
-    let deferredPrompt = null;
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-
-    async function installerApp() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') document.getElementById('pwa-install-btn').style.display = 'none';
-        deferredPrompt = null;
-      } else if (isStandalone) {
-        showToast('✅ AFRICASHIELD AI est déjà installé !');
-      } else {
-        alert("📲 Sur Chrome Android : menu (⋮) → « Installer l'application » ou « Ajouter à l'écran d'accueil ».\nSur iPhone Safari : bouton Partager → « Sur l'écran d'accueil ».");
-      }
-    }
-
-    window.addEventListener('appinstalled', () => {
-      document.getElementById('pwa-install-btn').style.display = 'none';
-      deferredPrompt = null;
-    });
-
-    function imprimerRapport() {
-      const regle = getReglePays();
-      const now = new Date();
-      const comp = (document.getElementById('company-name-input').value || '').trim();
-      const compLine = document.getElementById('print-company-line');
-      if (compLine) compLine.innerHTML = comp ? `ENTREPRISE / CABINET : ${escapeHTML(comp.toUpperCase())}<br/>` : '';
-      document.getElementById('print-country').textContent = `${regle.name.toUpperCase()} — ${regle.authority}`;
-      document.getElementById('print-date').textContent = now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-      const wm = document.getElementById('print-watermark');
-      if (wm) wm.classList.toggle('show-free', !IS_PRO);
-      window.print();
-    }
-
-    function partagerBilanWhatsApp() {
-      if (AUDITED_ROWS.length === 0) return showToast('⚠️ Lancez d’abord un audit.');
-      const regle = getReglePays();
-      const total = AUDITED_ROWS.length;
-      const crit = AUDITED_ROWS.filter(r => r.status === 'CRITIQUE');
-      const warn = AUDITED_ROWS.filter(r => r.status === 'VIGILANCE');
-      const ok = AUDITED_ROWS.filter(r => r.status === 'CONFORME');
-      const critRisk = AUDITED_ROWS.reduce((acc, r) => acc + (r.risque || 0), 0);
-      const score = total === 0 ? 100 : Math.max(0, Math.round(((ok.length + warn.length * 0.5) / total) * 100));
-      const curr = document.getElementById('currency-select').value;
-      const seal = document.getElementById('audit-seal').textContent;
-
-      const msg = [
-        `🛡️ *BILAN D'AUDIT AFRICASHIELD AI (${regle.name} / ${regle.authority})*`,
-        `📜 Certificat : ${seal}`,
-        `📊 Factures auditées : ${total}`,
-        `🚨 Risques critiques : ${crit.length} (Écart : ${Math.round(critRisk).toLocaleString('fr-FR')} ${curr})`,
-        `⚠️ Vigilance : ${warn.length}`,
-        `✅ Conformes : ${ok.length}`,
-        `🎯 Score de fiabilité : *${score} %*`
-      ].join('\n');
-
-      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
     function ouvrirAdminModal() {
@@ -1009,6 +1010,74 @@
       }
     }
 
+    /* 7. EXPORTS PDF & WHATSAPP */
+    function imprimerRapport() {
+      const entreprise = getNomEntreprise();
+      const regle = getReglePays();
+      const now = new Date();
+      const compLine = document.getElementById('print-company-line');
+      if (compLine) compLine.textContent = entreprise.toUpperCase();
+      document.getElementById('print-country').textContent = `${regle.name.toUpperCase()} — ${regle.authority}`;
+      document.getElementById('print-date').textContent = now.toLocaleDateString('fr-FR') + ' à ' + now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      const wm = document.getElementById('print-watermark');
+      if (wm) wm.classList.toggle('show-free', !IS_PRO);
+      window.print();
+    }
+
+    function partagerBilanWhatsApp() {
+      if (AUDITED_ROWS.length === 0) return showToast('⚠️ Lancez d’abord un audit.');
+      const entreprise = getNomEntreprise();
+      const regle = getReglePays();
+      const total = AUDITED_ROWS.length;
+      const crit = AUDITED_ROWS.filter(r => r.status === 'CRITIQUE');
+      const warn = AUDITED_ROWS.filter(r => r.status === 'VIGILANCE');
+      const ok = AUDITED_ROWS.filter(r => r.status === 'CONFORME');
+      const critRisk = AUDITED_ROWS.reduce((acc, r) => acc + (r.risque || 0), 0);
+      const score = total === 0 ? 100 : Math.max(0, Math.round(((ok.length + warn.length * 0.5) / total) * 100));
+      const curr = document.getElementById('currency-select').value;
+      const seal = document.getElementById('audit-seal').textContent;
+
+      const debutMessage =
+`🛡️ *ShieldAudit PRO*
+🏢 *${entreprise}*
+📋 Bilan d'audit
+`;
+
+      const msg = debutMessage + [
+        `🌍 Régime : ${regle.name} (${regle.authority})`,
+        `📜 Certificat : ${seal}`,
+        `📊 Factures auditées : ${total}`,
+        `🚨 Risques critiques : ${crit.length} (Écart : ${Math.round(critRisk).toLocaleString('fr-FR')} ${curr})`,
+        `⚠️ Vigilance : ${warn.length}`,
+        `✅ Conformes : ${ok.length}`,
+        `🎯 Score de fiabilité : *${score} %*`
+      ].join('\n');
+
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    /* 8. PWA & NAVIGATION */
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+
+    async function installerApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') document.getElementById('pwa-install-btn').style.display = 'none';
+        deferredPrompt = null;
+      } else if (isStandalone) {
+        showToast('✅ AFRICASHIELD AI est déjà installé !');
+      } else {
+        alert("📲 Sur Chrome Android : menu (⋮) → « Installer l'application » ou « Ajouter à l'écran d'accueil ».\nSur iPhone Safari : bouton Partager → « Sur l'écran d'accueil ».");
+      }
+    }
+
+    window.addEventListener('appinstalled', () => {
+      document.getElementById('pwa-install-btn').style.display = 'none';
+      deferredPrompt = null;
+    });
+
     function changerOnglet(tab, push = true) {
       ['import', 'single', 'benford', 'pro'].forEach(t => {
         document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
@@ -1024,37 +1093,25 @@
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
-    function nettoyerNombre(val) {
-      if (val === undefined || val === null) return NaN;
-      return parseFloat(String(val).replace(/FCFA|XOF|EUR|USD|€|\$/gi, '').replace(/\s+/g, '').replace(/\u00A0/g, '').replace(',', '.'));
+    /* 9. MOTEUR D'AUDIT STRICT (CONTRADICTIONS CORRIGÉES) */
+    function nettoyerEtOrdonnerLigneIA(r) {
+      const anomaliesLecture = [];
+      let invoice = String(r.invoice || '').trim();
+      const vendor = String(r.vendor || '').trim();
+      if (invoice.length > 20 || (invoice.match(/\s+/g) || []).length >= 2) {
+        anomaliesLecture.push('N° de facture invalide (phrase/texte légal détecté → ignoré)');
+        invoice = 'NON-VALIDE';
+      }
+      const ttcVal = (r.ttc !== null && !isNaN(r.ttc)) ? Number(r.ttc) : null;
+      if (ttcVal !== null && ttcVal > 0 && ttcVal < 100) {
+        anomaliesLecture.push(`Montant suspect très bas (${ttcVal} ${r.currency || 'FCFA'}) : possible confusion avec une quantité`);
+      }
+      return { ...r, invoice, vendor, anomaliesLecture };
     }
 
-    function parserDateUniverselle(str) {
-      if (!str) return null;
-      const clean = String(str).trim();
-      const slashMatch = /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/.exec(clean);
-      if (slashMatch) {
-        let p1 = parseInt(slashMatch[1], 10), p2 = parseInt(slashMatch[2], 10), year = parseInt(slashMatch[3], 10);
-        if (year < 1990 || year > 2100) return null;
-        let day = p1, month = p2;
-        if (p2 > 12 && p1 <= 12) { month = p1; day = p2; }
-        const d = new Date(year, month - 1, day);
-        return (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) ? d : null;
-      }
-      const isoMatch = /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/.exec(clean);
-      if (isoMatch) {
-        const year = parseInt(isoMatch[1], 10), month = parseInt(isoMatch[2], 10), day = parseInt(isoMatch[3], 10);
-        if (year < 1990 || year > 2100) return null;
-        const d = new Date(year, month - 1, day);
-        return (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) ? d : null;
-      }
-      return null;
-    }
-
-    // === FONCTION OFFICIELLE STRICTEMENT CALIBRÉE : auditerFacture ===
     function auditerFacture(f, toutesLesFactures, index) {
       const anomalies = [];
-      let risque = 0; // toujours l'écart, jamais le total (sauf doublon exact)
+      let risque = 0;
 
       const ajouter = (niveau, texte, ecart = 0, tag = '') => {
         anomalies.push({ niveau, texte, ecart, tag });
@@ -1062,10 +1119,15 @@
       };
 
       const regle = getReglePays();
-      const date = parserDateUniverselle(f.date) || new Date(f.date);
-      const dateValide = !isNaN(date.getTime());
+      const date = parserDateUniverselle(f.date); // Strict : jamais de new Date(f.date) ambigu
+      const dateValide = date !== null && !isNaN(date.getTime());
       const aujourdHui = new Date();
       aujourdHui.setHours(0, 0, 0, 0);
+
+      // 0. MONTANT TTC NUL OU NÉGATIF (cohérence compteur IA ≤ 0)
+      if (f.ttc !== null && f.ttc <= 0) {
+        ajouter('CRITIQUE', `MONTANT INVALIDE (≤ 0) : TTC affiché ${f.ttc}`, 0, 'CALCUL');
+      }
 
       // 1. FUITES LIGNES : Qté x Prix x (1 - Remise) = Total
       (f.lignes || []).forEach(l => {
@@ -1080,7 +1142,7 @@
         }
       });
 
-      // 2. DOUBLON EXACT : même fournisseur + même numéro (signale uniquement la copie)
+      // 2. DOUBLON EXACT : signale uniquement la copie (premiereOccurrence < index)
       const fNorm = normaliserTexte(f.fournisseur);
       const numNorm = normaliserRefFacture(f.numero);
       if (numNorm && numNorm !== 'nonvalide') {
@@ -1088,16 +1150,15 @@
           normaliserTexte(x.fournisseur) === fNorm && normaliserRefFacture(x.numero) === numNorm
         );
         if (premiereOccurrence !== -1 && premiereOccurrence < index) {
-          ajouter('CRITIQUE', `DOUBLON EXACT : ${f.numero} déjà enregistré (ligne #${premiereOccurrence + 1})`, f.ttc || 0, 'DOUBLON');
+          ajouter('CRITIQUE', `DOUBLON EXACT : ${f.numero} déjà enregistré (ligne #${premiereOccurrence + 1})`, Math.max(0, f.ttc || 0), 'DOUBLON');
         }
-        // si premiereOccurrence === index, c'est l'originale : rien à signaler
       }
 
       // 3. QUASI-DOUBLON strict : même fournisseur, TTC à moins de 1%, dates à 1 jour max
       const quasi = (f.ttc > 0 && dateValide) ? toutesLesFactures.find(x => {
         if (x === f || normaliserTexte(x.fournisseur) !== fNorm || normaliserRefFacture(x.numero) === numNorm) return false;
-        const dx = parserDateUniverselle(x.date) || new Date(x.date);
-        if (isNaN(dx.getTime()) || !x.ttc) return false;
+        const dx = parserDateUniverselle(x.date);
+        if (!dx || !x.ttc || x.ttc <= 0) return false;
         const ecartTTC = Math.abs(x.ttc - f.ttc) / f.ttc;
         const jours = Math.abs(dx - date) / 86400000;
         return ecartTTC < 0.01 && jours <= 1;
@@ -1106,12 +1167,15 @@
         ajouter('VIGILANCE', `DOUBLON QUASI-IDENTIQUE : très proche de ${quasi.numero}`, 0, 'DOUBLON');
       }
 
-      // 4. TVA : taux du pays (18% normal ou 9% réduit en Côte d'Ivoire)
+      // 4. TVA : taux du pays (compare au taux valide le plus proche)
       if (f.ht > 0 && f.tva > 0) {
         const taux = (f.tva / f.ht) * 100;
         const tauxValide = regle.tvaRates.some(vr => Math.abs(taux - vr) <= 0.5);
         if (!tauxValide) {
-          const tvaAttendue = Math.round(f.ht * 0.18);
+          const tauxProche = regle.tvaRates.reduce((prev, curr) =>
+            Math.abs(curr - taux) < Math.abs(prev - taux) ? curr : prev
+          );
+          const tvaAttendue = Math.round(f.ht * (tauxProche / 100));
           ajouter(
             'CRITIQUE',
             `ERREUR TAUX TVA : ${taux.toFixed(1)}% (attendu ${regle.tvaText} pour ${regle.name})`,
@@ -1135,7 +1199,7 @@
         ajouter('VIGILANCE', `ACHAT LE DIMANCHE : facture datée du ${f.date} (entreprise fermée ?)`, 0, 'DATE');
       }
 
-      // 7. DATE FUTURE = vigilance, pas critique
+      // 7. DATE FUTURE
       if (dateValide && date > aujourdHui) {
         ajouter('VIGILANCE', `DATE FUTURE : facture datée du ${f.date} (postérieure à aujourd'hui)`, 0, 'DATE');
       }
@@ -1145,12 +1209,11 @@
         ajouter('VIGILANCE', `MONTANT ROND SUSPECT : ${f.ttc.toLocaleString('fr-FR')} FCFA (risque d'estimation)`, 0, 'CALCUL');
       }
 
-      // 9. NCC / FNE ABSENT = vigilance, jamais conforme à 100%
+      // 9. NCC / FNE ABSENT
       if (!f.ncc || !f.fne) {
         ajouter('VIGILANCE', `${regle.idLabel} ou FNE absent : facture non normalisée`, 0, '');
       }
 
-      // 10. STATUT final
       let statut = 'CONFORME';
       if (anomalies.some(a => a.niveau === 'VIGILANCE')) statut = 'VIGILANCE';
       if (anomalies.some(a => a.niveau === 'CRITIQUE')) statut = 'CRITIQUE';
@@ -1158,12 +1221,111 @@
       return { statut, anomalies, risque };
     }
 
+    function relancerAudit(save = true, pushHist = false) {
+      if (save) sauvegarderAuditLocal();
+      if (pushHist && RAW_ROWS.length > 0) ajouterAHistorique(CURRENT_SOURCE_NAME, RAW_ROWS);
+
+      const targetCurrency = document.getElementById('currency-select').value;
+
+      // ÉTAPE 1 : Nettoyage IA AVANT la comparaison de doublons
+      const lignesPropres = RAW_ROWS.map(r => nettoyerEtOrdonnerLigneIA(r));
+
+      // ÉTAPE 2 : Normalisation de la liste complète pour l'audit croisé
+      const toutesLesFactures = lignesPropres.map(p => ({
+        raw: p,
+        date: p.date || '',
+        fournisseur: p.vendor || '',
+        numero: p.invoice || '',
+        ht: p.ht ?? 0,
+        tva: p.tva ?? 0,
+        ttc: p.ttc ?? 0,
+        ncc: p.ncc || '',
+        fne: p.fne || '',
+        lignes: p.lignes || []
+      }));
+
+      let fiables = 0, aVerifier = 0, rejetees = 0;
+
+      // ÉTAPE 3 : Audit strict par facture
+      AUDITED_ROWS = toutesLesFactures.map((f, idx) => {
+        const propre = f.raw;
+        const res = auditerFacture(f, toutesLesFactures, idx);
+        const rowCurr = (propre.currency || targetCurrency).trim().toUpperCase();
+
+        const extraReasons = [...propre.anomaliesLecture];
+        const tags = Array.from(new Set(res.anomalies.map(a => a.tag).filter(Boolean)));
+        let status = res.statut;
+        let risque = res.risque;
+
+        if (rowCurr !== targetCurrency) {
+          let convNote = 'vérifier le taux BCEAO';
+          if (rowCurr === 'EUR' && targetCurrency === 'FCFA' && f.ttc > 0) {
+            convNote = `≈ ${Math.round(f.ttc * EUR_TO_XOF).toLocaleString('fr-FR')} FCFA (taux fixe 655,957)`;
+          }
+          extraReasons.push(`DEVISE ÉTRANGÈRE : ${rowCurr} détectée (attendu : ${targetCurrency}) — ${convNote}`);
+          if (!tags.includes('DEVISE')) tags.push('DEVISE');
+          status = 'CRITIQUE';
+        }
+
+        const techErrs = propre.fuitesTechniques || [];
+        if (techErrs.length > 0 && status === 'CONFORME') status = 'VIGILANCE';
+        if (propre.anomaliesLecture.length > 0 && status === 'CONFORME') status = 'VIGILANCE';
+
+        let confiance = 100;
+        if (propre.anomaliesLecture.length > 0) confiance -= 50;
+        if (techErrs.length > 0) confiance -= 20;
+        if (!propre.date) confiance -= 10;
+        if (!propre.ncc) confiance -= 10;
+        if (propre.ttc === null || propre.ttc <= 0) confiance -= 40;
+        confiance = Math.max(0, confiance);
+
+        let niveauConfiance = 'FIABLE';
+        if (confiance < 50) { niveauConfiance = 'REJETÉE'; rejetees++; }
+        else if (confiance < 80) { niveauConfiance = 'À VÉRIFIER'; aVerifier++; }
+        else { fiables++; }
+
+        const reasons = Array.from(new Set([
+          ...res.anomalies.map(a => a.texte),
+          ...extraReasons,
+          ...techErrs
+        ]));
+
+        return { ...propre, status, risque, tags, reasons, confiance, niveauConfiance };
+      });
+
+      const resumeEl = document.getElementById('ai-executive-summary');
+      if (resumeEl) {
+        if (AUDITED_ROWS.length === 0) {
+          resumeEl.style.display = 'none';
+        } else {
+          const crit = AUDITED_ROWS.filter(x => x.status === 'CRITIQUE').length;
+          const warn = AUDITED_ROWS.filter(x => x.status === 'VIGILANCE').length;
+          const volume = AUDITED_ROWS.reduce((a, x) => a + (x.ttc || 0), 0);
+          resumeEl.style.display = 'flex';
+          resumeEl.innerHTML =
+            `<div><strong>🧠 Synthèse IA en temps réel :</strong> ${AUDITED_ROWS.length} facture(s) ordonnée(s) • ` +
+            `Volume : <strong>${Math.round(volume).toLocaleString('fr-FR')} ${targetCurrency}</strong> • ` +
+            `Confiance : <strong>${fiables} fiable(s)</strong>, ${aVerifier} à vérifier, ${rejetees} rejetée(s) • ` +
+            `Alertes : <span style="color:#f87171;font-weight:800;">${crit} critique(s)</span>, <span style="color:#fbbf24;font-weight:800;">${warn} vigilance(s)</span>.</div>`;
+        }
+      }
+
+      mettreAJourCompteurIA(AUDITED_ROWS);
+      afficherTableauSimpleAnomalies(AUDITED_ROWS);
+      calculerBenford(AUDITED_ROWS);
+      majQuickChips();
+      afficherResultats();
+
+      const isImportVisible = document.getElementById('tab-import').style.display !== 'none';
+      if (save && isImportVisible && AUDITED_ROWS.length > 0 && location.hash !== '#rapport') {
+        try { history.pushState({ tab: 'import', view: 'rapport' }, '', '#rapport'); } catch (e) {}
+      }
+    }
+
+    /* 10. EXTRACTION DE FICHIERS (EXCEL / CSV / WORD / PDF) */
     function extraireInfosFournisseur(zoneTexte, lignesHeader) {
       const txt = String(zoneTexte || '');
-      const getMatch = (regex) => {
-        const m = txt.match(regex);
-        return m ? m[1].trim() : '';
-      };
+      const getMatch = (regex) => { const m = txt.match(regex); return m ? m[1].trim() : ''; };
       const nom = (lignesHeader || [])
         .map(r => String(r[0] ?? '').trim())
         .find(t => t.length >= 3 && !/^(facture|mod[eè]le|adresse|contact|t[eé]l|email|d[eé]tail)/i.test(t)) || '';
@@ -1188,19 +1350,15 @@
 
       for (let i = headerIdx + 1; i < grid.length; i++) {
         const row = grid[i] || [];
-        const nonVides = row.filter(c => String(c ?? '').trim() !== '');
-        if (nonVides.length === 0) continue;
-
+        if (row.filter(c => String(c ?? '').trim() !== '').length === 0) continue;
         const txtLigne = row.map(c => String(c ?? '')).join(' ').trim();
         if (/\btotal\s*[aà]\s*payer\b|\bsous[\s\-]?total\b|\bgrand\s*total\b/i.test(txtLigne)) continue;
 
         const errTrouvee = erreursExcel.find(err => txtLigne.toUpperCase().includes(err));
         if (errTrouvee) fuitesTechniques.push(`Ligne ${i + 1} : Erreur de formule Excel (${errTrouvee})`);
-
         if (nbColonnesExact > 0 && row.length < nbColonnesExact) {
           fuitesTechniques.push(`Ligne ${i + 1} : Colonne(s) manquante(s) (${row.length}/${nbColonnesExact} colonnes)`);
         }
-
         const key = row.map(c => String(c ?? '').trim().toLowerCase()).join('|');
         if (empreintesLignes.has(key)) {
           fuitesTechniques.push(`Ligne ${i + 1} : Doublon accidentel (copie exacte de la ligne ${empreintesLignes.get(key)})`);
@@ -1209,101 +1367,6 @@
         }
       }
       return { nbColonnesExact, fuitesTechniques };
-    }
-
-    function mettreAJourCompteurIA(rows, nbColonnesExact = 0) {
-      const panel = document.getElementById('ia-counter-panel');
-      if (!panel) return;
-      if (!Array.isArray(rows) || rows.length === 0) { panel.style.display = 'none'; return; }
-
-      const totalFactures = rows.length;
-      const totalArticles = rows.reduce((sum, r) => sum + (r.articlesCount || 1), 0);
-      const maxCols = nbColonnesExact || Math.max(0, ...rows.map(r => r.nbColonnesExact || 0));
-      const fuitesTechniques = rows.reduce((sum, r) => sum + (r.fuitesTechniques || []).length + (r.anomaliesLecture || []).length, 0);
-      const doublons = rows.filter(r => r.tags && r.tags.includes('DOUBLON')).length;
-      const avgConf = Math.round(rows.reduce((sum, r) => sum + (r.confiance ?? 100), 0) / totalFactures);
-
-      document.getElementById('ia-cnt-cols').textContent = maxCols > 0 ? maxCols : 'Auto';
-      document.getElementById('ia-cnt-inv').textContent = totalFactures;
-      document.getElementById('ia-cnt-art').textContent = `${totalArticles} ligne(s)/article(s) lu(s)`;
-      document.getElementById('ia-cnt-tech').textContent = fuitesTechniques;
-      document.getElementById('ia-cnt-dup').textContent = doublons;
-      document.getElementById('ia-cnt-conf').textContent = `Confiance IA : ${avgConf} %`;
-
-      const badge = document.getElementById('ia-counter-badge');
-      if (fuitesTechniques > 0 || doublons > 0) {
-        badge.className = 'pill pill-crit';
-        badge.textContent = `${fuitesTechniques + doublons} alerte(s) détectée(s)`;
-      } else {
-        badge.className = 'pill pill-ok';
-        badge.textContent = 'Structure saine';
-      }
-      panel.style.display = 'block';
-    }
-
-    function afficherTableauSimpleAnomalies(rows, nbColonnesDetectees) {
-      const container = document.getElementById('simple-audit-output');
-      if (!container) return;
-      if (!Array.isArray(rows) || rows.length === 0) { container.innerHTML = ''; return; }
-
-      const total = rows.length;
-      const maxCols = nbColonnesDetectees || Math.max(0, ...rows.map(r => r.nbColonnesExact || 0));
-      const anomalies = rows.filter(r => r.status !== 'CONFORME' || (r.fuitesTechniques && r.fuitesTechniques.length > 0));
-
-      const lignesHTML = rows.map(r => {
-        const f = r.fournisseurComplet || {};
-        const infosFournisseur = [
-          `<strong>${escapeHTML(f.nom || r.vendor || 'Non renseigné')}</strong>`,
-          f.ncc || r.ncc ? `ID Fiscal : ${escapeHTML(f.ncc || r.ncc)}` : '',
-          f.rccm ? `RCCM : ${escapeHTML(f.rccm)}` : '',
-          f.fne || r.fne ? `FNE : ${escapeHTML(f.fne || r.fne)}` : '',
-          f.tel ? `Tél : ${escapeHTML(f.tel)}` : '',
-          f.email ? `Email : ${escapeHTML(f.email)}` : '',
-          f.adresse ? `Adresse : ${escapeHTML(f.adresse)}` : '',
-          f.paiement ? `Paiement : ${escapeHTML(f.paiement)}` : ''
-        ].filter(Boolean).join('<br/>');
-
-        const listeAnomalies = Array.from(new Set([...(r.reasons || []), ...(r.fuitesTechniques || [])]));
-        const badge = r.status === 'CRITIQUE'
-          ? '<span class="pill pill-crit">CRITIQUE</span>'
-          : (listeAnomalies.length > 0 ? '<span class="pill pill-warn">VIGILANCE</span>' : '<span class="pill pill-ok">CONFORME</span>');
-
-        return `
-          <tr>
-            <td>${escapeHTML(r.invoice || '—')}</td>
-            <td>${infosFournisseur}</td>
-            <td style="text-align:right;font-weight:700;">${r.ttc !== null ? Math.round(r.ttc).toLocaleString('fr-FR') + ' ' + escapeHTML(r.currency || 'FCFA') : '—'}</td>
-            <td style="text-align:center;">${r.nbColonnesExact || maxCols || '—'} col.</td>
-            <td style="text-align:center;">${badge}</td>
-            <td>${listeAnomalies.length ? `<ul class="diag-list">${listeAnomalies.map(a => `<li>${escapeHTML(a)}</li>`).join('')}</ul>` : '<span class="diag-ok">Aucune anomalie</span>'}</td>
-          </tr>
-        `;
-      }).join('');
-
-      container.innerHTML = `
-        <div class="shield-banner" style="margin-bottom:10px;border-color:rgba(16,185,129,0.5);">
-          <div>
-            <strong>📋 Tableau simple d'audit :</strong>
-            ${total} facture(s) • <strong>${anomalies.length} avec anomalie(s)</strong> •
-            Colonnes exactes détectées : <strong style="color:#6ee7b7;">${maxCols || 'Auto'} colonne(s)</strong>
-          </div>
-        </div>
-        <div class="table-scroll-box">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:12%;">N° Facture</th>
-                <th style="width:26%;">Fournisseur (Toutes infos)</th>
-                <th style="width:14%;text-align:right;">Total TTC</th>
-                <th style="width:10%;text-align:center;">Colonnes</th>
-                <th style="width:11%;text-align:center;">Statut</th>
-                <th style="width:27%;">Anomalies / Fuites / Doublons</th>
-              </tr>
-            </thead>
-            <tbody>${lignesHTML}</tbody>
-          </table>
-        </div>
-      `;
     }
 
     function extraireFactureUniqueDepuisTexte(rawText, fallbackName) {
@@ -1409,45 +1472,13 @@
         fournisseurComplet,
         invoice: invMatch ? invMatch[1].trim() : fallbackName,
         ticket: '',
-        ht: totalTTC,
-        tva: 0,
-        ttc: totalTTC,
+        ht: totalTTC, tva: 0, ttc: totalTTC,
         ncc: fournisseurComplet.ncc || '',
         fne: fournisseurComplet.fne || '',
         currency: document.getElementById('currency-select').value,
         structureMismatch: false,
-        articlesCount,
-        nbColonnesExact,
-        lignes,
-        fuitesTechniques
+        articlesCount, nbColonnesExact, lignes, fuitesTechniques
       };
-    }
-
-    function auditerTousOngletsExcel() {
-      if (!CURRENT_WORKBOOK) return;
-      const combined = [];
-      let skippedEmpty = 0;
-
-      CURRENT_WORKBOOK.SheetNames.forEach(sheetName => {
-        const sheet = CURRENT_WORKBOOK.Sheets[sheetName];
-        const inv = extraireFactureDepuisFeuilleExcel(sheet, sheetName);
-        if (inv) {
-          if (inv.ttc > 0) combined.push(inv);
-          else skippedEmpty++;
-        } else {
-          const csvText = XLSX.utils.sheet_to_csv(sheet, { FS: ';' });
-          const rows = parseDonneesTabulaires(csvText);
-          combined.push(...rows);
-        }
-      });
-
-      if (combined.length === 0) return showToast('⚠️ Aucune facture non vide trouvée dans les onglets.');
-
-      RAW_ROWS = combined;
-      const badge = document.getElementById('doc-type-badge');
-      if (badge) { badge.textContent = `Multi-onglets (${combined.length} facture(s) regroupée(s))`; badge.style.display = 'inline-flex'; }
-      relancerAudit(true, true);
-      showToast(`📚 ${combined.length} facture(s) auditée(s) sur ${CURRENT_WORKBOOK.SheetNames.length} onglet(s)${skippedEmpty ? ` (${skippedEmpty} vierge ignoré)` : ''}`);
     }
 
     function detecterSeparateur(headerLine) {
@@ -1562,7 +1593,6 @@
       const dataLines = rawLines.slice(headerIdx + 1).map(l => decouperLigneCSV(l, sep)).filter(cols => cols.length >= 2);
       if (dataLines.length === 0) return [];
 
-      // === MODE TABLEAU D'ARTICLES TOUT-EN-UN (5 ou 6 colonnes : Ref, Désignation, Qté, Prix unitaire, [Remise], Total) ===
       const idxQty   = normHeaders.findIndex(h => /\b(qte|quantite|qty)\b/.test(h));
       const idxPrice = normHeaders.findIndex(h => /\b(prix|pu|p u)\b/.test(h));
       const idxDisc  = normHeaders.findIndex(h => /\b(remise|discount|rabais)\b/.test(h));
@@ -1574,7 +1604,6 @@
         const lignes = [];
         let totalFacture = 0;
         let articlesCount = 0;
-
         dataLines.forEach((cols, i) => {
           const ref = String(idxRef !== -1 ? cols[idxRef] : cols[0] ?? '').trim();
           const article = String(idxDesc !== -1 ? cols[idxDesc] : cols[1] ?? '').trim();
@@ -1584,35 +1613,21 @@
           if (isNaN(remise) || remise < 0) remise = 0;
           if (remise > 1 && remise <= 100) remise = remise / 100;
           const total = nettoyerNombre(cols[idxTot]);
-
           if (/^(total|sous[\s\-]?total|grand\s*total)/i.test(ref + ' ' + article)) return;
           if (isNaN(qte) || isNaN(prix) || isNaN(total) || qte <= 0) return;
-
           articlesCount++;
           totalFacture += total;
           lignes.push({ ref: ref || String(i + 1), designation: article || 'article', qte, prix, remise, total: Math.round(total) });
         });
-
         const badge = document.getElementById('doc-type-badge');
         if (badge) { badge.textContent = `1 Facture (${articlesCount} articles • ${nbColonnesExact} col.)`; badge.style.display = 'inline-flex'; }
-
         return [{
-          date: '',
-          vendor: CURRENT_SOURCE_NAME || 'Facture Articles',
+          date: '', vendor: CURRENT_SOURCE_NAME || 'Facture Articles',
           fournisseurComplet: { nom: CURRENT_SOURCE_NAME || 'Facture Articles' },
-          invoice: CURRENT_SOURCE_NAME || 'FACTURE-001',
-          ticket: '',
-          ht: totalFacture,
-          tva: 0,
-          ttc: totalFacture,
-          ncc: '',
-          fne: '',
+          invoice: CURRENT_SOURCE_NAME || 'FACTURE-001', ticket: '',
+          ht: totalFacture, tva: 0, ttc: totalFacture, ncc: '', fne: '',
           currency: document.getElementById('currency-select').value,
-          structureMismatch: false,
-          articlesCount,
-          nbColonnesExact,
-          lignes,
-          fuitesTechniques: []
+          structureMismatch: false, articlesCount, nbColonnesExact, lignes, fuitesTechniques: []
         }];
       }
 
@@ -1663,13 +1678,11 @@
         const cols = dataLines[i];
         const vendorRaw = idxVendor !== -1 ? (cols[idxVendor] || '').trim() : '';
         const firstNonEmpty = (cols.find(c => c.trim()) || '').toLowerCase();
-
         if (/^(total|sous[\s\-]?total|totaux|grand total|report)\b/i.test(vendorRaw) ||
             /^(total|sous[\s\-]?total|totaux|grand total)\b/i.test(firstNonEmpty)) {
           skippedTotals++;
           continue;
         }
-
         let ht = idxHT !== -1 ? nettoyerNombre(cols[idxHT]) : NaN;
         let tva = idxTVA !== -1 ? nettoyerNombre(cols[idxTVA]) : NaN;
         let ttc = idxTTC !== -1 ? nettoyerNombre(cols[idxTTC]) : NaN;
@@ -1686,12 +1699,10 @@
           invoice: idxInv !== -1 ? (cols[idxInv] || ticketVal || `SANS-REF-${i + 1}`).trim() : (ticketVal || `REF-${i + 1}`),
           ticket: ticketVal,
           ht: isNaN(ht) ? null : ht, tva: isNaN(tva) ? null : tva, ttc: isNaN(ttc) ? null : ttc,
-          ncc: nccVal,
-          fne: fneVal,
+          ncc: nccVal, fne: fneVal,
           currency: idxCurr !== -1 ? (cols[idxCurr] || document.getElementById('currency-select').value).trim().toUpperCase() : document.getElementById('currency-select').value,
           structureMismatch: cols.length < headers.length - 1,
-          nbColonnesExact,
-          lignes: [],
+          nbColonnesExact, lignes: [],
           fuitesTechniques: cols.length < headers.length - 1 ? [`Colonne(s) manquante(s) (${cols.length}/${nbColonnesExact})`] : []
         });
       }
@@ -1702,26 +1713,15 @@
       if (hasArticle && hasQty && rows.length > 0) {
         const groupes = {};
         let ticketCounter = 0;
-
         rows.forEach(r => {
           const ticketKey = (r.ticket || r.invoice || `TICKET-${++ticketCounter}`).trim();
           if (!groupes[ticketKey]) {
             groupes[ticketKey] = {
-              date: r.date || '',
-              vendor: (r.vendor && r.vendor !== 'Entrée sans libellé') ? r.vendor : 'SUPERMARCHÉ / CAISSE',
-              fournisseurComplet: r.fournisseurComplet,
-              invoice: ticketKey,
-              ht: r.ht !== null ? 0 : null,
-              tva: r.tva !== null ? 0 : null,
-              ttc: 0,
-              ncc: r.ncc || '',
-              fne: r.fne || '',
-              currency: r.currency || document.getElementById('currency-select').value,
-              structureMismatch: false,
-              articlesCount: 0,
-              nbColonnesExact,
-              lignes: [],
-              fuitesTechniques: []
+              date: r.date || '', vendor: (r.vendor && r.vendor !== 'Entrée sans libellé') ? r.vendor : 'SUPERMARCHÉ / CAISSE',
+              fournisseurComplet: r.fournisseurComplet, invoice: ticketKey,
+              ht: r.ht !== null ? 0 : null, tva: r.tva !== null ? 0 : null, ttc: 0,
+              ncc: r.ncc || '', fne: r.fne || '', currency: r.currency || document.getElementById('currency-select').value,
+              structureMismatch: false, articlesCount: 0, nbColonnesExact, lignes: [], fuitesTechniques: []
             };
           }
           const g = groupes[ticketKey];
@@ -1732,7 +1732,6 @@
           if (r.structureMismatch) g.structureMismatch = true;
           if (r.fuitesTechniques?.length) g.fuitesTechniques.push(...r.fuitesTechniques);
         });
-
         const groupedRows = Object.values(groupes);
         if (badge) { badge.textContent = `Tickets regroupés (${rows.length} articles → ${groupedRows.length})`; badge.style.display = 'inline-flex'; }
         showToast(`🧾 ${rows.length} articles regroupés en ${groupedRows.length} ticket(s)`);
@@ -1743,11 +1742,28 @@
       return rows;
     }
 
+    function auditerTousOngletsExcel() {
+      if (!CURRENT_WORKBOOK) return;
+      const combined = [];
+      let skippedEmpty = 0;
+      CURRENT_WORKBOOK.SheetNames.forEach(sheetName => {
+        const sheet = CURRENT_WORKBOOK.Sheets[sheetName];
+        const inv = extraireFactureDepuisFeuilleExcel(sheet, sheetName);
+        if (inv) { if (inv.ttc > 0) combined.push(inv); else skippedEmpty++; }
+        else combined.push(...parseDonneesTabulaires(XLSX.utils.sheet_to_csv(sheet, { FS: ';' })));
+      });
+      if (combined.length === 0) return showToast('⚠️ Aucune facture non vide trouvée dans les onglets.');
+      RAW_ROWS = combined;
+      const badge = document.getElementById('doc-type-badge');
+      if (badge) { badge.textContent = `Multi-onglets (${combined.length} facture(s) regroupée(s))`; badge.style.display = 'inline-flex'; }
+      relancerAudit(true, true);
+      showToast(`📚 ${combined.length} facture(s) auditée(s) sur ${CURRENT_WORKBOOK.SheetNames.length} onglet(s)${skippedEmpty ? ` (${skippedEmpty} vierge ignoré)` : ''}`);
+    }
+
     function chargerFeuilleExcel(sheetName) {
       if (!CURRENT_WORKBOOK) return;
       const sheet = CURRENT_WORKBOOK.Sheets[sheetName];
       const structuredInvoice = extraireFactureDepuisFeuilleExcel(sheet, sheetName);
-
       if (structuredInvoice) {
         RAW_ROWS = [structuredInvoice];
         const badge = document.getElementById('doc-type-badge');
@@ -1756,9 +1772,7 @@
         showToast(`✅ ${structuredInvoice.vendor} : ${structuredInvoice.ttc.toLocaleString('fr-FR')} FCFA`);
         return;
       }
-
-      const csvText = XLSX.utils.sheet_to_csv(sheet, { FS: ';' });
-      RAW_ROWS = parseDonneesTabulaires(csvText);
+      RAW_ROWS = parseDonneesTabulaires(XLSX.utils.sheet_to_csv(sheet, { FS: ';' }));
       if (RAW_ROWS.length === 0) return showToast(`⚠️ Aucune ligne exploitable dans « ${sheetName} ».`);
       relancerAudit(true, true);
       showToast(`✅ ${RAW_ROWS.length} lignes chargées (${sheetName})`);
@@ -1780,18 +1794,16 @@
         event.target.value = '';
         return alert(`⚠️ Les photos (${ext.toUpperCase() || 'image'}) nécessitent un OCR et ne sont pas encore lues.\n\nUtilisez un fichier Excel (.xlsx), CSV, Word (.docx) ou PDF texte.`);
       }
-
       if (ext === 'doc') {
         event.target.value = '';
-        return alert(`⚠️ L'ancien format Word (.doc) n'est pas lisible directement.\n\nEnregistrez-le en .docx, .pdf ou .xlsx, ou copiez-collez le tableau avec « 📋 Coller depuis Excel / Word ».`);
+        return alert(`⚠️ L'ancien format Word (.doc) n'est pas lisible directement.\n\nEnregistrez-le en .docx, .pdf ou .xlsx, ou copiez-collez le tableau.`);
       }
 
       const buffer = await file.arrayBuffer();
       const header = new Uint8Array(buffer.slice(0, 4));
       const isZip = header[0] === 0x50 && header[1] === 0x4B;
       const isOle = header[0] === 0xD0 && header[1] === 0xCF;
-      const isPdf = ext === 'pdf' || mime.includes('pdf') ||
-        (header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46);
+      const isPdf = ext === 'pdf' || mime.includes('pdf') || (header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46);
 
       if (ext === 'docx' || mime.includes('wordprocessingml')) {
         if (typeof mammoth === 'undefined') { event.target.value = ''; return alert('Connectez-vous une fois à Internet pour charger le lecteur Word (.docx).'); }
@@ -1801,7 +1813,6 @@
           CURRENT_WORKBOOK = null;
           const rawResult = await mammoth.extractRawText({ arrayBuffer: buffer });
           const singleInvoice = extraireFactureUniqueDepuisTexte(rawResult.value, CURRENT_SOURCE_NAME);
-
           if (singleInvoice) {
             RAW_ROWS = [singleInvoice];
             const badge = document.getElementById('doc-type-badge');
@@ -1810,8 +1821,7 @@
             showToast(`📝 Facture Word lue proprement : ${singleInvoice.ttc?.toLocaleString('fr-FR') || '?'} FCFA`);
           } else {
             const htmlResult = await mammoth.convertToHtml({ arrayBuffer: buffer });
-            const csvText = htmlTablesToCSV(htmlResult.value) || rawResult.value || '';
-            RAW_ROWS = parseDonneesTabulaires(csvText);
+            RAW_ROWS = parseDonneesTabulaires(htmlTablesToCSV(htmlResult.value) || rawResult.value || '');
             if (RAW_ROWS.length === 0) return showToast('⚠️ Aucun tableau exploitable trouvé dans ce Word.');
             relancerAudit(true, true);
             showToast(`📝 ${RAW_ROWS.length} ligne(s) extraite(s) depuis Word (.docx)`);
@@ -1827,7 +1837,6 @@
           document.getElementById('btn-audit-all-sheets').style.display = 'none';
           CURRENT_WORKBOOK = null;
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
           const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
           const allRows = [];
           for (let p = 1; p <= pdf.numPages; p++) {
@@ -1835,12 +1844,10 @@
             const content = await page.getTextContent();
             allRows.push(...reconstructPdfRows(content.items || []));
           }
-
           if (allRows.length === 0) {
             event.target.value = '';
             return alert('⚠️ Ce PDF semble être un scan (image sans texte). Utilisez un PDF généré par logiciel, Excel ou Word.');
           }
-
           const singleInvoice = extraireFactureUniqueDepuisTexte(allRows.join('\n'), CURRENT_SOURCE_NAME);
           if (singleInvoice && allRows.length < 40) {
             RAW_ROWS = [singleInvoice];
@@ -1904,6 +1911,7 @@
       showToast(`✅ ${RAW_ROWS.length} lignes auditées`);
     }
 
+    /* 11. JEUX DE TEST & MODÈLES */
     function chargerTest5Fuites() {
       CURRENT_WORKBOOK = null;
       CURRENT_SOURCE_NAME = 'Test 5 Fuites PME';
@@ -1942,140 +1950,103 @@
       showToast('🧾 Ticket TK-884120 chargé : 4 articles regroupés → 23 200 FCFA');
     }
 
-    function declencherTelechargement(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = filename; a.style.display = 'none';
-      document.body.appendChild(a); a.click();
-      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
-    }
-
     function telechargerModeleCSV() {
       const csv = 'Date;Fournisseur;N° Facture;Montant HT;TVA;Total TTC;NCC;FNE Sticker;Devise\n15/12/2026;EXEMPLE FOURNISSEUR CI;FA-2026-001;100000;18000;118000;1409821A;FNE-1002003;FCFA\n';
       declencherTelechargement(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }), 'Modele_Audit_AFRICASHIELD_UEMOA.csv');
       showToast('📄 Modèle CSV téléchargé');
     }
 
-    // === MOTEUR IA AFRICASHIELD v4.7 ===
-    function nettoyerEtOrdonnerLigneIA(r) {
-      const anomaliesLecture = [];
-      let invoice = String(r.invoice || '').trim();
-      const vendor = String(r.vendor || '').trim();
-      if (invoice.length > 20 || (invoice.match(/\s+/g) || []).length >= 2) {
-        anomaliesLecture.push('N° de facture invalide (phrase/texte légal détecté → ignoré)');
-        invoice = 'NON-VALIDE';
+    /* 12. AFFICHAGE & FILTRES */
+    function mettreAJourCompteurIA(rows, nbColonnesExact = 0) {
+      const panel = document.getElementById('ia-counter-panel');
+      if (!panel) return;
+      if (!Array.isArray(rows) || rows.length === 0) { panel.style.display = 'none'; return; }
+
+      const totalFactures = rows.length;
+      const totalArticles = rows.reduce((sum, r) => sum + (r.articlesCount || 1), 0);
+      const maxCols = nbColonnesExact || Math.max(0, ...rows.map(r => r.nbColonnesExact || 0));
+      const fuitesTechniques = rows.reduce((sum, r) => sum + (r.fuitesTechniques || []).length + (r.anomaliesLecture || []).length + ((r.ttc !== null && r.ttc <= 0) ? 1 : 0), 0);
+      const doublons = rows.filter(r => r.tags && r.tags.includes('DOUBLON')).length;
+      const avgConf = Math.round(rows.reduce((sum, r) => sum + (r.confiance ?? 100), 0) / totalFactures);
+
+      document.getElementById('ia-cnt-cols').textContent = maxCols > 0 ? maxCols : 'Auto';
+      document.getElementById('ia-cnt-inv').textContent = totalFactures;
+      document.getElementById('ia-cnt-art').textContent = `${totalArticles} ligne(s)/article(s) lu(s)`;
+      document.getElementById('ia-cnt-tech').textContent = fuitesTechniques;
+      document.getElementById('ia-cnt-dup').textContent = doublons;
+      document.getElementById('ia-cnt-conf').textContent = `Confiance IA : ${avgConf} %`;
+
+      const badge = document.getElementById('ia-counter-badge');
+      if (fuitesTechniques > 0 || doublons > 0) {
+        badge.className = 'pill pill-crit';
+        badge.textContent = `${fuitesTechniques + doublons} alerte(s) détectée(s)`;
+      } else {
+        badge.className = 'pill pill-ok';
+        badge.textContent = 'Structure saine';
       }
-      const ttcVal = (r.ttc !== null && !isNaN(r.ttc)) ? Number(r.ttc) : null;
-      if (ttcVal !== null && ttcVal > 0 && ttcVal < 100) {
-        anomaliesLecture.push(`Montant suspect très bas (${ttcVal} ${r.currency || 'FCFA'}) : possible confusion avec une quantité`);
-      }
-      return { ...r, invoice, vendor, anomaliesLecture };
+      panel.style.display = 'block';
     }
 
-    function relancerAudit(save = true, pushHist = false) {
-      if (save) sauvegarderAuditLocal();
-      if (pushHist && RAW_ROWS.length > 0) ajouterAHistorique(CURRENT_SOURCE_NAME, RAW_ROWS);
+    function afficherTableauSimpleAnomalies(rows, nbColonnesDetectees) {
+      const container = document.getElementById('simple-audit-output');
+      if (!container) return;
+      if (!Array.isArray(rows) || rows.length === 0) { container.innerHTML = ''; return; }
 
-      const targetCurrency = document.getElementById('currency-select').value;
+      const total = rows.length;
+      const maxCols = nbColonnesDetectees || Math.max(0, ...rows.map(r => r.nbColonnesExact || 0));
+      const anomalies = rows.filter(r => r.status !== 'CONFORME' || (r.fuitesTechniques && r.fuitesTechniques.length > 0));
 
-      // Préparation du tableau au format attendu par auditerFacture()
-      const toutesLesFactures = RAW_ROWS.map(r => ({
-        raw: r,
-        date: r.date || '',
-        fournisseur: r.vendor || '',
-        numero: r.invoice || '',
-        ht: r.ht ?? 0,
-        tva: r.tva ?? 0,
-        ttc: r.ttc ?? 0,
-        ncc: r.ncc || '',
-        fne: r.fne || '',
-        lignes: r.lignes || []
-      }));
+      const lignesHTML = rows.map(r => {
+        const f = r.fournisseurComplet || {};
+        const infosFournisseur = [
+          `<strong>${escapeHTML(f.nom || r.vendor || 'Non renseigné')}</strong>`,
+          f.ncc || r.ncc ? `ID Fiscal : ${escapeHTML(f.ncc || r.ncc)}` : '',
+          f.rccm ? `RCCM : ${escapeHTML(f.rccm)}` : '',
+          f.fne || r.fne ? `FNE : ${escapeHTML(f.fne || r.fne)}` : '',
+          f.tel ? `Tél : ${escapeHTML(f.tel)}` : '',
+          f.email ? `Email : ${escapeHTML(f.email)}` : '',
+          f.adresse ? `Adresse : ${escapeHTML(f.adresse)}` : '',
+          f.paiement ? `Paiement : ${escapeHTML(f.paiement)}` : ''
+        ].filter(Boolean).join('<br/>');
 
-      let fiables = 0, aVerifier = 0, rejetees = 0;
+        const listeAnomalies = Array.from(new Set([...(r.reasons || []), ...(r.fuitesTechniques || [])]));
+        const badge = r.status === 'CRITIQUE'
+          ? '<span class="pill pill-crit">CRITIQUE</span>'
+          : (listeAnomalies.length > 0 ? '<span class="pill pill-warn">VIGILANCE</span>' : '<span class="pill pill-ok">CONFORME</span>');
 
-      AUDITED_ROWS = toutesLesFactures.map((f, idx) => {
-        const propre = nettoyerEtOrdonnerLigneIA(f.raw);
-        const res = auditerFacture(f, toutesLesFactures, idx);
-        const rowCurr = (propre.currency || targetCurrency).trim().toUpperCase();
+        return `<tr>
+          <td>${escapeHTML(r.invoice || '—')}</td>
+          <td>${infosFournisseur}</td>
+          <td style="text-align:right;font-weight:700;">${r.ttc !== null ? Math.round(r.ttc).toLocaleString('fr-FR') + ' ' + escapeHTML(r.currency || 'FCFA') : '—'}</td>
+          <td style="text-align:center;">${r.nbColonnesExact || maxCols || '—'} col.</td>
+          <td style="text-align:center;">${badge}</td>
+          <td>${listeAnomalies.length ? `<ul class="diag-list">${listeAnomalies.map(a => `<li>${escapeHTML(a)}</li>`).join('')}</ul>` : '<span class="diag-ok">Aucune anomalie</span>'}</td>
+        </tr>`;
+      }).join('');
 
-        const extraReasons = [...propre.anomaliesLecture];
-        const tags = Array.from(new Set(res.anomalies.map(a => a.tag).filter(Boolean)));
-        let status = res.statut;
-        let risque = res.risque;
-
-        // Contrôle devise étrangère
-        if (rowCurr !== targetCurrency) {
-          let convNote = 'vérifier le taux BCEAO';
-          if (rowCurr === 'EUR' && targetCurrency === 'FCFA' && f.ttc > 0) {
-            convNote = `≈ ${Math.round(f.ttc * EUR_TO_XOF).toLocaleString('fr-FR')} FCFA (taux fixe 655,957)`;
-          }
-          extraReasons.push(`DEVISE ÉTRANGÈRE : ${rowCurr} détectée (attendu : ${targetCurrency}) — ${convNote}`);
-          if (!tags.includes('DEVISE')) tags.push('DEVISE');
-          status = 'CRITIQUE';
-        }
-
-        // Erreurs techniques éventuelles (Excel #REF!, décalage de colonnes, etc.)
-        const techErrs = propre.fuitesTechniques || [];
-        if (techErrs.length > 0 && status === 'CONFORME') status = 'VIGILANCE';
-        if (propre.anomaliesLecture.length > 0 && status === 'CONFORME') status = 'VIGILANCE';
-
-        let confiance = 100;
-        if (propre.anomaliesLecture.length > 0) confiance -= 50;
-        if (techErrs.length > 0) confiance -= 20;
-        if (!propre.date) confiance -= 10;
-        if (!propre.ncc) confiance -= 10;
-        if (propre.ttc === null || propre.ttc <= 0) confiance -= 40;
-        confiance = Math.max(0, confiance);
-
-        let niveauConfiance = 'FIABLE';
-        if (confiance < 50) { niveauConfiance = 'REJETÉE'; rejetees++; }
-        else if (confiance < 80) { niveauConfiance = 'À VÉRIFIER'; aVerifier++; }
-        else { fiables++; }
-
-        const reasons = Array.from(new Set([
-          ...res.anomalies.map(a => a.texte),
-          ...extraReasons,
-          ...techErrs
-        ]));
-
-        return {
-          ...propre,
-          status,
-          risque,
-          tags,
-          reasons,
-          confiance,
-          niveauConfiance
-        };
-      });
-
-      const resumeEl = document.getElementById('ai-executive-summary');
-      if (resumeEl) {
-        if (AUDITED_ROWS.length === 0) {
-          resumeEl.style.display = 'none';
-        } else {
-          const crit = AUDITED_ROWS.filter(x => x.status === 'CRITIQUE').length;
-          const warn = AUDITED_ROWS.filter(x => x.status === 'VIGILANCE').length;
-          const volume = AUDITED_ROWS.reduce((a, x) => a + (x.ttc || 0), 0);
-          resumeEl.style.display = 'flex';
-          resumeEl.innerHTML =
-            `<div><strong>🧠 Synthèse IA en temps réel :</strong> ${AUDITED_ROWS.length} facture(s) ordonnée(s) • ` +
-            `Volume : <strong>${Math.round(volume).toLocaleString('fr-FR')} ${targetCurrency}</strong> • ` +
-            `Confiance : <strong>${fiables} fiable(s)</strong>, ${aVerifier} à vérifier, ${rejetees} rejetée(s) • ` +
-            `Alertes : <span style="color:#f87171;font-weight:800;">${crit} critique(s)</span>, <span style="color:#fbbf24;font-weight:800;">${warn} vigilance(s)</span>.</div>`;
-        }
-      }
-
-      mettreAJourCompteurIA(AUDITED_ROWS);
-      afficherTableauSimpleAnomalies(AUDITED_ROWS);
-      calculerBenford(AUDITED_ROWS);
-      majQuickChips();
-      afficherResultats();
-
-      const isImportVisible = document.getElementById('tab-import').style.display !== 'none';
-      if (save && isImportVisible && AUDITED_ROWS.length > 0 && location.hash !== '#rapport') {
-        try { history.pushState({ tab: 'import', view: 'rapport' }, '', '#rapport'); } catch (e) {}
-      }
+      container.innerHTML = `
+        <div class="shield-banner" style="margin-bottom:10px;border-color:rgba(16,185,129,0.5);">
+          <div>
+            <strong>📋 Tableau simple d'audit :</strong>
+            ${total} facture(s) • <strong>${anomalies.length} avec anomalie(s)</strong> •
+            Colonnes exactes détectées : <strong style="color:#6ee7b7;">${maxCols || 'Auto'} colonne(s)</strong>
+          </div>
+        </div>
+        <div class="table-scroll-box">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:12%;">N° Facture</th>
+                <th style="width:26%;">Fournisseur (Toutes infos)</th>
+                <th style="width:14%;text-align:right;">Total TTC</th>
+                <th style="width:10%;text-align:center;">Colonnes</th>
+                <th style="width:11%;text-align:center;">Statut</th>
+                <th style="width:27%;">Anomalies / Fuites / Doublons</th>
+              </tr>
+            </thead>
+            <tbody>${lignesHTML}</tbody>
+          </table>
+        </div>`;
     }
 
     function definirFiltre(val) {
@@ -2095,7 +2066,6 @@
       const cDate = AUDITED_ROWS.filter(r => r.tags.includes('DATE')).length;
       const cDev = AUDITED_ROWS.filter(r => r.tags.includes('DEVISE')).length;
       const cCalc = AUDITED_ROWS.filter(r => r.tags.includes('CALCUL')).length;
-
       wrap.style.display = 'flex';
       wrap.innerHTML = [
         `<button class="chip-btn ${currFilter === 'ALL' ? 'active' : ''}" onclick="definirFiltre('ALL')">Tout (${cAll})</button>`,
@@ -2119,7 +2089,6 @@
       if (isNaN(ht) || isNaN(ttc) || ht <= 0 || ttc <= 0) {
         return alert('Saisissez un Montant HT et un Total TTC valides (supérieurs à 0).');
       }
-
       const expectedTva = Math.round(ht * (rate / 100));
       const expectedTtc = ht + expectedTva;
       const issues = [];
@@ -2222,9 +2191,11 @@
       }).join('');
     }
 
+    /* 13. EXPORTS EXCEL & CSV */
     function exporterExcel() {
       if (AUDITED_ROWS.length === 0) return showToast('⚠️ Lancez d’abord un audit.');
       if (typeof XLSX === 'undefined') return alert('Module Excel indisponible hors-ligne. Utilisez « Export CSV ».');
+      const entreprise = getNomEntreprise();
       const regle = getReglePays();
       const curr = document.getElementById('currency-select').value;
       const crit = AUDITED_ROWS.filter(r => r.status === 'CRITIQUE');
@@ -2235,6 +2206,7 @@
       const score = AUDITED_ROWS.length ? Math.max(0, Math.round(((ok.length + warn.length * 0.5) / AUDITED_ROWS.length) * 100)) : 100;
 
       const summary = [
+        { 'Indicateur': 'Entreprise auditée', 'Valeur': entreprise },
         { 'Indicateur': 'Pays / Autorité', 'Valeur': `${regle.name} (${regle.authority})` },
         { 'Indicateur': 'Certificat', 'Valeur': document.getElementById('audit-seal').textContent },
         { 'Indicateur': 'Factures auditées', 'Valeur': AUDITED_ROWS.length },
@@ -2274,6 +2246,7 @@
       showToast('⬇️ Rapport CSV exporté');
     }
 
+    /* 14. RÉINITIALISATION & CYCLE DE VIE */
     function revenirAccueil() {
       changerOnglet('import', false);
       try { history.replaceState({ tab: 'import', resetOnBack: true }, '', '#import'); } catch (e) {}
@@ -2283,11 +2256,9 @@
     function reinitialiserAudit() {
       RAW_ROWS = []; AUDITED_ROWS = []; SORT_TTC_DIR = 'NONE'; CURRENT_WORKBOOK = null;
       localStorage.removeItem(STORAGE_AUDIT_KEY);
-      const badge = document.getElementById('doc-type-badge'); if (badge) badge.style.display = 'none';
-      const sheetSel = document.getElementById('excel-sheet-select'); if (sheetSel) sheetSel.style.display = 'none';
-      const allBtn = document.getElementById('btn-audit-all-sheets'); if (allBtn) allBtn.style.display = 'none';
-      const aiSum = document.getElementById('ai-executive-summary'); if (aiSum) aiSum.style.display = 'none';
-      const iaPanel = document.getElementById('ia-counter-panel'); if (iaPanel) iaPanel.style.display = 'none';
+      ['doc-type-badge', 'excel-sheet-select', 'btn-audit-all-sheets', 'ai-executive-summary', 'ia-counter-panel'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.style.display = 'none';
+      });
       const simpleOut = document.getElementById('simple-audit-output'); if (simpleOut) simpleOut.innerHTML = '';
       const icon = document.getElementById('sort-ttc-icon'); if (icon) icon.textContent = '↕';
       ['search-audit', 'excel-paste-text'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
@@ -2336,6 +2307,7 @@
       location.reload();
     }
 
+    /* 15. ÉCOUTEURS D'ÉVÉNEMENTS & DÉMARRAGE */
     window.addEventListener('popstate', (e) => {
       const adminOverlay = document.getElementById('admin-modal-overlay');
       if (adminOverlay && adminOverlay.style.display === 'flex') { adminOverlay.style.display = 'none'; return; }
@@ -2366,7 +2338,6 @@
         if (!history.state || !history.state.tab) history.replaceState({ tab: 'import', resetOnBack: true }, '', '#import');
       } catch (e) {}
       majBadgePro();
-      restaurerNomEntreprise();
       afficherHistorique();
       chargerPubsSiGratuit();
       restaurerAuditLocal();
