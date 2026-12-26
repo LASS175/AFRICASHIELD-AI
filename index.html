@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
-  <title>AFRICASHIELD AI v4.8 — ShieldAudit PRO (UEMOA)</title>
+  <title>AFRICASHIELD AI v4.9 — ShieldAudit PRO (UEMOA)</title>
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
@@ -15,6 +15,7 @@
   <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     (function initAppleIcon() {
       const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -346,8 +347,8 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.8 AUDIT STRICT</span></h1>
-          <p>Ordonner • Fuites Exactes • Zéro Faux Positif • Multi-Onglets</p>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.9 PRO</span></h1>
+          <p>Ordonner • Fuites Exactes • Zéro Faux Positif • PDF Propre</p>
         </div>
       </div>
       <div class="row">
@@ -597,12 +598,12 @@
             <option value="CALCUL">🧮 Calculs / Montants ronds</option>
           </select>
           <input type="text" id="search-audit" placeholder="Rechercher fournisseur / N° / NCC / FNE..." oninput="afficherResultats()" style="padding:6px 9px;font-size:0.78rem;" />
-          <button class="btn-wa" onclick="partagerBilanWhatsApp()" style="font-size:0.75rem;padding:6px 10px;">💬 Bilan WhatsApp</button>
+          <button id="btn-wa-global" class="btn-wa" type="button" style="font-size:0.75rem;padding:6px 10px;">💬 Bilan WhatsApp</button>
           <button class="secondary" onclick="exporterExcel()" style="font-size:0.75rem;padding:6px 9px;">📊 Export Excel</button>
           <button class="secondary" onclick="exporterCSV()" style="font-size:0.75rem;padding:6px 9px;">⬇️ Export CSV</button>
           <button class="secondary" onclick="reinitialiserAudit()" style="font-size:0.75rem;padding:6px 9px;">🔄 Nouveau test</button>
           <button class="secondary" onclick="effacerToutEtReset()" style="font-size:0.75rem;padding:6px 9px;border-color:rgba(239,68,68,0.45);color:#fca5a5;">🗑️ Tout effacer</button>
-          <button class="gold" onclick="imprimerRapport()" style="font-size:0.75rem;padding:6px 9px;">🖨️ PDF</button>
+          <button id="btn-pdf-global" class="gold" type="button" style="font-size:0.75rem;padding:6px 9px;">🖨️ PDF</button>
         </div>
       </div>
 
@@ -662,7 +663,6 @@
 
   <!-- ============================= SCRIPT PRINCIPAL ============================= -->
   <script>
-    /* 1. CONFIGURATION & ÉTAT GLOBAL */
     const SUPABASE_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_eI-Fv-NNKvP98Gm_9IVeUg_i6iHOCg9';
     let sb = null;
@@ -684,7 +684,6 @@
     let deferredPrompt = null;
     let toastTimer = null;
 
-    /* 2. SHIELDAUDIT PRO — MÉMOIRE DU NOM DE L'ENTREPRISE */
     const champEntreprise = document.getElementById('entreprise');
     if (champEntreprise) {
       champEntreprise.value = localStorage.getItem('entreprise') || '';
@@ -698,7 +697,6 @@
       return (el && el.value.trim()) ? el.value.trim() : 'Entreprise auditée';
     }
 
-    /* 3. RÈGLES FISCALES UEMOA */
     const UEMOA_RULES = {
       CI: { name: "Côte d'Ivoire", authority: "DGI", idLabel: "NCC", idExample: "1409821A", idRegex: /^\d{7}[A-Z]$/, normLabel: "Sticker / FNE DGI", tvaRates: [18, 9], tvaText: "18 % (normal) ou 9 % (réduit)" },
       SN: { name: "Sénégal", authority: "DGID", idLabel: "NINEA", idExample: "004812345 2V3", idRegex: /^[A-Z0-9\s\-]{7,18}$/, normLabel: "Mentions fiscales DGID", tvaRates: [18, 10], tvaText: "18 % (normal) ou 10 % (réduit)" },
@@ -719,7 +717,6 @@
       if (RAW_ROWS.length > 0) relancerAudit();
     }
 
-    /* 4. UTILITAIRES GÉNÉRAUX */
     function showToast(msg, duration = 2800) {
       const el = document.getElementById('as-toast');
       if (!el) return;
@@ -793,7 +790,6 @@
       setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 250);
     }
 
-    /* 5. TRI, HISTORIQUE & PERSISTANCE */
     function basculerTriTTC() {
       if (SORT_TTC_DIR === 'NONE' || SORT_TTC_DIR === 'ASC') SORT_TTC_DIR = 'DESC';
       else SORT_TTC_DIR = 'ASC';
@@ -865,7 +861,6 @@
       } catch (e) {}
     }
 
-    /* 6. LICENCE PRO, PUBS & ADMIN */
     const DEVICE_SALT = (navigator.userAgent || 'AS') + '|' + (screen.width || 360) + 'x' + (screen.height || 800);
 
     function signerEtatLocal(val) {
@@ -928,7 +923,7 @@
     async function validerAdminModal() {
       const adminSecret = document.getElementById('admin-secret-field').value.trim();
       if (!adminSecret) return alert('Entrez votre clé secrète Admin.');
-      if (!sb) return alert('⚠️ Supabase n\'est pas encore chargé. Rafraîchis la page avec une connexion Internet.');
+      if (!sb) return alert('⚠️ Supabase n\'est pas encore chargé.');
 
       const btn = document.getElementById('btn-admin-generate');
       const oldText = btn ? btn.textContent : '';
@@ -938,11 +933,11 @@
         const num4 = Math.floor(1000 + Math.random() * 9000);
         const code = `AS-PRO-${num4}-${calculerSignatureAS(num4)}`;
         const { data, error } = await sb.rpc('create_as_license', { p_code: code, p_admin_secret: adminSecret, p_phone: null });
-        if (error || !data) return alert('❌ Erreur / Clé refusée par Supabase : ' + (error?.message || 'Accès refusé'));
+        if (error || !data) return alert('❌ Erreur / Clé refusée : ' + (error?.message || 'Accès refusé'));
 
         if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(code).catch(() => {});
         document.getElementById('admin-generated-code').textContent = code;
-        const waMsg = encodeURIComponent(`Bonjour ! Voici votre code d'activation PRO à usage unique (Sans Pub) AFRICASHIELD AI : *${code}*\n\nOuvrez l'onglet « 💎 Sans Pub (5 000 F) » dans l'application, collez ce code et cliquez sur « Activer Sans Pub ». Merci !`);
+        const waMsg = encodeURIComponent(`Bonjour ! Voici votre code d'activation PRO AFRICASHIELD AI : *${code}*\n\nOuvrez l'onglet « 💎 Sans Pub (5 000 F) », collez ce code et cliquez sur « Activer Sans Pub ». Merci !`);
         document.getElementById('admin-wa-send').href = `https://wa.me/?text=${waMsg}`;
         document.getElementById('admin-generated-box').style.display = 'block';
         showToast('✅ Code PRO généré et copié !');
@@ -1010,7 +1005,6 @@
       }
     }
 
-    /* 7. EXPORTS PDF & WHATSAPP */
     function imprimerRapport() {
       const entreprise = getNomEntreprise();
       const regle = getReglePays();
@@ -1053,7 +1047,6 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
-    /* 8. PWA & NAVIGATION */
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
 
@@ -1090,7 +1083,6 @@
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
-    /* 9. MOTEUR D'AUDIT STRICT */
     function nettoyerEtOrdonnerLigneIA(r) {
       const anomaliesLecture = [];
       let invoice = String(r.invoice || '').trim();
@@ -1304,7 +1296,6 @@
       }
     }
 
-    /* 10. EXTRACTION DE FICHIERS (EXCEL / CSV / WORD / PDF) */
     function extraireInfosFournisseur(zoneTexte, lignesHeader) {
       const txt = String(zoneTexte || '');
       const getMatch = (regex) => { const m = txt.match(regex); return m ? m[1].trim() : ''; };
@@ -1882,7 +1873,6 @@
       event.target.value = '';
     }
 
-    /* 11. JEUX DE TEST & MODÈLES */
     function chargerTest5Fuites() {
       CURRENT_WORKBOOK = null;
       CURRENT_SOURCE_NAME = 'Test 5 Fuites PME';
@@ -1927,7 +1917,6 @@
       showToast('📄 Modèle CSV téléchargé');
     }
 
-    /* 12. AFFICHAGE & FILTRES */
     function mettreAJourCompteurIA(rows, nbColonnesExact = 0) {
       const panel = document.getElementById('ia-counter-panel');
       if (!panel) return;
@@ -2164,7 +2153,6 @@
       }).join('');
     }
 
-    /* 13. EXPORTS EXCEL & CSV */
     function exporterExcel() {
       if (AUDITED_ROWS.length === 0) return showToast('⚠️ Lancez d’abord un audit.');
       if (typeof XLSX === 'undefined') return alert('Module Excel indisponible hors-ligne. Utilisez « Export CSV ».');
@@ -2219,7 +2207,6 @@
       showToast('⬇️ Rapport CSV exporté');
     }
 
-    /* 14. RÉINITIALISATION & CYCLE DE VIE */
     function revenirAccueil() {
       changerOnglet('import', false);
       try { history.replaceState({ tab: 'import', resetOnBack: true }, '', '#import'); } catch (e) {}
@@ -2283,7 +2270,6 @@
       location.reload();
     }
 
-    /* 15. ÉCOUTEURS D'ÉVÉNEMENTS & DÉMARRAGE */
     window.addEventListener('popstate', (e) => {
       const adminOverlay = document.getElementById('admin-modal-overlay');
       if (adminOverlay && adminOverlay.style.display === 'flex') { adminOverlay.style.display = 'none'; return; }
@@ -2330,24 +2316,29 @@
     }
   </script>
 
-  <!-- ============================= SCRIPT SHIELDAUDIT PRO (CORRIGÉ) ============================= -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- ============================= MOTEUR SHIELDAUDIT PRO (FUSIONNÉ & CORRIGÉ) ============================= -->
   <script>
   (function () {
-    const zoneTexte = document.querySelector('#excel-paste-text') || document.querySelector('textarea');
-    const champNom  = document.querySelector('#entreprise') || document.querySelector('input[placeholder*="entreprise" i]');
+    const zoneTexte = document.getElementById('excel-paste-text');
+    const champNom  = document.getElementById('entreprise');
     const btnAudit  = document.getElementById('btn-audit-paste');
-    const boutons   = [...document.querySelectorAll('button')];
-    const btnWa     = boutons.find(b => /bilan whatsapp/i.test(b.textContent));
-    const btnPdf    = boutons.find(b => /\bpdf\b/i.test(b.textContent));
+    const btnWa     = document.getElementById('btn-wa-global');
+    const btnPdf    = document.getElementById('btn-pdf-global');
     if (!zoneTexte || !btnAudit) return;
 
     const fmt = n => Math.round(n).toLocaleString('fr-FR') + ' FCFA';
+    const fmtPdf = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+    const cleanPdf = s => String(s || '')
+      .replace(/🔴/g, '[CRITIQUE]')
+      .replace(/👁️/g, '[FRAUDE]')
+      .replace(/🟠/g, '[VIGILANCE]')
+      .replace(/🟢/g, '[CONFORME]')
+      .replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
+
     window.resultats = [];
     window.certificat = '';
     window.infosDocument = {};
 
-    /* ---------- Panneau de résultat ---------- */
     let panneau = document.getElementById('panneau-shield');
     if (!panneau) {
       panneau = document.createElement('div');
@@ -2357,7 +2348,6 @@
       btnAudit.parentElement.after(panneau);
     }
 
-    /* ---------- 1) Identité du document ---------- */
     function extraireInfosDocument(texte) {
       const infos = { entreprise:'', ncc:'', rccm:'', periode:'', exercice:'' };
       const lignes = texte.split(/\r?\n/).slice(0, 20);
@@ -2386,7 +2376,6 @@
       return infos;
     }
 
-    /* ---------- 2) Parseur universel ---------- */
     function parseFacturesUniversel(texte) {
       const synonymes = {
         numero:['numero','numéro','n°','no','ref','réf','reference','facture','piece','pièce'],
@@ -2482,7 +2471,6 @@
       return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
     }
 
-    /* ---------- 3) Analyse stricte (corrigée) ---------- */
     function analyser(factures) {
       const numerosVus = new Set();
       const mediane = t => { const s=[...t].sort((a,b)=>a-b);
@@ -2518,28 +2506,30 @@
             `TTC affiché ${fmt(f.ttc)}.`,
             'Demander une facture rectificative.', Math.abs(ecart));
 
-        if (f.numero && numerosVus.has(f.numero.toUpperCase()))
+        const estDoublonNumero = f.numero && numerosVus.has(f.numero.toUpperCase());
+        if (estDoublonNumero) {
           ajouter('🔴 Doublon du numéro ' + f.numero,
             'Même numéro déjà présent dans le fichier, paiement en double possible.',
             'Vérifier les paiements, annuler la ligne en double.', f.ttc);
+        } else {
+          const jumeau = factures.find((g, j) => j < i &&
+            g.client && f.client &&
+            g.client.toLowerCase() === f.client.toLowerCase() &&
+            g.produit && f.produit &&
+            g.produit.toLowerCase() === f.produit.toLowerCase() &&
+            g.quantite !== null && f.quantite !== null &&
+            g.quantite === f.quantite && g.ht === f.ht &&
+            g.numero !== f.numero);
+          if (jumeau)
+            ajouter('👁️ Doublon déguisé',
+              `Même fournisseur, même produit, même quantité et même HT que ` +
+              `la facture ${jumeau.numero}` +
+              (jumeau.date ? ` du ${jumeau.date}` : '') +
+              ', seul le numéro change.',
+              'Comparer les deux pièces, vérifier deux livraisons réelles.',
+              f.ttc);
+        }
         if (f.numero) numerosVus.add(f.numero.toUpperCase());
-
-        const jumeau = factures.find((g, j) => j < i &&
-          g.client && f.client &&
-          g.client.toLowerCase() === f.client.toLowerCase() &&
-          g.produit && f.produit &&
-          g.produit.toLowerCase() === f.produit.toLowerCase() &&
-          g.quantite !== null && f.quantite !== null &&
-          g.quantite === f.quantite && g.ht === f.ht &&
-          g.numero !== f.numero);
-        if (jumeau)
-          ajouter('👁️ Doublon déguisé',
-            `Même fournisseur, même produit, même quantité et même HT que ` +
-            `la facture ${jumeau.numero}` +
-            (jumeau.date ? ` du ${jumeau.date}` : '') +
-            ', seul le numéro change.',
-            'Comparer les deux pièces, vérifier deux livraisons réelles.',
-            f.ttc);
 
         if (f.produit && f.prixUnitaire > 0) {
           const prix = prixParProduit[f.produit.toLowerCase()] || [];
@@ -2603,7 +2593,6 @@
       }).sort((a, b) => b.perte - a.perte);
     }
 
-    /* ---------- 4) Mise à jour directe des KPI ---------- */
     function majTableauDeBord() {
       const total = window.resultats.length;
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
@@ -2631,7 +2620,6 @@
       if (elSeal && window.certificat) elSeal.textContent = window.certificat;
     }
 
-    /* ---------- 5) Audit ---------- */
     function lancerAudit() {
       window.infosDocument = extraireInfosDocument(zoneTexte.value);
       const { factures, erreurs } = parseFacturesUniversel(zoneTexte.value);
@@ -2682,7 +2670,6 @@
       majTableauDeBord();
     }
 
-    /* ---------- 6) Bilan, WhatsApp, PDF (hybride avec AUDITED_ROWS) ---------- */
     function bilan() {
       return {
         perte:  window.resultats.reduce((s,f) => s + f.perte, 0),
@@ -2720,26 +2707,42 @@ ${details}
         const doc = new window.jspdf.jsPDF();
         const b = bilan(), infos = window.infosDocument;
         let y = 18;
-        const ligne = (t, dy) => { if (y > 278) { doc.addPage(); y = 18; } doc.text(t, 14, y); y += dy || 6; };
-        doc.setFontSize(16);
-        doc.text("RAPPORT D'AUDIT - ShieldAudit PRO", 105, y, {align:'center'}); y += 9;
-        doc.setFontSize(13);
-        doc.text((infos.entreprise || 'ENTREPRISE AUDITEE').toUpperCase(), 105, y, {align:'center'}); y += 8;
-        doc.setFontSize(10);
-        ligne(`Edite le ${new Date().toLocaleString('fr-FR')} - Certificat ${window.certificat}`, 8);
-        ligne(`Factures : ${window.resultats.length}   Volume : ${fmt(b.volume)}`);
-        ligne(`Perte estimee : ${fmt(b.perte)}   Critiques : ${b.crit.length}   Vigilances : ${b.vig}`, 10);
-        window.resultats.filter(f => f.details.length).forEach(f => {
-          ligne(`${f.numero || '-'} | ${f.date || '-'} | ${f.client || '-'}`, 5);
-          if (f.produit) ligne(`Produit : ${f.produit}` +
-            (f.quantite && f.prixUnitaire ? ` - ${f.quantite} x ${fmt(f.prixUnitaire)}` : ''), 5);
-          ligne(`HT ${fmt(f.ht)}  TVA ${fmt(f.tva)}  Total ${fmt(f.ttc)}`, 5);
-          f.details.forEach(d => {
-            doc.splitTextToSize(d.titre + ' - ' + d.signification, 180).forEach(t => ligne(t, 5));
-            ligne('Action : ' + d.action, 5);
+        const pageWidth = 182;
+
+        const ligne = (t, dy = 5.5) => {
+          const lines = doc.splitTextToSize(cleanPdf(t), pageWidth);
+          lines.forEach(l => {
+            if (y > 278) { doc.addPage(); y = 18; }
+            doc.text(l, 14, y);
+            y += dy;
           });
-          if (f.perte) ligne('Perte estimee : ' + fmt(f.perte), 9);
+        };
+
+        doc.setFontSize(16);
+        doc.text("RAPPORT D'AUDIT - ShieldAudit PRO", 105, y, { align: 'center' }); y += 9;
+        doc.setFontSize(13);
+        doc.text(cleanPdf((infos.entreprise || 'ENTREPRISE AUDITEE').toUpperCase()), 105, y, { align: 'center' }); y += 8;
+        doc.setFontSize(10);
+        ligne(`Edite le ${new Date().toLocaleString('fr-FR')} - Certificat ${window.certificat}`, 7);
+        ligne(`Factures : ${window.resultats.length}   Volume : ${fmtPdf(b.volume)}`, 6);
+        ligne(`Perte estimee : ${fmtPdf(b.perte)}   Critiques : ${b.crit.length}   Vigilances : ${b.vig}`, 9);
+
+        window.resultats.filter(f => f.details.length).forEach(f => {
+          doc.setFont(undefined, 'bold');
+          ligne(`${f.numero || 'Sans N.'} | ${f.date || '-'} | ${f.client || '-'}`, 5.5);
+          doc.setFont(undefined, 'normal');
+          if (f.produit) {
+            ligne(`Produit : ${f.produit}` + (f.quantite && f.prixUnitaire ? ` - ${f.quantite} x ${fmtPdf(f.prixUnitaire)}` : ''), 5);
+          }
+          ligne(`HT ${fmtPdf(f.ht)}  TVA ${fmtPdf(f.tva)}  Total ${fmtPdf(f.ttc)}`, 5);
+          f.details.forEach(d => {
+            ligne(`${d.titre} - ${d.signification}`, 5);
+            ligne(`Action : ${d.action}`, 5);
+          });
+          if (f.perte) ligne(`Perte estimee : ${fmtPdf(f.perte)}`, 6);
+          y += 3;
         });
+
         doc.save('rapport-shieldaudit.pdf');
       } else if (typeof window.imprimerRapport === 'function') {
         window.imprimerRapport();
@@ -2748,17 +2751,9 @@ ${details}
       }
     }
 
-    /* ---------- 7) Branchement propre ---------- */
     btnAudit.addEventListener('click', lancerAudit);
-    function rebrancher(btn, fn) {
-      if (!btn) return;
-      const nouveau = btn.cloneNode(true);
-      nouveau.removeAttribute('onclick');
-      btn.replaceWith(nouveau);
-      nouveau.addEventListener('click', fn);
-    }
-    rebrancher(btnWa, whatsapp);
-    rebrancher(btnPdf, pdf);
+    if (btnWa) btnWa.addEventListener('click', whatsapp);
+    if (btnPdf) btnPdf.addEventListener('click', pdf);
   })();
   </script>
 </body>
