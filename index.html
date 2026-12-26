@@ -2337,7 +2337,7 @@
     }
   </script>
 
-  <!-- ============================= MOTEUR SHIELDAUDIT PRO (TOUT-EN-UN FINAL) ============================= -->
+  <!-- ============================= MOTEUR SHIELDAUDIT PRO ============================= -->
   <script>
   (function () {
     const zoneTexte = document.getElementById('excel-paste-text');
@@ -2817,6 +2817,78 @@ ${details}
     btnAudit.addEventListener('click', lancerAudit);
     if (btnWa) btnWa.addEventListener('click', whatsapp);
     if (btnPdf) btnPdf.addEventListener('click', pdf);
+  })();
+  </script>
+
+  <!-- ===== PATCH EXPORT CSV / EXCEL (PLACÉ JUSTE AVANT </body>) ===== -->
+  <script>
+  (function () {
+    const nombre = t => {
+      const n = parseFloat(String(t).replace(/[^\d,.-]/g, '')
+        .replace(/\s/g, '').replace(',', '.'));
+      return isNaN(n) ? '' : n;
+    };
+    const cellule = v => '"' +
+      String(v == null ? '' : v).replace(/"/g, '""') + '"';
+
+    function exporter() {
+      let lignes = [];
+      if (Array.isArray(window.resultats) && window.resultats.length) {
+        lignes.push(['Facture', 'Date', 'Fournisseur', 'NCC', 'FNE',
+          'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC',
+          'Statut', 'Diagnostic', 'Perte estimee']);
+        window.resultats.forEach(f => lignes.push([
+          f.numero || '', f.date || '', f.client || '', f.ncc || '',
+          f.fne || '', f.produit || '', f.quantite, f.prixUnitaire,
+          f.ht, f.tva, f.ttc, f.niveau,
+          (f.details || []).map(d =>
+            d.titre + ' : ' + d.signification).join(' | '),
+          f.perte || 0
+        ]));
+      } else {
+        const rangs = document.querySelectorAll('#audit-tbody tr');
+        if (!rangs.length || document.getElementById('empty-table-cell')) {
+          alert("Lance d'abord un audit.");
+          return;
+        }
+        lignes.push(['Fournisseur', 'Facture', 'Montant TTC',
+                     'Statut', 'Diagnostic']);
+        rangs.forEach(tr => {
+          const c = [...tr.querySelectorAll('td')]
+            .map(td => td.innerText.trim().replace(/\n+/g, ' '));
+          if (c.length >= 8) {
+            lignes.push([c[1] || '', c[2] || '', nombre(c[5]),
+                         c[6] || '', c[7] || '']);
+          } else {
+            lignes.push([c[0] || '', c[1] || '', nombre(c[2]),
+                         c[3] || '', c[4] || '']);
+          }
+        });
+      }
+      const csv = '\uFEFF' + lignes
+        .map(l => l.map(cellule).join(';')).join('\r\n');
+      const url = URL.createObjectURL(
+        new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      const lien = document.createElement('a');
+      lien.href = url;
+      lien.download = 'rapport-shieldaudit.csv';
+      lien.style.display = 'none';
+      document.body.appendChild(lien);
+      lien.click();
+      setTimeout(() => {
+        document.body.removeChild(lien);
+        URL.revokeObjectURL(url);
+      }, 250);
+    }
+
+    document.addEventListener('click', e => {
+      const b = e.target.closest('button, a');
+      if (b && /export/i.test(b.textContent)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        exporter();
+      }
+    }, true);
   })();
   </script>
 </body>
