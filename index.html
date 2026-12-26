@@ -1107,7 +1107,7 @@
         if (nonVides.length === 0) continue;
 
         const txtLigne = row.map(c => String(c ?? '')).join(' ').trim();
-        if (/\btotal\s*[aà]\s*payer\b|\bsous[\s\-]?total\b|\bgrand\s*total\b/i.test(txtLigne)) break;
+        if (/\btotal\s*[aà]\s*payer\b|\bsous[\s\-]?total\b|\bgrand\s*total\b/i.test(txtLigne)) continue;
 
         const errTrouvee = erreursExcel.find(err => txtLigne.toUpperCase().includes(err));
         if (errTrouvee) {
@@ -1284,7 +1284,7 @@
       let headerIdx = -1;
       let colQty = -1, colPrice = -1, colDisc = -1, colTotal = -1, colDesc = -1;
 
-      for (let i = 0; i < Math.min(grid.length, 30); i++) {
+      for (let i = 0; i < grid.length; i++) {
         const norm = grid[i].map(c =>
           String(c ?? '')
             .toLowerCase()
@@ -1328,18 +1328,18 @@
         const desc = colDesc !== -1 ? String(row[colDesc] ?? '').trim() : '';
         const qty = nettoyerNombre(row[colQty]);
         const price = nettoyerNombre(row[colPrice]);
-        let disc = colDisc !== -1 ? nettoyerNombre(row[colDisc]) : 0;
+        let disc = colDisc !== -1 ? nettoyerNombre(String(row[colDisc] ?? '').replace('%', '')) : 0;
         if (isNaN(disc) || disc < 0) disc = 0;
         if (disc > 1 && disc <= 100) disc = disc / 100;
 
         const firstTxt = row.map(c => String(c ?? '')).join(' ').toLowerCase();
-        if (/\btotal\s*[aà]\s*payer\b|\bsous[\s\-]?total\b|\bgrand\s*total\b/.test(firstTxt)) break;
+        if (/\btotal\s*[aà]\s*payer\b|\bsous[\s\-]?total\b|\bgrand\s*total\b/.test(firstTxt)) continue;
         if (isNaN(qty) || isNaN(price) || qty <= 0 || price < 0) continue;
 
-        const rowCalc = qty * price * (1 - disc);
+        const rowCalc = Math.round(qty * price * (1 - disc));
         const rowTotalCell = colTotal !== -1 ? nettoyerNombre(row[colTotal]) : NaN;
         if (!isNaN(rowTotalCell) && rowTotalCell > 0 && Math.abs(rowTotalCell - rowCalc) > 10) {
-          fuitesTechniques.push(`FUITE ligne ${i + 1} (${desc || 'article'}) : ${qty} × ${price.toLocaleString('fr-FR')} = ${Math.round(rowCalc).toLocaleString('fr-FR')}, facturé ${Math.round(rowTotalCell).toLocaleString('fr-FR')}, écart ${Math.round(rowTotalCell - rowCalc).toLocaleString('fr-FR')} FCFA`);
+          fuitesTechniques.push(`FUITE ligne ${i + 1} (${desc || 'article'}) : ${qty} × ${price.toLocaleString('fr-FR')}${disc ? ` (−${Math.round(disc * 100)}%)` : ''} = ${rowCalc.toLocaleString('fr-FR')}, facturé ${Math.round(rowTotalCell).toLocaleString('fr-FR')}, écart ${Math.round(rowTotalCell - rowCalc).toLocaleString('fr-FR')} FCFA`);
         }
 
         const lineAmount = (!isNaN(rowTotalCell) && rowTotalCell > 0) ? rowTotalCell : rowCalc;
@@ -1489,7 +1489,7 @@
     function detecterLigneEntete(rawLines, sep) {
       const keywords = ['date', 'fournisseur', 'client', 'tiers', 'nom', 'libelle', 'libellé', 'article', 'produit', 'quantite', 'qte', 'facture', 'ticket', 'ref', 'num', 'ht', 'tva', 'ttc', 'montant', 'total', 'debit', 'credit', 'solde', 'ncc', 'ifu', 'ninea', 'nif', 'fne', 'sticker', 'mecef'];
       let bestIdx = 0, bestScore = -1;
-      for (let i = 0; i < Math.min(rawLines.length, 15); i++) {
+      for (let i = 0; i < Math.min(rawLines.length, 60); i++) {
         const cols = decouperLigneCSV(rawLines[i], sep);
         if (cols.length < 2) continue;
         let score = 0;
@@ -1515,44 +1515,51 @@
       const dataLines = rawLines.slice(headerIdx + 1).map(l => decouperLigneCSV(l, sep)).filter(cols => cols.length >= 2);
       if (dataLines.length === 0) return [];
 
-      // === MODE TABLEAU D'ARTICLES (5 colonnes : Ref, Désignation, Qté, Prix unitaire, Total) ===
-      const hasQtyCol = normHeaders.some(h => /\b(qte|quantite|qty)\b/.test(h));
-      const hasPriceCol = normHeaders.some(h => /\b(prix|pu|p u)\b/.test(h));
-      const hasTotalCol = normHeaders.some(h => /\b(total|montant)\b/.test(h));
+      // === MODE TABLEAU D'ARTICLES TOUT-EN-UN (5 ou 6 colonnes : Ref, Désignation, Qté, Prix unitaire, [Remise], Total) ===
+      const idxQty   = normHeaders.findIndex(h => /\b(qte|quantite|qty)\b/.test(h));
+      const idxPrice = normHeaders.findIndex(h => /\b(prix|pu|p u)\b/.test(h));
+      const idxDisc  = normHeaders.findIndex(h => /\b(remise|discount|rabais)\b/.test(h));
+      const idxTot   = normHeaders.findIndex(h => /\b(total|montant)\b/.test(h));
+      const idxRef   = normHeaders.findIndex(h => /\b(ref|code|num|n°)\b/.test(h));
+      const idxDesc  = normHeaders.findIndex(h => /\b(designation|article|produit|libelle|item)\b/.test(h));
 
-      if (nbColonnesExact === 5 && hasQtyCol && hasPriceCol && hasTotalCol) {
+      if (nbColonnesExact >= 5 && nbColonnesExact <= 6 && idxQty !== -1 && idxPrice !== -1 && idxTot !== -1) {
         const fuitesTechniques = [];
         let totalFacture = 0;
         let articlesCount = 0;
 
         dataLines.forEach((cols, i) => {
-          const ref = String(cols[0] ?? '').trim();
-          const article = String(cols[1] ?? '').trim();
-          const qte = nettoyerNombre(cols[2]);
-          const prix = nettoyerNombre(cols[3]);
-          const total = nettoyerNombre(cols[4]);
+          const ref = String(idxRef !== -1 ? cols[idxRef] : cols[0] ?? '').trim();
+          const article = String(idxDesc !== -1 ? cols[idxDesc] : cols[1] ?? '').trim();
+          const qte = nettoyerNombre(cols[idxQty]);
+          const prix = nettoyerNombre(cols[idxPrice]);
+          let remise = idxDisc !== -1 ? nettoyerNombre(String(cols[idxDisc] ?? '').replace('%', '')) : 0;
+          if (isNaN(remise) || remise < 0) remise = 0;
+          if (remise > 1 && remise <= 100) remise = remise / 100; // ex: 10 ou 10% -> 0.10
+          const total = nettoyerNombre(cols[idxTot]);
 
+          // Ignore les lignes TOTAL / Sous-total et les lignes vides
           if (/^(total|sous[\s\-]?total|grand\s*total)/i.test(ref + ' ' + article)) return;
           if (isNaN(qte) || isNaN(prix) || isNaN(total) || qte <= 0) return;
 
           articlesCount++;
-          const attendu = qte * prix;
+          const attendu = Math.round(qte * prix * (1 - remise));
           totalFacture += total;
 
           if (Math.abs(attendu - total) > 10) {
             fuitesTechniques.push(
-              `FUITE ligne ${ref || i + 1} (${article}) : ${qte} × ${prix.toLocaleString('fr-FR')} = ${attendu.toLocaleString('fr-FR')}, facturé ${total.toLocaleString('fr-FR')}, écart ${(total - attendu).toLocaleString('fr-FR')} FCFA`
+              `FUITE ligne ${ref || i + 1} (${article}) : ${qte} × ${prix.toLocaleString('fr-FR')}${remise ? ` (−${Math.round(remise * 100)}%)` : ''} = ${attendu.toLocaleString('fr-FR')}, facturé ${total.toLocaleString('fr-FR')}, écart ${(total - attendu).toLocaleString('fr-FR')} FCFA`
             );
           }
         });
 
         const badge = document.getElementById('doc-type-badge');
         if (badge) {
-          badge.textContent = `1 Facture (${articlesCount} articles • 5 col.)`;
+          badge.textContent = `1 Facture (${articlesCount} articles • ${nbColonnesExact} col.)`;
           badge.style.display = 'inline-flex';
         }
 
-        // On renvoie UNE SEULE facture : pas de faux HT, pas de fausse TVA
+        // STOP : 1 seule facture propre, pas de faux HT, pas de fausse TVA, pas de fausse date
         return [{
           date: '',
           vendor: CURRENT_SOURCE_NAME || 'Facture Articles',
@@ -1567,7 +1574,7 @@
           currency: document.getElementById('currency-select').value,
           structureMismatch: false,
           articlesCount,
-          nbColonnesExact: 5,
+          nbColonnesExact,
           fuitesTechniques
         }];
       }
