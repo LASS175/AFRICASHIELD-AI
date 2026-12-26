@@ -29,7 +29,7 @@
           </linearGradient>
         </defs>
         <rect width="512" height="512" rx="115" fill="url(#bgGrad)"/>
-        <path d="M256 76 L406 138 V254 C406 352 344 426 256 454 C170 426 106 352 106 254 V138 Z" fill="none" stroke="url(#goldBorder)" stroke-width="22"/>
+        <path d="M256 76 L406 132 V254 C406 352 344 426 256 454 C170 426 100 352 100 254 V138 Z" fill="none" stroke="url(#goldBorder)" stroke-width="22"/>
         <path d="M194 262 L236 304 L320 212" fill="none" stroke="#34d399" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`;
       document.getElementById('apple-touch-icon').href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
@@ -437,7 +437,7 @@
         <button id="btn-audit-all-sheets" class="gold" onclick="auditerTousOngletsExcel()" style="display:none;font-size:0.78rem;padding:8px 12px;">📚 Tout auditer (tous onglets)</button>
       </div>
 
-      <!-- SHIELDAUDIT PRO - Champ Nom de l'entreprise (mémorisé automatiquement) -->
+      <!-- SHIELDAUDIT PRO - Champ Nom de l'entreprise -->
       <input
         type="text"
         id="entreprise"
@@ -1090,7 +1090,7 @@
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
-    /* 9. MOTEUR D'AUDIT STRICT (ZÉRO CONTRADICTION ALGORITHMIQUE) */
+    /* 9. MOTEUR D'AUDIT STRICT */
     function nettoyerEtOrdonnerLigneIA(r) {
       const anomaliesLecture = [];
       let invoice = String(r.invoice || '').trim();
@@ -2234,7 +2234,7 @@
         const el = document.getElementById(id); if (el) el.style.display = 'none';
       });
       const simpleOut = document.getElementById('simple-audit-output'); if (simpleOut) simpleOut.innerHTML = '';
-      const panneau = document.getElementById('panneau-shield'); if (panneau) panneau.innerHTML = '';
+      const panneau = document.getElementById('panneau-shield'); if (panneau) { panneau.innerHTML = ''; panneau.style.display = 'none'; }
       const icon = document.getElementById('sort-ttc-icon'); if (icon) icon.textContent = '↕';
       ['search-audit', 'excel-paste-text'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       const filter = document.getElementById('filter-status'); if (filter) filter.value = 'ALL';
@@ -2330,72 +2330,58 @@
     }
   </script>
 
-  <!-- ============================= SHIELDAUDIT PRO (jsPDF + MOTEUR COLLAGE) ============================= -->
+  <!-- ============================= SCRIPT SHIELDAUDIT PRO (CORRIGÉ) ============================= -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
-  /* ============================================================
-     SHIELDAUDIT PRO — VERSION CORRIGÉE & BRANCHÉE SUR AFRICASHIELD
-     ============================================================ */
   (function () {
-    const zoneTexte = document.getElementById('excel-paste-text') || document.querySelector('textarea');
-    const champNom  = document.getElementById('entreprise') || document.querySelector('input[placeholder*="entreprise" i]');
-    const btnAudit  = document.getElementById('btn-audit-paste')
-                   || [...document.querySelectorAll('button')].find(b => /auditer les lignes collées/i.test(b.textContent));
-    const btnWa     = [...document.querySelectorAll('button')].find(b => /bilan whatsapp/i.test(b.textContent));
-    const btnPdf    = [...document.querySelectorAll('button')].find(b => /^\s*🖨️\s*pdf\s*$/i.test(b.textContent));
+    const zoneTexte = document.querySelector('#excel-paste-text') || document.querySelector('textarea');
+    const champNom  = document.querySelector('#entreprise') || document.querySelector('input[placeholder*="entreprise" i]');
+    const btnAudit  = document.getElementById('btn-audit-paste');
+    const boutons   = [...document.querySelectorAll('button')];
+    const btnWa     = boutons.find(b => /bilan whatsapp/i.test(b.textContent));
+    const btnPdf    = boutons.find(b => /\bpdf\b/i.test(b.textContent));
+    if (!zoneTexte || !btnAudit) return;
 
-    if (!zoneTexte || !btnAudit) {
-      console.warn('[ShieldAudit PRO] Zone texte ou bouton « Auditer les lignes collées » introuvable.');
-      return;
-    }
-
-    const esc = (s) => (typeof escapeHTML === 'function')
-      ? escapeHTML(s)
-      : String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-
-    const fmt = (n) => {
-      const curr = document.getElementById('currency-select')?.value || 'FCFA';
-      return Math.round(Number(n) || 0).toLocaleString('fr-FR') + ' ' + curr;
-    };
-
-    window.resultats = window.resultats || [];
-    window.certificat = window.certificat || '';
-    window.infosDocument = window.infosDocument || {};
+    const fmt = n => Math.round(n).toLocaleString('fr-FR') + ' FCFA';
+    window.resultats = [];
+    window.certificat = '';
+    window.infosDocument = {};
 
     /* ---------- Panneau de résultat ---------- */
     let panneau = document.getElementById('panneau-shield');
     if (!panneau) {
       panneau = document.createElement('div');
       panneau.id = 'panneau-shield';
-      panneau.style.cssText =
-        'background:#0f2748;color:#fff;border:1px solid rgba(52,211,153,0.3);' +
-        'border-radius:12px;padding:14px;margin-top:12px;font-size:14px;overflow-x:auto;';
+      panneau.style.cssText = 'background:#0f2748;color:#fff;border-radius:12px;' +
+        'padding:14px;margin-top:12px;font-size:14px;overflow-x:auto;display:none;';
       btnAudit.parentElement.after(panneau);
     }
 
     /* ---------- 1) Identité du document ---------- */
     function extraireInfosDocument(texte) {
-      const infos = { entreprise: '', ncc: '', rccm: '', periode: '', exercice: '' };
+      const infos = { entreprise:'', ncc:'', rccm:'', periode:'', exercice:'' };
       const lignes = texte.split(/\r?\n/).slice(0, 20);
       for (const ligne of lignes) {
         const l = ligne.trim(); let m;
-        if (!infos.entreprise && (m = l.match(/(?:entreprise|soci[ée]t[ée]|raison sociale|client|nom)\s*[:\-]\s*(.+)/i)))
+        if (!infos.entreprise &&
+            (m = l.match(/(?:entreprise|soci[ée]t[ée]|raison sociale|client|nom)\s*[:\-]\s*(.+)/i)))
           infos.entreprise = m[1].split(/[;|\t]/)[0].trim();
-        if (!infos.ncc && (m = l.match(/NCC\s*[:\-]?\s*(CC[\w\-]+|[A-Z0-9\-]{6,16})/i)))
+        if (!infos.ncc && (m = l.match(/NCC\s*[:\-]?\s*(CC[\w\-]+)/i)))
           infos.ncc = m[1].toUpperCase();
         if (!infos.rccm && (m = l.match(/RCCM\s*[:\-]?\s*([\w\-/ ]+)/i)))
           infos.rccm = m[1].trim();
-        if (!infos.periode && (m = l.match(/(?:p[ée]riode|du)\s*[:\-]?\s*(.+?(?:au|à).+)/i)))
+        if (!infos.periode &&
+            (m = l.match(/(?:p[ée]riode|du)\s*[:\-]?\s*(.+?(?:au|à).+)/i)))
           infos.periode = m[1].split(/[;|\t]/)[0].trim();
         if (!infos.exercice && (m = l.match(/exercice\s*[:\-]?\s*(\d{4})/i)))
           infos.exercice = m[1];
       }
-      if (!infos.entreprise && lignes.length) {
-        const p = lignes[0].trim();
-        if (p && !/[;|\t]/.test(p) && !/\d{4}/.test(p) && p.length > 2) infos.entreprise = p;
-      }
       if (!infos.entreprise && champNom && champNom.value.trim()) {
         infos.entreprise = champNom.value.trim();
+      } else if (!infos.entreprise && lignes.length) {
+        const p = lignes[0].trim();
+        if (p && !/[;|\t]/.test(p) && !/\d{4}/.test(p) && p.length > 2)
+          infos.entreprise = p;
       }
       return infos;
     }
@@ -2403,24 +2389,27 @@
     /* ---------- 2) Parseur universel ---------- */
     function parseFacturesUniversel(texte) {
       const synonymes = {
-        numero: ['numero','numéro','n°','no','ref','réf','reference','facture','piece','pièce'],
-        date: ['date','jour','emission','émission'],
-        client: ['client','fournisseur','nom','tiers','entreprise','societe','société'],
-        produit: ['produit','designation','désignation','article','libelle','libellé','marchandise','prestation','nature'],
-        quantite: ['quantite','quantité','qte','qté','nombre','nb'],
-        prixUnitaire: ['prix unitaire','pu','prix','tarif unitaire'],
-        ht: ['ht','montant ht','base','hors taxe','net ht'],
-        tva: ['tva','taxe','montant tva'],
-        ttc: ['ttc','montant ttc','total','net a payer','net à payer','montant'],
-        ncc: ['ncc','cc','compte contribuable','identifiant fiscal','ifu','ninea','nif'],
-        fne: ['fne','numero fne','n° fne','certification','sticker','mecef']
+        numero:['numero','numéro','n°','no','ref','réf','reference','facture','piece','pièce'],
+        date:['date','jour','emission','émission'],
+        client:['client','fournisseur','nom','tiers','entreprise','societe','société'],
+        produit:['produit','designation','désignation','article','libelle','libellé',
+                 'marchandise','prestation','nature'],
+        quantite:['quantite','quantité','qte','qté','nombre','nb'],
+        prixUnitaire:['prix unitaire','pu','prix','tarif unitaire'],
+        ht:['ht','montant ht','base','hors taxe','net ht'],
+        tva:['tva','taxe','montant tva'],
+        ttc:['ttc','montant ttc','total','net a payer','net à payer','montant'],
+        ncc:['ncc','cc','compte contribuable','identifiant fiscal'],
+        fne:['fne','numero fne','n° fne','certification']
       };
       const lignes = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (!lignes.length) return { factures: [], erreurs: ['Aucune ligne collée.'] };
+      if (!lignes.length) return { factures:[], erreurs:['Aucune ligne collée'] };
 
       let sep = ';', colonnes = {}, debut = -1;
       for (let i = 0; i < Math.min(lignes.length, 20); i++) {
-        const s = ['\t',';','|',','].sort((a,b) => lignes[i].split(b).length - lignes[i].split(a).length)[0];
+        const s = ['\t',';','|',','].sort((a,b) =>
+          lignes[i].split(b).length - lignes[i].split(a).length)[0];
+        if (lignes[i].split(s).length < 3) continue;
         const cols = {};
         lignes[i].split(s).map(c => c.trim().toLowerCase()).forEach((nom, j) => {
           for (const [champ, mots] of Object.entries(synonymes))
@@ -2429,10 +2418,11 @@
         if (Object.keys(cols).length >= 3) { sep = s; colonnes = cols; debut = i + 1; break; }
       }
 
-      const decouper = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+      const decouper = l => l.split(sep).map(c => c.trim().replace(/^"|"$/g,''));
       const montant = v => {
         if (v == null || v === '') return null;
-        const n = String(v).replace(/fcfa|xof|eur|usd|€|\$/gi,'').replace(/[\s\u00a0]/g,'').replace(',','.');
+        const n = String(v).replace(/fcfa|xof/gi,'')
+          .replace(/[\s\u00a0]/g,'').replace(',','.');
         return /^-?\d+(\.\d+)?$/.test(n) ? parseFloat(n) : null;
       };
       const dateISO = v => {
@@ -2446,223 +2436,257 @@
       };
 
       const factures = [], erreurs = [];
-      const lignesDonnees = debut >= 0 ? lignes.slice(debut) : lignes.filter(l => /[;|\t,]/.test(l) && /\d/.test(l));
+      const lignesDonnees = debut >= 0 ? lignes.slice(debut)
+        : lignes.filter(l => /[;|\t,]/.test(l) && /\d/.test(l));
 
       lignesDonnees.forEach((ligne, idx) => {
         const n = idx + 1, c = decouper(ligne);
         let f;
         if (debut >= 0) {
-          f = {
-            numero: c[colonnes.numero] || '', date: dateISO(c[colonnes.date]),
-            client: c[colonnes.client] || '', produit: c[colonnes.produit] || '',
-            quantite: montant(c[colonnes.quantite]), prixUnitaire: montant(c[colonnes.prixUnitaire]),
-            ht: montant(c[colonnes.ht]), tva: montant(c[colonnes.tva]), ttc: montant(c[colonnes.ttc]),
-            ncc: c[colonnes.ncc] || '', fne: c[colonnes.fne] || ''
-          };
+          f = { numero:c[colonnes.numero]||'', date:dateISO(c[colonnes.date]),
+                client:c[colonnes.client]||'', produit:c[colonnes.produit]||'',
+                quantite:montant(c[colonnes.quantite]),
+                prixUnitaire:montant(c[colonnes.prixUnitaire]),
+                ht:montant(c[colonnes.ht]), tva:montant(c[colonnes.tva]),
+                ttc:montant(c[colonnes.ttc]),
+                ncc:c[colonnes.ncc]||'', fne:c[colonnes.fne]||'' };
         } else {
           const dates = c.filter(x => dateISO(x));
-          const nombres = c.map(montant).filter(x => x !== null).sort((a,b) => b - a);
+          const nombres = c.map(montant).filter(x => x !== null).sort((a,b)=>b-a);
           const textes = c.filter(x => montant(x) === null && !dateISO(x));
           if (nombres.length < 2) { erreurs.push(`Ligne illisible : "${ligne}"`); return; }
-          f = {
-            numero: textes[0] || '', date: dates.length ? dateISO(dates[0]) : null,
-            client: textes[1] || '',
-            produit: textes.find((x, j) => j > 1 && !/^CC/i.test(x) && !/FNE/i.test(x)) || '',
-            quantite: null, prixUnitaire: null,
-            ttc: nombres[0], ht: nombres[1], tva: nombres[2] ?? null,
-            ncc: textes.find(x => /^CC/i.test(x)) || '',
-            fne: textes.find(x => /FNE/i.test(x)) || ''
-          };
+          f = { numero:textes[0]||'', date:dates.length?dateISO(dates[0]):null,
+                client:textes[1]||'',
+                produit:textes.find((x,j) => j > 1 &&
+                  !/^CC/i.test(x) && !/FNE/i.test(x)) || '',
+                quantite:null, prixUnitaire:null,
+                ttc:nombres[0], ht:nombres[1], tva:nombres[2] ?? null,
+                ncc:textes.find(x=>/^CC/i.test(x))||'',
+                fne:textes.find(x=>/FNE/i.test(x))||'' };
         }
-        if (f.ht === null && f.ttc !== null && f.tva !== null) f.ht = f.ttc - f.tva;
-        if (f.tva === null && f.ht !== null && f.ttc !== null) f.tva = f.ttc - f.ht;
-        if (f.ttc === null && f.ht !== null && f.tva !== null) f.ttc = f.ht + f.tva;
-        if (f.ht === null || f.tva === null || f.ttc === null) {
+        if (f.ht===null && f.ttc!==null && f.tva!==null) f.ht = f.ttc - f.tva;
+        if (f.tva===null && f.ht!==null && f.ttc!==null) f.tva = f.ttc - f.ht;
+        if (f.ttc===null && f.ht!==null && f.tva!==null) f.ttc = f.ht + f.tva;
+        if (f.ht===null || f.tva===null || f.ttc===null) {
           erreurs.push(`Ligne ${n} incomplète : "${ligne}"`); return;
         }
-        f.ligne = n;
-        factures.push(f);
+        f.ligne = n; factures.push(f);
       });
       return { factures, erreurs };
     }
 
-    /* ---------- 3) Analyse stricte (multi-pays UEMOA) ---------- */
-    function analyser(factures) {
-      const regle = (typeof getReglePays === 'function')
-        ? getReglePays()
-        : { name: "Côte d'Ivoire", idLabel: "NCC", tvaRates: [18, 9], tvaText: "18 % ou 9 %" };
+    function parseDateLocale(iso) {
+      if (!iso) return null;
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+      if (!m) return null;
+      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
 
+    /* ---------- 3) Analyse stricte (corrigée) ---------- */
+    function analyser(factures) {
       const numerosVus = new Set();
-      const mediane = t => { const s = [...t].sort((a,b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+      const mediane = t => { const s=[...t].sort((a,b)=>a-b);
+        return s.length ? s[Math.floor(s.length/2)] : 0; };
       const prixParProduit = {};
       factures.forEach(f => {
         if (f.produit && f.prixUnitaire > 0)
           (prixParProduit[f.produit.toLowerCase()] ||= []).push(f.prixUnitaire);
       });
 
-      const aujourdHui = new Date();
-      aujourdHui.setHours(0, 0, 0, 0);
+      const aujourdhui = new Date();
+      aujourdhui.setHours(0, 0, 0, 0);
 
       return factures.map((f, i) => {
         const details = [];
-        const ajouter = (titre, signification, action, perte) => details.push({ titre, signification, action, perte });
+        const ajouter = (titre, signification, action, perte) =>
+          details.push({ titre, signification, action, perte });
         const ecart = f.ttc - (f.ht + f.tva);
+        const dt = parseDateLocale(f.date);
 
         if (f.quantite > 0 && f.prixUnitaire > 0) {
           const attendu = f.quantite * f.prixUnitaire;
           if (Math.abs(attendu - f.ht) > 1)
-            ajouter('Quantité × prix unitaire faux',
-              `${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(attendu)}, mais le HT facturé est ${fmt(f.ht)}.`,
-              'Faire rectifier la ligne par le fournisseur.', Math.abs(attendu - f.ht));
+            ajouter('🔴 Quantité × prix unitaire faux',
+              `${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(attendu)}, ` +
+              `mais le HT facturé est ${fmt(f.ht)}.`,
+              'Faire rectifier la ligne par le fournisseur.',
+              Math.abs(attendu - f.ht));
         }
         if (Math.abs(ecart) > 1)
-          ajouter('Écart TTC de ' + fmt(ecart),
-            `HT ${fmt(f.ht)} + TVA ${fmt(f.tva)} = ${fmt(f.ht + f.tva)}, TTC affiché ${fmt(f.ttc)}.`,
+          ajouter('🔴 Écart TTC de ' + fmt(ecart),
+            `HT ${fmt(f.ht)} + TVA ${fmt(f.tva)} = ${fmt(f.ht + f.tva)}, ` +
+            `TTC affiché ${fmt(f.ttc)}.`,
             'Demander une facture rectificative.', Math.abs(ecart));
 
         if (f.numero && numerosVus.has(f.numero.toUpperCase()))
-          ajouter('Doublon du numéro ' + f.numero,
+          ajouter('🔴 Doublon du numéro ' + f.numero,
             'Même numéro déjà présent dans le fichier, paiement en double possible.',
-            'Vérifier les paiements, annuler la ligne en double.', Math.max(0, f.ttc));
+            'Vérifier les paiements, annuler la ligne en double.', f.ttc);
         if (f.numero) numerosVus.add(f.numero.toUpperCase());
 
         const jumeau = factures.find((g, j) => j < i &&
-          g.client && f.client && g.client.toLowerCase() === f.client.toLowerCase() &&
-          g.produit && f.produit && g.produit.toLowerCase() === f.produit.toLowerCase() &&
-          g.quantite === f.quantite && g.ht === f.ht && g.numero !== f.numero);
+          g.client && f.client &&
+          g.client.toLowerCase() === f.client.toLowerCase() &&
+          g.produit && f.produit &&
+          g.produit.toLowerCase() === f.produit.toLowerCase() &&
+          g.quantite !== null && f.quantite !== null &&
+          g.quantite === f.quantite && g.ht === f.ht &&
+          g.numero !== f.numero);
         if (jumeau)
-          ajouter('Doublon déguisé',
-            `Même fournisseur, produit, quantité et HT que ${jumeau.numero}` + (jumeau.date ? ` du ${jumeau.date}` : '') + '.',
-            'Comparer les deux pièces, vérifier deux livraisons réelles.', Math.max(0, f.ttc));
+          ajouter('👁️ Doublon déguisé',
+            `Même fournisseur, même produit, même quantité et même HT que ` +
+            `la facture ${jumeau.numero}` +
+            (jumeau.date ? ` du ${jumeau.date}` : '') +
+            ', seul le numéro change.',
+            'Comparer les deux pièces, vérifier deux livraisons réelles.',
+            f.ttc);
 
         if (f.produit && f.prixUnitaire > 0) {
           const prix = prixParProduit[f.produit.toLowerCase()] || [];
           if (prix.length >= 3) {
             const habituel = mediane(prix);
             if (f.prixUnitaire > habituel * 1.15)
-              ajouter('Prix unitaire gonflé',
-                `${f.produit} habituellement à ${fmt(habituel)}, facturé ici ${fmt(f.prixUnitaire)} (+${Math.round((f.prixUnitaire / habituel - 1) * 100)}%).`,
-                'Demander justification du prix ou renégocier.', (f.prixUnitaire - habituel) * (f.quantite || 1));
+              ajouter('👁️ Prix unitaire gonflé',
+                `${f.produit} habituellement à ${fmt(habituel)} dans ce ` +
+                `fichier, facturé ici ${fmt(f.prixUnitaire)} ` +
+                `(+${Math.round((f.prixUnitaire/habituel - 1) * 100)}%).`,
+                'Demander justification du prix ou renégocier.',
+                (f.prixUnitaire - habituel) * (f.quantite || 1));
           }
         }
 
-        const dObj = f.date ? new Date(f.date) : null;
-        if (dObj && !isNaN(dObj.getTime())) {
-          if (dObj > aujourdHui)
-            ajouter('Facture datée dans le futur', `Date d'émission ${f.date}, postérieure à aujourd'hui.`, "Exiger la vraie date d'émission.", 0);
-          if (dObj.getDay() === 0)
-            ajouter('Facture émise un dimanche', `Le ${f.date} est un dimanche.`, 'Vérifier la réalité de la livraison.', 0);
-        } else {
-          ajouter('Date manquante', 'Impossible de rattacher la facture au bon exercice.', "Compléter la date d'émission.", 0);
-        }
-
-        if (!f.client) ajouter('Fournisseur manquant', 'Tiers inconnu, charge injustifiable en contrôle.', 'Identifier le tiers sur la pièce.', 0);
-        if (!f.numero) ajouter('Numéro de facture manquant', 'Pièce non traçable, doublon indétectable.', 'Numéroter la pièce.', 0);
-        if (!f.ncc && f.tva > 0) ajouter(`${regle.idLabel} fournisseur manquant`, 'Fournisseur non identifié fiscalement.', `Réclamer le ${regle.idLabel} au fournisseur.`, f.tva);
-        if (!f.fne && f.tva > 0) ajouter('Numéro FNE manquant', 'Facture non certifiée.', 'Exiger la facture normalisée certifiée.', f.tva);
-
+        if (dt && dt > aujourdhui)
+          ajouter('🔴 Facture datée dans le futur',
+            `Date d'émission ${f.date}, postérieure à aujourd'hui.`,
+            'Exiger la vraie date d\'émission.', 0);
+        if (dt && dt.getDay() === 0)
+          ajouter('🟠 Facture émise un dimanche',
+            `Le ${f.date} est un dimanche.`,
+            'Vérifier la réalité de la livraison.', 0);
+        if (!f.date)
+          ajouter('🟠 Date manquante',
+            'Impossible de rattacher la facture au bon exercice.',
+            'Compléter la date d\'émission.', 0);
+        if (!f.client)
+          ajouter('🟠 Fournisseur manquant',
+            'Tiers inconnu, charge injustifiable en contrôle.',
+            'Identifier le tiers sur la pièce.', 0);
+        if (!f.numero)
+          ajouter('🟠 Numéro de facture manquant',
+            'Pièce non traçable, doublon indétectable.',
+            'Numéroter la pièce.', 0);
+        if (!f.ncc && f.tva > 0)
+          ajouter('🟠 NCC fournisseur manquant',
+            'Fournisseur non identifié fiscalement, TVA refusée en déduction possible.',
+            'Réclamer le NCC au fournisseur.', f.tva);
+        if (!f.fne && f.tva > 0)
+          ajouter('🟠 Numéro FNE manquant',
+            'Facture non certifiée, charge et TVA écartées possibles.',
+            'Exiger la facture normalisée certifiée.', f.tva);
         if (f.ht > 0 && f.tva > 0 && Math.abs(ecart) <= 1) {
-          const taux = (f.tva / f.ht) * 100;
-          const valide = regle.tvaRates.some(vr => Math.abs(taux - vr) <= 0.5);
-          if (!valide) {
-            const proche = regle.tvaRates.reduce((p, c) => Math.abs(c - taux) < Math.abs(p - taux) ? c : p);
-            const attendue = f.ht * (proche / 100);
-            ajouter(`TVA à ${taux.toFixed(1)}% (attendu ${regle.tvaText})`,
-              `TVA facturée ${fmt(f.tva)}, attendue ${fmt(attendue)} (${regle.name}).`,
+          const attendue = f.ht * 0.18;
+          if (Math.abs(f.tva - attendue) > 1)
+            ajouter('🟠 TVA à ' + (f.tva/f.ht*100).toFixed(1) + '% au lieu de 18%',
+              `TVA facturée ${fmt(f.tva)}, attendue ${fmt(attendue)}.`,
               'Faire corriger le taux.', Math.abs(f.tva - attendue));
-          }
         }
         if (f.ht <= 0 || f.ttc <= 0)
-          ajouter('Montant nul ou négatif', 'Ligne sans valeur ou en négatif, avoir déguisé possible.', "Vérifier la pièce d'origine.", 0);
+          ajouter('🔴 Montant nul ou négatif',
+            'Ligne sans valeur ou en négatif, avoir déguisé possible.',
+            'Vérifier la pièce d\'origine.', 0);
 
         const perte = details.reduce((s, d) => s + d.perte, 0);
-        const niveau = details.some(d => /faux|Écart|Doublon|gonflé|futur|nul|négatif/i.test(d.titre))
+        const niveau = details.some(d => d.titre.includes('🔴') || d.titre.includes('👁️'))
           ? 'critique' : details.length ? 'vigilance' : 'conforme';
-
-        return { ...f, ecart, details, perte, niveau, anomalie: details.length ? details.map(d => d.titre).join(', ') : 'Aucune' };
+        return { ...f, ecart, details, perte, niveau,
+                 anomalie: details.length ? details.map(d => d.titre).join(', ') : 'Aucune' };
       }).sort((a, b) => b.perte - a.perte);
     }
 
-    /* ---------- 4) Mise à jour fiable du tableau de bord ---------- */
+    /* ---------- 4) Mise à jour directe des KPI ---------- */
     function majTableauDeBord() {
-      const total  = window.resultats.length;
-      const volume = window.resultats.reduce((s, f) => s + (f.ttc || 0), 0);
-      const perte  = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
-      const crit   = window.resultats.filter(f => f.niveau === 'critique').length;
-      const vig    = window.resultats.filter(f => f.niveau === 'vigilance').length;
-      const conf   = window.resultats.filter(f => f.niveau === 'conforme').length;
-      const score  = total ? Math.round((conf / total) * 100) : 100;
+      const total = window.resultats.length;
+      const crit = window.resultats.filter(f => f.niveau === 'critique').length;
+      const vig  = window.resultats.filter(f => f.niveau === 'vigilance').length;
+      const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
+      const volume = window.resultats.reduce((s, f) => s + f.ttc, 0);
+      const perte  = window.resultats.reduce((s, f) => s + f.perte, 0);
 
-      const elTotal  = document.getElementById('kpi-total-inv');
-      const elAmount = document.getElementById('kpi-total-amount');
-      const elCrit   = document.getElementById('kpi-crit');
-      const elRisk   = document.getElementById('kpi-crit-amount');
-      const elWarn   = document.getElementById('kpi-warn');
-      const elScore  = document.getElementById('kpi-score');
-      const elOk     = document.getElementById('kpi-ok-count');
-      const elSeal   = document.getElementById('audit-seal');
+      const elTot = document.getElementById('kpi-total-inv');
+      const elAmt = document.getElementById('kpi-total-amount');
+      const elCri = document.getElementById('kpi-crit');
+      const elCriA = document.getElementById('kpi-crit-amount');
+      const elVig = document.getElementById('kpi-warn');
+      const elSco = document.getElementById('kpi-score');
+      const elOk  = document.getElementById('kpi-ok-count');
+      const elSeal = document.getElementById('audit-seal');
 
-      if (elTotal)  elTotal.textContent  = total;
-      if (elAmount) elAmount.textContent = `Volume : ${fmt(volume)}`;
-      if (elCrit)   elCrit.textContent   = crit;
-      if (elRisk)   elRisk.textContent   = `Écart à risque : ${fmt(perte)}`;
-      if (elWarn)   elWarn.textContent   = vig;
-      if (elScore)  elScore.textContent  = `${score} %`;
-      if (elOk)     elOk.textContent     = `${conf} conforme(s)`;
+      if (elTot) elTot.textContent = total;
+      if (elAmt) elAmt.textContent = `Volume : ${fmt(volume)}`;
+      if (elCri) elCri.textContent = crit;
+      if (elCriA) elCriA.textContent = `Écart à risque : ${fmt(perte)}`;
+      if (elVig) elVig.textContent = vig;
+      if (elSco) elSco.textContent = (total ? Math.round(conf / total * 100) : 100) + ' %';
+      if (elOk) elOk.textContent = `${conf} conforme(s)`;
       if (elSeal && window.certificat) elSeal.textContent = window.certificat;
     }
 
-    /* ---------- 5) Audit + affichage sécurisé ---------- */
+    /* ---------- 5) Audit ---------- */
     function lancerAudit() {
       window.infosDocument = extraireInfosDocument(zoneTexte.value);
       const { factures, erreurs } = parseFacturesUniversel(zoneTexte.value);
       window.resultats = analyser(factures);
 
-      let h = 0;
-      const brut = JSON.stringify(window.resultats);
-      for (let i = 0; i < brut.length; i++) h = (h * 31 + brut.charCodeAt(i)) >>> 0;
-      window.certificat = 'SHIELD-' + h.toString(16).toUpperCase().padStart(8, '0');
+      let h = 0; const brut = JSON.stringify(window.resultats);
+      for (let i = 0; i < brut.length; i++)
+        h = (h * 31 + brut.charCodeAt(i)) >>> 0;
+      window.certificat = 'SHIELD-' + h.toString(16).toUpperCase().padStart(8,'0');
 
       const infos = window.infosDocument;
-      const perteTotale = window.resultats.reduce((s, f) => s + f.perte, 0);
-      const volume = window.resultats.reduce((s, f) => s + f.ttc, 0);
+      const perteTotale = window.resultats.reduce((s,f) => s + f.perte, 0);
+      const volume = window.resultats.reduce((s,f) => s + f.ttc, 0);
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
       const vig  = window.resultats.filter(f => f.niveau === 'vigilance').length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
 
+      panneau.style.display = 'block';
       panneau.innerHTML =
-        `<b>🏢 ${esc(infos.entreprise || 'Entreprise non détectée dans le fichier')}</b><br>` +
-        (infos.ncc ? `NCC : ${esc(infos.ncc)} ` : '') +
-        (infos.rccm ? `| RCCM : ${esc(infos.rccm)} ` : '') +
-        (infos.periode ? `| Période : ${esc(infos.periode)} ` : '') +
-        (infos.exercice ? `| Exercice : ${esc(infos.exercice)}` : '') + `<br>` +
-        `Factures : ${window.resultats.length} | Volume : ${fmt(volume)} | 🔴 ${crit} | 🟠 ${vig} | 🟢 ${conf}<br>` +
-        `<span style="color:#f87171;font-weight:bold;font-size:16px">💸 Perte estimée : ${fmt(perteTotale)}</span><br>` +
-        `Certificat : <b>${esc(window.certificat)}</b>` +
-        (erreurs.length ? `<div style="color:#f87171;margin-top:8px">⚠️ ${erreurs.map(esc).join('<br>')}</div>` : '') +
+        `<b>🏢 ${infos.entreprise || 'Entreprise non détectée dans le fichier'}</b><br>` +
+        (infos.ncc ? `NCC : ${infos.ncc} ` : '') +
+        (infos.rccm ? `| RCCM : ${infos.rccm} ` : '') +
+        (infos.periode ? `| Période : ${infos.periode}` : '') +
+        (infos.exercice ? `| Exercice : ${infos.exercice}` : '') + `<br>` +
+        `Factures : ${window.resultats.length} | Volume : ${fmt(volume)} | ` +
+        `🔴 ${crit} | 🟠 ${vig} | 🟢 ${conf}<br>` +
+        `<span style="color:#f87171;font-weight:bold;font-size:16px">` +
+        `💸 Perte estimée : ${fmt(perteTotale)}</span><br>` +
+        `Certificat : <b>${window.certificat}</b>` +
+        (erreurs.length
+          ? `<div style="color:#f87171;margin-top:8px">⚠️ ` + erreurs.join('<br>') + `</div>` : '') +
         window.resultats.filter(f => f.details.length).map(f =>
           `<div style="background:#132f57;border-radius:9px;padding:12px;margin-top:10px;line-height:1.55">
-             <b>${f.niveau === 'critique' ? '🔴' : '🟠'} ${esc(f.numero || 'Sans numéro')}</b>
-             ${f.date ? ' | ' + esc(f.date) : ''}<br>
-             👤 Fournisseur : <b>${esc(f.client || 'Non identifié')}</b><br>
-             ${f.produit ? `📦 Produit : ${esc(f.produit)}<br>` : ''}
-             ${f.quantite && f.prixUnitaire ? `🔢 Quantité : ${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(f.quantite * f.prixUnitaire)} HT<br>` : ''}
+             <b>${f.niveau === 'critique' ? '🔴' : '🟠'} ${f.numero || 'Sans numéro'}</b>
+             ${f.date ? ' | ' + f.date : ''}<br>
+             👤 Fournisseur : <b>${f.client || 'Non identifié'}</b><br>
+             ${f.produit ? `📦 Produit : ${f.produit}<br>` : ''}
+             ${f.quantite && f.prixUnitaire
+               ? `🔢 Quantité : ${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(f.quantite * f.prixUnitaire)} HT<br>` : ''}
              🧾 HT : ${fmt(f.ht)} | TVA : ${fmt(f.tva)} | <b>Total : ${fmt(f.ttc)}</b><br>
              ${f.details.map(d =>
-               `<div style="margin-top:8px">⚠️ <b>${esc(d.titre)}</b><br>
-                  <span style="color:#cbd5e1">${esc(d.signification)}</span><br>
-                  <span style="color:#4ade80">✅ ${esc(d.action)}</span></div>`).join('')}
+               `<div style="margin-top:8px">⚠️ <b>${d.titre}</b><br>
+                  <span style="color:#cbd5e1">${d.signification}</span><br>
+                  <span style="color:#4ade80">✅ ${d.action}</span></div>`).join('')}
              ${f.perte ? `<div style="color:#f87171;font-weight:bold;margin-top:8px">💸 Perte estimée : ${fmt(f.perte)}</div>` : ''}
            </div>`).join('');
 
       majTableauDeBord();
     }
 
-    /* ---------- 6) WhatsApp & jsPDF ---------- */
+    /* ---------- 6) Bilan, WhatsApp, PDF (hybride avec AUDITED_ROWS) ---------- */
     function bilan() {
       return {
-        perte:  window.resultats.reduce((s, f) => s + f.perte, 0),
-        volume: window.resultats.reduce((s, f) => s + f.ttc, 0),
+        perte:  window.resultats.reduce((s,f) => s + f.perte, 0),
+        volume: window.resultats.reduce((s,f) => s + f.ttc, 0),
         crit: window.resultats.filter(f => f.niveau === 'critique'),
         vig:  window.resultats.filter(f => f.niveau === 'vigilance').length,
         conf: window.resultats.filter(f => f.niveau === 'conforme').length
@@ -2670,12 +2694,11 @@
     }
 
     function whatsapp() {
-      if (!window.resultats.length && typeof partagerBilanWhatsApp === 'function') return partagerBilanWhatsApp();
-      if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      const b = bilan(), infos = window.infosDocument;
-      const details = window.resultats.filter(f => f.perte > 0).map(f =>
-        `• ${f.numero} ${f.client} : -${fmt(f.perte)} (${f.anomalie})`).join('\n');
-      const msg =
+      if (window.resultats.length) {
+        const b = bilan(), infos = window.infosDocument;
+        const details = window.resultats.filter(f => f.perte > 0).map(f =>
+          `• ${f.numero} ${f.client} : -${fmt(f.perte)} (${f.anomalie})`).join('\n');
+        const msg =
 `🛡️ *ShieldAudit PRO*
 🏢 *${infos.entreprise || 'Entreprise auditée'}*
 📋 Bilan du ${new Date().toLocaleDateString('fr-FR')}
@@ -2684,39 +2707,49 @@
 ${details}
 🔴 Critiques : ${b.crit.length} | 🟠 Vigilances : ${b.vig} | 🟢 Conformes : ${b.conf}
 🏅 Certificat : ${window.certificat}`;
-      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener,noreferrer');
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+      } else if (typeof window.partagerBilanWhatsApp === 'function') {
+        window.partagerBilanWhatsApp();
+      } else {
+        alert("Lancez d'abord un audit");
+      }
     }
 
     function pdf() {
-      if (!window.resultats.length && typeof imprimerRapport === 'function') return imprimerRapport();
-      if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      if (!window.jspdf || !window.jspdf.jsPDF) return alert("Librairie PDF (jsPDF) non chargée.");
-      const doc = new window.jspdf.jsPDF();
-      const b = bilan(), infos = window.infosDocument;
-      let y = 18;
-      const ligne = (t, dy) => { if (y > 278) { doc.addPage(); y = 18; } doc.text(String(t), 14, y); y += dy || 6; };
-      doc.setFontSize(16);
-      doc.text("RAPPORT D'AUDIT - ShieldAudit PRO", 105, y, { align: 'center' }); y += 9;
-      doc.setFontSize(13);
-      doc.text((infos.entreprise || 'ENTREPRISE AUDITEE').toUpperCase(), 105, y, { align: 'center' }); y += 8;
-      doc.setFontSize(10);
-      ligne(`Edite le ${new Date().toLocaleString('fr-FR')} - Certificat ${window.certificat}`, 8);
-      ligne(`Factures : ${window.resultats.length}   Volume : ${fmt(b.volume)}`);
-      ligne(`Perte estimee : ${fmt(b.perte)}   Critiques : ${b.crit.length}   Vigilances : ${b.vig}`, 10);
-      window.resultats.filter(f => f.details.length).forEach(f => {
-        ligne(`${f.numero || '-'} | ${f.date || '-'} | ${f.client || '-'}`, 5);
-        if (f.produit) ligne(`Produit : ${f.produit}` + (f.quantite && f.prixUnitaire ? ` - ${f.quantite} x ${fmt(f.prixUnitaire)}` : ''), 5);
-        ligne(`HT ${fmt(f.ht)}  TVA ${fmt(f.tva)}  Total ${fmt(f.ttc)}`, 5);
-        f.details.forEach(d => {
-          doc.splitTextToSize(`${d.titre} - ${d.signification}`, 180).forEach(t => ligne(t, 5));
-          ligne('Action : ' + d.action, 5);
+      if (window.resultats.length) {
+        const doc = new window.jspdf.jsPDF();
+        const b = bilan(), infos = window.infosDocument;
+        let y = 18;
+        const ligne = (t, dy) => { if (y > 278) { doc.addPage(); y = 18; } doc.text(t, 14, y); y += dy || 6; };
+        doc.setFontSize(16);
+        doc.text("RAPPORT D'AUDIT - ShieldAudit PRO", 105, y, {align:'center'}); y += 9;
+        doc.setFontSize(13);
+        doc.text((infos.entreprise || 'ENTREPRISE AUDITEE').toUpperCase(), 105, y, {align:'center'}); y += 8;
+        doc.setFontSize(10);
+        ligne(`Edite le ${new Date().toLocaleString('fr-FR')} - Certificat ${window.certificat}`, 8);
+        ligne(`Factures : ${window.resultats.length}   Volume : ${fmt(b.volume)}`);
+        ligne(`Perte estimee : ${fmt(b.perte)}   Critiques : ${b.crit.length}   Vigilances : ${b.vig}`, 10);
+        window.resultats.filter(f => f.details.length).forEach(f => {
+          ligne(`${f.numero || '-'} | ${f.date || '-'} | ${f.client || '-'}`, 5);
+          if (f.produit) ligne(`Produit : ${f.produit}` +
+            (f.quantite && f.prixUnitaire ? ` - ${f.quantite} x ${fmt(f.prixUnitaire)}` : ''), 5);
+          ligne(`HT ${fmt(f.ht)}  TVA ${fmt(f.tva)}  Total ${fmt(f.ttc)}`, 5);
+          f.details.forEach(d => {
+            doc.splitTextToSize(d.titre + ' - ' + d.signification, 180).forEach(t => ligne(t, 5));
+            ligne('Action : ' + d.action, 5);
+          });
+          if (f.perte) ligne('Perte estimee : ' + fmt(f.perte), 9);
         });
-        if (f.perte) ligne('Perte estimee : ' + fmt(f.perte), 9);
-      });
-      doc.save('rapport-shieldaudit.pdf');
+        doc.save('rapport-shieldaudit.pdf');
+      } else if (typeof window.imprimerRapport === 'function') {
+        window.imprimerRapport();
+      } else {
+        alert("Lancez d'abord un audit");
+      }
     }
 
     /* ---------- 7) Branchement propre ---------- */
+    btnAudit.addEventListener('click', lancerAudit);
     function rebrancher(btn, fn) {
       if (!btn) return;
       const nouveau = btn.cloneNode(true);
@@ -2724,7 +2757,6 @@ ${details}
       btn.replaceWith(nouveau);
       nouveau.addEventListener('click', fn);
     }
-    rebrancher(btnAudit, lancerAudit);
     rebrancher(btnWa, whatsapp);
     rebrancher(btnPdf, pdf);
   })();
