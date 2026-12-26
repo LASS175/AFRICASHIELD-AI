@@ -1158,6 +1158,19 @@
         }
       }
 
+      // Doublon FNE : meme numero FNE sur deux factures differentes (ou sans numero)
+      const fneNorm = normaliserRefFacture(f.fne);
+      if (fneNorm) {
+        const premiereFNE = toutesLesFactures.findIndex((x, j) => {
+          if (j >= index || normaliserRefFacture(x.fne) !== fneNorm) return false;
+          const xNumNorm = normaliserRefFacture(x.numero);
+          return !numNorm || !xNumNorm || xNumNorm !== numNorm;
+        });
+        if (premiereFNE !== -1) {
+          ajouter('CRITIQUE', `Doublon FNE ${f.fne}`, Math.max(0, f.tva || 0), 'DOUBLON');
+        }
+      }
+
       const quasi = (f.ttc > 0 && dateValide) ? toutesLesFactures.find((x, j) => {
         if (j >= index || normaliserTexte(x.fournisseur) !== fNorm || normaliserRefFacture(x.numero) === numNorm) return false;
         const dx = parserDateUniverselle(x.date);
@@ -1763,6 +1776,11 @@
     async function lireFichierCSV(event) {
       const file = event.target.files[0];
       if (!file) return;
+      window.resultats = [];
+      window.infosDocument = {};
+      const panneauShield = document.getElementById('panneau-shield');
+      if (panneauShield) { panneauShield.innerHTML = ''; panneauShield.style.display = 'none'; }
+
       const ext = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
       const mime = (file.type || '').toLowerCase();
       CURRENT_SOURCE_NAME = file.name.replace(/\.[^.]+$/, '');
@@ -2392,10 +2410,6 @@
 
     /**
      * 🤖 ROBOT PARSEUR INTELLIGENT (Texte libre : WhatsApp, Word, PDF, SMS)
-     * Prend en charge :
-     *   FNE : FNE-7789
-     *   NCC : CC1234567
-     *   Produit : Pâtes spaghetti 500g - 20 x 600 FCFA
      */
     function parseTexteLibreIntelligent(texte, nomEntrepriseParDefaut = 'Entreprise auditée', tauxTVA = 0.18) {
       const lignes = String(texte || '')
@@ -2550,7 +2564,6 @@
         f.ligne = n; factures.push(f);
       });
 
-      // 🤖 FALLBACK ROBOT INTELLIGENT : si 0 facture tabulaire trouvée, lit le texte libre
       if (factures.length === 0) {
         const nomEnt = (champNom && champNom.value.trim()) || 'ETS AUDITÉ';
         const libres = parseTexteLibreIntelligent(texte, nomEnt, 0.18);
@@ -2571,6 +2584,7 @@
 
     function analyser(factures) {
       const numerosVus = new Set();
+      const fneVus = new Map();
       const mediane = t => { const s=[...t].sort((a,b)=>a-b);
         return s.length ? s[Math.floor(s.length/2)] : 0; };
       const prixParProduit = {};
@@ -2632,6 +2646,19 @@
               f.ttc);
         }
         if (f.numero) numerosVus.add(f.numero.toUpperCase());
+
+        // Doublon FNE sur deux factures differentes (texte colle / libre)
+        const fneKey = String(f.fne || '').trim().toUpperCase();
+        if (fneKey) {
+          const numKey = String(f.numero || '').trim().toUpperCase();
+          if (fneVus.has(fneKey) && (!numKey || fneVus.get(fneKey) !== numKey)) {
+            ajouter('🔴 Doublon FNE ' + f.fne,
+              `Même numéro FNE déjà utilisé sur une autre facture (${fneVus.get(fneKey) || 'sans N°'}).`,
+              'Vérifier la certification DGI / FNE auprès du fournisseur.', Math.max(0, f.tva || 0));
+          } else {
+            fneVus.set(fneKey, numKey);
+          }
+        }
 
         if (f.produit && f.prixUnitaire > 0) {
           const prix = prixParProduit[f.produit.toLowerCase()] || [];
@@ -2900,7 +2927,6 @@ ${details}
       .replace(/"/g, '""') + '"';
 
     function exporterUniversel() {
-      // 1. Priorité aux résultats analysés par ShieldAudit PRO (fonctionne aussi en texte libre sans ';')
       if (Array.isArray(window.resultats) && window.resultats.length > 0) {
         const sortie = [['Facture', 'Date', 'Fournisseur', 'NCC', 'FNE',
           'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC',
@@ -2924,7 +2950,6 @@ ${details}
         return;
       }
 
-      // 2. Repli sur les exports natifs (fichiers Excel/CSV/Word/PDF importés)
       if (typeof window.exporterCSV === 'function') {
         window.exporterCSV();
       } else {
@@ -2935,7 +2960,6 @@ ${details}
     document.addEventListener('click', e => {
       const b = e.target.closest('button, a');
       if (b && /export/i.test(b.textContent)) {
-        // Si l'utilisateur clique sur "Export Excel" avec un import fichier classique, on laisse exporterExcel() s'exécuter
         if (/export excel/i.test(b.textContent) && (!window.resultats || !window.resultats.length)) return;
         e.preventDefault();
         e.stopImmediatePropagation();
