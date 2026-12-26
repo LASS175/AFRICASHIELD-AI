@@ -10,12 +10,13 @@
   <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     :root {
       --bg: #050b14;
-      --surface: rgba(13, 21, 36, 0.85);
-      --surface-2: rgba(23, 33, 52, 0.92);
+      --surface: rgba(13, 21, 36, 0.88);
+      --surface-2: rgba(23, 33, 52, 0.94);
       --border: rgba(52, 211, 153, 0.28);
       --border-soft: rgba(255, 255, 255, 0.08);
       --text: #f9fafb;
@@ -84,7 +85,6 @@
     button.gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #291502; }
     .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; }
 
-    /* Sélecteur Type d'activité bien visible */
     .activity-bar {
       background: rgba(16, 185, 129, 0.08);
       border: 1px solid var(--border);
@@ -114,6 +114,65 @@
       color: #022c22;
       border-color: #34d399;
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Zone dépôt image OCR */
+    .drop-zone {
+      border: 2px dashed rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.06);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: 0.2s;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .ocr-progress {
+      background: rgba(15, 39, 72, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: #bae6fd;
+      display: none;
+    }
+
+    /* Modale Caméra propre & sensible */
+    .cam-modal {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(2, 6, 15, 0.96);
+      display: none; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 12px;
+    }
+    .cam-wrap {
+      position: relative; width: 100%; max-width: 520px;
+      border-radius: 16px; overflow: hidden;
+      border: 2px solid rgba(16, 185, 129, 0.6);
+      background: #000;
+    }
+    .cam-video {
+      width: 100%; display: block;
+      max-height: 70vh; object-fit: cover;
+    }
+    .cam-guide {
+      position: absolute; inset: 8% 6%;
+      border: 2px dashed rgba(52, 211, 153, 0.85);
+      border-radius: 12px;
+      pointer-events: none;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
+    }
+    .cam-hint {
+      color: #a7f3d0; font-size: 0.8rem; text-align: center;
+      margin: 10px 0; font-weight: 600;
+    }
+    .cam-actions {
+      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
     }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
@@ -153,6 +212,20 @@
     tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
     tbody tr:hover { background: rgba(16, 185, 129, 0.08); }
 
+    .ocr-input {
+      width: 100%;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      background: #0d1a2e;
+      border: 1px solid rgba(255,255,255,0.16);
+      color: #f9fafb;
+    }
+    .ocr-input.uncertain {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
     .pill {
       padding: 3px 8px; border-radius: 6px; font-size: 0.66rem; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center;
@@ -186,7 +259,7 @@
     <div class="container header-inner">
       <div class="brand">
         <h1>🛡️ AFRICASHIELD AI — ShieldAudit PRO</h1>
-        <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • 100 % local</p>
+        <p>Audit de factures (tableaux, Excel, PDF, caméra & captures) • Côte d'Ivoire • 100 % local</p>
       </div>
       <div class="row">
         <button class="secondary" onclick="window.reinitialiser()">🔄 Réinitialiser</button>
@@ -200,7 +273,7 @@
       <div class="card-title">
         <span>⚙️ Paramètres & Importation des factures</span>
         <div class="row">
-          <button class="secondary" onclick="chargerExempleTest()">🧪 Charger jeu de test complet</button>
+          <button class="secondary" onclick="chargerExempleTest()">🧪 Charger jeu de test tableau</button>
           <label style="background:linear-gradient(135deg,#10b981,#059669);color:#022c22;font-weight:800;padding:10px 14px;border-radius:9px;cursor:pointer;font-size:0.84rem;">
             📁 Importer Excel / CSV / Word / PDF
             <input type="file" id="csv-file" accept=".csv,.txt,.xlsx,.xls,.docx,.pdf" onchange="lireFichier(event)" style="display:none;" />
@@ -225,13 +298,43 @@
         </div>
       </div>
 
-      <textarea id="excel-paste-text" rows="7" placeholder="Collez vos factures ici (séparateur ; , tabulation ou |)..."></textarea>
+      <!-- ZONE DE DÉPÔT D'IMAGE (OCR) -->
+      <div class="drop-zone" id="drop-zone-img" onclick="document.getElementById('img-file').click()"
+           ondragover="event.preventDefault();this.classList.add('dragover');"
+           ondragleave="this.classList.remove('dragover');"
+           ondrop="gererDropImage(event)">
+        <div style="font-size:1.05rem;font-weight:800;color:#7dd3fc;">📷 Déposer une photo ou capture de facture</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Formats : JPG, PNG, capture d'écran • Plusieurs images possibles (une facture par image)</div>
+        <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" multiple onchange="lireImagesOCR(event)" style="display:none;" />
+      </div>
+
+      <div class="row" style="justify-content:center;margin-bottom:12px;">
+        <button type="button" onclick="ouvrirCamera()" style="background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;">
+          📸 Ouvrir la caméra (photo nette)
+        </button>
+      </div>
+
+      <div id="ocr-progress" class="ocr-progress"></div>
+
+      <textarea id="excel-paste-text" rows="6" placeholder="Ou collez vos factures ici (séparateur ; , tabulation ou |)..."></textarea>
       <div class="row" style="margin-top:10px;">
         <button id="btn-audit-paste" type="button" onclick="lancerAudit()">🔍 Lancer l'audit complet</button>
         <button id="btn-wa-global" type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
         <button id="btn-pdf-global" type="button" class="gold" onclick="exporterPDF()">🖨️ Export PDF</button>
         <button id="btn-csv-global" type="button" class="secondary" onclick="exporterCSV()">⬇️ Export CSV / Excel</button>
       </div>
+    </section>
+
+    <!-- PANNEAU DE RELECTURE OCR AVANT AUDIT -->
+    <section id="panneau-ocr-relecture" class="card" style="display:none;border-color:rgba(56,189,248,0.5);">
+      <div class="card-title">
+        <span>👁️ Voici ce que j'ai lu sur votre image</span>
+        <button type="button" onclick="validerOcrEtAuditer()">✅ C'est correct, lancer l'audit</button>
+      </div>
+      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
+        Vérifiez et corrigez si besoin chaque champ extrait en un clic. Les champs encadrés en orange sont incertains ou illisibles.
+      </p>
+      <div id="ocr-liste-factures"></div>
     </section>
 
     <div id="rapport-header" class="card" style="display:none;border-color:rgba(16,185,129,0.45);"></div>
@@ -289,7 +392,7 @@
             </tr>
           </thead>
           <tbody id="audit-tbody">
-            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Collez vos données ou importez un fichier puis cliquez sur « Lancer l'audit complet ».</td></tr>
+            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Ouvrez la caméra, déposez une photo/capture, importez un fichier ou collez vos données puis lancez l'audit.</td></tr>
           </tbody>
         </table>
       </div>
@@ -298,13 +401,30 @@
     <section id="panneau-details" class="card" style="display:none;"></section>
 
     <footer>
-      AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Calculs 100 % locaux dans votre navigateur
+      AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Calculs, Caméra & OCR 100 % locaux dans votre navigateur
     </footer>
   </main>
+
+  <!-- MODALE CAMÉRA EN DIRECT -->
+  <div id="cam-modal" class="cam-modal">
+    <div class="cam-wrap">
+      <video id="cam-video" class="cam-video" autoplay playsinline muted></video>
+      <div class="cam-guide"></div>
+    </div>
+    <div class="cam-hint">Aligne la facture dans le cadre vert • Évite les reflets et reste stable</div>
+    <div class="cam-actions">
+      <button type="button" onclick="capturerPhotoCamera()" style="padding:12px 22px;font-size:0.95rem;">
+        ⭕ Capturer & Lire
+      </button>
+      <button type="button" class="secondary" onclick="fermerCamera()">✖ Fermer</button>
+    </div>
+  </div>
 
   <script>
     window.typeActivite = 'commerce';
     window.resultats = [];
+    window.ocrFactures = [];
+    window.sourceRapport = 'tableau';
     window.certificat = 'SHIELD-00000000';
     window.colonnesPrixPresentes = true;
     window.periodeTexte = '';
@@ -333,6 +453,12 @@
       return window.typeActivite === 'bureau' ? 'Activité de bureau' : 'Commerce 7j/7';
     }
 
+    function labelSource() {
+      if (window.sourceRapport === 'image_relue') return 'Analyse réalisée à partir d\'une image, valeurs relues par l\'utilisateur';
+      if (window.sourceRapport === 'image_non_relue') return 'Analyse réalisée à partir d\'une image, valeurs non relues';
+      return 'Analyse réalisée à partir d\'un tableau / fichier';
+    }
+
     function escapeHTML(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -347,7 +473,7 @@
     }
 
     function parseMontant(v) {
-      if (v == null || v === '') return null;
+      if (v == null || v === '' || String(v).toLowerCase().includes('illisible')) return null;
       const n = String(v)
         .replace(/f\s*cfa|xof|cfa/gi, '')
         .replace(/[\s\u00a0\u202f]/g, '')
@@ -397,6 +523,245 @@
       return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
     }
 
+    // =========================================================================
+    // CAMÉRA PROPRE & SENSIBLE (AF continu + haute résolution + cadre guide)
+    // =========================================================================
+    let camStream = null;
+
+    async function ouvrirCamera() {
+      const modal = document.getElementById('cam-modal');
+      const video = document.getElementById('cam-video');
+      modal.style.display = 'flex';
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
+            focusMode: { ideal: 'continuous' }
+          },
+          audio: false
+        });
+        video.srcObject = camStream;
+
+        const track = camStream.getVideoTracks()[0];
+        if (track && track.getCapabilities) {
+          const caps = track.getCapabilities();
+          const advanced = {};
+          if (caps.focusMode && caps.focusMode.includes('continuous')) advanced.focusMode = 'continuous';
+          if (caps.exposureMode && caps.exposureMode.includes('continuous')) advanced.exposureMode = 'continuous';
+          if (Object.keys(advanced).length) {
+            track.applyConstraints({ advanced: [advanced] }).catch(() => {});
+          }
+        }
+      } catch (err) {
+        fermerCamera();
+        const inp = document.getElementById('img-file');
+        inp.setAttribute('capture', 'environment');
+        inp.click();
+      }
+    }
+
+    function fermerCamera() {
+      if (camStream) {
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null;
+      }
+      document.getElementById('cam-modal').style.display = 'none';
+    }
+
+    function capturerPhotoCamera() {
+      const video = document.getElementById('cam-video');
+      if (!video.videoWidth) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      fermerCamera();
+
+      canvas.toBlob(blob => {
+        if (!blob) return;
+        const fichier = new File([blob], `facture-camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        traiterListeImages([fichier]);
+      }, 'image/jpeg', 0.95);
+    }
+
+    // =========================================================================
+    // PRÉTRAITEMENT D'IMAGE + LECTURE OCR (TESSERACT.JS)
+    // =========================================================================
+    function pretraiterImage(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const c = Math.min(255, Math.max(0, (g - 128) * 1.25 + 128));
+            d[i] = d[i + 1] = d[i + 2] = c;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          resolve(canvas);
+        };
+        img.onerror = reject;
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    function extraireChampsDepuisTexteOCR(texte, confiance) {
+      const lignes = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const full = lignes.join('\n');
+
+      const find = re => {
+        const m = full.match(re);
+        return m ? m[1].trim() : '';
+      };
+
+      const numFacture = find(/(?:facture|fac|n[°o]\s*facture|ref)[\s:.\-]*([A-Z0-9\-\/]{4,25})/i);
+      const dateRaw = find(/(?:date[\s:]*)?(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}-\d{2}-\d{2})/i);
+      const ncc = find(/\b(\d{7}\s?[A-Z])\b/i).replace(/\s/g, '').toUpperCase();
+      const fne = find(/(?:fne[\s:.\-]*)([A-Z0-9\-]{4,20})/i);
+      const rccm = find(/(?:rccm[\s:.\-]*)([A-Z0-9\-\s]{5,25})/i);
+      const contact = find(/(?:tel|tél|contact|phone|\+225)[\s:.\-]*([0-9\s\-]{8,16})/i);
+
+      const totalMatch = full.match(/(?:total\s*(?:a\s*payer|ttc)?|net\s*a\s*payer|montant\s*total)[\s:.\-]*([\d\s.,]{3,18})/i);
+      const htMatch = full.match(/(?:total\s*ht|montant\s*ht|\bht\b)[\s:.\-]*([\d\s.,]{3,18})/i);
+      const tvaMatch = full.match(/(?:montant\s*tva|\btva\b(?:\s*\d+\s*%)?)[\s:.\-]*([\d\s.,]{2,18})/i);
+
+      const ttc = totalMatch ? parseMontant(totalMatch[1]) : null;
+      const ht = htMatch ? parseMontant(htMatch[1]) : null;
+      const tva = tvaMatch ? parseMontant(tvaMatch[1]) : null;
+
+      const entrepriseLigne = lignes.find(l => l.length >= 4 && !/^\d{1,2}:\d{2}/.test(l) && !/^\d+%$/.test(l)) || '';
+
+      return {
+        estImage: true,
+        confiance: Math.round(confiance || 0),
+        client: entrepriseLigne || 'illisible',
+        contact: contact || '',
+        rccm: rccm || '',
+        numero: numFacture || '',
+        date: parseDateISO(dateRaw) || '',
+        ncc: ncc || '',
+        fne: fne || '',
+        produit: 'Achat facture image',
+        quantite: null,
+        prixUnitaire: null,
+        ht: ht !== null ? ht : (ttc !== null && tva !== null ? ttc - tva : (ttc !== null ? ttc : null)),
+        tva: tva !== null ? tva : 0,
+        tvaMentionnee: tva !== null,
+        ttc: ttc,
+        texteBrut: full,
+        incertain: (confiance || 0) < 60
+      };
+    }
+
+    function gererDropImage(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone-img').classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        traiterListeImages(Array.from(e.dataTransfer.files));
+      }
+    }
+
+    function lireImagesOCR(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length) traiterListeImages(files);
+      event.target.value = '';
+    }
+
+    async function traiterListeImages(files) {
+      const prog = document.getElementById('ocr-progress');
+      prog.style.display = 'block';
+      window.ocrFactures = [];
+
+      for (let i = 0; i < files.length; i++) {
+        const f = files[i];
+        prog.textContent = `⏳ Lecture OCR de l'image ${i + 1}/${files.length} : ${f.name}... (merci de patienter)`;
+        try {
+          const canvas = await pretraiterImage(f);
+          const res = await Tesseract.recognize(canvas, 'fra', {
+            logger: m => {
+              if (m.status === 'recognizing text') {
+                prog.textContent = `⏳ Analyse ${i + 1}/${files.length} (${f.name}) : ${Math.round(m.progress * 100)} %`;
+              }
+            }
+          });
+          const fExt = extraireChampsDepuisTexteOCR(res.data.text || '', res.data.confidence || 0);
+          fExt.nomFichier = f.name;
+          window.ocrFactures.push(fExt);
+        } catch (err) {
+          window.ocrFactures.push({
+            estImage: true, nomFichier: f.name, confiance: 0, incertain: true,
+            client: 'illisible', numero: '', date: '', ncc: '', fne: '', contact: '',
+            produit: 'Image illisible', ht: null, tva: 0, tvaMentionnee: false, ttc: null, texteBrut: ''
+          });
+        }
+      }
+
+      prog.style.display = 'none';
+      afficherRelectureOCR();
+    }
+
+    function afficherRelectureOCR() {
+      const panneau = document.getElementById('panneau-ocr-relecture');
+      const zone = document.getElementById('ocr-liste-factures');
+      panneau.style.display = 'block';
+
+      zone.innerHTML = window.ocrFactures.map((f, idx) => {
+        const clsFlou = f.incertain ? 'uncertain' : '';
+        const alerteFlou = f.incertain
+          ? `<div style="color:#fde68a;font-size:0.78rem;margin-bottom:8px;">⚠️ Image floue ou difficile à lire (confiance OCR : ${f.confiance} %). Vérifiez les champs ci-dessous — aucun chiffre n'a été inventé.</div>`
+          : `<div style="color:#6ee7b7;font-size:0.76rem;margin-bottom:8px;">✅ Confiance OCR : ${f.confiance} % — Fichier : ${escapeHTML(f.nomFichier || 'Image')}</div>`;
+
+        return `<div class="detail-card" style="margin-bottom:10px;">
+          ${alerteFlou}
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+            <div><label style="font-size:0.7rem;color:var(--muted);">Entreprise / Fournisseur</label><input class="ocr-input ${f.client==='illisible'?'uncertain':''}" value="${escapeHTML(f.client)}" onchange="majOcr(${idx},'client',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">N° Facture</label><input class="ocr-input ${!f.numero?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.numero)}" onchange="majOcr(${idx},'numero',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">Date (AAAA-MM-JJ ou JJ/MM/AAAA)</label><input class="ocr-input ${!f.date?'uncertain':''}" placeholder="JJ/MM/AAAA" value="${escapeHTML(isoVersFR(f.date) || '')}" onchange="majOcr(${idx},'date',parseDateISO(this.value)||'')" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">Contact</label><input class="ocr-input" value="${escapeHTML(f.contact)}" onchange="majOcr(${idx},'contact',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">NCC</label><input class="ocr-input ${!f.ncc?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.ncc)}" onchange="majOcr(${idx},'ncc',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">N° FNE</label><input class="ocr-input ${!f.fne?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.fne)}" onchange="majOcr(${idx},'fne',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">HT (FCFA)</label><input class="ocr-input ${f.ht===null?'uncertain':''}" placeholder="illisible" value="${f.ht!==null?f.ht:''}" onchange="majOcr(${idx},'ht',parseMontant(this.value))" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">TVA (FCFA)</label><input class="ocr-input ${!f.tvaMentionnee?'uncertain':''}" placeholder="Absente" value="${f.tva!==null?f.tva:''}" onchange="majOcr(${idx},'tva',parseMontant(this.value)||0)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">TTC / Total à payer ${f.incertain?'(à vérifier)':''}</label><input class="ocr-input ${f.ttc===null||clsFlou?'uncertain':''}" placeholder="illisible" value="${f.ttc!==null?f.ttc:''}" onchange="majOcr(${idx},'ttc',parseMontant(this.value))" /></div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.majOcr = function(idx, champ, val) {
+      if (window.ocrFactures[idx]) {
+        window.ocrFactures[idx][champ] = val;
+        if (champ === 'tva' && val !== null) window.ocrFactures[idx].tvaMentionnee = val > 0;
+        window.ocrFactures[idx].modifieParUtilisateur = true;
+      }
+    };
+
+    function validerOcrEtAuditer() {
+      const aEteModifie = window.ocrFactures.some(f => f.modifieParUtilisateur);
+      window.sourceRapport = aEteModifie ? 'image_relue' : 'image_non_relue';
+      window.colonnesPrixPresentes = window.ocrFactures.some(f => f.quantite !== null && f.prixUnitaire !== null);
+      window.resultats = analyser(window.ocrFactures);
+      afficherResultats([]);
+    }
+
+    // =========================================================================
+    // PARSEUR UNIVERSEL TABLEAU
+    // =========================================================================
     function parseFacturesUniversel(texte) {
       const synonymes = {
         numero: ['numero', 'numéro', 'n°', 'no', 'ref', 'réf', 'reference', 'facture', 'n° facture', 'num facture', 'piece', 'pièce'],
@@ -441,18 +806,13 @@
         const c = decouper(ligne);
         if (!c || c.every(x => !x)) return;
 
-        // Ignorer en-têtes répétés
         let matchHeader = 0;
         const colsLow = c.map(x => x.toLowerCase());
         for (const mots of Object.values(synonymes)) {
           if (colsLow.some(x => mots.includes(x))) matchHeader++;
         }
         if (matchHeader >= 3) return;
-
-        if (debut < 0) {
-          erreurs.push(`En-tête non reconnu pour la ligne ${idx + 1}`);
-          return;
-        }
+        if (debut < 0) { erreurs.push(`En-tête non reconnu pour la ligne ${idx + 1}`); return; }
 
         const f = {
           numero: c[colonnes.numero] || '',
@@ -468,7 +828,6 @@
           fne: colonnes.fne !== undefined ? (c[colonnes.fne] || '') : ''
         };
 
-        // Ignorer TOTAL / SOUS-TOTAL / SOUSTOTAL / TOTAUX / CUMUL dans fournisseur ou numéro
         if (reTotal.test(f.client) || reTotal.test(f.numero)) return;
 
         if (f.ht === null && f.ttc !== null && f.tva !== null) f.ht = f.ttc - f.tva;
@@ -479,7 +838,6 @@
           erreurs.push(`Ligne ${idx + 1} ignorée (montants HT/TVA/TTC incomplets)`);
           return;
         }
-
         f.ligne = idx + 1;
         factures.push(f);
       });
@@ -487,6 +845,9 @@
       return { factures, erreurs, hasPrixCols };
     }
 
+    // =========================================================================
+    // MOTEUR D'AUDIT COMPLET (RÈGLES TABLEAU + RÈGLES IMAGE)
+    // =========================================================================
     function analyser(factures) {
       const extractNumPart = ref => {
         const m = String(ref || '').trim().match(/^(.*?)(\d+)$/);
@@ -505,18 +866,11 @@
       factures.forEach((f, idx) => {
         const fKey = normTexte(f.client);
         const pKey = normTexte(f.produit);
-
-        if (fKey && pKey && f.ttc > 0) {
-          (recurrencesProduit[`${fKey}|${pKey}`] ||= []).push(f.ttc);
-        }
-        if (fKey && f.date && f.ttc > 0) {
-          (facturesParFournisseurDate[`${fKey}|${f.date}`] ||= []).push({ idx, ttc: f.ttc });
-        }
+        if (fKey && pKey && f.ttc > 0) (recurrencesProduit[`${fKey}|${pKey}`] ||= []).push(f.ttc);
+        if (fKey && f.date && f.ttc > 0) (facturesParFournisseurDate[`${fKey}|${f.date}`] ||= []).push({ idx, ttc: f.ttc });
         const numInfo = extractNumPart(f.numero);
         if (fKey && numInfo) {
-          (facturesParFournisseur[fKey] ||= []).push({
-            idx, numInfo, date: f.date, dt: parseDateLocale(f.date), numero: f.numero
-          });
+          (facturesParFournisseur[fKey] ||= []).push({ idx, numInfo, date: f.date, dt: parseDateLocale(f.date), numero: f.numero });
         }
       });
 
@@ -528,17 +882,14 @@
         Object.values(parPrefix).forEach(groupe => {
           groupe.sort((a, b) => a.numInfo.num - b.numInfo.num);
           for (let k = 1; k < groupe.length; k++) {
-            const prev = groupe[k - 1];
-            const curr = groupe[k];
+            const prev = groupe[k - 1], curr = groupe[k];
             const diff = curr.numInfo.num - prev.numInfo.num;
             if (diff > 1) {
               const manquants = [];
-              const maxAff = Math.min(diff - 1, 5);
-              for (let m = 1; m <= maxAff; m++) {
+              for (let m = 1; m <= Math.min(diff - 1, 5); m++) {
                 manquants.push(curr.numInfo.prefix + String(prev.numInfo.num + m).padStart(curr.numInfo.len, '0'));
               }
-              const suffixe = diff - 1 > 5 ? ` (et ${diff - 1 - 5} autre(s))` : '';
-              trousParIdx[curr.idx] = `Trou de numérotation : factures ${manquants.join(' et ')}${suffixe} absentes`;
+              trousParIdx[curr.idx] = `Trou de numérotation : factures ${manquants.join(' et ')}${diff - 1 > 5 ? ` (et ${diff - 1 - 5} autre(s))` : ''} absentes`;
             }
             if (diff >= 1 && curr.dt && prev.dt && curr.dt < prev.dt) {
               antidateParIdx[curr.idx] = 'Facture antidatée possible : numéro récent, date ancienne';
@@ -556,58 +907,76 @@
           details.push({ niveau, titre, detail, perte, estDoublon });
         };
 
+        const ht = f.ht ?? 0;
+        const tva = f.tva ?? 0;
+        const ttc = f.ttc ?? 0;
         const fKey = normTexte(f.client);
         const pKey = normTexte(f.produit);
         const dt = parseDateLocale(f.date);
-        const ecart = f.ttc - (f.ht + f.tva);
+        const ecart = ttc - (ht + tva);
 
-        // 1. AVOIR
-        if (f.ht < 0 && f.tva <= 0 && f.ttc < 0) {
+        if (f.estImage) {
+          if (f.incertain || f.ttc === null) {
+            ajouter('vigilance', 'Image trop floue ou coupée pour conclure', 'Merci de fournir une photo plus nette et mieux éclairée.', 0);
+          }
+          if (!f.numero) {
+            ajouter('vigilance', 'Ce document ne permet pas de déduire la TVA', 'Ressemble à un simple reçu ou ticket sans numéro de facture.', 0);
+          }
+          if (f.contact) {
+            const digits = f.contact.replace(/\D/g, '');
+            if (/^(\d\d)?0{6,}$/.test(digits) || /(\d)\1{5,}/.test(digits)) {
+              ajouter('vigilance', `Contact suspect ou fictif : ${f.contact}`, 'Numéro de téléphone invalide ou factice.', 0);
+            }
+          }
+          if (f.client === 'illisible' || !f.client) {
+            ajouter('vigilance', "En-tête d'entreprise absent ou incomplet", "Nom du fournisseur non lisible sur l'image.", 0);
+          }
+          if (f.tvaMentionnee === false && ttc > 0) {
+            ajouter('vigilance', 'TVA non mentionnée sur la facture', 'Aucune TVA détectée sur l\'image.', 0);
+          }
+        }
+
+        if (ht < 0 && tva <= 0 && ttc < 0) {
           const origine = factures.find((g, j) =>
             j !== i && normTexte(g.client) === fKey &&
-            Math.abs(g.ht + f.ht) < 1 && Math.abs(g.tva + f.tva) < 1 && Math.abs(g.ttc + f.ttc) < 1
+            Math.abs((g.ht ?? 0) + ht) < 1 && Math.abs((g.tva ?? 0) + tva) < 1 && Math.abs((g.ttc ?? 0) + ttc) < 1
           );
           if (origine) {
             ajouter('info', `Avoir rapproché de la facture ${origine.numero || 'sans N°'}`, 'Montants exactement opposés chez le même fournisseur.', 0);
-            return { ...f, details, perte: 0, niveau: 'info' };
+            return { ...f, ht, tva, ttc, details, perte: 0, niveau: 'info' };
           } else {
             ajouter('vigilance', "Avoir sans facture d'origine retrouvée", 'Aucun montant opposé exact trouvé pour ce fournisseur.', 0);
-            return { ...f, details, perte: 0, niveau: 'vigilance' };
+            return { ...f, ht, tva, ttc, details, perte: 0, niveau: 'vigilance' };
           }
         }
 
-        // 2. Facture à 0 FCFA
-        if (f.ht === 0 && f.tva === 0 && f.ttc === 0) {
+        if (ht === 0 && tva === 0 && ttc === 0 && f.ttc !== null) {
           ajouter('vigilance', 'Facture à 0 FCFA', 'Montant nul.', 0);
         }
 
-        // 3. Quantité × PU ≠ HT
         if (f.quantite !== null && f.prixUnitaire !== null && f.quantite > 0 && f.prixUnitaire > 0) {
           const attendu = f.quantite * f.prixUnitaire;
-          if (Math.abs(attendu - f.ht) > 1) {
-            ajouter('critique', 'Quantité × prix unitaire ≠ HT', `${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(attendu)} au lieu de ${fmt(f.ht)}.`, Math.abs(attendu - f.ht));
+          if (Math.abs(attendu - ht) > 1) {
+            ajouter('critique', 'Quantité × prix unitaire ≠ HT', `${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(attendu)} au lieu de ${fmt(ht)}.`, Math.abs(attendu - ht));
           }
         }
 
-        // 4. Écart HT + TVA ≠ TTC
-        if (Math.abs(ecart) > 1) {
-          ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecart)})`, `HT ${fmt(f.ht)} + TVA ${fmt(f.tva)} ≠ ${fmt(f.ttc)}.`, Math.abs(ecart));
+        if (f.ttc !== null && Math.abs(ecart) > 1) {
+          ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecart)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} ≠ ${fmt(ttc)}.`, Math.abs(ecart));
         }
 
-        // 5. Doublon exact
         const numKey = String(f.numero || '').trim().toUpperCase();
         if (numKey) {
           if (numerosVus.has(numKey)) {
-            ajouter('critique', `Doublon exact : ${f.numero}`, 'Numéro de facture déjà présent.', Math.max(0, f.ttc), true);
+            ajouter('critique', `Doublon exact : ${f.numero}`, 'Numéro de facture déjà présent.', Math.max(0, ttc), true);
           } else {
             numerosVus.set(numKey, i);
           }
         }
 
-        // 6. Quasi-doublon (strict + exclusion achats récurrents >= 3 fois à < 2%)
-        if (numKey && fKey && pKey && f.ttc > 0 && dt) {
+        if (numKey && fKey && pKey && ttc > 0 && dt) {
           const prixRec = recurrencesProduit[`${fKey}|${pKey}`] || [];
-          const nbSimilaires = prixRec.filter(p => Math.abs(p - f.ttc) / f.ttc < 0.02).length;
+          const nbSimilaires = prixRec.filter(p => Math.abs(p - ttc) / ttc < 0.02).length;
           if (nbSimilaires < 3) {
             const quasi = factures.find((g, j) => {
               if (j >= i) return false;
@@ -615,163 +984,126 @@
               const gNum = String(g.numero || '').trim().toUpperCase();
               if (!gNum || gNum === numKey) return false;
               if (!g.ttc || g.ttc <= 0) return false;
-              if (Math.abs(g.ttc - f.ttc) / f.ttc >= 0.005) return false;
+              if (Math.abs(g.ttc - ttc) / ttc >= 0.005) return false;
               const dg = parseDateLocale(g.date);
               if (!dg || Math.abs(dt - dg) / 86400000 > 7) return false;
               return true;
             });
             if (quasi) {
-              ajouter('vigilance', `Quasi-doublon possible avec ${quasi.numero} du ${isoVersFR(quasi.date)}`, 'Montant presque identique (< 0,5%) à moins de 7 jours.', Math.max(0, f.ttc), true);
+              ajouter('vigilance', `Quasi-doublon possible avec ${quasi.numero} du ${isoVersFR(quasi.date)}`, 'Montant presque identique (< 0,5%) à moins de 7 jours.', Math.max(0, ttc), true);
             }
           }
         }
 
-        // 7. Doublon FNE
         const fneClean = String(f.fne || '').trim().toUpperCase();
         if (fneClean) {
           if (fneVus.has(fneClean) && (!numKey || fneVus.get(fneClean) !== numKey)) {
-            ajouter('critique', `Doublon FNE : ${fneClean}`, `FNE déjà utilisé sur ${fneVus.get(fneClean) || 'une autre facture'}.`, Math.max(0, f.tva));
+            ajouter('critique', `Doublon FNE : ${fneClean}`, `FNE déjà utilisé sur ${fneVus.get(fneClean) || 'une autre facture'}.`, Math.max(0, tva));
           } else {
             fneVus.set(fneClean, numKey);
           }
         }
 
-        // 8. Quantité anormale
         if (fKey && pKey && f.quantite !== null && f.quantite > 0) {
-          const histKey = `${fKey}|${pKey}`;
-          const hist = (qteHistorique[histKey] ||= []);
+          const hist = (qteHistorique[`${fKey}|${pKey}`] ||= []);
           if (hist.length >= 3) {
             const med = mediane(hist);
-            if (med > 0 && f.quantite > 5 * med) {
-              ajouter('critique', `Quantité anormale : ${f.quantite} contre ${med} habituellement`, 'Plus de 5× la médiane.', 0);
-            } else if (med > 0 && f.quantite > 3 * med) {
-              ajouter('vigilance', `Quantité anormale : ${f.quantite} contre ${med} habituellement`, 'Plus de 3× la médiane.', 0);
-            }
+            if (med > 0 && f.quantite > 5 * med) ajouter('critique', `Quantité anormale : ${f.quantite} contre ${med} habituellement`, 'Plus de 5× la médiane.', 0);
+            else if (med > 0 && f.quantite > 3 * med) ajouter('vigilance', `Quantité anormale : ${f.quantite} contre ${med} habituellement`, 'Plus de 3× la médiane.', 0);
           }
           hist.push(f.quantite);
         }
 
-        // 9. Prix unitaire gonflé (médiane strictement > 0, min 3 factures)
         if (fKey && pKey && f.prixUnitaire !== null && f.prixUnitaire > 0) {
-          const pHistKey = `${fKey}|${pKey}`;
-          const pHist = (prixHistorique[pHistKey] ||= []);
+          const pHist = (prixHistorique[`${fKey}|${pKey}`] ||= []);
           if (pHist.length >= 3) {
             const medP = mediane(pHist);
             if (medP > 0) {
               const ratio = (f.prixUnitaire - medP) / medP;
-              if (ratio > 0.30) {
-                ajouter('critique', `Prix unitaire anormal : ${fmt(f.prixUnitaire)} contre ${fmt(medP)} habituellement`, `Écart de +${Math.round(ratio * 100)}%.`, Math.max(0, f.tva));
-              } else if (ratio >= 0.15) {
-                ajouter('vigilance', `Prix unitaire en hausse (+${Math.round(ratio * 100)}%)`, `${fmt(f.prixUnitaire)} contre ${fmt(medP)} habituellement.`, 0);
-              }
+              if (ratio > 0.30) ajouter('critique', `Prix unitaire anormal : ${fmt(f.prixUnitaire)} contre ${fmt(medP)} habituellement`, `Écart de +${Math.round(ratio * 100)}%.`, Math.max(0, tva));
+              else if (ratio >= 0.15) ajouter('vigilance', `Prix unitaire en hausse (+${Math.round(ratio * 100)}%)`, `${fmt(f.prixUnitaire)} contre ${fmt(medP)} habituellement.`, 0);
             }
           }
           pHist.push(f.prixUnitaire);
         }
 
-        // 10. NCC
         const nccClean = String(f.ncc || '').trim().toUpperCase();
         if (!nccClean) {
-          ajouter('critique', 'NCC manquant', 'Fournisseur sans compte contribuable.', Math.max(0, f.tva));
+          ajouter('critique', 'NCC manquant', 'Fournisseur sans compte contribuable.', Math.max(0, tva));
         } else {
           if (!/^\d{7}[A-Z]$/.test(nccClean)) {
             ajouter('vigilance', `Format de NCC invalide : ${nccClean}`, 'Attendu : 7 chiffres + 1 lettre.', 0);
           }
           if (fKey) {
             if (nccParFournisseur.has(fKey) && nccParFournisseur.get(fKey) !== nccClean) {
-              ajouter('critique', `NCC incohérent (${nccClean} au lieu de ${nccParFournisseur.get(fKey)})`, "Vérifier qu'il ne s'agit pas d'un fournisseur fantôme.", Math.max(0, f.tva));
+              ajouter('critique', `NCC incohérent (${nccClean} au lieu de ${nccParFournisseur.get(fKey)})`, "Vérifier qu'il ne s'agit pas d'un fournisseur fantôme.", Math.max(0, tva));
             } else {
               nccParFournisseur.set(fKey, nccClean);
             }
           }
         }
 
-        // 11. FNE manquant
-        if (!fneClean) {
-          ajouter('critique', 'FNE manquant', 'Numéro FNE absent.', Math.max(0, f.tva));
-        }
+        if (!fneClean) ajouter('critique', 'FNE manquant', 'Numéro FNE absent.', Math.max(0, tva));
+        if (!String(f.client || '').trim() || f.client === 'illisible') ajouter('critique', 'Fournisseur manquant', 'Tiers non identifié.', Math.max(0, tva));
 
-        // 12. Fournisseur manquant
-        if (!String(f.client || '').trim()) {
-          ajouter('critique', 'Fournisseur manquant', 'Tiers non identifié.', Math.max(0, f.tva));
-        }
-
-        // 13. TVA
-        if (f.ht > 0 && Math.abs(ecart) <= 1) {
+        if (ht > 0 && Math.abs(ecart) <= 1 && !f.estImage) {
           const prodLow = String(f.produit || '').toLowerCase();
           const estExonere = /exon[eé]r[eé]|hors\s*tva/.test(prodLow);
-          if (f.tva === 0) {
-            if (!estExonere) {
-              ajouter('vigilance', "TVA à 0% sans mention d'exonération, vérifier", 'Ajouter "exonéré" ou vérifier le taux.', 0);
-            }
-          } else if (f.tva > 0) {
-            const taux = (f.tva / f.ht) * 100;
-            if (taux > 0 && taux < 17.5) {
-              ajouter('vigilance', `Taux de TVA réduit (${taux.toFixed(1)}%), vérifier qu'il s'applique à ce produit`, 'Aucune perte automatique comptée.', 0);
-            } else if (taux > 18.5) {
-              const attendue = f.ht * 0.18;
-              ajouter('vigilance', `TVA à ${taux.toFixed(1)}% au lieu de 18%`, `Attendu ${fmt(attendue)}.`, Math.abs(f.tva - attendue));
-            }
+          if (tva === 0) {
+            if (!estExonere) ajouter('vigilance', "TVA à 0% sans mention d'exonération, vérifier", 'Ajouter "exonéré" ou vérifier le taux.', 0);
+          } else if (tva > 0) {
+            const taux = (tva / ht) * 100;
+            if (taux > 0 && taux < 17.5) ajouter('vigilance', `Taux de TVA réduit (${taux.toFixed(1)}%), vérifier qu'il s'applique à ce produit`, 'Aucune perte automatique comptée.', 0);
+            else if (taux > 18.5) ajouter('vigilance', `TVA à ${taux.toFixed(1)}% au lieu de 18%`, `Attendu ${fmt(ht * 0.18)}.`, Math.abs(tva - ht * 0.18));
           }
         }
 
-        // 14. Montant très rond
-        if (f.ht >= 100000 && Math.round(f.ht) % 50000 === 0) {
-          ajouter('vigilance', 'Montant très rond, vérifier le justificatif', `HT exactement égal à ${fmt(f.ht)}.`, 0);
+        if (ht >= 100000 && Math.round(ht) % 50000 === 0) {
+          ajouter('vigilance', 'Montant très rond, vérifier le justificatif', `HT exactement égal à ${fmt(ht)}.`, 0);
         }
 
-        // 15. Fractionnement
-        if (fKey && f.date && f.ttc > 0 && f.ttc < 100000) {
-          const grp = facturesParFournisseurDate[`${fKey}|${f.date}`] || [];
-          const petGrp = grp.filter(x => x.ttc < 100000);
-          const totalJour = petGrp.reduce((s, x) => s + x.ttc, 0);
-          if (petGrp.length >= 3 && totalJour > 100000) {
-            ajouter('vigilance', `Fractionnement possible : ${petGrp.length} factures le même jour (${fmt(totalJour)})`, 'Vérifier les autorisations de dépenses.', 0);
+        if (fKey && f.date && ttc > 0 && ttc < 100000) {
+          const grp = (facturesParFournisseurDate[`${fKey}|${f.date}`] || []).filter(x => x.ttc < 100000);
+          const totalJour = grp.reduce((s, x) => s + x.ttc, 0);
+          if (grp.length >= 3 && totalJour > 100000) {
+            ajouter('vigilance', `Fractionnement possible : ${grp.length} factures le même jour (${fmt(totalJour)})`, 'Vérifier les autorisations de dépenses.', 0);
           }
         }
 
-        // 16. Trou de numérotation & Facture antidatée
         if (trousParIdx[i]) ajouter('vigilance', trousParIdx[i], 'Réclamer les pièces manquantes.', 0);
         if (antidateParIdx[i]) ajouter('vigilance', antidateParIdx[i], 'Vérifier la date réelle de livraison.', 0);
+        if (dt && dt > aujourdhui) ajouter('critique', 'Date future', `Date ${isoVersFR(f.date)} postérieure à aujourd'hui.`, 0);
 
-        // 17. Date future
-        if (dt && dt > aujourdhui) {
-          ajouter('critique', 'Date future', `Date ${isoVersFR(f.date)} postérieure à aujourd'hui.`, 0);
-        }
-
-        // 18. Type d'activité
         if (window.typeActivite === 'bureau' && dt) {
-          if (dt.getDay() === 0) {
-            ajouter('vigilance', 'Facture un dimanche', 'Activité de bureau fermée le dimanche.', 0);
-          }
-          const mmdd = f.date.slice(5, 10);
-          if (JOURS_FERIES_CI.has(mmdd)) {
-            ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
-          }
+          if (dt.getDay() === 0) ajouter('vigilance', 'Facture un dimanche', 'Activité de bureau fermée le dimanche.', 0);
+          if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
-        // PLAFOND DE PERTE PAR LIGNE
         const aDoublon = details.some(d => d.estDoublon);
         const sommePertesBrutes = details.reduce((s, d) => s + (d.perte || 0), 0);
-        const plafondLigne = aDoublon ? Math.max(0, f.ttc) : Math.max(0, f.tva);
+        const plafondLigne = aDoublon ? Math.max(0, ttc) : Math.max(0, tva);
         const perte = Math.min(sommePertesBrutes, plafondLigne);
 
-        // STATUT
         let niveau = 'conforme';
         if (details.some(d => d.niveau === 'critique')) niveau = 'critique';
         else if (details.some(d => d.niveau === 'vigilance')) niveau = 'vigilance';
         else if (details.some(d => d.niveau === 'info')) niveau = 'info';
 
-        return { ...f, details, perte, niveau };
+        return { ...f, ht, tva, ttc, details, perte, niveau };
       });
     }
 
     function lancerAudit() {
+      window.sourceRapport = 'tableau';
+      document.getElementById('panneau-ocr-relecture').style.display = 'none';
       const texte = document.getElementById('excel-paste-text').value;
       const { factures, erreurs } = parseFacturesUniversel(texte);
       window.resultats = analyser(factures);
-      window.nomEntreprise = (document.getElementById('entreprise').value || '').trim();
+      afficherResultats(erreurs);
+    }
 
+    function afficherResultats(erreurs = []) {
+      window.nomEntreprise = (document.getElementById('entreprise').value || '').trim();
       const datesValides = window.resultats.map(f => f.date).filter(Boolean).sort();
       window.periodeTexte = datesValides.length >= 1
         ? `Période : du ${isoVersFR(datesValides[0])} au ${isoVersFR(datesValides[datesValides.length - 1])}`
@@ -790,6 +1122,7 @@
       rh.innerHTML =
         (window.nomEntreprise ? `<div style="font-size:1.05rem;font-weight:800;color:#6ee7b7;margin-bottom:4px;">🏢 ${escapeHTML(window.nomEntreprise)}</div>` : '') +
         `<div style="font-size:0.9rem;font-weight:700;">${escapeHTML(window.periodeTexte)} • Mode : <span style="color:#fde68a;">${labelActivite()}</span></div>` +
+        `<div style="font-size:0.78rem;color:#7dd3fc;margin-top:3px;">Source : ${labelSource()}</div>` +
         (erreurs.length ? `<div style="color:#fca5a5;font-size:0.78rem;margin-top:6px;">${erreurs.map(escapeHTML).join('<br>')}</div>` : '');
 
       const total = window.resultats.length;
@@ -903,7 +1236,7 @@
       if (!window.resultats.length) return alert("Lancez d'abord un audit.");
       const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const lignes = [
-        [window.nomEntreprise ? `Entreprise : ${window.nomEntreprise}` : '', window.periodeTexte, `Mode : ${labelActivite()}`, `Certificat : ${window.certificat}`],
+        [window.nomEntreprise ? `Entreprise : ${window.nomEntreprise}` : '', window.periodeTexte, `Mode : ${labelActivite()}`, `Source : ${labelSource()}`, `Certificat : ${window.certificat}`],
         !window.colonnesPrixPresentes ? ['ATTENTION : Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier'] : [],
         ['Date', 'Fournisseur', 'NCC', 'Facture', 'FNE', 'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC', 'Statut', 'Perte estimee', 'Diagnostics']
       ].filter(l => l.length > 0);
@@ -942,6 +1275,7 @@
       doc.setFontSize(10);
       if (window.nomEntreprise) write(`Entreprise : ${window.nomEntreprise}`);
       write(`${window.periodeTexte} | Mode : ${labelActivite()}`);
+      write(`Source : ${labelSource()}`);
       write(`Certificat : ${window.certificat}`);
       if (!window.colonnesPrixPresentes) {
         write('ATTENTION : Analyse des prix et des quantites impossible : colonnes Quantite et Prix unitaire absentes du fichier.');
@@ -955,11 +1289,8 @@
         write(`${f.numero || 'Sans N.'} | ${isoVersFR(f.date) || '-'} | ${f.client || 'MANQUANT'} [${f.niveau.toUpperCase()}]`);
         doc.setFont(undefined, 'normal');
         write(`HT ${fmtPdf(f.ht)} | TVA ${fmtPdf(f.tva)} | TTC ${fmtPdf(f.ttc)}${f.perte > 0 ? ' | Perte ' + fmtPdf(f.perte) : ''}`);
-        if (f.details.length) {
-          f.details.forEach(d => write(`  - ${d.titre}`));
-        } else {
-          write('  - Conforme');
-        }
+        if (f.details.length) f.details.forEach(d => write(`  - ${d.titre}`));
+        else write('  - Conforme');
         y += 2;
       });
 
@@ -979,6 +1310,7 @@
         window.nomEntreprise ? `🏢 *${window.nomEntreprise}*` : '',
         `📅 ${window.periodeTexte}`,
         `⚙️ Mode : ${labelActivite()}`,
+        `📎 ${labelSource()}`,
         `📄 Factures : ${window.resultats.length} | Volume : ${fmt(vol)}`,
         `🔴 Critiques : ${crit} | 🟠 Vigilances : ${vig} | ℹ️ Info : ${info} | 🟢 Conformes : ${conf}`,
         `💸 *Perte estimée : ${fmt(perte)}*`,
@@ -992,13 +1324,16 @@
       document.getElementById('rapport-header').style.display = 'none';
       document.getElementById('bandeau-prix').style.display = 'none';
       document.getElementById('panneau-details').style.display = 'none';
-      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Collez vos données ou importez un fichier puis cliquez sur « Lancer l\'audit complet ».</td></tr>';
+      document.getElementById('panneau-ocr-relecture').style.display = 'none';
+      document.getElementById('ocr-progress').style.display = 'none';
+      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Ouvrez la caméra, déposez une photo/capture, importez un fichier ou collez vos données puis lancez l\'audit.</td></tr>';
       ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
       document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
       document.getElementById('kpi-perte').textContent = 'Perte estimée : 0 FCFA';
       document.getElementById('kpi-score').textContent = '100 %';
       document.getElementById('kpi-conf').textContent = '0 conforme(s)';
       window.resultats = [];
+      window.ocrFactures = [];
     };
 
     window.chargerExempleTest = function () {
