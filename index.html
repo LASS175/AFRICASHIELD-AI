@@ -388,7 +388,7 @@
     <div class="shield-banner">
       <div>
         <strong>🔒 Confidentialité Totale :</strong>
-        <span>Analyse 100 % locale (Excel multi-onglets, CSV, Word .docx, PDF) avec compteur IA anti-fuites strict.</span>
+        <span>Analyse 100 % locale (Excel multi-onglets, CSV, Word .docx, PDF, Texte libre) avec compteur IA anti-fuites strict.</span>
       </div>
       <div class="row">
         <span style="font-size:0.72rem;color:var(--muted);">Certificat d'audit :</span>
@@ -462,7 +462,7 @@
       />
 
       <div id="excel-paste-box" style="display:none;margin-top:6px;">
-        <textarea id="excel-paste-text" rows="5" placeholder="Copiez vos lignes depuis Excel, Word, un relevé caisse ou Mobile Money et collez-les ici..."></textarea>
+        <textarea id="excel-paste-text" rows="5" placeholder="Copiez vos lignes depuis Excel, Word, un relevé caisse, WhatsApp ou texte libre (ex : Produit : Pâtes 500g - 20 x 600 FCFA) et collez-les ici..."></textarea>
         <div class="row" style="margin-top:8px;">
           <button id="btn-audit-paste" type="button">🔍 Auditer les lignes collées</button>
         </div>
@@ -1143,12 +1143,7 @@
       (f.lignes || []).forEach(l => {
         const attendu = Math.round(l.qte * l.prix * (1 - (l.remise || 0)));
         if (Math.abs(attendu - l.total) > 1) {
-          ajouter(
-            'CRITIQUE',
-            `Écart ligne ${l.ref}`,
-            Math.abs(l.total - attendu),
-            'CALCUL'
-          );
+          ajouter('CRITIQUE', `Écart ligne ${l.ref}`, Math.abs(l.total - attendu), 'CALCUL');
         }
       });
 
@@ -1185,20 +1180,10 @@
             Math.abs(curr - taux) < Math.abs(prev - taux) ? curr : prev
           );
           const tvaAttendue = Math.round(f.ht * (tauxProche / 100));
-          ajouter(
-            'CRITIQUE',
-            `Taux TVA ${taux.toFixed(1)}%`,
-            Math.abs(tvaAttendue - f.tva),
-            'CALCUL'
-          );
+          ajouter('CRITIQUE', `Taux TVA ${taux.toFixed(1)}%`, Math.abs(tvaAttendue - f.tva), 'CALCUL');
         }
         if (Math.abs(f.ht + f.tva - f.ttc) > 1) {
-          ajouter(
-            'CRITIQUE',
-            'Erreur calcul TTC',
-            Math.abs(f.ht + f.tva - f.ttc),
-            'CALCUL'
-          );
+          ajouter('CRITIQUE', 'Erreur calcul TTC', Math.abs(f.ht + f.tva - f.ttc), 'CALCUL');
         }
       }
 
@@ -2405,6 +2390,80 @@
       return infos;
     }
 
+    /**
+     * 🤖 ROBOT PARSEUR INTELLIGENT (Texte libre : WhatsApp, Word, PDF, SMS)
+     * Prend en charge :
+     *   FNE : FNE-7789
+     *   NCC : CC1234567
+     *   Produit : Pâtes spaghetti 500g - 20 x 600 FCFA
+     */
+    function parseTexteLibreIntelligent(texte, nomEntrepriseParDefaut = 'Entreprise auditée', tauxTVA = 0.18) {
+      const lignes = String(texte || '')
+        .replace(/\r/g, '')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      let fne = '';
+      let ncc = '';
+      let date = new Date().toISOString().slice(0, 10);
+      let numFacture = 'FA-' + Math.floor(1000 + Math.random() * 9000);
+      let client = nomEntrepriseParDefaut;
+
+      const factures = [];
+
+      for (const ligne of lignes) {
+        const mFne = ligne.match(/FNE\s*[:\-]?\s*([A-Z0-9\-\/]+)/i);
+        if (mFne) { fne = mFne[1].trim(); continue; }
+
+        const mNcc = ligne.match(/NCC\s*[:\-]?\s*([A-Z0-9\-\/]+)/i);
+        if (mNcc) { ncc = mNcc[1].trim(); continue; }
+
+        const mDate = ligne.match(/Date\s*[:\-]?\s*(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/i);
+        if (mDate) {
+          const an = mDate[3].length === 2 ? '20' + mDate[3] : mDate[3];
+          date = `${an}-${mDate[2].padStart(2,'0')}-${mDate[1].padStart(2,'0')}`;
+          continue;
+        }
+
+        const mFac = ligne.match(/(?:Facture|N°|Num[eé]ro)\s*[:\-]?\s*([A-Z0-9\-\/]+)/i);
+        if (mFac && !/produit/i.test(ligne)) { numFacture = mFac[1].trim(); continue; }
+
+        const mEnt = ligne.match(/(?:Entreprise|Fournisseur|Client)\s*[:\-]?\s*(.+)/i);
+        if (mEnt) { client = mEnt[1].trim(); continue; }
+
+        const mProd = ligne.match(/^(?:Produit\s*[:\-]\s*)?(.+?)\s*[-–—:]\s*(\d+(?:[.,]\d+)?)\s*[xX×*]\s*(\d+(?:[\s.,]\d+)?)\s*(?:FCFA|XOF|F\s*CFA|F)?$/i);
+        if (mProd) {
+          const produit = mProd[1].trim();
+          const quantite = parseFloat(mProd[2].replace(',', '.'));
+          const prixUnitaire = parseFloat(mProd[3].replace(/\s/g, '').replace(',', '.'));
+
+          if (!isNaN(quantite) && !isNaN(prixUnitaire) && quantite > 0 && prixUnitaire > 0) {
+            const ht = Math.round(quantite * prixUnitaire);
+            const tva = Math.round(ht * tauxTVA);
+            const ttc = ht + tva;
+
+            factures.push({
+              numero: numFacture,
+              date,
+              client,
+              produit,
+              quantite,
+              prixUnitaire,
+              ht,
+              tva,
+              ttc,
+              ncc,
+              fne,
+              ligne: factures.length + 1
+            });
+          }
+        }
+      }
+
+      return factures;
+    }
+
     function parseFacturesUniversel(texte) {
       const synonymes = {
         numero:['numero','numéro','n°','no','ref','réf','reference','facture','piece','pièce'],
@@ -2490,6 +2549,16 @@
         }
         f.ligne = n; factures.push(f);
       });
+
+      // 🤖 FALLBACK ROBOT INTELLIGENT : si 0 facture tabulaire trouvée, lit le texte libre
+      if (factures.length === 0) {
+        const nomEnt = (champNom && champNom.value.trim()) || 'ETS AUDITÉ';
+        const libres = parseTexteLibreIntelligent(texte, nomEnt, 0.18);
+        if (libres.length > 0) {
+          return { factures: libres, erreurs: [] };
+        }
+      }
+
       return { factures, erreurs };
     }
 
@@ -2820,82 +2889,57 @@ ${details}
   })();
   </script>
 
-  <!-- ===== PATCH EXPORT CSV / EXCEL (PLACÉ JUSTE AVANT </body>) ===== -->
+  <!-- ===== PATCH EXPORT CSV / EXCEL UNIVERSEL (TABLEAUX + TEXTE LIBRE) ===== -->
   <script>
   (function () {
     document.querySelectorAll('button').forEach(b => {
       if (/export excel/i.test(b.textContent)) b.textContent += ' ✓';
     });
 
-    const num = t => {
-      const n = parseFloat(String(t || '').replace(/[^\d,.-]/g, '')
-        .replace(',', '.'));
-      return isNaN(n) ? '' : n;
-    };
     const cel = v => '"' + String(v == null ? '' : v)
       .replace(/"/g, '""') + '"';
-    const norm = s => String(s || '').toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    function statutDiag(numero) {
-      const candidats = [...document.querySelectorAll('tr, div, li')]
-        .map(e => e.innerText || '')
-        .filter(t => t.includes(numero) &&
-          /(CRITIQUE|VIGILANCE|CONFORME)/.test(t))
-        .sort((a, b) => a.length - b.length);
-      if (!candidats.length) return ['', ''];
-      const t = candidats[0].replace(/\s+/g, ' ');
-      const statut = (t.match(/CRITIQUE|VIGILANCE|CONFORME/) || [''])[0];
-      return [statut, t.split(statut)[1]?.trim() || ''];
-    }
+    function exporterUniversel() {
+      // 1. Priorité aux résultats analysés par ShieldAudit PRO (fonctionne aussi en texte libre sans ';')
+      if (Array.isArray(window.resultats) && window.resultats.length > 0) {
+        const sortie = [['Facture', 'Date', 'Fournisseur', 'NCC', 'FNE',
+          'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC',
+          'Statut', 'Diagnostic']];
+        window.resultats.forEach(f => {
+          sortie.push([
+            f.numero || '', f.date || '', f.client || '',
+            f.ncc || '', f.fne || '', f.produit || '',
+            f.quantite ?? '', f.prixUnitaire ?? '',
+            f.ht ?? '', f.tva ?? '', f.ttc ?? '',
+            (f.niveau || '').toUpperCase(),
+            (f.details || []).map(d => d.titre).join(' | ') || 'Aucune anomalie'
+          ]);
+        });
+        const csv = '\uFEFF' + sortie.map(l => l.map(cel).join(';')).join('\r\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'rapport-shieldaudit.csv';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        return;
+      }
 
-    function exporter() {
-      const zone = [...document.querySelectorAll('textarea')]
-        .find(z => z.value.includes(';'));
-      if (!zone) { alert('Zone import introuvable ou vide.'); return; }
-
-      const lignesTexte = zone.value.split(/\r?\n/)
-        .filter(l => l.trim() && !/^entreprise/i.test(l.trim()));
-      const entetes = lignesTexte[0].split(';').map(norm);
-      const idx = (...mots) => entetes.findIndex(h =>
-        mots.some(m => h.includes(m)));
-      const col = {
-        numero: idx('facture', 'numero'), date: idx('date'),
-        client: idx('fournisseur', 'client'), ncc: idx('ncc'),
-        fne: idx('fne'), produit: idx('produit', 'designation'),
-        quantite: idx('quant', 'qte'), prix: idx('prix'),
-        ht: idx('ht'), tva: idx('tva'), ttc: idx('ttc')
-      };
-
-      const sortie = [['Facture', 'Date', 'Fournisseur', 'NCC', 'FNE',
-        'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC',
-        'Statut', 'Diagnostic']];
-      lignesTexte.slice(1).forEach(l => {
-        const c = l.split(';').map(x => x.trim());
-        const numero = c[col.numero] || '';
-        const [statut, diag] = statutDiag(numero);
-        sortie.push([numero, c[col.date] || '', c[col.client] || '',
-          c[col.ncc] || '', c[col.fne] || '', c[col.produit] || '',
-          num(c[col.quantite]), num(c[col.prix]), num(c[col.ht]),
-          num(c[col.tva]), num(c[col.ttc]), statut, diag]);
-      });
-
-      const csv = '\uFEFF' + sortie
-        .map(l => l.map(cel).join(';')).join('\r\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(
-        new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-      a.download = 'rapport-shieldaudit.csv';
-      a.click();
-      URL.revokeObjectURL(a.href);
+      // 2. Repli sur les exports natifs (fichiers Excel/CSV/Word/PDF importés)
+      if (typeof window.exporterCSV === 'function') {
+        window.exporterCSV();
+      } else {
+        alert("Lancez d'abord un audit avant d'exporter.");
+      }
     }
 
     document.addEventListener('click', e => {
       const b = e.target.closest('button, a');
       if (b && /export/i.test(b.textContent)) {
+        // Si l'utilisateur clique sur "Export Excel" avec un import fichier classique, on laisse exporterExcel() s'exécuter
+        if (/export excel/i.test(b.textContent) && (!window.resultats || !window.resultats.length)) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        exporter();
+        exporterUniversel();
       }
     }, true);
   })();
