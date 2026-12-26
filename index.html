@@ -203,18 +203,19 @@
       width: 100%; max-height: 62vh; overflow-y: auto; overflow-x: hidden;
       border: 1px solid var(--border-soft); border-radius: 12px; background: rgba(7, 13, 24, 0.9);
     }
-    table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 0.8rem; }
-    thead th {
+    .table-scroll-box table { width: 100% !important; table-layout: fixed !important; border-collapse: separate; border-spacing: 0; font-size: 0.8rem; }
+    .table-scroll-box thead th {
       position: sticky; top: 0; z-index: 10; background: #132035; color: #f3f4f6;
       font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px;
       padding: 10px 7px; border-bottom: 2px solid #059669; border-right: 1px solid rgba(255,255,255,0.06); text-align: left;
+      word-break: normal !important; overflow-wrap: break-word !important; hyphens: none !important; vertical-align: top;
     }
     thead th.sortable { cursor: pointer; user-select: none; }
     thead th.sortable:hover { color: #6ee7b7; }
     thead th:last-child, tbody td:last-child { border-right: none; }
-    tbody td {
+    .table-scroll-box tbody td {
       padding: 10px 7px; border-bottom: 1px solid rgba(255,255,255,0.06); border-right: 1px solid rgba(255,255,255,0.04);
-      vertical-align: top; word-wrap: break-word; overflow-wrap: break-word;
+      vertical-align: top; word-break: normal !important; overflow-wrap: break-word !important; hyphens: none !important;
     }
     tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
     tbody tr:hover { background: rgba(16, 185, 129, 0.08); }
@@ -245,20 +246,33 @@
     .pill-crit { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid #ef4444; }
     .conf-badge { font-size: 0.6rem; font-weight: 700; margin-top: 4px; display: block; color: #94a3b8; }
 
+    /* Équilibrage mobile (5 colonnes visibles : Fournisseur, Facture, TTC, Statut, Diagnostic) */
     @media (max-width: 820px) {
       .table-scroll-box { max-height: 68vh; }
-      thead th { font-size: 0.6rem; padding: 8px 4px; letter-spacing: 0.1px; }
-      tbody td { font-size: 0.71rem; padding: 8px 4px; }
-      .col-date, .col-ht, .col-tva { display: none; }
-      .col-vendor { width: 24%; }
-      .col-inv    { width: 16%; }
-      .col-ttc    { width: 19%; }
-      .col-status { width: 18%; }
-      .col-diag   { width: 23%; }
+      .table-scroll-box thead th { font-size: 0.6rem; padding: 8px 4px; letter-spacing: 0.1px; }
+      .table-scroll-box tbody td { font-size: 0.71rem; padding: 8px 4px; }
+      .table-scroll-box .col-date,
+      .table-scroll-box .col-ht,
+      .table-scroll-box .col-tva { display: none !important; }
+      .table-scroll-box .col-vendor { width: 26% !important; }
+      .table-scroll-box .col-inv    { width: 17% !important; }
+      .table-scroll-box .col-ttc    { width: 17% !important; }
+      .table-scroll-box .col-status { width: 18% !important; }
+      .table-scroll-box .col-diag   { width: 22% !important; }
       .pill { font-size: 0.54rem; padding: 3px 4px; letter-spacing: -0.2px; }
       .mobile-sub-info { display: block; font-size: 0.64rem; color: var(--muted); margin-top: 3px; line-height: 1.3; }
     }
 
+    /* Diagnostic court et lisible */
+    .diag-clean-title {
+      display: block;
+      font-weight: 700;
+      font-size: 0.72rem;
+      line-height: 1.3;
+      margin-bottom: 4px;
+      color: #f8fafc;
+    }
+    .diag-clean-title:last-child { margin-bottom: 0; }
     .diag-list { list-style: none; padding: 0; margin: 0; }
     .diag-list li { position: relative; padding-left: 10px; margin-bottom: 4px; font-size: 0.72rem; line-height: 1.35; }
     .diag-list li:last-child { margin-bottom: 0; }
@@ -322,6 +336,7 @@
       .col-date, .col-ht, .col-tva { display: table-cell !important; }
       .mobile-sub-info { display: none !important; }
       .pill { border: 1px solid #666; color: #000; background: #f3f4f6; }
+      .diag-clean-title { color: #000; }
     }
   </style>
 </head>
@@ -732,6 +747,14 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function nettoyerTitreDiag(texte) {
+      return String(texte || '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, '')
+        .split(' : ')[0]
+        .trim();
+    }
+
     function csvCell(val) {
       let s = String(val ?? '');
       if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
@@ -1088,12 +1111,12 @@
       let invoice = String(r.invoice || '').trim();
       const vendor = String(r.vendor || '').trim();
       if (invoice.length > 20 || (invoice.match(/\s+/g) || []).length >= 2) {
-        anomaliesLecture.push('N° de facture invalide (phrase/texte légal détecté → ignoré)');
+        anomaliesLecture.push('N° de facture invalide');
         invoice = 'NON-VALIDE';
       }
       const ttcVal = (r.ttc !== null && !isNaN(r.ttc)) ? Number(r.ttc) : null;
       if (ttcVal !== null && ttcVal > 0 && ttcVal < 100) {
-        anomaliesLecture.push(`Montant suspect très bas (${ttcVal} ${r.currency || 'FCFA'}) : possible confusion avec une quantité`);
+        anomaliesLecture.push('Montant suspect très bas');
       }
       return { ...r, invoice, vendor, anomaliesLecture };
     }
@@ -1114,7 +1137,7 @@
       aujourdHui.setHours(0, 0, 0, 0);
 
       if (f.ttc !== null && f.ttc <= 0) {
-        ajouter('CRITIQUE', `MONTANT INVALIDE (≤ 0) : TTC affiché ${f.ttc}`, 0, 'CALCUL');
+        ajouter('CRITIQUE', 'Montant invalide (≤ 0)', 0, 'CALCUL');
       }
 
       (f.lignes || []).forEach(l => {
@@ -1122,7 +1145,7 @@
         if (Math.abs(attendu - l.total) > 1) {
           ajouter(
             'CRITIQUE',
-            `FUITE ligne ${l.ref} ${l.designation} : ${l.qte} x ${l.prix} = ${attendu}, facturé ${l.total}, écart ${l.total - attendu} FCFA`,
+            `Écart ligne ${l.ref}`,
             Math.abs(l.total - attendu),
             'CALCUL'
           );
@@ -1136,7 +1159,7 @@
           j < index && normaliserTexte(x.fournisseur) === fNorm && normaliserRefFacture(x.numero) === numNorm
         );
         if (premiereOccurrence !== -1) {
-          ajouter('CRITIQUE', `DOUBLON EXACT : ${f.numero} déjà enregistré (ligne #${premiereOccurrence + 1})`, Math.max(0, f.ttc || 0), 'DOUBLON');
+          ajouter('CRITIQUE', `Doublon exact ${f.numero}`, Math.max(0, f.ttc || 0), 'DOUBLON');
         }
       }
 
@@ -1149,11 +1172,11 @@
         return ecartTTC < 0.01 && jours <= 1;
       }) : null;
       if (quasi) {
-        ajouter('VIGILANCE', `DOUBLON QUASI-IDENTIQUE : très proche de ${quasi.numero}`, 0, 'DOUBLON');
+        ajouter('VIGILANCE', 'Doublon quasi-identique', 0, 'DOUBLON');
       }
 
       if (f.tva > 0 && f.ht <= 0) {
-        ajouter('CRITIQUE', `ERREUR TVA/HT : TVA affichée (${f.tva}) sans montant HT valide`, f.tva, 'CALCUL');
+        ajouter('CRITIQUE', 'Erreur TVA sans HT', f.tva, 'CALCUL');
       } else if (f.ht > 0 && f.tva > 0) {
         const taux = (f.tva / f.ht) * 100;
         const tauxValide = regle.tvaRates.some(vr => Math.abs(taux - vr) <= 0.5);
@@ -1164,7 +1187,7 @@
           const tvaAttendue = Math.round(f.ht * (tauxProche / 100));
           ajouter(
             'CRITIQUE',
-            `ERREUR TAUX TVA : ${taux.toFixed(1)}% (attendu ${regle.tvaText} pour ${regle.name})`,
+            `Taux TVA ${taux.toFixed(1)}%`,
             Math.abs(tvaAttendue - f.tva),
             'CALCUL'
           );
@@ -1172,7 +1195,7 @@
         if (Math.abs(f.ht + f.tva - f.ttc) > 1) {
           ajouter(
             'CRITIQUE',
-            `ERREUR CALCUL : HT ${f.ht} + TVA ${f.tva} = ${f.ht + f.tva}, TTC affiché ${f.ttc}`,
+            'Erreur calcul TTC',
             Math.abs(f.ht + f.tva - f.ttc),
             'CALCUL'
           );
@@ -1180,16 +1203,16 @@
       }
 
       if (dateValide && date.getDay() === 0) {
-        ajouter('VIGILANCE', `ACHAT LE DIMANCHE : facture datée du ${f.date} (entreprise fermée ?)`, 0, 'DATE');
+        ajouter('VIGILANCE', 'Achat le dimanche', 0, 'DATE');
       }
       if (dateValide && date > aujourdHui) {
-        ajouter('VIGILANCE', `DATE FUTURE : facture datée du ${f.date} (postérieure à aujourd'hui)`, 0, 'DATE');
+        ajouter('VIGILANCE', 'Date future', 0, 'DATE');
       }
       if (f.ttc >= 50000 && f.ttc % 10000 === 0) {
-        ajouter('VIGILANCE', `MONTANT ROND SUSPECT : ${f.ttc.toLocaleString('fr-FR')} FCFA (risque d'estimation)`, 0, 'CALCUL');
+        ajouter('VIGILANCE', 'Montant rond suspect', 0, 'CALCUL');
       }
       if (!f.ncc || !f.fne) {
-        ajouter('VIGILANCE', `${regle.idLabel} ou FNE absent : facture non normalisée`, 0, '');
+        ajouter('VIGILANCE', `${regle.idLabel} ou FNE absent`, 0, '');
       }
 
       let statut = 'CONFORME';
@@ -1232,11 +1255,7 @@
         let risque = res.risque;
 
         if (rowCurr !== targetCurrency) {
-          let convNote = 'vérifier le taux BCEAO';
-          if (rowCurr === 'EUR' && targetCurrency === 'FCFA' && f.ttc > 0) {
-            convNote = `≈ ${Math.round(f.ttc * EUR_TO_XOF).toLocaleString('fr-FR')} FCFA (taux fixe 655,957)`;
-          }
-          extraReasons.push(`DEVISE ÉTRANGÈRE : ${rowCurr} détectée (attendu : ${targetCurrency}) — ${convNote}`);
+          extraReasons.push(`Devise étrangère (${rowCurr})`);
           if (!tags.includes('DEVISE')) tags.push('DEVISE');
           status = 'CRITIQUE';
         }
@@ -1328,13 +1347,13 @@
         if (/\btotal\s*[aà]\s*payer\b|\bsous[\s\-]?total\b|\bgrand\s*total\b/i.test(txtLigne)) continue;
 
         const errTrouvee = erreursExcel.find(err => txtLigne.toUpperCase().includes(err));
-        if (errTrouvee) fuitesTechniques.push(`Ligne ${i + 1} : Erreur de formule Excel (${errTrouvee})`);
+        if (errTrouvee) fuitesTechniques.push(`Erreur formule ${errTrouvee}`);
         if (nbColonnesExact > 0 && row.length < nbColonnesExact) {
-          fuitesTechniques.push(`Ligne ${i + 1} : Colonne(s) manquante(s) (${row.length}/${nbColonnesExact} colonnes)`);
+          fuitesTechniques.push('Colonne manquante');
         }
         const key = row.map(c => String(c ?? '').trim().toLowerCase()).join('|');
         if (empreintesLignes.has(key)) {
-          fuitesTechniques.push(`Ligne ${i + 1} : Doublon accidentel (copie exacte de la ligne ${empreintesLignes.get(key)})`);
+          fuitesTechniques.push('Doublon accidentel');
         } else {
           empreintesLignes.set(key, i + 1);
         }
@@ -1676,7 +1695,7 @@
           currency: idxCurr !== -1 ? (cols[idxCurr] || document.getElementById('currency-select').value).trim().toUpperCase() : document.getElementById('currency-select').value,
           structureMismatch: cols.length < headers.length - 1,
           nbColonnesExact, lignes: [],
-          fuitesTechniques: cols.length < headers.length - 1 ? [`Colonne(s) manquante(s) (${cols.length}/${nbColonnesExact})`] : []
+          fuitesTechniques: cols.length < headers.length - 1 ? ['Colonne manquante'] : []
         });
       }
 
@@ -1980,7 +1999,7 @@
           <td style="text-align:right;font-weight:700;">${r.ttc !== null ? Math.round(r.ttc).toLocaleString('fr-FR') + ' ' + escapeHTML(r.currency || 'FCFA') : '—'}</td>
           <td style="text-align:center;">${r.nbColonnesExact || maxCols || '—'} col.</td>
           <td style="text-align:center;">${badge}</td>
-          <td>${listeAnomalies.length ? `<ul class="diag-list">${listeAnomalies.map(a => `<li>${escapeHTML(a)}</li>`).join('')}</ul>` : '<span class="diag-ok">Aucune anomalie</span>'}</td>
+          <td>${listeAnomalies.length ? listeAnomalies.map(a => `<span class="diag-clean-title">${escapeHTML(nettoyerTitreDiag(a))}</span>`).join('') : '<span class="diag-ok">Aucune anomalie</span>'}</td>
         </tr>`;
       }).join('');
 
@@ -2130,19 +2149,21 @@
         return;
       }
       tbody.innerHTML = filtered.map(r => {
-        const pill = r.status === 'CRITIQUE' ? '<span class="pill pill-crit">🚨 CRITIQUE</span>' : r.status === 'VIGILANCE' ? '<span class="pill pill-warn">⚠️ VIGILANCE</span>' : '<span class="pill pill-ok">✅ CONFORME</span>';
+        const pill = r.status === 'CRITIQUE' ? '<span class="pill pill-crit">CRITIQUE</span>' : r.status === 'VIGILANCE' ? '<span class="pill pill-warn">VIGILANCE</span>' : '<span class="pill pill-ok">CONFORME</span>';
         const htTxt = r.ht !== null ? r.ht.toLocaleString('fr-FR') : '—';
         const tvaTxt = r.tva !== null ? r.tva.toLocaleString('fr-FR') : '—';
         const ttcTxt = r.ttc !== null ? `${r.ttc.toLocaleString('fr-FR')} ${escapeHTML(r.currency)}` : '—';
-        const diagHTML = r.reasons.length ? `<ul class="diag-list">${r.reasons.map(reason => `<li>${escapeHTML(reason)}</li>`).join('')}</ul>` : '<span class="diag-ok">Aucune anomalie</span>';
+        const diagHTML = r.reasons.length
+          ? r.reasons.map(reason => `<span class="diag-clean-title">${escapeHTML(nettoyerTitreDiag(reason))}</span>`).join('')
+          : '<span class="diag-ok">Aucune anomalie</span>';
         const artInfo = r.articlesCount ? `<div style="font-size:0.64rem;color:#6ee7b7;">${r.articlesCount} article(s) regroupé(s)</div>` : '';
-        const confTxt = typeof r.confiance === 'number' ? `<span class="conf-badge">IA : ${r.confiance}% (${escapeHTML(r.niveauConfiance)})</span>` : '';
+        const confTxt = typeof r.confiance === 'number' ? `<span class="conf-badge">IA : ${r.confiance}%</span>` : '';
         const waBtn = r.status !== 'CONFORME'
           ? `<a class="row-wa-btn no-print" href="https://wa.me/?text=${encodeURIComponent(`Bonjour, pouvez-vous vérifier la facture ${r.invoice} (${r.vendor}) du ${r.date || 'N/A'} — ${r.ttc ?? 0} ${r.currency} ?\nAnomalie détectée : ${r.reasons.join(' | ')}`)}" target="_blank" rel="noopener noreferrer">💬 Alerter</a>`
           : '';
         return `<tr>
           <td class="col-date">${escapeHTML(r.date || '—')}</td>
-          <td class="col-vendor"><strong>${escapeHTML(r.vendor)}</strong><div style="font-size:0.66rem;color:var(--muted);">${regle.idLabel} : ${escapeHTML(r.ncc || 'Non renseigné')}</div>${artInfo}<div class="mobile-sub-info">📅 ${escapeHTML(r.date || '—')}</div></td>
+          <td class="col-vendor"><strong>${escapeHTML(r.vendor)}</strong><div style="font-size:0.66rem;color:var(--muted);">${regle.idLabel} : ${escapeHTML(r.ncc || 'Non renseigné')}</div>${artInfo}<div class="mobile-sub-info">${escapeHTML(r.date || '—')}</div></td>
           <td class="col-inv">${escapeHTML(r.invoice)}<div style="font-size:0.66rem;color:var(--muted);">FNE : ${escapeHTML(r.fne || 'Absent')}</div></td>
           <td class="col-ht">${htTxt}</td>
           <td class="col-tva">${tvaTxt}</td>
@@ -2334,6 +2355,14 @@
       .replace(/🟠/g, '[VIGILANCE]')
       .replace(/🟢/g, '[CONFORME]')
       .replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
+
+    function nettoyerTitreDiag(texte) {
+      return String(texte || '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, '')
+        .split(' : ')[0]
+        .trim();
+    }
 
     window.resultats = [];
     window.certificat = '';
@@ -2631,13 +2660,13 @@
 
       corps.innerHTML = window.resultats.map(f => {
         const pill = f.niveau === 'critique'
-          ? '<span class="pill pill-crit">🚨 CRITIQUE</span>'
+          ? '<span class="pill pill-crit">CRITIQUE</span>'
           : f.niveau === 'vigilance'
-            ? '<span class="pill pill-warn">⚠️ VIGILANCE</span>'
-            : '<span class="pill pill-ok">✅ CONFORME</span>';
+            ? '<span class="pill pill-warn">VIGILANCE</span>'
+            : '<span class="pill pill-ok">CONFORME</span>';
 
         const diag = (f.details && f.details.length)
-          ? `<ul class="diag-list">${f.details.map(d => `<li><b>${d.titre}</b> : ${d.signification}</li>`).join('')}</ul>`
+          ? f.details.map(d => `<span class="diag-clean-title">${nettoyerTitreDiag(d.titre)}</span>`).join('')
           : '<span class="diag-ok">Aucune anomalie</span>';
 
         return `<tr>
