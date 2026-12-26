@@ -2316,7 +2316,7 @@
     }
   </script>
 
-  <!-- ============================= MOTEUR SHIELDAUDIT PRO (FUSIONNÉ & CORRIGÉ) ============================= -->
+  <!-- ============================= MOTEUR SHIELDAUDIT PRO (TOUT-EN-UN FINAL) ============================= -->
   <script>
   (function () {
     const zoneTexte = document.getElementById('excel-paste-text');
@@ -2512,14 +2512,18 @@
             'Même numéro déjà présent dans le fichier, paiement en double possible.',
             'Vérifier les paiements, annuler la ligne en double.', f.ttc);
         } else {
-          const jumeau = factures.find((g, j) => j < i &&
-            g.client && f.client &&
-            g.client.toLowerCase() === f.client.toLowerCase() &&
-            g.produit && f.produit &&
-            g.produit.toLowerCase() === f.produit.toLowerCase() &&
-            g.quantite !== null && f.quantite !== null &&
-            g.quantite === f.quantite && g.ht === f.ht &&
-            g.numero !== f.numero);
+          const jumeau = factures.find((g, j) => {
+            if (j >= i || !g.client || !f.client ||
+                g.client.toLowerCase() !== f.client.toLowerCase() ||
+                !g.produit || !f.produit ||
+                g.produit.toLowerCase() !== f.produit.toLowerCase() ||
+                g.quantite === null || f.quantite === null ||
+                g.quantite !== f.quantite || g.ht !== f.ht ||
+                g.numero === f.numero) return false;
+            const dg = parseDateLocale(g.date);
+            if (!dg || !dt) return true;
+            return Math.abs(dt - dg) / 864e5 <= 7;
+          });
           if (jumeau)
             ajouter('👁️ Doublon déguisé',
               `Même fournisseur, même produit, même quantité et même HT que ` +
@@ -2620,6 +2624,40 @@
       if (elSeal && window.certificat) elSeal.textContent = window.certificat;
     }
 
+    function remplirTableau() {
+      const table = document.querySelector('table');
+      if (!table) return;
+      let corps = table.querySelector('tbody');
+      if (!corps) {
+        corps = document.createElement('tbody');
+        table.appendChild(corps);
+      }
+      if (!window.resultats.length) return;
+
+      corps.innerHTML = window.resultats.map(f => {
+        const pill = f.niveau === 'critique'
+          ? '<span class="pill pill-crit">🚨 CRITIQUE</span>'
+          : f.niveau === 'vigilance'
+            ? '<span class="pill pill-warn">⚠️ VIGILANCE</span>'
+            : '<span class="pill pill-ok">✅ CONFORME</span>';
+
+        const diag = f.details.length
+          ? `<ul class="diag-list">${f.details.map(d => `<li><b>${d.titre}</b> : ${d.signification}</li>`).join('')}</ul>`
+          : '<span class="diag-ok">Aucune anomalie</span>';
+
+        return `<tr>
+          <td class="col-date">${f.date || '—'}</td>
+          <td class="col-vendor"><strong>${f.client || 'Non identifié'}</strong><div style="font-size:0.66rem;color:var(--muted);">NCC : ${f.ncc || 'Absent'}</div></td>
+          <td class="col-inv">${f.numero || 'Sans N°'}<div style="font-size:0.66rem;color:var(--muted);">FNE : ${f.fne || 'Absent'}</div></td>
+          <td class="col-ht">${fmt(f.ht)}</td>
+          <td class="col-tva">${fmt(f.tva)}</td>
+          <td class="col-ttc"><strong>${fmt(f.ttc)}</strong></td>
+          <td class="col-status">${pill}</td>
+          <td class="col-diag">${diag}</td>
+        </tr>`;
+      }).join('');
+    }
+
     function lancerAudit() {
       window.infosDocument = extraireInfosDocument(zoneTexte.value);
       const { factures, erreurs } = parseFacturesUniversel(zoneTexte.value);
@@ -2668,6 +2706,7 @@
            </div>`).join('');
 
       majTableauDeBord();
+      remplirTableau();
     }
 
     function bilan() {
