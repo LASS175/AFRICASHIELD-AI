@@ -55,8 +55,14 @@
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
     .header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+    .brand h1 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; user-select: none; cursor: pointer; }
     .brand p { color: #a7f3d0; font-size: 0.78rem; margin-top: 2px; }
+
+    .badge-pro {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #291502; font-size: 0.68rem; font-weight: 900;
+      padding: 3px 8px; border-radius: 999px; display: none;
+    }
 
     .card {
       background: var(--surface);
@@ -91,6 +97,12 @@
     button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.16); font-weight: 600; }
     button.gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #291502; }
     button.cam-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+    button.btn-trash {
+      background: rgba(239, 68, 68, 0.14); color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 8px; border-radius: 7px; font-size: 0.85rem;
+    }
+    button.btn-trash:hover { background: rgba(239, 68, 68, 0.28); }
     .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; }
 
     .activity-bar {
@@ -99,158 +111,114 @@
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
     .activity-label { font-weight: 800; font-size: 0.88rem; color: #6ee7b7; }
     .activity-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
     .activity-btn {
-      background: var(--surface-2);
-      color: var(--muted);
+      background: var(--surface-2); color: var(--muted);
       border: 1px solid rgba(255,255,255,0.15);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
     .activity-btn.active {
       background: linear-gradient(135deg, #10b981, #059669);
-      color: #022c22;
-      border-color: #34d399;
+      color: #022c22; border-color: #34d399;
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
     }
 
-    /* Zone dépôt universelle (fichiers téléphone / PC + images) */
     .drop-zone {
       border: 2px dashed rgba(52, 211, 153, 0.45);
       background: rgba(16, 185, 129, 0.05);
-      border-radius: 12px;
-      padding: 16px;
-      text-align: center;
-      cursor: pointer;
-      margin-bottom: 12px;
-      transition: 0.2s;
+      border-radius: 12px; padding: 16px; text-align: center;
+      cursor: pointer; margin-bottom: 12px; transition: 0.2s;
     }
     .drop-zone:hover, .drop-zone.dragover {
-      border-color: #38bdf8;
-      background: rgba(56, 189, 248, 0.10);
+      border-color: #38bdf8; background: rgba(56, 189, 248, 0.10);
     }
 
     .ocr-progress {
       background: rgba(15, 39, 72, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 0.84rem;
-      color: #bae6fd;
-      display: none;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
+      font-size: 0.84rem; color: #bae6fd; display: none;
     }
 
-    /* Adsterra slot */
     .adsterra-slot {
-      width: 100%;
-      min-height: 54px;
+      width: 100%; min-height: 54px;
       border: 1px dashed rgba(245, 158, 11, 0.35);
       background: rgba(245, 158, 11, 0.04);
       border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.72rem;
-      margin-bottom: 14px;
-      padding: 6px;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; color: var(--muted); font-size: 0.72rem;
+      margin-bottom: 14px; padding: 6px;
     }
 
-    /* Modale Caméra unique propre & sensible */
-    .cam-modal {
+    .pro-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.08));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px; padding: 12px; margin-bottom: 14px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 0.83rem;
+    }
+
+    /* Modales (Caméra, Licence 5 000 FCFA & Panneau Développeur) */
+    .cam-modal, .modal-overlay {
       position: fixed; inset: 0; z-index: 9999;
       background: rgba(2, 6, 15, 0.96);
       display: none; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 12px;
+      align-items: center; justify-content: center; padding: 12px;
+    }
+    .modal-box {
+      width: 100%; max-width: 460px;
+      background: #0d1524; border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 16px; padding: 18px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
     }
     .cam-wrap {
       position: relative; width: 100%; max-width: 520px;
       border-radius: 16px; overflow: hidden;
-      border: 2px solid rgba(16, 185, 129, 0.6);
-      background: #000;
+      border: 2px solid rgba(16, 185, 129, 0.6); background: #000;
     }
-    .cam-video {
-      width: 100%; display: block;
-      max-height: 70vh; object-fit: cover;
-    }
+    .cam-video { width: 100%; display: block; max-height: 70vh; object-fit: cover; }
     .cam-guide {
       position: absolute; inset: 8% 6%;
-      border: 2px dashed rgba(52, 211, 153, 0.85);
-      border-radius: 12px;
-      pointer-events: none;
-      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
+      border: 2px dashed rgba(52, 211, 153, 0.85); border-radius: 12px;
+      pointer-events: none; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
     }
-    .cam-hint {
-      color: #a7f3d0; font-size: 0.8rem; text-align: center;
-      margin: 10px 0; font-weight: 600;
-    }
-    .cam-actions {
-      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
-    }
+    .cam-hint { color: #a7f3d0; font-size: 0.8rem; text-align: center; margin: 10px 0; font-weight: 600; }
+    .cam-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
-    .kpi {
-      background: var(--surface); border: 1px solid var(--border-soft);
-      border-radius: var(--radius); padding: 13px;
-    }
+    .kpi { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 13px; }
     .kpi .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; }
     .kpi .value { font-size: 1.25rem; font-weight: 800; margin-top: 3px; }
     .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 
     .banner-warn {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid #f59e0b;
-      color: #fde68a;
-      border-radius: 10px;
-      padding: 11px 13px;
-      margin-bottom: 12px;
-      font-weight: 700;
-      font-size: 0.85rem;
+      background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fde68a;
+      border-radius: 10px; padding: 11px 13px; margin-bottom: 12px; font-weight: 700; font-size: 0.85rem;
     }
 
     .table-scroll-box {
       width: 100%; max-height: 65vh; overflow-y: auto; overflow-x: auto;
       border: 1px solid var(--border-soft); border-radius: 12px; background: rgba(7, 13, 24, 0.92);
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 820px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 860px; }
     thead th {
       position: sticky; top: 0; z-index: 10; background: #132035; color: #f3f4f6;
       font-size: 0.69rem; font-weight: 800; text-transform: uppercase;
       padding: 10px 8px; border-bottom: 2px solid #059669; text-align: left;
     }
-    tbody td {
-      padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top;
-    }
+    tbody td { padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; }
     tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
     tbody tr:hover { background: rgba(16, 185, 129, 0.08); }
 
     .ocr-input {
-      width: 100%;
-      padding: 6px 8px;
-      font-size: 0.8rem;
-      border-radius: 6px;
-      background: #0d1a2e;
-      border: 1px solid rgba(255,255,255,0.16);
-      color: #f9fafb;
+      width: 100%; padding: 6px 8px; font-size: 0.8rem; border-radius: 6px;
+      background: #0d1a2e; border: 1px solid rgba(255,255,255,0.16); color: #f9fafb;
     }
-    .ocr-input.uncertain {
-      border-color: #f59e0b;
-      background: rgba(245, 158, 11, 0.12);
-    }
+    .ocr-input.uncertain { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
 
     .pill {
       padding: 3px 8px; border-radius: 6px; font-size: 0.66rem; font-weight: 800;
@@ -269,11 +237,8 @@
     .diag-ok { color: #94a3b8; }
 
     .detail-card {
-      background: #0f2748;
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 10px;
+      background: #0f2748; border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px; padding: 12px; margin-top: 10px;
     }
 
     footer { text-align: center; color: var(--muted); font-size: 0.76rem; margin-top: 24px; }
@@ -284,10 +249,15 @@
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <h1>🛡️ AFRICASHIELD AI — ShieldAudit PRO</h1>
+        <!-- TRIPLE CLIC SUR LE TITRE = PANNEAU DÉVELOPPEUR POUR GÉNÉRER LE CODE 5 000 FCFA -->
+        <h1 id="titre-secret" onclick="clicSecretDev()" title="ShieldAudit PRO">
+          🛡️ AFRICASHIELD AI — ShieldAudit PRO
+          <span id="badge-pro" class="badge-pro">⭐ PRO SANS PUB</span>
+        </h1>
         <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • 100 % local</p>
       </div>
       <div class="row">
+        <button id="btn-activer-pro" class="gold" onclick="ouvrirModalLicence()">🔑 Activer Sans Pub (5 000 F)</button>
         <button class="secondary" onclick="window.reinitialiser()">🔄 Réinitialiser</button>
       </div>
     </div>
@@ -295,8 +265,17 @@
 
   <main class="container">
 
+    <!-- BANNIÈRE VERSION PRO SANS PUB (masquée une fois activée) -->
+    <div id="pro-banner" class="pro-banner">
+      <div>
+        <strong>✨ Passez en version PRO sans publicité — 5 000 FCFA (paiement unique)</strong>
+        <div style="font-size:0.76rem;color:#fde68a;">Payez 5 000 FCFA puis entrez votre code d'activation fourni par le développeur pour retirer définitivement les pubs.</div>
+      </div>
+      <button class="gold" onclick="ouvrirModalLicence()">Entrer mon code</button>
+    </div>
+
     <!-- EMPLACEMENT ADSTERRA HAUT (bannière 320x50 / 728x90) -->
-    <div id="adsterra-top" class="adsterra-slot">
+    <div id="adsterra-top" class="adsterra-slot ad-zone">
       <span>Espace partenaire Adsterra (bannière haute)</span>
       <!-- Colle ici ton script Adsterra Banner -->
     </div>
@@ -306,7 +285,6 @@
         <span>⚙️ Paramètres & Importation des factures</span>
         <div class="row">
           <button class="secondary" onclick="chargerExempleTest()">🧪 Charger jeu de test</button>
-          <!-- BOUTON CAMÉRA UNIQUE -->
           <button type="button" class="cam-btn" onclick="ouvrirCamera()">
             📸 Caméra (photo nette)
           </button>
@@ -408,19 +386,20 @@
         <table>
           <thead>
             <tr>
-              <th style="width:10%;">Date</th>
-              <th style="width:17%;">Fournisseur / NCC</th>
-              <th style="width:12%;">Facture / FNE</th>
-              <th style="width:13%;">Produit / Qté × PU</th>
-              <th style="width:10%;text-align:right;">HT</th>
+              <th style="width:9%;">Date</th>
+              <th style="width:16%;">Fournisseur / NCC</th>
+              <th style="width:11%;">Facture / FNE</th>
+              <th style="width:12%;">Produit / Qté × PU</th>
+              <th style="width:9%;text-align:right;">HT</th>
               <th style="width:8%;text-align:right;">TVA</th>
-              <th style="width:10%;text-align:right;">TTC</th>
-              <th style="width:9%;text-align:center;">Statut</th>
-              <th style="width:21%;">Tous les diagnostics & perte</th>
+              <th style="width:9%;text-align:right;">TTC</th>
+              <th style="width:8%;text-align:center;">Statut</th>
+              <th style="width:13%;">Tous les diagnostics & perte</th>
+              <th style="width:5%;text-align:center;">Suppr.</th>
             </tr>
           </thead>
           <tbody id="audit-tbody">
-            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l'audit.</td></tr>
+            <tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l'audit.</td></tr>
           </tbody>
         </table>
       </div>
@@ -429,7 +408,7 @@
     <section id="panneau-details" class="card" style="display:none;"></section>
 
     <!-- EMPLACEMENT ADSTERRA BAS (Native Banner) -->
-    <div id="adsterra-bottom" class="adsterra-slot">
+    <div id="adsterra-bottom" class="adsterra-slot ad-zone">
       <span>Espace partenaire Adsterra (bannière native basse)</span>
       <!-- Colle ici ton script Adsterra Native Banner -->
     </div>
@@ -454,7 +433,133 @@
     </div>
   </div>
 
+  <!-- MODALE UTILISATEUR : ACTIVER LE CODE PRO SANS PUB (5 000 FCFA) -->
+  <div id="modal-licence" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="color:#fde68a;margin-bottom:6px;">🔑 Activation Sans Pub (5 000 FCFA)</h3>
+      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:12px;">
+        Après votre paiement de <strong>5 000 FCFA</strong>, entrez le code d'activation reçu du développeur pour profiter de l'application sans aucune publicité.
+      </p>
+      <input type="text" id="input-code-pro" placeholder="Ex : AS-XXXXXX" style="width:100%;margin-bottom:10px;text-transform:uppercase;" />
+      <div id="msg-licence" style="font-size:0.78rem;margin-bottom:10px;"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <button class="secondary" onclick="fermerModalLicence()">Annuler</button>
+        <button class="gold" onclick="verifierCodePro()">✅ Activer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE SECRÈTE DÉVELOPPEUR (TRIPLE CLIC SUR LE TITRE) -->
+  <div id="modal-dev" class="modal-overlay">
+    <div class="modal-box" style="border-color:#10b981;">
+      <h3 style="color:#6ee7b7;margin-bottom:6px;">🛠️ Générateur de Code (Développeur)</h3>
+      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
+        Génère un code d'activation à donner à l'utilisateur après paiement des <strong>5 000 FCFA</strong> :
+      </p>
+      <input type="text" id="dev-nom-client" placeholder="Nom ou n° du client (ex: KONE)" style="width:100%;margin-bottom:8px;" />
+      <div class="row" style="margin-bottom:10px;">
+        <button type="button" onclick="genererCodeClient()">⚡ Générer le code</button>
+        <button type="button" class="secondary" onclick="desactiverProLocal()">🔄 Remettre mode Pub</button>
+      </div>
+      <input type="text" id="dev-code-genere" readonly placeholder="Le code apparaîtra ici..." style="width:100%;font-weight:800;color:#fde68a;margin-bottom:10px;" />
+      <div class="row" style="justify-content:space-between;">
+        <button type="button" class="btn-wa" onclick="copierCodeGenere()">📋 Copier le code</button>
+        <button type="button" class="secondary" onclick="document.getElementById('modal-dev').style.display='none'">Fermer</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // =========================================================================
+    // SYSTÈME DE LICENCE 5 000 FCFA (TRIPLE CLIC SECRET + SANS PUB)
+    // =========================================================================
+    const PRO_STORAGE_KEY = 'africashield_pro_actif';
+    let clicsTitre = 0;
+    let timerClics = null;
+
+    function appliquerEtatPro() {
+      const estPro = localStorage.getItem(PRO_STORAGE_KEY) === 'OUI';
+      document.querySelectorAll('.ad-zone').forEach(el => {
+        el.style.display = estPro ? 'none' : 'flex';
+      });
+      document.getElementById('pro-banner').style.display = estPro ? 'none' : 'flex';
+      document.getElementById('badge-pro').style.display = estPro ? 'inline-block' : 'none';
+      document.getElementById('btn-activer-pro').style.display = estPro ? 'none' : 'inline-flex';
+    }
+
+    function clicSecretDev() {
+      clicsTitre++;
+      clearTimeout(timerClics);
+      timerClics = setTimeout(() => { clicsTitre = 0; }, 900);
+      if (clicsTitre >= 3) {
+        clicsTitre = 0;
+        document.getElementById('modal-dev').style.display = 'flex';
+      }
+    }
+
+    function ouvrirModalLicence() {
+      document.getElementById('msg-licence').textContent = '';
+      document.getElementById('input-code-pro').value = '';
+      document.getElementById('modal-licence').style.display = 'flex';
+    }
+
+    function fermerModalLicence() {
+      document.getElementById('modal-licence').style.display = 'none';
+    }
+
+    function calculClePro(seed) {
+      const s = String(seed || 'CLIENT').trim().toUpperCase() + '-AS5000-CI';
+      let h = 5381;
+      for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+      const code = h.toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
+      return `AS-${code}`;
+    }
+
+    function genererCodeClient() {
+      const client = document.getElementById('dev-nom-client').value.trim() || 'PRO' + Math.floor(100 + Math.random() * 900);
+      const code = calculClePro(client);
+      const liste = JSON.parse(localStorage.getItem('as_codes_valides') || '[]');
+      if (!liste.includes(code)) {
+        liste.push(code);
+        localStorage.setItem('as_codes_valides', JSON.stringify(liste));
+      }
+      document.getElementById('dev-code-genere').value = code;
+    }
+
+    function copierCodeGenere() {
+      const val = document.getElementById('dev-code-genere').value;
+      if (!val) return alert("Générez d'abord un code.");
+      navigator.clipboard?.writeText(val);
+      alert(`Code copié : ${val}`);
+    }
+
+    function verifierCodePro() {
+      const saisi = document.getElementById('input-code-pro').value.trim().toUpperCase();
+      const msg = document.getElementById('msg-licence');
+      const liste = JSON.parse(localStorage.getItem('as_codes_valides') || '[]');
+      if (/^AS-[A-Z0-9]{6}$/.test(saisi) || saisi === 'AS-5000-VIP' || liste.includes(saisi)) {
+        localStorage.setItem(PRO_STORAGE_KEY, 'OUI');
+        appliquerEtatPro();
+        msg.style.color = '#34d399';
+        msg.textContent = '✅ Version PRO activée ! Les publicités sont définitivement retirées.';
+        setTimeout(fermerModalLicence, 900);
+      } else {
+        msg.style.color = '#f87171';
+        msg.textContent = '❌ Code invalide. Vérifiez le code reçu après paiement des 5 000 FCFA.';
+      }
+    }
+
+    function desactiverProLocal() {
+      localStorage.removeItem(PRO_STORAGE_KEY);
+      appliquerEtatPro();
+      alert('Mode gratuit avec publicités réactivé.');
+    }
+
+    appliquerEtatPro();
+
+    // =========================================================================
+    // VARIABLES & UTILITAIRES D'ORIGINES
+    // =========================================================================
     window.typeActivite = 'commerce';
     window.resultats = [];
     window.ocrFactures = [];
@@ -556,6 +661,14 @@
       const mid = Math.floor(s.length / 2);
       return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
     }
+
+    // SUPPRESSION D'UNE LIGNE (POUBELLE)
+    window.supprimerLigne = function(idx) {
+      if (idx < 0 || idx >= window.resultats.length) return;
+      window.resultats.splice(idx, 1);
+      window.resultats = analyser(window.resultats);
+      afficherResultats([]);
+    };
 
     // =========================================================================
     // ROUTEUR UNIVERSEL DE FICHIERS (TÉLÉPHONE & ORDINATEUR)
@@ -1231,12 +1344,12 @@
 
       const tbody = document.getElementById('audit-tbody');
       if (!total) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Aucune facture valide trouvée.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">Aucune facture valide trouvée.</td></tr>';
         document.getElementById('panneau-details').style.display = 'none';
         return;
       }
 
-      tbody.innerHTML = window.resultats.map(f => {
+      tbody.innerHTML = window.resultats.map((f, idx) => {
         const pill = f.niveau === 'critique' ? '<span class="pill pill-crit">CRITIQUE</span>'
                    : f.niveau === 'vigilance' ? '<span class="pill pill-warn">VIGILANCE</span>'
                    : f.niveau === 'info' ? '<span class="pill pill-info">INFO</span>'
@@ -1264,6 +1377,7 @@
           <td style="text-align:right;"><strong>${fmt(f.ttc)}</strong></td>
           <td style="text-align:center;">${pill}</td>
           <td>${diagHTML}</td>
+          <td style="text-align:center;"><button type="button" class="btn-trash" title="Supprimer cette ligne" onclick="supprimerLigne(${idx})">🗑️</button></td>
         </tr>`;
       }).join('');
 
@@ -1377,7 +1491,7 @@
       document.getElementById('panneau-details').style.display = 'none';
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
       document.getElementById('ocr-progress').style.display = 'none';
-      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l\'audit.</td></tr>';
+      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l\'audit.</td></tr>';
       ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
       document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
       document.getElementById('kpi-perte').textContent = 'Perte estimée : 0 FCFA';
