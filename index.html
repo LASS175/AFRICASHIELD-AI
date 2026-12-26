@@ -12,6 +12,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
+  <!-- EMPLACEMENT ADSTERRA HEAD (colle ton script Social Bar / Popunder ici si besoin) -->
+  <!-- <script type="text/javascript" src="https://pl..."></script> -->
+
   <style>
     :root {
       --bg: #050b14;
@@ -33,8 +36,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.18) 0%, transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.14) 0%, transparent 38%);
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.20) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 45%);
       color: var(--text);
       line-height: 1.45;
       padding-bottom: 60px;
@@ -48,6 +52,7 @@
       border-bottom: 1px solid rgba(52, 211, 153, 0.35);
       padding: 16px 0;
       margin-bottom: 16px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
     .header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .brand h1 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
@@ -60,6 +65,7 @@
       padding: 16px;
       margin-bottom: 14px;
       box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+      backdrop-filter: blur(8px);
     }
     .card-title {
       font-size: 0.96rem; font-weight: 700; margin-bottom: 12px;
@@ -74,15 +80,17 @@
     input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
     textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.8rem; }
 
-    button, .btn-wa {
+    button, .btn-wa, .btn-file {
       background: linear-gradient(135deg, #10b981, #059669);
       color: #022c22; font-weight: 800; border: none;
       padding: 10px 14px; border-radius: 9px; cursor: pointer; font-size: 0.84rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none;
     }
-    button:hover { opacity: 0.94; }
+    button:hover, .btn-file:hover { opacity: 0.94; }
     button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.16); font-weight: 600; }
     button.gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #291502; }
+    button.cam-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
     .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; }
 
     .activity-bar {
@@ -116,21 +124,22 @@
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
     }
 
-    /* Zone dépôt image OCR */
+    /* Zone dépôt universelle (fichiers téléphone / PC + images) */
     .drop-zone {
-      border: 2px dashed rgba(56, 189, 248, 0.5);
-      background: rgba(56, 189, 248, 0.06);
+      border: 2px dashed rgba(52, 211, 153, 0.45);
+      background: rgba(16, 185, 129, 0.05);
       border-radius: 12px;
       padding: 16px;
       text-align: center;
       cursor: pointer;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       transition: 0.2s;
     }
     .drop-zone:hover, .drop-zone.dragover {
-      border-color: #10b981;
-      background: rgba(16, 185, 129, 0.12);
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.10);
     }
+
     .ocr-progress {
       background: rgba(15, 39, 72, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -142,7 +151,24 @@
       display: none;
     }
 
-    /* Modale Caméra propre & sensible */
+    /* Adsterra slot */
+    .adsterra-slot {
+      width: 100%;
+      min-height: 54px;
+      border: 1px dashed rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.04);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-bottom: 14px;
+      padding: 6px;
+    }
+
+    /* Modale Caméra unique propre & sensible */
     .cam-modal {
       position: fixed; inset: 0; z-index: 9999;
       background: rgba(2, 6, 15, 0.96);
@@ -259,7 +285,7 @@
     <div class="container header-inner">
       <div class="brand">
         <h1>🛡️ AFRICASHIELD AI — ShieldAudit PRO</h1>
-        <p>Audit de factures (tableaux, Excel, PDF, caméra & captures) • Côte d'Ivoire • 100 % local</p>
+        <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • 100 % local</p>
       </div>
       <div class="row">
         <button class="secondary" onclick="window.reinitialiser()">🔄 Réinitialiser</button>
@@ -269,15 +295,21 @@
 
   <main class="container">
 
+    <!-- EMPLACEMENT ADSTERRA HAUT (bannière 320x50 / 728x90) -->
+    <div id="adsterra-top" class="adsterra-slot">
+      <span>Espace partenaire Adsterra (bannière haute)</span>
+      <!-- Colle ici ton script Adsterra Banner -->
+    </div>
+
     <section class="card">
       <div class="card-title">
         <span>⚙️ Paramètres & Importation des factures</span>
         <div class="row">
-          <button class="secondary" onclick="chargerExempleTest()">🧪 Charger jeu de test tableau</button>
-          <label style="background:linear-gradient(135deg,#10b981,#059669);color:#022c22;font-weight:800;padding:10px 14px;border-radius:9px;cursor:pointer;font-size:0.84rem;">
-            📁 Importer Excel / CSV / Word / PDF
-            <input type="file" id="csv-file" accept=".csv,.txt,.xlsx,.xls,.docx,.pdf" onchange="lireFichier(event)" style="display:none;" />
-          </label>
+          <button class="secondary" onclick="chargerExempleTest()">🧪 Charger jeu de test</button>
+          <!-- BOUTON CAMÉRA UNIQUE -->
+          <button type="button" class="cam-btn" onclick="ouvrirCamera()">
+            📸 Caméra (photo nette)
+          </button>
         </div>
       </div>
 
@@ -298,20 +330,16 @@
         </div>
       </div>
 
-      <!-- ZONE DE DÉPÔT D'IMAGE (OCR) -->
-      <div class="drop-zone" id="drop-zone-img" onclick="document.getElementById('img-file').click()"
+      <!-- ZONE UNIQUE D'EXPLORATION DES FICHIERS (TÉLÉPHONE & PC : EXCEL, CSV, WORD, PDF, IMAGES) -->
+      <div class="drop-zone" id="drop-zone-all" onclick="document.getElementById('universal-file').click()"
            ondragover="event.preventDefault();this.classList.add('dragover');"
            ondragleave="this.classList.remove('dragover');"
-           ondrop="gererDropImage(event)">
-        <div style="font-size:1.05rem;font-weight:800;color:#7dd3fc;">📷 Déposer une photo ou capture de facture</div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Formats : JPG, PNG, capture d'écran • Plusieurs images possibles (une facture par image)</div>
-        <input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" multiple onchange="lireImagesOCR(event)" style="display:none;" />
-      </div>
-
-      <div class="row" style="justify-content:center;margin-bottom:12px;">
-        <button type="button" onclick="ouvrirCamera()" style="background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;">
-          📸 Ouvrir la caméra (photo nette)
-        </button>
+           ondrop="gererDropUniversel(event)">
+        <div style="font-size:1rem;font-weight:800;color:#6ee7b7;">📁 Fouiller dans mes fichiers (téléphone ou ordinateur)</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Excel (.xlsx/.xls), CSV, TXT, Word (.docx), PDF, Photos & Captures (JPG, PNG, WebP) — plusieurs fichiers possibles</div>
+        <input type="file" id="universal-file"
+               accept=".csv,.txt,.xlsx,.xls,.docx,.pdf,image/jpeg,image/png,image/webp"
+               multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
       </div>
 
       <div id="ocr-progress" class="ocr-progress"></div>
@@ -392,7 +420,7 @@
             </tr>
           </thead>
           <tbody id="audit-tbody">
-            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Ouvrez la caméra, déposez une photo/capture, importez un fichier ou collez vos données puis lancez l'audit.</td></tr>
+            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l'audit.</td></tr>
           </tbody>
         </table>
       </div>
@@ -400,12 +428,18 @@
 
     <section id="panneau-details" class="card" style="display:none;"></section>
 
+    <!-- EMPLACEMENT ADSTERRA BAS (Native Banner) -->
+    <div id="adsterra-bottom" class="adsterra-slot">
+      <span>Espace partenaire Adsterra (bannière native basse)</span>
+      <!-- Colle ici ton script Adsterra Native Banner -->
+    </div>
+
     <footer>
       AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Calculs, Caméra & OCR 100 % locaux dans votre navigateur
     </footer>
   </main>
 
-  <!-- MODALE CAMÉRA EN DIRECT -->
+  <!-- MODALE CAMÉRA UNIQUE -->
   <div id="cam-modal" class="cam-modal">
     <div class="cam-wrap">
       <video id="cam-video" class="cam-video" autoplay playsinline muted></video>
@@ -524,7 +558,68 @@
     }
 
     // =========================================================================
-    // CAMÉRA PROPRE & SENSIBLE (AF continu + haute résolution + cadre guide)
+    // ROUTEUR UNIVERSEL DE FICHIERS (TÉLÉPHONE & ORDINATEUR)
+    // =========================================================================
+    function gererDropUniversel(e) {
+      e.preventDefault();
+      document.getElementById('drop-zone-all').classList.remove('dragover');
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        traiterFichiersMixtes(Array.from(e.dataTransfer.files));
+      }
+    }
+
+    function gererFichiersUniversels(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length) traiterFichiersMixtes(files);
+      event.target.value = '';
+    }
+
+    async function traiterFichiersMixtes(files) {
+      const images = files.filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
+      const docs = files.filter(f => !images.includes(f));
+
+      if (images.length) {
+        await traiterListeImages(images);
+      }
+      if (docs.length) {
+        await lireDocumentUnique(docs[0]);
+      }
+    }
+
+    async function lireDocumentUnique(file) {
+      const ext = file.name.split('.').pop().toLowerCase();
+      const buffer = await file.arrayBuffer();
+      const ta = document.getElementById('excel-paste-text');
+
+      try {
+        if (['xlsx', 'xls'].includes(ext)) {
+          const wb = XLSX.read(new Uint8Array(buffer), { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          ta.value = XLSX.utils.sheet_to_csv(sheet, { FS: ';' });
+        } else if (ext === 'docx') {
+          const res = await mammoth.extractRawText({ arrayBuffer: buffer });
+          ta.value = res.value;
+        } else if (ext === 'pdf') {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+          const lignes = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            lignes.push(content.items.map(it => it.str).join(' '));
+          }
+          ta.value = lignes.join('\n');
+        } else {
+          ta.value = new TextDecoder('utf-8').decode(buffer);
+        }
+        lancerAudit();
+      } catch (err) {
+        alert('Erreur de lecture du fichier : ' + err.message);
+      }
+    }
+
+    // =========================================================================
+    // CAMÉRA UNIQUE PROPRE & SENSIBLE (AF continu + 1080p + cadre guide)
     // =========================================================================
     let camStream = null;
 
@@ -557,9 +652,14 @@
         }
       } catch (err) {
         fermerCamera();
-        const inp = document.getElementById('img-file');
+        const inp = document.getElementById('universal-file');
+        inp.setAttribute('accept', 'image/*');
         inp.setAttribute('capture', 'environment');
         inp.click();
+        setTimeout(() => {
+          inp.setAttribute('accept', '.csv,.txt,.xlsx,.xls,.docx,.pdf,image/jpeg,image/png,image/webp');
+          inp.removeAttribute('capture');
+        }, 500);
       }
     }
 
@@ -668,20 +768,6 @@
       };
     }
 
-    function gererDropImage(e) {
-      e.preventDefault();
-      document.getElementById('drop-zone-img').classList.remove('dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files.length) {
-        traiterListeImages(Array.from(e.dataTransfer.files));
-      }
-    }
-
-    function lireImagesOCR(event) {
-      const files = Array.from(event.target.files || []);
-      if (files.length) traiterListeImages(files);
-      event.target.value = '';
-    }
-
     async function traiterListeImages(files) {
       const prog = document.getElementById('ocr-progress');
       prog.style.display = 'block';
@@ -689,7 +775,7 @@
 
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        prog.textContent = `⏳ Lecture OCR de l'image ${i + 1}/${files.length} : ${f.name}... (merci de patienter)`;
+        prog.textContent = `⏳ Lecture OCR de l'image ${i + 1}/${files.length} : ${f.name}...`;
         try {
           const canvas = await pretraiterImage(f);
           const res = await Tesseract.recognize(canvas, 'fra', {
@@ -731,7 +817,7 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
             <div><label style="font-size:0.7rem;color:var(--muted);">Entreprise / Fournisseur</label><input class="ocr-input ${f.client==='illisible'?'uncertain':''}" value="${escapeHTML(f.client)}" onchange="majOcr(${idx},'client',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">N° Facture</label><input class="ocr-input ${!f.numero?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.numero)}" onchange="majOcr(${idx},'numero',this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">Date (AAAA-MM-JJ ou JJ/MM/AAAA)</label><input class="ocr-input ${!f.date?'uncertain':''}" placeholder="JJ/MM/AAAA" value="${escapeHTML(isoVersFR(f.date) || '')}" onchange="majOcr(${idx},'date',parseDateISO(this.value)||'')" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">Date (JJ/MM/AAAA)</label><input class="ocr-input ${!f.date?'uncertain':''}" placeholder="JJ/MM/AAAA" value="${escapeHTML(isoVersFR(f.date) || '')}" onchange="majOcr(${idx},'date',parseDateISO(this.value)||'')" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Contact</label><input class="ocr-input" value="${escapeHTML(f.contact)}" onchange="majOcr(${idx},'contact',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">NCC</label><input class="ocr-input ${!f.ncc?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.ncc)}" onchange="majOcr(${idx},'ncc',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">N° FNE</label><input class="ocr-input ${!f.fne?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.fne)}" onchange="majOcr(${idx},'fne',this.value)" /></div>
@@ -846,7 +932,7 @@
     }
 
     // =========================================================================
-    // MOTEUR D'AUDIT COMPLET (RÈGLES TABLEAU + RÈGLES IMAGE)
+    // MOTEUR D'AUDIT COMPLET (TABLEAU + IMAGE)
     // =========================================================================
     function analyser(factures) {
       const extractNumPart = ref => {
@@ -932,7 +1018,7 @@
             ajouter('vigilance', "En-tête d'entreprise absent ou incomplet", "Nom du fournisseur non lisible sur l'image.", 0);
           }
           if (f.tvaMentionnee === false && ttc > 0) {
-            ajouter('vigilance', 'TVA non mentionnée sur la facture', 'Aucune TVA détectée sur l\'image.', 0);
+            ajouter('vigilance', 'TVA non mentionnée sur la facture', "Aucune TVA détectée sur l'image.", 0);
           }
         }
 
@@ -1197,41 +1283,6 @@
       }
     }
 
-    async function lireFichier(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const ext = file.name.split('.').pop().toLowerCase();
-      const buffer = await file.arrayBuffer();
-      const ta = document.getElementById('excel-paste-text');
-
-      try {
-        if (['xlsx', 'xls'].includes(ext)) {
-          const wb = XLSX.read(new Uint8Array(buffer), { type: 'array' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          ta.value = XLSX.utils.sheet_to_csv(sheet, { FS: ';' });
-        } else if (ext === 'docx') {
-          const res = await mammoth.extractRawText({ arrayBuffer: buffer });
-          ta.value = res.value;
-        } else if (ext === 'pdf') {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
-          const lignes = [];
-          for (let p = 1; p <= pdf.numPages; p++) {
-            const page = await pdf.getPage(p);
-            const content = await page.getTextContent();
-            lignes.push(content.items.map(it => it.str).join(' '));
-          }
-          ta.value = lignes.join('\n');
-        } else {
-          ta.value = new TextDecoder('utf-8').decode(buffer);
-        }
-        lancerAudit();
-      } catch (err) {
-        alert('Erreur de lecture du fichier : ' + err.message);
-      }
-      event.target.value = '';
-    }
-
     function exporterCSV() {
       if (!window.resultats.length) return alert("Lancez d'abord un audit.");
       const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
@@ -1326,7 +1377,7 @@
       document.getElementById('panneau-details').style.display = 'none';
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
       document.getElementById('ocr-progress').style.display = 'none';
-      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Ouvrez la caméra, déposez une photo/capture, importez un fichier ou collez vos données puis lancez l\'audit.</td></tr>';
+      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l\'audit.</td></tr>';
       ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
       document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
       document.getElementById('kpi-perte').textContent = 'Perte estimée : 0 FCFA';
