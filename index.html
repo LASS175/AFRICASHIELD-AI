@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="AFRICASHIELD" />
-  <title>AFRICASHIELD AI v4.4 — Compteur IA & Audit Forensique PME (UEMOA)</title>
+  <title>AFRICASHIELD AI v4.5 — Compteur IA & Audit Forensique PME (UEMOA)</title>
 
   <link rel="manifest" href="manifest.json" />
   <link id="apple-touch-icon" rel="apple-touch-icon" />
@@ -345,7 +345,7 @@
           <path d="M196 262 L238 304 L322 212" fill="none" stroke="#6ee7b7" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <div>
-          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.4 COMPTEUR IA</span></h1>
+          <h1>AFRICASHIELD AI <span style="font-size:0.65rem;background:rgba(245,158,11,0.2);color:#fde68a;padding:2px 8px;border-radius:999px;border:1px solid #f59e0b;">v4.5 COMPTEUR IA</span></h1>
           <p>Ordonner • Fuites Techniques • Colonnes Exactes • Multi-Onglets</p>
         </div>
       </div>
@@ -507,7 +507,7 @@
 
     <div id="ai-executive-summary" class="shield-banner" style="border-color:rgba(56,189,248,0.45);background:linear-gradient(90deg,rgba(14,165,233,0.16),rgba(13,21,36,0.9));display:none;"></div>
 
-    <!-- COMPTEUR IA v4.4 -->
+    <!-- COMPTEUR IA v4.5 -->
     <section id="ia-counter-panel" class="card" style="display:none;border-color:rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(14,165,233,0.12),rgba(13,21,36,0.92));">
       <div class="card-title" style="margin-bottom:10px;">
         <span>🧠 Compteur IA en Temps Réel</span>
@@ -1070,7 +1070,7 @@
       return null;
     }
 
-    // === MOTEUR v4.4 : INFOS FOURNISSEUR COMPLÈTES & FUITES TECHNIQUES ===
+    // === MOTEUR v4.5 : INFOS FOURNISSEUR COMPLÈTES & FUITES TECHNIQUES ===
     function extraireInfosFournisseur(zoneTexte, lignesHeader) {
       const txt = String(zoneTexte || '');
       const getMatch = (regex) => {
@@ -1196,10 +1196,10 @@
           f.paiement ? `Paiement : ${escapeHTML(f.paiement)}` : ''
         ].filter(Boolean).join('<br/>');
 
-        const listeAnomalies = [
+        const listeAnomalies = Array.from(new Set([
           ...(r.reasons || []),
           ...(r.fuitesTechniques || [])
-        ];
+        ]));
 
         const badge = r.status === 'CRITIQUE'
           ? '<span class="pill pill-crit">CRITIQUE</span>'
@@ -1339,7 +1339,7 @@
         const rowCalc = qty * price * (1 - disc);
         const rowTotalCell = colTotal !== -1 ? nettoyerNombre(row[colTotal]) : NaN;
         if (!isNaN(rowTotalCell) && rowTotalCell > 0 && Math.abs(rowTotalCell - rowCalc) > 10) {
-          fuitesTechniques.push(`Ligne ${i + 1} (${desc || 'article'}) : Calcul incohérent (${Math.round(rowCalc).toLocaleString('fr-FR')} ≠ ${Math.round(rowTotalCell).toLocaleString('fr-FR')})`);
+          fuitesTechniques.push(`FUITE ligne ${i + 1} (${desc || 'article'}) : ${qty} × ${price.toLocaleString('fr-FR')} = ${Math.round(rowCalc).toLocaleString('fr-FR')}, facturé ${Math.round(rowTotalCell).toLocaleString('fr-FR')}, écart ${Math.round(rowTotalCell - rowCalc).toLocaleString('fr-FR')} FCFA`);
         }
 
         const lineAmount = (!isNaN(rowTotalCell) && rowTotalCell > 0) ? rowTotalCell : rowCalc;
@@ -1514,6 +1514,63 @@
       const normHeaders = headers.map(h => h.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
       const dataLines = rawLines.slice(headerIdx + 1).map(l => decouperLigneCSV(l, sep)).filter(cols => cols.length >= 2);
       if (dataLines.length === 0) return [];
+
+      // === MODE TABLEAU D'ARTICLES (5 colonnes : Ref, Désignation, Qté, Prix unitaire, Total) ===
+      const hasQtyCol = normHeaders.some(h => /\b(qte|quantite|qty)\b/.test(h));
+      const hasPriceCol = normHeaders.some(h => /\b(prix|pu|p u)\b/.test(h));
+      const hasTotalCol = normHeaders.some(h => /\b(total|montant)\b/.test(h));
+
+      if (nbColonnesExact === 5 && hasQtyCol && hasPriceCol && hasTotalCol) {
+        const fuitesTechniques = [];
+        let totalFacture = 0;
+        let articlesCount = 0;
+
+        dataLines.forEach((cols, i) => {
+          const ref = String(cols[0] ?? '').trim();
+          const article = String(cols[1] ?? '').trim();
+          const qte = nettoyerNombre(cols[2]);
+          const prix = nettoyerNombre(cols[3]);
+          const total = nettoyerNombre(cols[4]);
+
+          if (/^(total|sous[\s\-]?total|grand\s*total)/i.test(ref + ' ' + article)) return;
+          if (isNaN(qte) || isNaN(prix) || isNaN(total) || qte <= 0) return;
+
+          articlesCount++;
+          const attendu = qte * prix;
+          totalFacture += total;
+
+          if (Math.abs(attendu - total) > 10) {
+            fuitesTechniques.push(
+              `FUITE ligne ${ref || i + 1} (${article}) : ${qte} × ${prix.toLocaleString('fr-FR')} = ${attendu.toLocaleString('fr-FR')}, facturé ${total.toLocaleString('fr-FR')}, écart ${(total - attendu).toLocaleString('fr-FR')} FCFA`
+            );
+          }
+        });
+
+        const badge = document.getElementById('doc-type-badge');
+        if (badge) {
+          badge.textContent = `1 Facture (${articlesCount} articles • 5 col.)`;
+          badge.style.display = 'inline-flex';
+        }
+
+        // On renvoie UNE SEULE facture : pas de faux HT, pas de fausse TVA
+        return [{
+          date: '',
+          vendor: CURRENT_SOURCE_NAME || 'Facture Articles',
+          fournisseurComplet: { nom: CURRENT_SOURCE_NAME || 'Facture Articles' },
+          invoice: CURRENT_SOURCE_NAME || 'FACTURE-001',
+          ticket: '',
+          ht: totalFacture,
+          tva: 0,
+          ttc: totalFacture,
+          ncc: '',
+          fne: '',
+          currency: document.getElementById('currency-select').value,
+          structureMismatch: false,
+          articlesCount,
+          nbColonnesExact: 5,
+          fuitesTechniques
+        }];
+      }
 
       const maxCols = Math.max(headers.length, ...dataLines.map(r => r.length));
       const findColExact = (keywords, excludeWords) => {
@@ -1890,7 +1947,7 @@
       showToast('📄 Modèle CSV téléchargé');
     }
 
-    // === MOTEUR IA AFRICASHIELD v4.4 ===
+    // === MOTEUR IA AFRICASHIELD v4.5 ===
     function nettoyerEtOrdonnerLigneIA(r) {
       const anomaliesLecture = [];
       let invoice = String(r.invoice || '').trim();
@@ -1945,9 +2002,12 @@
         else if (confiance < 80) { niveauConfiance = 'À VÉRIFIER'; aVerifier++; }
         else { fiables++; }
 
-        const allReasons = [...propre.reasons, ...extraReasons];
+        const allReasons = Array.from(new Set([...propre.reasons, ...extraReasons, ...(propre.fuitesTechniques || [])]));
+        const hasCritTech = (propre.fuitesTechniques || []).some(msg => msg.includes('FUITE ligne') || msg.includes('Calcul incohérent'));
         const hasWarnTrigger = extraReasons.some(msg => msg.includes('MÊME N°') || msg.includes('Montant suspect') || msg.includes('invalide')) || (propre.fuitesTechniques || []).length > 0;
-        const status = propre.status === 'CRITIQUE' ? 'CRITIQUE' : (hasWarnTrigger ? 'VIGILANCE' : propre.status);
+        const status = (propre.status === 'CRITIQUE' || hasCritTech) ? 'CRITIQUE' : (hasWarnTrigger ? 'VIGILANCE' : propre.status);
+
+        if (hasCritTech && !tags.includes('CALCUL')) tags.push('CALCUL');
 
         return {
           ...propre,
@@ -2305,7 +2365,7 @@
         'FNE / Sticker': r.fne, 'HT': r.ht ?? '', 'TVA': r.tva ?? '', 'Total TTC': r.ttc ?? '',
         'Devise': r.currency, 'Statut': r.status, 'Colonnes': r.nbColonnesExact ?? '',
         'Confiance IA': `${r.confiance ?? 100}% (${r.niveauConfiance ?? 'FIABLE'})`,
-        'Diagnostic IA & Fuites': [...(r.reasons || []), ...(r.fuitesTechniques || [])].join(' | ') || 'Aucune anomalie'
+        'Diagnostic IA & Fuites': (r.reasons || []).join(' | ') || 'Aucune anomalie'
       }));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Synthèse');
@@ -2322,7 +2382,7 @@
         csvCell(r.date), csvCell(r.vendor), csvCell(r.ncc), csvCell(r.invoice), csvCell(r.fne),
         csvCell(r.ht ?? ''), csvCell(r.tva ?? ''), csvCell(r.ttc ?? ''), csvCell(r.currency),
         csvCell(r.nbColonnesExact ?? ''), csvCell(r.status), csvCell(`${r.confiance ?? 100}%`),
-        csvCell([...(r.reasons || []), ...(r.fuitesTechniques || [])].join(' | '))
+        csvCell((r.reasons || []).join(' | '))
       ].join(';')));
       declencherTelechargement(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }), `Rapport_Audit_AFRICASHIELD_${regle.authority}_${new Date().toISOString().slice(0, 10)}.csv`);
       showToast('⬇️ Rapport CSV exporté');
