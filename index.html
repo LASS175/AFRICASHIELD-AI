@@ -1037,13 +1037,10 @@
       const curr = document.getElementById('currency-select').value;
       const seal = document.getElementById('audit-seal').textContent;
 
-      const debutMessage =
-`🛡️ *ShieldAudit PRO*
-🏢 *${entreprise}*
-📋 Bilan d'audit
-`;
-
-      const msg = debutMessage + [
+      const msg = [
+        `🛡️ *ShieldAudit PRO*`,
+        `🏢 *${entreprise}*`,
+        `📋 Bilan d'audit`,
         `🌍 Régime : ${regle.name} (${regle.authority})`,
         `📜 Certificat : ${seal}`,
         `📊 Factures auditées : ${total}`,
@@ -1093,7 +1090,7 @@
       box.style.display = box.style.display === 'none' ? 'block' : 'none';
     }
 
-    /* 9. MOTEUR D'AUDIT STRICT (ZERO CONTRADICTION ALGORITHMIQUE) */
+    /* 9. MOTEUR D'AUDIT STRICT (ZÉRO CONTRADICTION ALGORITHMIQUE) */
     function nettoyerEtOrdonnerLigneIA(r) {
       const anomaliesLecture = [];
       let invoice = String(r.invoice || '').trim();
@@ -2469,7 +2466,8 @@
           if (nombres.length < 2) { erreurs.push(`Ligne illisible : "${ligne}"`); return; }
           f = {
             numero: textes[0] || '', date: dates.length ? dateISO(dates[0]) : null,
-            client: textes[1] || '', produit: textes[2] || '',
+            client: textes[1] || '',
+            produit: textes.find((x, j) => j > 1 && !/^CC/i.test(x) && !/FNE/i.test(x)) || '',
             quantite: null, prixUnitaire: null,
             ttc: nombres[0], ht: nombres[1], tva: nombres[2] ?? null,
             ncc: textes.find(x => /^CC/i.test(x)) || '',
@@ -2585,7 +2583,36 @@
       }).sort((a, b) => b.perte - a.perte);
     }
 
-    /* ---------- 4) Audit + affichage sécurisé ---------- */
+    /* ---------- 4) Mise à jour fiable du tableau de bord ---------- */
+    function majTableauDeBord() {
+      const total  = window.resultats.length;
+      const volume = window.resultats.reduce((s, f) => s + (f.ttc || 0), 0);
+      const perte  = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
+      const crit   = window.resultats.filter(f => f.niveau === 'critique').length;
+      const vig    = window.resultats.filter(f => f.niveau === 'vigilance').length;
+      const conf   = window.resultats.filter(f => f.niveau === 'conforme').length;
+      const score  = total ? Math.round((conf / total) * 100) : 100;
+
+      const elTotal  = document.getElementById('kpi-total-inv');
+      const elAmount = document.getElementById('kpi-total-amount');
+      const elCrit   = document.getElementById('kpi-crit');
+      const elRisk   = document.getElementById('kpi-crit-amount');
+      const elWarn   = document.getElementById('kpi-warn');
+      const elScore  = document.getElementById('kpi-score');
+      const elOk     = document.getElementById('kpi-ok-count');
+      const elSeal   = document.getElementById('audit-seal');
+
+      if (elTotal)  elTotal.textContent  = total;
+      if (elAmount) elAmount.textContent = `Volume : ${fmt(volume)}`;
+      if (elCrit)   elCrit.textContent   = crit;
+      if (elRisk)   elRisk.textContent   = `Écart à risque : ${fmt(perte)}`;
+      if (elWarn)   elWarn.textContent   = vig;
+      if (elScore)  elScore.textContent  = `${score} %`;
+      if (elOk)     elOk.textContent     = `${conf} conforme(s)`;
+      if (elSeal && window.certificat) elSeal.textContent = window.certificat;
+    }
+
+    /* ---------- 5) Audit + affichage sécurisé ---------- */
     function lancerAudit() {
       window.infosDocument = extraireInfosDocument(zoneTexte.value);
       const { factures, erreurs } = parseFacturesUniversel(zoneTexte.value);
@@ -2627,9 +2654,11 @@
                   <span style="color:#4ade80">✅ ${esc(d.action)}</span></div>`).join('')}
              ${f.perte ? `<div style="color:#f87171;font-weight:bold;margin-top:8px">💸 Perte estimée : ${fmt(f.perte)}</div>` : ''}
            </div>`).join('');
+
+      majTableauDeBord();
     }
 
-    /* ---------- 5) WhatsApp & jsPDF ---------- */
+    /* ---------- 6) WhatsApp & jsPDF ---------- */
     function bilan() {
       return {
         perte:  window.resultats.reduce((s, f) => s + f.perte, 0),
@@ -2687,7 +2716,7 @@ ${details}
       doc.save('rapport-shieldaudit.pdf');
     }
 
-    /* ---------- 6) Branchement propre ---------- */
+    /* ---------- 7) Branchement propre ---------- */
     function rebrancher(btn, fn) {
       if (!btn) return;
       const nouveau = btn.cloneNode(true);
