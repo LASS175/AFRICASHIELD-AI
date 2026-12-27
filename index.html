@@ -297,7 +297,7 @@
       </div>
       <div class="row">
         <button type="button" class="secondary" onclick="ouvrirConfigGemini()">⚙️ Config IA</button>
-        <button class="btn-clear" onclick="window.reinitialiser()" title="Vider les résultats et le formulaire">🗑️ Tout vider</button>
+        <button type="button" class="btn-clear" onclick="window.nouvelAudit()" title="Effacer l'audit en cours et repartir de zéro">🔄 Nouvel audit</button>
       </div>
     </div>
   </header>
@@ -540,9 +540,10 @@
 
   <script>
     // =========================================================================
-    // 1. VARIABLES, LICENCE & UTILITAIRES
+    // 1. VARIABLES, LICENCE, SAUVEGARDE & UTILITAIRES
     // =========================================================================
     const HIST_KEY = 'africashield_historique_audits';
+    const AUDIT_EN_COURS_KEY = 'as_audit_en_cours';
     const QUOTA_GRATUIT_MAX = 10;
     const QUOTA_COUNT_KEY = 'as_total_factures_auditees';
     const LICENCE_KEY = 'as_licence_complete';
@@ -573,6 +574,38 @@
       champEntreprise.addEventListener('input', () => {
         localStorage.setItem('as_entreprise', champEntreprise.value.trim());
       });
+    }
+
+    function sauvegarderAuditEnCours() {
+      try {
+        const etat = {
+          resultats: window.resultats,
+          sourceRapport: window.sourceRapport,
+          colonnesPrixPresentes: window.colonnesPrixPresentes,
+          typeActivite: window.typeActivite,
+          nomEntreprise: (document.getElementById('entreprise')?.value || '').trim()
+        };
+        localStorage.setItem(AUDIT_EN_COURS_KEY, JSON.stringify(etat));
+      } catch (e) {
+        console.warn('Sauvegarde locale impossible :', e);
+      }
+    }
+
+    function restaurerAuditEnCours() {
+      try {
+        const raw = localStorage.getItem(AUDIT_EN_COURS_KEY);
+        if (!raw) return;
+        const etat = JSON.parse(raw);
+        if (!etat || !Array.isArray(etat.resultats) || !etat.resultats.length) return;
+        window.resultats = etat.resultats;
+        window.sourceRapport = etat.sourceRapport || 'tableau';
+        window.colonnesPrixPresentes = etat.colonnesPrixPresentes !== undefined ? etat.colonnesPrixPresentes : true;
+        if (etat.typeActivite) setTypeActivite(etat.typeActivite);
+        if (etat.nomEntreprise && champEntreprise) champEntreprise.value = etat.nomEntreprise;
+        afficherResultats([]);
+      } catch (e) {
+        console.warn('Restauration locale impossible :', e);
+      }
     }
 
     function estVersionComplete() {
@@ -662,8 +695,6 @@
       window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 4500);
     }
 
-    majAffichageQuota();
-
     function setTypeActivite(mode) {
       window.typeActivite = (mode === 'bureau') ? 'bureau' : 'commerce';
       document.getElementById('btn-act-commerce').classList.toggle('active', window.typeActivite === 'commerce');
@@ -675,8 +706,12 @@
     }
 
     function labelSource() {
-      if (window.sourceRapport === 'image_relue') return "Analyse réalisée via Gemini Vision, valeurs relues par l'utilisateur";
-      if (window.sourceRapport === 'image_non_relue') return "Analyse réalisée via Gemini Vision, valeurs non relues";
+      if (window.sourceRapport === 'image_validee' || window.sourceRapport === 'image_relue') {
+        return "Analyse réalisée via Gemini Vision, valeurs relues et validées par l'utilisateur";
+      }
+      if (window.sourceRapport === 'mixte') {
+        return "Audit cumulé (Gemini Vision validé + Tableau / fichier)";
+      }
       return "Analyse réalisée à partir d'un tableau / fichier";
     }
 
@@ -1162,8 +1197,9 @@ Format JSON exact attendu :
         return clone;
       });
 
-      window.sourceRapport = window.ocrFactures.some(f => f.modifieParUtilisateur) ? 'image_relue' : 'image_non_relue';
-      window.colonnesPrixPresentes = normalisees.some(f => f.quantite !== null && f.prixUnitaire !== null);
+      const dejaTableau = window.resultats.some(f => !f.estImage);
+      window.sourceRapport = dejaTableau ? 'mixte' : 'image_validee';
+      window.colonnesPrixPresentes = window.colonnesPrixPresentes || normalisees.some(f => f.quantite !== null && f.prixUnitaire !== null);
 
       const nouvellesAnalyses = analyser(normalisees);
       window.resultats = [...window.resultats, ...nouvellesAnalyses];
@@ -1172,6 +1208,7 @@ Format JSON exact attendu :
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
       window.ocrFactures = [];
       afficherResultats([]);
+      sauvegarderAuditEnCours();
       sauvegarderAuditHistorique();
       afficherToastAjout(nouvellesAnalyses.length > 1 ? `${nouvellesAnalyses.length} factures ajoutées à l'audit` : "Facture ajoutée à l'audit");
 
@@ -1273,7 +1310,7 @@ Format JSON exact attendu :
     }
 
     // =========================================================================
-    // 5. MOTEUR D'AUDIT COMPLET
+    // 5. MOTEUR D'AUDIT COMPLET (CALCUL DE PERTE CORRIGÉ & DÉTAILLÉ)
     // =========================================================================
     function analyser(factures) {
       const extractNumPart = ref => {
@@ -1320,7 +1357,9 @@ Format JSON exact attendu :
 
       return factures.map((f, i) => {
         const details = [];
-        const ajouter = (niveau, titre, detail, perte = 0, estDoublon = false) => details.push({ niveau, titre, detail, perte, estDoublon });
+        const ajouter = (niveau, titre, detail, perte = 0, estDoublon = false, typePerte = '') => {
+          details.push({ niveau, titre, detail, perte, estDoublon, typePerte });
+        };
 
         const ht = f.ht ?? 0, tva = f.tva ?? 0, ttc = f.ttc ?? 0;
         const fKey = normTexte(f.client), pKey = normTexte(f.produit);
@@ -1343,10 +1382,10 @@ Format JSON exact attendu :
           const origine = factures.find((g, j) => j !== i && normTexte(g.client) === fKey && Math.abs((g.ht ?? 0) + ht) < 1 && Math.abs((g.tva ?? 0) + tva) < 1 && Math.abs((g.ttc ?? 0) + ttc) < 1);
           if (origine) {
             ajouter('info', `Avoir rapproché de la facture ${origine.numero || 'sans N°'}`, 'Montants exactement opposés chez le même fournisseur.', 0);
-            return { ...f, ht, tva, ttc, details, perte: 0, niveau: 'info' };
+            return { ...f, ht, tva, ttc, details, perte: 0, perteDetail: '', niveau: 'info' };
           }
           ajouter('vigilance', "Avoir sans facture d'origine retrouvée", 'Aucun montant opposé exact trouvé pour ce fournisseur.', 0);
-          return { ...f, ht, tva, ttc, details, perte: 0, niveau: 'vigilance' };
+          return { ...f, ht, tva, ttc, details, perte: 0, perteDetail: '', niveau: 'vigilance' };
         }
 
         if (ht === 0 && tva === 0 && ttc === 0) ajouter('vigilance', 'Facture à 0 FCFA', 'Montant nul.', 0);
@@ -1359,17 +1398,20 @@ Format JSON exact attendu :
             const rem = (f.remise !== null && f.remise >= 0 && f.remise <= 1) ? f.remise : 0;
             const attendu = f.quantite * f.prixUnitaire * (1 - rem);
             if (Math.abs(attendu - ht) > 1) {
-              ajouter('critique', 'Quantité × prix unitaire ≠ HT', `${f.quantite} × ${fmt(f.prixUnitaire)}${rem ? ` × (1-${rem})` : ''} = ${fmt(attendu)} au lieu de ${fmt(ht)}.`, Math.abs(attendu - ht));
+              ajouter('critique', 'Quantité × prix unitaire ≠ HT', `${f.quantite} × ${fmt(f.prixUnitaire)}${rem ? ` × (1-${rem})` : ''} = ${fmt(attendu)} au lieu de ${fmt(ht)}.`, Math.abs(attendu - ht), false, 'ecart_qte');
             }
           }
         }
 
-        if (Math.abs(ecart) > 1) ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecart)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} ≠ ${fmt(ttc)}.`, Math.abs(ecart));
+        if (Math.abs(ecart) > 1) {
+          const tropPaye = ecart > 0 ? ecart : 0;
+          ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecart)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} = ${fmt(ht + tva)} ≠ TTC écrit ${fmt(ttc)}.`, tropPaye > 0 ? tropPaye : Math.abs(ecart), false, 'ecart_ttc');
+        }
 
         const numKey = String(f.numero || '').trim().toUpperCase();
         if (numKey) {
           if (/^FAC[-\s]?20\d{2}[-\s]?0*1$/.test(numKey)) ajouter('vigilance', `Numéro générique détecté : ${f.numero}`, "Vérifier qu'il ne s'agit pas d'un modèle non numéroté.", 0);
-          if (numerosVus.has(numKey)) ajouter('critique', `Doublon exact : ${f.numero}`, 'Numéro de facture déjà présent.', Math.max(0, ttc), true);
+          if (numerosVus.has(numKey)) ajouter('critique', `Doublon exact : ${f.numero}`, 'Numéro de facture déjà présent.', Math.max(0, ttc), true, 'doublon');
           else numerosVus.set(numKey, i);
         }
 
@@ -1383,13 +1425,13 @@ Format JSON exact attendu :
               const dg = parseDateLocale(g.date);
               return dg && Math.abs(dt - dg) / 86400000 <= 7;
             });
-            if (quasi) ajouter('vigilance', `Quasi-doublon possible avec ${quasi.numero} du ${isoVersFR(quasi.date)}`, 'Montant presque identique (< 0,5%) à moins de 7 jours.', Math.max(0, ttc), true);
+            if (quasi) ajouter('vigilance', `Quasi-doublon possible avec ${quasi.numero} du ${isoVersFR(quasi.date)}`, 'Montant presque identique (< 0,5%) à moins de 7 jours.', Math.max(0, ttc), true, 'doublon');
           }
         }
 
         const fneClean = String(f.fne || '').trim().toUpperCase();
         if (fneClean) {
-          if (fneVus.has(fneClean) && (!numKey || fneVus.get(fneClean) !== numKey)) ajouter('critique', `Doublon FNE : ${fneClean}`, `FNE déjà utilisé sur ${fneVus.get(fneClean) || 'une autre facture'}.`, Math.max(0, tva));
+          if (fneVus.has(fneClean) && (!numKey || fneVus.get(fneClean) !== numKey)) ajouter('critique', `Doublon FNE : ${fneClean}`, `FNE déjà utilisé sur ${fneVus.get(fneClean) || 'une autre facture'}.`, Math.max(0, tva), false, 'tva');
           else fneVus.set(fneClean, numKey);
         }
 
@@ -1409,7 +1451,7 @@ Format JSON exact attendu :
             const medP = mediane(pHist);
             if (medP > 0) {
               const ratio = (f.prixUnitaire - medP) / medP;
-              if (ratio > 0.30) ajouter('critique', `Prix unitaire anormal : ${fmt(f.prixUnitaire)} contre ${fmt(medP)} habituellement`, `Écart de +${Math.round(ratio * 100)}%.`, Math.max(0, tva));
+              if (ratio > 0.30) ajouter('critique', `Prix unitaire anormal : ${fmt(f.prixUnitaire)} contre ${fmt(medP)} habituellement`, `Écart de +${Math.round(ratio * 100)}%.`, Math.max(0, tva), false, 'tva');
               else if (ratio >= 0.15) ajouter('vigilance', `Prix unitaire en hausse (+${Math.round(ratio * 100)}%)`, `${fmt(f.prixUnitaire)} contre ${fmt(medP)} habituellement.`, 0);
             }
           }
@@ -1417,17 +1459,17 @@ Format JSON exact attendu :
         }
 
         const nccClean = String(f.ncc || '').trim().toUpperCase();
-        if (!nccClean) ajouter('critique', 'NCC manquant', 'Fournisseur sans compte contribuable.', Math.max(0, tva));
+        if (!nccClean) ajouter('critique', 'NCC manquant', 'Fournisseur sans compte contribuable.', Math.max(0, tva), false, 'tva');
         else {
           if (!/^\d{7}[A-Z]$/.test(nccClean)) ajouter('vigilance', `Format de NCC invalide : ${nccClean}`, 'Attendu : 7 chiffres + 1 lettre.', 0);
           if (fKey) {
-            if (nccParFournisseur.has(fKey) && nccParFournisseur.get(fKey) !== nccClean) ajouter('critique', `NCC incohérent (${nccClean} au lieu de ${nccParFournisseur.get(fKey)})`, "Vérifier qu'il ne s'agit pas d'un fournisseur fantôme.", Math.max(0, tva));
+            if (nccParFournisseur.has(fKey) && nccParFournisseur.get(fKey) !== nccClean) ajouter('critique', `NCC incohérent (${nccClean} au lieu de ${nccParFournisseur.get(fKey)})`, "Vérifier qu'il ne s'agit pas d'un fournisseur fantôme.", Math.max(0, tva), false, 'tva');
             else nccParFournisseur.set(fKey, nccClean);
           }
         }
 
-        if (!fneClean) ajouter('critique', 'FNE manquant', 'Numéro FNE absent.', Math.max(0, tva));
-        if (!String(f.client || '').trim()) ajouter('critique', 'Fournisseur manquant', 'Tiers non identifié.', Math.max(0, tva));
+        if (!fneClean) ajouter('critique', 'FNE manquant', 'Numéro FNE absent.', Math.max(0, tva), false, 'tva');
+        if (!String(f.client || '').trim()) ajouter('critique', 'Fournisseur manquant', 'Tiers non identifié.', Math.max(0, tva), false, 'tva');
 
         if (ht > 0 && Math.abs(ecart) <= 1 && !f.estImage) {
           const estExonere = /exon[eé]r[eé]|hors\s*tva/.test(String(f.produit || '').toLowerCase());
@@ -1436,7 +1478,7 @@ Format JSON exact attendu :
           } else if (tva > 0) {
             const taux = (tva / ht) * 100;
             if (taux > 0 && taux < 17.5) ajouter('vigilance', `Taux de TVA réduit (${taux.toFixed(1)}%), vérifier qu'il s'applique à ce produit`, 'Aucune perte automatique comptée.', 0);
-            else if (taux > 18.5) ajouter('vigilance', `TVA à ${taux.toFixed(1)}% au lieu de 18%`, `Attendu ${fmt(ht * 0.18)}.`, Math.abs(tva - ht * 0.18));
+            else if (taux > 18.5) ajouter('vigilance', `TVA à ${taux.toFixed(1)}% au lieu de 18%`, `Attendu ${fmt(ht * 0.18)}.`, Math.abs(tva - ht * 0.18), false, 'ecart_tva');
           }
         }
 
@@ -1457,13 +1499,35 @@ Format JSON exact attendu :
           if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
+        // CALCUL COMPLET DE LA PERTE ESTIMÉE :
+        // TVA non déductible (comptée une seule fois même si plusieurs motifs TVA)
+        // + écart HT+TVA≠TTC payé en trop + autres écarts (Qté×PU, TVA>18%)
+        // (ou TTC si doublon exact / quasi-doublon)
         const aDoublon = details.some(d => d.estDoublon);
-        const perte = Math.min(details.reduce((s, d) => s + (d.perte || 0), 0), aDoublon ? Math.max(0, ttc) : Math.max(0, tva));
+        const aPerteTva = details.some(d => d.typePerte === 'tva' && d.perte > 0);
+        const perteTva = aPerteTva ? Math.max(0, tva) : 0;
+        const perteEcartTtc = details.filter(d => d.typePerte === 'ecart_ttc').reduce((s, d) => s + (d.perte || 0), 0);
+        const perteAutres = details.filter(d => d.typePerte === 'ecart_qte' || d.typePerte === 'ecart_tva').reduce((s, d) => s + (d.perte || 0), 0);
+
+        let perte = 0;
+        const morceaux = [];
+        if (aDoublon) {
+          perte = Math.max(0, ttc);
+          morceaux.push(`Doublon TTC : ${fmt(perte)}`);
+        } else {
+          if (perteTva > 0) { perte += perteTva; morceaux.push(`TVA non déductible : ${fmt(perteTva)}`); }
+          if (perteEcartTtc > 0) { perte += perteEcartTtc; morceaux.push(`Écart payé en trop (TTC - (HT+TVA)) : ${fmt(perteEcartTtc)}`); }
+          if (perteAutres > 0) { perte += perteAutres; morceaux.push(`Autres écarts : ${fmt(perteAutres)}`); }
+        }
+        const perteDetail = morceaux.length > 1
+          ? `${morceaux.join(' + ')} = ${fmt(perte)}`
+          : (morceaux[0] || '');
+
         const niveau = details.some(d => d.niveau === 'critique') ? 'critique'
                      : details.some(d => d.niveau === 'vigilance') ? 'vigilance'
                      : details.some(d => d.niveau === 'info') ? 'info' : 'conforme';
 
-        return { ...f, ht, tva, ttc, details, perte, niveau };
+        return { ...f, ht, tva, ttc, details, perte, perteDetail, niveau };
       });
     }
 
@@ -1474,12 +1538,19 @@ Format JSON exact attendu :
       const { factures, erreurs } = parseFacturesUniversel(document.getElementById('excel-paste-text').value);
       if (factures.length > 0 && !verifierQuotaAvantAudit(factures.length)) return;
 
-      window.sourceRapport = 'tableau';
+      const dejaImage = window.resultats.some(f => f.estImage);
+      window.sourceRapport = dejaImage ? 'mixte' : 'tableau';
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
-      window.resultats = analyser(factures);
-      ajouterAuQuota(factures.length);
+
+      const nouvellesAnalyses = analyser(factures);
+      window.resultats = [...window.resultats, ...nouvellesAnalyses];
+      ajouterAuQuota(nouvellesAnalyses.length);
       afficherResultats(erreurs);
+      sauvegarderAuditEnCours();
       sauvegarderAuditHistorique();
+      if (nouvellesAnalyses.length > 0) {
+        afficherToastAjout(nouvellesAnalyses.length > 1 ? `${nouvellesAnalyses.length} factures ajoutées à l'audit` : "Facture ajoutée à l'audit");
+      }
     }
 
     function afficherResultats(erreurs = []) {
@@ -1511,11 +1582,13 @@ Format JSON exact attendu :
       const vig  = window.resultats.filter(f => f.niveau === 'vigilance').length;
       const info = window.resultats.filter(f => f.niveau === 'info').length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
+      const totalHT = window.resultats.reduce((s, f) => s + (f.ht || 0), 0);
+      const totalTVA = window.resultats.reduce((s, f) => s + (f.tva || 0), 0);
       const volume = window.resultats.reduce((s, f) => s + (f.ttc || 0), 0);
       const perte  = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
 
       document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)}`;
+      document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)} (HT ${fmt(totalHT)} | TVA ${fmt(totalTVA)})`;
       document.getElementById('kpi-crit').textContent = crit;
       document.getElementById('kpi-perte').textContent = `Perte estimée : ${fmt(perte)}`;
       document.getElementById('kpi-vig').textContent = vig;
@@ -1535,7 +1608,6 @@ Format JSON exact attendu :
 
       const limites = [];
       if (afficherBandeauPrix) limites.push('Contrôle quantité × prix unitaire et hausse de prix impossible : colonnes absentes du fichier.');
-      if (window.sourceRapport === 'image_non_relue') limites.push("Valeurs extraites par Gemini Vision non relues manuellement.");
       const limBox = document.getElementById('panneau-limites');
       if (total > 0 && limites.length) {
         limBox.style.display = 'block';
@@ -1561,7 +1633,7 @@ Format JSON exact attendu :
               const cls = d.niveau === 'critique' ? 'diag-crit' : d.niveau === 'vigilance' ? 'diag-vig' : 'diag-info';
               const icon = d.niveau === 'critique' ? '🔴' : d.niveau === 'vigilance' ? '🟠' : 'ℹ️';
               return `<div class="diag-item ${cls}">${icon} <strong>${escapeHTML(d.titre)}</strong></div>`;
-            }).join('') + (f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:4px;">Perte : ${fmt(f.perte)}</div>` : '')
+            }).join('') + (f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:4px;">Perte : ${fmt(f.perte)}${f.perteDetail ? `<div style="font-size:0.68rem;font-weight:400;color:#fca5a5;">${escapeHTML(f.perteDetail)}</div>` : ''}</div>` : '')
           : '<span class="diag-ok">✅ Aucune anomalie</span>';
         const qtePu = (f.quantite !== null && f.prixUnitaire !== null)
           ? `<div style="font-size:0.72rem;color:var(--muted);">${f.quantite} × ${fmt(f.prixUnitaire)}</div>` : '';
@@ -1592,7 +1664,7 @@ Format JSON exact attendu :
             <strong>${escapeHTML(f.numero || 'Sans N°')} | ${escapeHTML(isoVersFR(f.date) || '—')} | ${escapeHTML(f.client || 'Fournisseur manquant')}</strong>
             <div style="font-size:0.78rem;color:#cbd5e1;margin:4px 0;">HT : ${fmt(f.ht)} | TVA : ${fmt(f.tva)} | TTC : ${fmt(f.ttc)}</div>
             ${f.details.map(d => `<div style="margin-top:4px;font-size:0.82rem;">• <strong>${escapeHTML(d.titre)}</strong> — <span style="color:#94a3b8;">${escapeHTML(d.detail)}</span></div>`).join('')}
-            ${f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:6px;">💸 Perte estimée (plafonnée) : ${fmt(f.perte)}</div>` : ''}
+            ${f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:6px;">💸 Perte estimée : ${fmt(f.perte)}${f.perteDetail ? `<div style="font-size:0.76rem;font-weight:600;color:#fca5a5;margin-top:2px;">Détail du calcul : ${escapeHTML(f.perteDetail)}</div>` : ''}</div>` : ''}
           </div>`).join('');
       } else {
         pd.style.display = 'none';
@@ -1671,6 +1743,7 @@ Format JSON exact attendu :
       window.resultats = item.resultats;
       document.getElementById('modal-historique').style.display = 'none';
       afficherResultats([]);
+      sauvegarderAuditEnCours();
     };
 
     function copierBilanRapide() {
@@ -1691,10 +1764,10 @@ Format JSON exact attendu :
       const lignes = [
         [window.nomEntreprise ? `Entreprise : ${window.nomEntreprise}` : '', window.periodeTexte, `Mode : ${labelActivite()}`, `Source : ${labelSource()}`, `Certificat : ${window.certificat}`],
         bandeau ? ['ATTENTION : Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier'] : [],
-        ['Date', 'Fournisseur', 'Adresse', 'Contact', 'NCC', 'Facture', 'FNE', 'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC', 'Statut', 'Perte estimee', 'Diagnostics']
+        ['Date', 'Fournisseur', 'Adresse', 'Contact', 'NCC', 'Facture', 'FNE', 'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC', 'Statut', 'Perte estimee', 'Detail perte', 'Diagnostics']
       ].filter(l => l.length > 0);
       window.resultats.forEach(f => {
-        lignes.push([isoVersFR(f.date), f.client, f.adresse || '', f.contact || '', f.ncc, f.numero, f.fne, f.produit, f.quantite ?? '', f.prixUnitaire ?? '', f.ht, f.tva, f.ttc, f.niveau.toUpperCase(), f.perte, f.details.map(d => d.titre).join(' | ') || 'Aucune anomalie']);
+        lignes.push([isoVersFR(f.date), f.client, f.adresse || '', f.contact || '', f.ncc, f.numero, f.fne, f.produit, f.quantite ?? '', f.prixUnitaire ?? '', f.ht, f.tva, f.ttc, f.niveau.toUpperCase(), f.perte, f.perteDetail || '', f.details.map(d => d.titre).join(' | ') || 'Aucune anomalie']);
       });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + lignes.map(r => r.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
@@ -1730,6 +1803,7 @@ Format JSON exact attendu :
         doc.setFont(undefined, 'normal');
         if (f.adresse || f.contact) write(`  ${[f.adresse, f.contact].filter(Boolean).join(' | ')}`);
         write(`HT ${fmtPdf(f.ht)} | TVA ${fmtPdf(f.tva)} | TTC ${fmtPdf(f.ttc)}${f.perte > 0 ? ' | Perte ' + fmtPdf(f.perte) : ''}`);
+        if (f.perteDetail) write(`  Calcul perte : ${f.perteDetail}`);
         if (f.details.length) f.details.forEach(d => write(`  - ${d.titre}`)); else write('  - Conforme');
         y += 2;
       });
@@ -1750,10 +1824,11 @@ Format JSON exact attendu :
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
 
-    window.reinitialiser = function () {
-      const ent = document.getElementById('entreprise');
-      if (ent) ent.value = '';
-      localStorage.removeItem('as_entreprise');
+    window.nouvelAudit = function () {
+      if (window.resultats.length > 0 && !confirm("Voulez-vous vraiment démarrer un nouvel audit ? Les factures et résultats affichés seront effacés.")) {
+        return;
+      }
+      localStorage.removeItem(AUDIT_EN_COURS_KEY);
       document.getElementById('excel-paste-text').value = '';
       const fr = document.getElementById('filtre-recherche');
       if (fr) fr.value = '';
@@ -1774,7 +1849,9 @@ Format JSON exact attendu :
       scoreEl.style.color = 'var(--muted)';
       document.getElementById('kpi-conf').textContent = 'Aucune facture lue';
       document.getElementById('certificat-badge').textContent = 'SHIELD-00000000';
-      window.resultats = []; window.ocrFactures = []; window.nomEntreprise = ''; window.periodeTexte = '';
+      window.resultats = []; window.ocrFactures = []; window.periodeTexte = '';
+      window.sourceRapport = 'tableau';
+      window.colonnesPrixPresentes = true;
     };
 
     window.chargerExempleTest = function () {
@@ -1830,6 +1907,7 @@ Format JSON exact attendu :
         numero: f.numero, date: isoVersFR(f.date), fournisseur: f.client,
         adresse: f.adresse || '', contact: f.contact || '',
         ht: f.ht, tva: f.tva, ttc: f.ttc, statut: f.niveau, perte: f.perte,
+        perteDetail: f.perteDetail || '',
         anomalies: f.details.map(d => d.titre)
       }));
 
@@ -1888,6 +1966,10 @@ Donne en 4 points courts :
         zone.textContent = '❌ Erreur de connexion à Gemini : ' + (err.name === 'AbortError' ? 'Délai dépassé (> 20 s).' : err.message);
       }
     }
+
+    // Initialisation au chargement
+    majAffichageQuota();
+    restaurerAuditEnCours();
   </script>
 </body>
 </html>
