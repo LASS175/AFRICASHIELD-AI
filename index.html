@@ -116,7 +116,7 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       text-decoration: none;
     }
-    button:hover, .btn-file:hover { opacity: 0.94; }
+    button:hover, .btn-file:hover, .btn-wa:hover { opacity: 0.94; }
     button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.16); font-weight: 600; }
     button.gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #291502; }
     button.cam-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
@@ -496,8 +496,12 @@
       </div>
       <p style="font-size:0.86rem;color:#f3f4f6;line-height:1.5;margin-bottom:12px;">
         Version complète AfricaShield : <strong>5 000 FCFA, paiement unique.</strong><br/>
-        Payez par <strong>Wave / Orange Money au [TON NUMÉRO]</strong>, envoyez la capture du paiement pour recevoir votre code d'activation.
+        Payez par <strong>Wave / Orange Money au +225 01 52 83 01 83</strong>.<br/>
+        Envoyez la capture du paiement sur WhatsApp pour recevoir votre code d'activation.
       </p>
+      <a class="btn-wa" style="width:100%;margin-bottom:12px;padding:10px 14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20pour%20AfricaShield%2C%20voici%20ma%20capture.">
+        💬 Envoyer sur WhatsApp
+      </a>
       <label for="input-code-activation" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Code d'activation</label>
       <input type="text" id="input-code-activation" placeholder="Entrez votre code d'activation" style="width:100%;margin-bottom:10px;" />
       <div id="activation-msg" style="font-size:0.8rem;margin-bottom:10px;display:none;"></div>
@@ -1499,10 +1503,6 @@ Format JSON exact attendu :
           if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
-        // CALCUL COMPLET DE LA PERTE ESTIMÉE :
-        // TVA non déductible (comptée une seule fois même si plusieurs motifs TVA)
-        // + écart HT+TVA≠TTC payé en trop + autres écarts (Qté×PU, TVA>18%)
-        // (ou TTC si doublon exact / quasi-doublon)
         const aDoublon = details.some(d => d.estDoublon);
         const aPerteTva = details.some(d => d.typePerte === 'tva' && d.perte > 0);
         const perteTva = aPerteTva ? Math.max(0, tva) : 0;
