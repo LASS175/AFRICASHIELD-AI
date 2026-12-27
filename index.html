@@ -1438,8 +1438,10 @@ Format JSON exact attendu :
       if (!clean) return null;
 
       const find = (re, str = clean) => { const m = str.match(re); return m && m[1] ? m[1].trim() : ''; };
+      const premieresLignes = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const premiereLigne = premieresLignes[0] || '';
 
-      // 1. Numéro de facture complet (format code avec tiret/slash, ex: FB-2026-089)
+      // 1. Numéro de facture complet (format code avec tiret/slash, ex: FB-2026-101)
       let numero = find(/(?:fact\.?|facture|n°|no|numéro)\s*[:#]?\s*([A-Z0-9]+(?:[-\/][A-Z0-9]+)+)/i);
       if (!numero) {
         const cand = find(/(?:fact\.?|facture|fac\.?|ref\.?|r[eé]f\.?)\s*(?:n[°o]\.?|no\.?|#|:|-)?\s*([A-Z0-9]*\d[A-Z0-9]*)/i);
@@ -1449,7 +1451,7 @@ Format JSON exact attendu :
         numero = numero.replace(/\s*\bdu\b.*$/i, '').trim();
       }
 
-      // 2. Date : retirer le numéro de facture du texte AVANT de chercher la date (évite de confondre 089 et 18)
+      // 2. Date : retirer le numéro de facture du texte AVANT de chercher la date (évite de confondre 101 et 18)
       const cleanSansNum = numero ? clean.split(numero).join(' ') : clean;
       const dateRaw = find(/(?:date\s*[:.\-]?\s*)?(\d{1,2}\s+(?:janvier|f[eé]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[eé]cembre|janv?\.?|f[eé]vr?\.?|avr\.?|juil\.?|sept\.?|oct\.?|nov\.?|d[eé]c\.?)\s+\d{2,4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2})/i, cleanSansNum);
 
@@ -1457,8 +1459,15 @@ Format JSON exact attendu :
       const ncc = find(/(?:ncc|c\.?c\.?)\s*[:.\-]?\s*([0-9]{7}\s*[A-Z])/i).replace(/\s+/g, '').toUpperCase();
       const fne = find(/(?:fne|sticker)\s*[:.\-#]?\s*([A-Z0-9\-]{4,24})/i);
 
-      // 4. Fournisseur : mot-clé, sinon ligne/segment contenant ETS/SARL/& FILS ou majuscules avant la date/facture
-      let client = find(/(?:fournisseur|vendeur|magasin|client|chez)\s*[:.\-]?\s*([^\/\n;|]+?)(?=\s*(?:fact|n°|no\b|date|ht|tva|ttc|mont|qte|qté|pu|ncc|fne|$))/i);
+      // 4. Fournisseur : priorité absolue à "FACTURE <NOM>" sur la première ligne
+      let client = '';
+      const mPremiere = premiereLigne.match(/^\s*facture\s+(.+)$/i);
+      if (mPremiere && mPremiere[1] && !/^(?:n[°o]\.?|no\.?|#)\s*/i.test(mPremiere[1].trim())) {
+        client = mPremiere[1].trim();
+      }
+      if (!client) {
+        client = find(/(?:fournisseur|vendeur|magasin|client|chez)\s*[:.\-]?\s*([^\/\n;|]+?)(?=\s*(?:fact|n°|no\b|date|ht|tva|ttc|mont|qte|qté|pu|ncc|fne|$))/i);
+      }
       if (!client) {
         const avantFact = clean.split(/(?:\s*\/\s*|\s+)(?:fact(?:ure)?\.?|fac\.?|n[°o]\.?|ref\.?)\b/i)[0] || '';
         const premierSeg = avantFact.split(/\r?\n/)[0] || '';
@@ -1684,6 +1693,7 @@ Format JSON exact attendu :
 
       const fneVus = new Map();
       const fourNumVus = new Map();
+      const numDateTtcVus = new Map();
       const fourTtcVus = [];
       const nomsFournisseursVus = new Map();
       const prixHistorique = {};
@@ -1797,7 +1807,7 @@ Format JSON exact attendu :
           ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecartTtc)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} = ${fmt(ht + tva)} ≠ TTC écrit ${fmt(ttc)}.`, Math.abs(ecartTtc), 'ecart_ttc');
         }
 
-        // Doublons (A1) : FNE -> Fournisseur+Num -> Fournisseur+TTC+3j
+        // Doublons (A1) : FNE -> Fournisseur+Num -> Num+Date+TTC (même si fournisseur absent/mal lu) -> Fournisseur+TTC+3j
         const fneClean = String(f.fne || '').trim().toUpperCase();
         const numKey = String(f.numero || '').trim().toUpperCase();
         let estDoublonCritique = false;
@@ -1819,6 +1829,19 @@ Format JSON exact attendu :
           } else {
             fourNumVus.set(pairKey, i);
           }
+        }
+
+        if (!estDoublonCritique && numKey && f.date && ttc > 0) {
+          const ndtKey = `${numKey}|${f.date}|${Math.round(ttc)}`;
+          if (numDateTtcVus.has(ndtKey)) {
+            estDoublonCritique = true;
+            ajouter('critique', `Doublon certain (même N° ${f.numero} + date + TTC)`, "Facture déjà présente dans cet audit.", Math.max(0, ttc), 'doublon');
+          } else {
+            numDateTtcVus.set(ndtKey, i);
+          }
+        } else if (numKey && f.date && ttc > 0) {
+          const ndtKey = `${numKey}|${f.date}|${Math.round(ttc)}`;
+          if (!numDateTtcVus.has(ndtKey)) numDateTtcVus.set(ndtKey, i);
         }
 
         if (!estDoublonCritique && fKey && ttc > 0 && dt) {
