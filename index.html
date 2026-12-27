@@ -927,12 +927,13 @@
       return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
     }
 
-    // Nettoyage des préfixes WhatsApp et émojis en début de ligne
+    // Nettoyage des préfixes WhatsApp (heure/date ou date/heure) et émojis en début de ligne
     function nettoyerLigneSale(ligne) {
       return String(ligne || '')
         .replace(/[\u00a0\u202f]/g, ' ')
-        // Ex: [12/12/2026 14:35] Nom : ou 12/12/2026, 14:35 - Nom :
-        .replace(/^\s*\[?\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}[,\s]+\d{1,2}:\d{2}(?::\d{2})?\]?\s*(?:-\s*)?(?:[^:]{1,40}:\s*)?/i, '')
+        // Ex: [10:42, 18/12/2026] Nom : ou [12/12/2026 14:35] Nom : ou 12/12/2026, 14:35 - Nom :
+        .replace(/^\s*\[?\d{1,2}:\d{2}(?::\d{2})?[,\s]+\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\]?\s*(?:-\s*)?(?:[^:\n]{1,40}:\s*)?/i, '')
+        .replace(/^\s*\[?\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}[,\s]+\d{1,2}:\d{2}(?::\d{2})?\]?\s*(?:-\s*)?(?:[^:\n]{1,40}:\s*)?/i, '')
         // Retirer les émojis courants
         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
         .trim();
@@ -1429,18 +1430,58 @@ Format JSON exact attendu :
       if (!clean) return null;
 
       const find = re => { const m = clean.match(re); return m && m[1] ? m[1].trim() : ''; };
-      const numero = find(/(?:fact(?:ure)?|fac|ref|r[eé]f|n[°o])\s*[:.\-#]?\s*([A-Z]{0,5}[-\/]?\d{2,10})/i);
-      const dateRaw = find(/(?:date\s*[:.\-]?\s*)?(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2}|\d{1,2}\s+[a-zéû]+\.?\s+\d{2,4})/i);
+
+      // 1. Numéro de facture complet (conserve tous les tirets et chiffres, ex: FB-2026-089)
+      const numero = find(/(?:fact(?:ure)?\.?|fac\.?|ref\.?|r[eé]f\.?)\s*(?:n[°o]\.?|#|:|-)?\s*([A-Z0-9]+(?:[-\/][A-Z0-9]+)*)/i)
+        || find(/(?:n[°o]\.?)\s*[:.\-#]?\s*([A-Z0-9]+(?:[-\/][A-Z0-9]+)*)/i);
+
+      // 2. Date
+      const dateRaw = find(/(?:date\s*[:.\-]?\s*)?(\d{1,2}\s+[a-zéû]+\.?\s+\d{2,4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2})/i);
+
+      // 3. NCC & FNE
       const ncc = find(/(?:ncc|c\.?c\.?)\s*[:.\-]?\s*([0-9]{7}\s*[A-Z])/i).replace(/\s+/g, '').toUpperCase();
       const fne = find(/(?:fne|sticker)\s*[:.\-#]?\s*([A-Z0-9\-]{4,24})/i);
-      const client = find(/(?:fournisseur|vendeur|magasin|client|chez)\s*[:.\-]?\s*([^,\n;|]+?)(?=\s*(?:fact|n°|date|ht|tva|ttc|mont|qte|qté|pu|ncc|fne|$))/i);
 
-      const qte = parseMontant(find(/(?:qt[eé]|quantit[eé]|qty)\s*[:.\-=]?\s*([\d.,\s]+)/i));
-      const pu = parseMontant(find(/(?:p\.?u\.?|prix\s*unit(?:aire)?)\s*[:.\-=]?\s*([\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
+      // 4. Fournisseur (priorité : mot-clé, sinon début du bloc avant "fact." / numéro)
+      let client = find(/(?:fournisseur|vendeur|magasin|client|chez)\s*[:.\-]?\s*([^\/\n;|]+?)(?=\s*(?:fact|n°|date|ht|tva|ttc|mont|qte|qté|pu|ncc|fne|$))/i);
+      if (!client) {
+        const avantFact = clean.split(/(?:\s*\/\s*|\s+)(?:fact(?:ure)?\.?|fac\.?|n[°o]\.?|ref\.?)\b/i)[0] || '';
+        const candidat = avantFact.split(/\s+-\s+/)[0].trim();
+        if (candidat && (/\b(ETS|SARL|SA|SAS|EURL|STE|SOCIETE|GROUPE)\b/i.test(candidat) || /&\s*FILS/i.test(candidat) || candidat === candidat.toUpperCase())) {
+          client = candidat;
+        }
+      }
+
+      // 5. Extraction des lignes produit (ex: "15 sacs ciment x 4.800 F = 72.000 F")
+      const lignes = [];
+      const reLigne = /(\d+(?:[.,]\d+)?)\s+([a-zA-ZéèêëàâäîïôöùûüçÉÈÊÀÂÎÔÛÇ0-9'\s\-]{2,40}?)\s*[x×*]\s*([\d.,\s]+)\s*(?:fcfa|xof|f\b)?\s*=\s*([\d.,\s]+)\s*(?:fcfa|xof|f\b)?/gi;
+      let ml;
+      while ((ml = reLigne.exec(clean)) !== null) {
+        lignes.push({
+          designation: ml[2].trim(),
+          quantite: parseMontant(ml[1]),
+          prix_unitaire: parseMontant(ml[3]),
+          montant: parseMontant(ml[4])
+        });
+      }
+
+      // 6. Quantité / PU / Remise
+      const qte = lignes.length === 1 ? lignes[0].quantite : parseMontant(find(/(?:qt[eé]|quantit[eé]|qty)\s*[:.\-=]?\s*([\d.,\s]+)/i));
+      const pu = lignes.length === 1 ? lignes[0].prix_unitaire : parseMontant(find(/(?:p\.?u\.?|prix\s*unit(?:aire)?)\s*[:.\-=]?\s*([\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
       const remise = parseMontant(find(/(?:remise|rabais|discount)\s*[:.\-=]?\s*([\d.,]+)/i));
-      const ht = parseMontant(find(/(?:mont(?:ant)?\s*ht|\bht\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
-      const tva = parseMontant(find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
-      let ttc = parseMontant(find(/(?:mont(?:ant)?\s*ttc|total\s*ttc|net\s*[aà]\s*payer|\bttc\b|total|mont(?:ant)?)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
+
+      // 7. HT
+      const ht = parseMontant(find(/(?:total\s*ht|mont(?:ant)?\s*ht|\bht\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
+
+      // 8. TVA : ignore le pourcentage (ex: "TVA 18%: 18.720 F" -> 18720, jamais 18)
+      const tvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(?:\d+(?:[.,]\d+)?\s*%)?\s*[:.\-=]\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i)
+        || find(/(?:mont(?:ant)?\s*tva|\btva\b)\s+(?!\d+(?:[.,]\d+)?\s*%)(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
+      const tva = parseMontant(tvaStr);
+
+      // 9. TTC prioritaire ("TOTAL A PAYER", "Net à payer", "TTC") : jamais remplacé par HT + TVA
+      const ttcStr = find(/(?:total\s*[aà]\s*payer|net\s*[aà]\s*payer|mont(?:ant)?\s*ttc|total\s*ttc|\bttc\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i)
+        || find(/(?:\btotal\b|\bmont(?:ant)?\b)(?!\s*ht\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
+      let ttc = parseMontant(ttcStr);
 
       if (ttc === null && ht === null) {
         const mF = clean.match(/(-?\d[\d\s.,]*k?)\s*(?:fcfa|xof|f\b)/i);
@@ -1455,13 +1496,14 @@ Format JSON exact attendu :
         date: parseDateISO(dateRaw) || '',
         dateRaw,
         client: client || '',
-        produit: '',
+        produit: lignes.length === 1 ? lignes[0].designation : (lignes.length > 1 ? `${lignes.length} articles` : ''),
         quantite: qte,
         prixUnitaire: pu,
         remise: remise !== null && remise > 1 ? remise / 100 : remise,
         ht: ht !== null ? ht : (ttc !== null && tva !== null ? ttc - tva : ttc),
         tva: tva !== null ? tva : null,
         ttc: ttc !== null ? ttc : (ht + (tva || 0)),
+        lignes,
         ncc,
         fne
       };
