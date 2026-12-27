@@ -2302,8 +2302,7 @@ Format JSON exact attendu :
             lignesDetail.push(`🔴 FACTURE ${nom} (${num}) : total facturé ${fmtNum(f.ttc)} au lieu de ${fmtNum(ttcAttendu)}, écart +${fmtNum(ecartAffiche)} FCFA`);
           } else {
             const premierDiag = (f.details.find(d => d.niveau === 'critique') || {}).titre || 'Anomalie critique';
-            const dejaEcart = /écart/i.test(premierDiag);
-            lignesDetail.push(`🔴 FACTURE ${nom} (${num}) : ${premierDiag}${ecartAffiche > 0 && !dejaEcart ? `, écart +${fmtNum(ecartAffiche)} FCFA` : ' FCFA'}`);
+            lignesDetail.push(`🔴 FACTURE ${nom} (${num}) : ${premierDiag}${ecartAffiche > 0 ? `, écart +${fmtNum(ecartAffiche)} FCFA` : ''}`);
           }
           lignesDetail.push(`👉 Action conseillée : réclamer un avoir de ${fmtNum(ecartAffiche)} FCFA à ${nom} pour la facture ${num}.`);
         } else {
