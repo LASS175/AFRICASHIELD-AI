@@ -12,7 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
-  <!-- EMPLACEMENT ADSTERRA HEAD (colle ton script Social Bar / Popunder ici si besoin) -->
+  <!-- EMPLACEMENT ADSTERRA HEAD (désactivé automatiquement si l'utilisateur est en mode PRO) -->
   <!-- <script type="text/javascript" src="https://pl..."></script> -->
 
   <style>
@@ -55,7 +55,7 @@
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
     .header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; user-select: none; cursor: pointer; }
+    .brand h1 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; user-select: none; cursor: pointer; flex-wrap: wrap; }
     .brand p { color: #a7f3d0; font-size: 0.78rem; margin-top: 2px; }
 
     .badge-pro {
@@ -97,12 +97,13 @@
     button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.16); font-weight: 600; }
     button.gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #291502; }
     button.cam-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
-    button.btn-trash {
-      background: rgba(239, 68, 68, 0.14); color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 6px 8px; border-radius: 7px; font-size: 0.85rem;
+    button.btn-clear {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      font-weight: 700;
     }
-    button.btn-trash:hover { background: rgba(239, 68, 68, 0.28); }
+    button.btn-clear:hover { background: rgba(239, 68, 68, 0.28); }
     .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; }
 
     .activity-bar {
@@ -161,7 +162,6 @@
       font-size: 0.83rem;
     }
 
-    /* Modales (Caméra, Licence 5 000 FCFA & Panneau Développeur) */
     .cam-modal, .modal-overlay {
       position: fixed; inset: 0; z-index: 9999;
       background: rgba(2, 6, 15, 0.96);
@@ -204,7 +204,7 @@
       width: 100%; max-height: 65vh; overflow-y: auto; overflow-x: auto;
       border: 1px solid var(--border-soft); border-radius: 12px; background: rgba(7, 13, 24, 0.92);
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 860px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 820px; }
     thead th {
       position: sticky; top: 0; z-index: 10; background: #132035; color: #f3f4f6;
       font-size: 0.69rem; font-weight: 800; text-transform: uppercase;
@@ -249,7 +249,6 @@
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <!-- TRIPLE CLIC SUR LE TITRE = PANNEAU DÉVELOPPEUR POUR GÉNÉRER LE CODE 5 000 FCFA -->
         <h1 id="titre-secret" onclick="clicSecretDev()" title="ShieldAudit PRO">
           🛡️ AFRICASHIELD AI — ShieldAudit PRO
           <span id="badge-pro" class="badge-pro">⭐ PRO SANS PUB</span>
@@ -258,14 +257,14 @@
       </div>
       <div class="row">
         <button id="btn-activer-pro" class="gold" onclick="ouvrirModalLicence()">🔑 Activer Sans Pub (5 000 F)</button>
-        <button class="secondary" onclick="window.reinitialiser()">🔄 Réinitialiser</button>
+        <button class="btn-clear" onclick="window.reinitialiser()" title="Vider les lancements et la case de recherche">🗑️ Tout vider</button>
       </div>
     </div>
   </header>
 
   <main class="container">
 
-    <!-- BANNIÈRE VERSION PRO SANS PUB (masquée une fois activée) -->
+    <!-- BANNIÈRE VERSION PRO SANS PUB -->
     <div id="pro-banner" class="pro-banner">
       <div>
         <strong>✨ Passez en version PRO sans publicité — 5 000 FCFA (paiement unique)</strong>
@@ -274,20 +273,18 @@
       <button class="gold" onclick="ouvrirModalLicence()">Entrer mon code</button>
     </div>
 
-    <!-- EMPLACEMENT ADSTERRA HAUT (bannière 320x50 / 728x90) -->
+    <!-- EMPLACEMENT ADSTERRA HAUT -->
     <div id="adsterra-top" class="adsterra-slot ad-zone">
       <span>Espace partenaire Adsterra (bannière haute)</span>
-      <!-- Colle ici ton script Adsterra Banner -->
     </div>
 
+    <!-- 1. PARAMÈTRES & IMPORTATION -->
     <section class="card">
       <div class="card-title">
         <span>⚙️ Paramètres & Importation des factures</span>
         <div class="row">
           <button class="secondary" onclick="chargerExempleTest()">🧪 Charger jeu de test</button>
-          <button type="button" class="cam-btn" onclick="ouvrirCamera()">
-            📸 Caméra (photo nette)
-          </button>
+          <button type="button" class="cam-btn" onclick="ouvrirCamera()">📸 Caméra (photo nette)</button>
         </div>
       </div>
 
@@ -299,16 +296,11 @@
       <div class="activity-bar">
         <span class="activity-label">Type d'activité</span>
         <div class="activity-toggle" role="radiogroup" aria-label="Type d'activité">
-          <button type="button" id="btn-act-commerce" class="activity-btn active" onclick="setTypeActivite('commerce')">
-            Commerce 7j/7
-          </button>
-          <button type="button" id="btn-act-bureau" class="activity-btn" onclick="setTypeActivite('bureau')">
-            Activité de bureau
-          </button>
+          <button type="button" id="btn-act-commerce" class="activity-btn active" onclick="setTypeActivite('commerce')">Commerce 7j/7</button>
+          <button type="button" id="btn-act-bureau" class="activity-btn" onclick="setTypeActivite('bureau')">Activité de bureau</button>
         </div>
       </div>
 
-      <!-- ZONE UNIQUE D'EXPLORATION DES FICHIERS (TÉLÉPHONE & PC : EXCEL, CSV, WORD, PDF, IMAGES) -->
       <div class="drop-zone" id="drop-zone-all" onclick="document.getElementById('universal-file').click()"
            ondragover="event.preventDefault();this.classList.add('dragover');"
            ondragleave="this.classList.remove('dragover');"
@@ -331,7 +323,7 @@
       </div>
     </section>
 
-    <!-- PANNEAU DE RELECTURE OCR AVANT AUDIT -->
+    <!-- 2. RELECTURE OCR AVANT AUDIT -->
     <section id="panneau-ocr-relecture" class="card" style="display:none;border-color:rgba(56,189,248,0.5);">
       <div class="card-title">
         <span>👁️ Voici ce que j'ai lu sur votre image</span>
@@ -343,12 +335,7 @@
       <div id="ocr-liste-factures"></div>
     </section>
 
-    <div id="rapport-header" class="card" style="display:none;border-color:rgba(16,185,129,0.45);"></div>
-
-    <div id="bandeau-prix" class="banner-warn" style="display:none;">
-      ⚠️ Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier
-    </div>
-
+    <!-- 3. TABLEAU DE SCORE EN HAUT DES DÉTAILS -->
     <div class="kpi-grid">
       <div class="kpi">
         <div class="label">Factures Auditées</div>
@@ -377,6 +364,14 @@
       </div>
     </div>
 
+    <!-- 4. EN-TÊTE DU RAPPORT & AVERTISSEMENT -->
+    <div id="rapport-header" class="card" style="display:none;border-color:rgba(16,185,129,0.45);"></div>
+
+    <div id="bandeau-prix" class="banner-warn" style="display:none;">
+      ⚠️ Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier
+    </div>
+
+    <!-- 5. RAPPORT DÉTAILLÉ D'AUDIT -->
     <section class="card">
       <div class="card-title">
         <span>📑 Rapport détaillé d'audit</span>
@@ -394,12 +389,11 @@
               <th style="width:8%;text-align:right;">TVA</th>
               <th style="width:9%;text-align:right;">TTC</th>
               <th style="width:8%;text-align:center;">Statut</th>
-              <th style="width:13%;">Tous les diagnostics & perte</th>
-              <th style="width:5%;text-align:center;">Suppr.</th>
+              <th style="width:18%;">Tous les diagnostics & perte</th>
             </tr>
           </thead>
           <tbody id="audit-tbody">
-            <tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l'audit.</td></tr>
+            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l'audit.</td></tr>
           </tbody>
         </table>
       </div>
@@ -407,10 +401,9 @@
 
     <section id="panneau-details" class="card" style="display:none;"></section>
 
-    <!-- EMPLACEMENT ADSTERRA BAS (Native Banner) -->
+    <!-- EMPLACEMENT ADSTERRA BAS -->
     <div id="adsterra-bottom" class="adsterra-slot ad-zone">
       <span>Espace partenaire Adsterra (bannière native basse)</span>
-      <!-- Colle ici ton script Adsterra Native Banner -->
     </div>
 
     <footer>
@@ -418,7 +411,7 @@
     </footer>
   </main>
 
-  <!-- MODALE CAMÉRA UNIQUE -->
+  <!-- MODALE CAMÉRA -->
   <div id="cam-modal" class="cam-modal">
     <div class="cam-wrap">
       <video id="cam-video" class="cam-video" autoplay playsinline muted></video>
@@ -426,14 +419,12 @@
     </div>
     <div class="cam-hint">Aligne la facture dans le cadre vert • Évite les reflets et reste stable</div>
     <div class="cam-actions">
-      <button type="button" onclick="capturerPhotoCamera()" style="padding:12px 22px;font-size:0.95rem;">
-        ⭕ Capturer & Lire
-      </button>
+      <button type="button" onclick="capturerPhotoCamera()" style="padding:12px 22px;font-size:0.95rem;">⭕ Capturer & Lire</button>
       <button type="button" class="secondary" onclick="fermerCamera()">✖ Fermer</button>
     </div>
   </div>
 
-  <!-- MODALE UTILISATEUR : ACTIVER LE CODE PRO SANS PUB (5 000 FCFA) -->
+  <!-- MODALE LICENCE PRO SANS PUB (5 000 FCFA) -->
   <div id="modal-licence" class="modal-overlay">
     <div class="modal-box">
       <h3 style="color:#fde68a;margin-bottom:6px;">🔑 Activation Sans Pub (5 000 FCFA)</h3>
@@ -471,7 +462,7 @@
 
   <script>
     // =========================================================================
-    // SYSTÈME DE LICENCE 5 000 FCFA (TRIPLE CLIC SECRET + SANS PUB)
+    // 1. LICENCE 5 000 FCFA & MODE SANS PUB
     // =========================================================================
     const PRO_STORAGE_KEY = 'africashield_pro_actif';
     let clicsTitre = 0;
@@ -479,9 +470,7 @@
 
     function appliquerEtatPro() {
       const estPro = localStorage.getItem(PRO_STORAGE_KEY) === 'OUI';
-      document.querySelectorAll('.ad-zone').forEach(el => {
-        el.style.display = estPro ? 'none' : 'flex';
-      });
+      document.querySelectorAll('.ad-zone').forEach(el => { el.style.display = estPro ? 'none' : 'flex'; });
       document.getElementById('pro-banner').style.display = estPro ? 'none' : 'flex';
       document.getElementById('badge-pro').style.display = estPro ? 'inline-block' : 'none';
       document.getElementById('btn-activer-pro').style.display = estPro ? 'none' : 'inline-flex';
@@ -511,8 +500,7 @@
       const s = String(seed || 'CLIENT').trim().toUpperCase() + '-AS5000-CI';
       let h = 5381;
       for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-      const code = h.toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-      return `AS-${code}`;
+      return 'AS-' + h.toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
     }
 
     function genererCodeClient() {
@@ -558,7 +546,7 @@
     appliquerEtatPro();
 
     // =========================================================================
-    // VARIABLES & UTILITAIRES D'ORIGINES
+    // 2. VARIABLES & UTILITAIRES
     // =========================================================================
     window.typeActivite = 'commerce';
     window.resultats = [];
@@ -570,7 +558,6 @@
     window.nomEntreprise = '';
 
     const JOURS_FERIES_CI = new Set(['01-01', '05-01', '08-07', '08-15', '11-01', '12-25']);
-
     const fmt = n => Math.round(n || 0).toLocaleString('fr-FR') + ' FCFA';
     const fmtPdf = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
 
@@ -593,9 +580,9 @@
     }
 
     function labelSource() {
-      if (window.sourceRapport === 'image_relue') return 'Analyse réalisée à partir d\'une image, valeurs relues par l\'utilisateur';
-      if (window.sourceRapport === 'image_non_relue') return 'Analyse réalisée à partir d\'une image, valeurs non relues';
-      return 'Analyse réalisée à partir d\'un tableau / fichier';
+      if (window.sourceRapport === 'image_relue') return "Analyse réalisée à partir d'une image, valeurs relues par l'utilisateur";
+      if (window.sourceRapport === 'image_non_relue') return "Analyse réalisée à partir d'une image, valeurs non relues";
+      return "Analyse réalisée à partir d'un tableau / fichier";
     }
 
     function escapeHTML(str) {
@@ -605,18 +592,12 @@
     }
 
     function normTexte(s) {
-      return String(s || '')
-        .toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]/g, '');
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
 
     function parseMontant(v) {
       if (v == null || v === '' || String(v).toLowerCase().includes('illisible')) return null;
-      const n = String(v)
-        .replace(/f\s*cfa|xof|cfa/gi, '')
-        .replace(/[\s\u00a0\u202f]/g, '')
-        .replace(',', '.');
+      const n = String(v).replace(/f\s*cfa|xof|cfa/gi, '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
       return /^-?\d+(\.\d+)?$/.test(n) ? parseFloat(n) : null;
     }
 
@@ -631,15 +612,11 @@
       if (!v) return null;
       const s = String(v).trim();
       let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-      if (m) {
-        if (!estDateValide(m[1], m[2], m[3])) return null;
-        return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
-      }
+      if (m) return estDateValide(m[1], m[2], m[3]) ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null;
       m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
       if (!m) return null;
       const an = m[3].length === 2 ? '20' + m[3] : m[3];
-      if (!estDateValide(an, m[2], m[1])) return null;
-      return `${an}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+      return estDateValide(an, m[2], m[1]) ? `${an}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
     }
 
     function isoVersFR(iso) {
@@ -651,8 +628,7 @@
     function parseDateLocale(iso) {
       if (!iso) return null;
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-      if (!m) return null;
-      return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
     }
 
     function mediane(arr) {
@@ -662,23 +638,13 @@
       return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
     }
 
-    // SUPPRESSION D'UNE LIGNE (POUBELLE)
-    window.supprimerLigne = function(idx) {
-      if (idx < 0 || idx >= window.resultats.length) return;
-      window.resultats.splice(idx, 1);
-      window.resultats = analyser(window.resultats);
-      afficherResultats([]);
-    };
-
     // =========================================================================
-    // ROUTEUR UNIVERSEL DE FICHIERS (TÉLÉPHONE & ORDINATEUR)
+    // 3. FICHIERS UNIVERSELS & CAMÉRA
     // =========================================================================
     function gererDropUniversel(e) {
       e.preventDefault();
       document.getElementById('drop-zone-all').classList.remove('dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files.length) {
-        traiterFichiersMixtes(Array.from(e.dataTransfer.files));
-      }
+      if (e.dataTransfer.files && e.dataTransfer.files.length) traiterFichiersMixtes(Array.from(e.dataTransfer.files));
     }
 
     function gererFichiersUniversels(event) {
@@ -690,35 +656,26 @@
     async function traiterFichiersMixtes(files) {
       const images = files.filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
       const docs = files.filter(f => !images.includes(f));
-
-      if (images.length) {
-        await traiterListeImages(images);
-      }
-      if (docs.length) {
-        await lireDocumentUnique(docs[0]);
-      }
+      if (images.length) await traiterListeImages(images);
+      if (docs.length) await lireDocumentUnique(docs[0]);
     }
 
     async function lireDocumentUnique(file) {
       const ext = file.name.split('.').pop().toLowerCase();
       const buffer = await file.arrayBuffer();
       const ta = document.getElementById('excel-paste-text');
-
       try {
         if (['xlsx', 'xls'].includes(ext)) {
           const wb = XLSX.read(new Uint8Array(buffer), { type: 'array' });
-          const sheet = wb.Sheets[wb.SheetNames[0]];
-          ta.value = XLSX.utils.sheet_to_csv(sheet, { FS: ';' });
+          ta.value = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { FS: ';' });
         } else if (ext === 'docx') {
-          const res = await mammoth.extractRawText({ arrayBuffer: buffer });
-          ta.value = res.value;
+          ta.value = (await mammoth.extractRawText({ arrayBuffer: buffer })).value;
         } else if (ext === 'pdf') {
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
           const lignes = [];
           for (let p = 1; p <= pdf.numPages; p++) {
-            const page = await pdf.getPage(p);
-            const content = await page.getTextContent();
+            const content = await (await pdf.getPage(p)).getTextContent();
             lignes.push(content.items.map(it => it.str).join(' '));
           }
           ta.value = lignes.join('\n');
@@ -731,37 +688,25 @@
       }
     }
 
-    // =========================================================================
-    // CAMÉRA UNIQUE PROPRE & SENSIBLE (AF continu + 1080p + cadre guide)
-    // =========================================================================
     let camStream = null;
 
     async function ouvrirCamera() {
       const modal = document.getElementById('cam-modal');
       const video = document.getElementById('cam-video');
       modal.style.display = 'flex';
-
       try {
         camStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 },
-            focusMode: { ideal: 'continuous' }
-          },
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, focusMode: { ideal: 'continuous' } },
           audio: false
         });
         video.srcObject = camStream;
-
         const track = camStream.getVideoTracks()[0];
         if (track && track.getCapabilities) {
           const caps = track.getCapabilities();
           const advanced = {};
-          if (caps.focusMode && caps.focusMode.includes('continuous')) advanced.focusMode = 'continuous';
-          if (caps.exposureMode && caps.exposureMode.includes('continuous')) advanced.exposureMode = 'continuous';
-          if (Object.keys(advanced).length) {
-            track.applyConstraints({ advanced: [advanced] }).catch(() => {});
-          }
+          if (caps.focusMode?.includes('continuous')) advanced.focusMode = 'continuous';
+          if (caps.exposureMode?.includes('continuous')) advanced.exposureMode = 'continuous';
+          if (Object.keys(advanced).length) track.applyConstraints({ advanced: [advanced] }).catch(() => {});
         }
       } catch (err) {
         fermerCamera();
@@ -777,49 +722,36 @@
     }
 
     function fermerCamera() {
-      if (camStream) {
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null;
-      }
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
       document.getElementById('cam-modal').style.display = 'none';
     }
 
     function capturerPhotoCamera() {
       const video = document.getElementById('cam-video');
       if (!video.videoWidth) return;
-
       const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
       fermerCamera();
-
       canvas.toBlob(blob => {
         if (!blob) return;
-        const fichier = new File([blob], `facture-camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
-        traiterListeImages([fichier]);
+        traiterListeImages([new File([blob], `facture-camera-${Date.now()}.jpg`, { type: 'image/jpeg' })]);
       }, 'image/jpeg', 0.95);
     }
 
     // =========================================================================
-    // PRÉTRAITEMENT D'IMAGE + LECTURE OCR (TESSERACT.JS)
+    // 4. OCR INTELLIGENT (FACTURES CI, DGI, FNE, TICKETS & MOBILE MONEY)
     // =========================================================================
     function pretraiterImage(file) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 1800;
-          const scale = img.width > maxW ? maxW / img.width : 1;
+          const maxW = 1800, scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
+          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const d = imgData.data;
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height), d = imgData.data;
           for (let i = 0; i < d.length; i += 4) {
             const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
             const c = Math.min(255, Math.max(0, (g - 128) * 1.25 + 128));
@@ -834,50 +766,86 @@
     }
 
     function extraireChampsDepuisTexteOCR(texte, confiance) {
-      const lignes = texte.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const full = lignes.join('\n');
+      const cleanOcrNum = s => String(s || '')
+        .replace(/[Oo](?=\d)/g, '0')
+        .replace(/(?<=\d)[Oo]/g, '0')
+        .replace(/[Il|](?=\d)/g, '1')
+        .replace(/(?<=\d)[Il|]/g, '1');
 
-      const find = re => {
+      const lignes = String(texte || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const full = lignes.join('\n');
+      const find = re => { const m = full.match(re); return m && m[1] ? m[1].trim() : ''; };
+
+      const estMobileMoney = /\b(wave|orange\s*money|mtn\s*momo|moov\s*money|transaction\s*r[eé]ussie|frais\s*:\s*0|id\s*de\s*transaction)\b/i.test(full);
+
+      const numFacture =
+        find(/(?:n[°o]?\s*facture|facture\s*n[°o]?|fac|ref|r[eé]f[eé]rence|id\s*(?:de\s*)?transaction|trans\.?\s*id)[\s:.\-#]*([A-Z0-9\-\/]{4,28})/i) ||
+        find(/\b((?:FA|FAC|INV|AV|FNE)[-\/\s]?\d{3,12})\b/i);
+
+      let dateRaw = find(/(?:date[\s:.\-]*)?(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}-\d{2}-\d{2})/i);
+      if (dateRaw) dateRaw = cleanOcrNum(dateRaw);
+      if (!dateRaw) {
+        const mText = full.match(/\b(\d{1,2})\s+(janv?|f[eé]vr?|mars|avr|mai|juin|juil|ao[uû]t|sept?|oct|nov|d[eé]c)\.?\s+(\d{4})\b/i);
+        if (mText) {
+          const mapMois = { jan: '01', fev: '02', fév: '02', mar: '03', avr: '04', mai: '05', jui: '06', jul: '07', aou: '08', aoû: '08', sep: '09', oct: '10', nov: '11', dec: '12', déc: '12' };
+          const mm = mapMois[mText[2].toLowerCase().slice(0, 3)];
+          if (mm) dateRaw = `${mText[1].padStart(2, '0')}/${mm}/${mText[3]}`;
+        }
+      }
+
+      const nccRaw = find(/(?:ncc|c\.?c\.?|compte\s*contribuable)[\s:.\-]*([0-9OoIl]{7}[\s\-]?[A-Z])/i)
+        || find(/\b([0-9OoIl]{7}[\s\-]?[A-Z])\b/i);
+      const ncc = cleanOcrNum(nccRaw).replace(/[\s\-]/g, '').toUpperCase();
+
+      const fne = find(/(?:fne|sticker|certif(?:ication)?\s*dgi)[\s:.\-#]*([A-Z0-9\-]{4,24})/i);
+      const rccm = find(/(?:rccm)[\s:.\-]*([A-Z0-9\-\s\/]{5,28})/i);
+      const contact = find(/(?:t[eé]l|contact|phone|cel|whatsapp|\+225)[\s:.\-]*([0-9\s\-+]{8,18})/i);
+
+      const extraireMontantParRegex = re => {
         const m = full.match(re);
-        return m ? m[1].trim() : '';
+        return (m && m[1]) ? parseMontant(cleanOcrNum(m[1])) : null;
       };
 
-      const numFacture = find(/(?:facture|fac|n[°o]\s*facture|ref)[\s:.\-]*([A-Z0-9\-\/]{4,25})/i);
-      const dateRaw = find(/(?:date[\s:]*)?(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}-\d{2}-\d{2})/i);
-      const ncc = find(/\b(\d{7}\s?[A-Z])\b/i).replace(/\s/g, '').toUpperCase();
-      const fne = find(/(?:fne[\s:.\-]*)([A-Z0-9\-]{4,20})/i);
-      const rccm = find(/(?:rccm[\s:.\-]*)([A-Z0-9\-\s]{5,25})/i);
-      const contact = find(/(?:tel|tél|contact|phone|\+225)[\s:.\-]*([0-9\s\-]{8,16})/i);
+      let ttc = extraireMontantParRegex(/(?:net\s*[aà]\s*payer|total\s*ttc|montant\s*total|total\s*(?:[aà]\s*payer|pay[eé]|g[eé]n[eé]ral)?|t0tal|montant\s*pay[eé]|somme\s*totale)[\s:.\-]*([\dOoIl\s.,]{3,18})/i);
+      let ht = extraireMontantParRegex(/(?:total\s*ht|montant\s*ht|sous[\s\-]?total\s*ht|\bhors\s*taxe\b|\bht\b)[\s:.\-]*([\dOoIl\s.,]{3,18})/i);
+      let tva = extraireMontantParRegex(/(?:montant\s*tva|total\s*tva|\btva\b(?:\s*\d+(?:[.,]\d+)?\s*%)?)[\s:.\-]*([\dOoIl\s.,]{2,18})/i);
 
-      const totalMatch = full.match(/(?:total\s*(?:a\s*payer|ttc)?|net\s*a\s*payer|montant\s*total)[\s:.\-]*([\d\s.,]{3,18})/i);
-      const htMatch = full.match(/(?:total\s*ht|montant\s*ht|\bht\b)[\s:.\-]*([\d\s.,]{3,18})/i);
-      const tvaMatch = full.match(/(?:montant\s*tva|\btva\b(?:\s*\d+\s*%)?)[\s:.\-]*([\d\s.,]{2,18})/i);
+      if (ttc === null) {
+        const candidats = [...full.matchAll(/(\d{1,3}(?:[\s.,]\d{3})+|\d{4,9})\s*(?:f\s*cfa|xof|cfa|f\b)/gi)]
+          .map(m => parseMontant(cleanOcrNum(m[1])))
+          .filter(v => v !== null && v > 0 && v < 500000000);
+        if (candidats.length) ttc = Math.max(...candidats);
+      }
 
-      const ttc = totalMatch ? parseMontant(totalMatch[1]) : null;
-      const ht = htMatch ? parseMontant(htMatch[1]) : null;
-      const tva = tvaMatch ? parseMontant(tvaMatch[1]) : null;
+      if (ht === null && ttc !== null && tva !== null && ttc >= tva) ht = ttc - tva;
+      if (tva === null && ttc !== null && ht !== null && ttc >= ht) tva = ttc - ht;
+      if (ttc === null && ht !== null && tva !== null) ttc = ht + tva;
+      if (ht === null && ttc !== null && tva === null) ht = ttc;
 
-      const entrepriseLigne = lignes.find(l => l.length >= 4 && !/^\d{1,2}:\d{2}/.test(l) && !/^\d+%$/.test(l)) || '';
+      const entrepriseLigne = lignes.find(l =>
+        l.length >= 3 && !/^\d{1,2}:\d{2}/.test(l) && !/^\d+%$/.test(l) &&
+        !/^(facture|re[cç]u|ticket|date|client|total|mer[cç]i)/i.test(l)
+      ) || '';
 
       return {
         estImage: true,
         confiance: Math.round(confiance || 0),
-        client: entrepriseLigne || 'illisible',
+        client: entrepriseLigne || (estMobileMoney ? 'Paiement Mobile Money' : 'illisible'),
         contact: contact || '',
         rccm: rccm || '',
         numero: numFacture || '',
         date: parseDateISO(dateRaw) || '',
-        ncc: ncc || '',
+        ncc: /^\d{7}[A-Z]$/.test(ncc) ? ncc : '',
         fne: fne || '',
-        produit: 'Achat facture image',
+        produit: estMobileMoney ? 'Transaction Mobile Money' : 'Achat facture image',
         quantite: null,
         prixUnitaire: null,
-        ht: ht !== null ? ht : (ttc !== null && tva !== null ? ttc - tva : (ttc !== null ? ttc : null)),
+        ht: ht !== null ? ht : null,
         tva: tva !== null ? tva : 0,
-        tvaMentionnee: tva !== null,
+        tvaMentionnee: tva !== null && tva > 0,
         ttc: ttc,
         texteBrut: full,
-        incertain: (confiance || 0) < 60
+        incertain: (confiance || 0) < 60 || ttc === null
       };
     }
 
@@ -929,7 +897,7 @@
           ${alerteFlou}
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
             <div><label style="font-size:0.7rem;color:var(--muted);">Entreprise / Fournisseur</label><input class="ocr-input ${f.client==='illisible'?'uncertain':''}" value="${escapeHTML(f.client)}" onchange="majOcr(${idx},'client',this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">N° Facture</label><input class="ocr-input ${!f.numero?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.numero)}" onchange="majOcr(${idx},'numero',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">N° Facture / Trans.</label><input class="ocr-input ${!f.numero?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.numero)}" onchange="majOcr(${idx},'numero',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Date (JJ/MM/AAAA)</label><input class="ocr-input ${!f.date?'uncertain':''}" placeholder="JJ/MM/AAAA" value="${escapeHTML(isoVersFR(f.date) || '')}" onchange="majOcr(${idx},'date',parseDateISO(this.value)||'')" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Contact</label><input class="ocr-input" value="${escapeHTML(f.contact)}" onchange="majOcr(${idx},'contact',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">NCC</label><input class="ocr-input ${!f.ncc?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.ncc)}" onchange="majOcr(${idx},'ncc',this.value)" /></div>
@@ -951,17 +919,20 @@
     };
 
     function validerOcrEtAuditer() {
-      const aEteModifie = window.ocrFactures.some(f => f.modifieParUtilisateur);
-      window.sourceRapport = aEteModifie ? 'image_relue' : 'image_non_relue';
+      window.sourceRapport = window.ocrFactures.some(f => f.modifieParUtilisateur) ? 'image_relue' : 'image_non_relue';
       window.colonnesPrixPresentes = window.ocrFactures.some(f => f.quantite !== null && f.prixUnitaire !== null);
       window.resultats = analyser(window.ocrFactures);
       afficherResultats([]);
     }
 
     // =========================================================================
-    // PARSEUR UNIVERSEL TABLEAU
+    // 5. PARSEUR TABLEAU (AVEC AUTO-RÉPARATION DES LIGNES COLLÉES)
     // =========================================================================
     function parseFacturesUniversel(texte) {
+      const textePropre = String(texte || '')
+        .replace(/([^\r\n;,\t|])(\b(?:Date|Fournisseur|N°\s*Facture)\s*[;,\t|])/gi, '$1\n$2')
+        .replace(/(\S)\s+(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\s*[;,\t|])/g, '$1\n$2');
+
       const synonymes = {
         numero: ['numero', 'numéro', 'n°', 'no', 'ref', 'réf', 'reference', 'facture', 'n° facture', 'num facture', 'piece', 'pièce'],
         date: ['date', 'jour', 'emission', 'émission', 'date facture'],
@@ -976,7 +947,7 @@
         fne: ['fne', 'numero fne', 'n° fne', 'certification', 'sticker']
       };
 
-      const lignes = String(texte || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const lignes = textePropre.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       if (!lignes.length) return { factures: [], erreurs: ['Aucune ligne à auditer.'], hasPrixCols: false };
 
       let sep = ';', colonnes = {}, debut = -1;
@@ -999,9 +970,7 @@
       const reTotal = /(TOTAL|SOUS[\s\-]?TOTAL|TOTAUX|CUMUL)/i;
 
       const factures = [], erreurs = [];
-      const lignesDonnees = debut >= 0 ? lignes.slice(debut) : lignes;
-
-      lignesDonnees.forEach((ligne, idx) => {
+      (debut >= 0 ? lignes.slice(debut) : lignes).forEach((ligne, idx) => {
         const c = decouper(ligne);
         if (!c || c.every(x => !x)) return;
 
@@ -1045,7 +1014,7 @@
     }
 
     // =========================================================================
-    // MOTEUR D'AUDIT COMPLET (TABLEAU + IMAGE)
+    // 6. MOTEUR D'AUDIT COMPLET
     // =========================================================================
     function analyser(factures) {
       const extractNumPart = ref => {
@@ -1053,36 +1022,26 @@
         return m ? { prefix: m[1].toUpperCase(), num: parseInt(m[2], 10), len: m[2].length } : null;
       };
 
-      const numerosVus = new Map();
-      const fneVus = new Map();
-      const nccParFournisseur = new Map();
-      const qteHistorique = {};
-      const prixHistorique = {};
-      const facturesParFournisseur = {};
-      const facturesParFournisseurDate = {};
-      const recurrencesProduit = {};
+      const numerosVus = new Map(), fneVus = new Map(), nccParFournisseur = new Map();
+      const qteHistorique = {}, prixHistorique = {};
+      const facturesParFournisseur = {}, facturesParFournisseurDate = {}, recurrencesProduit = {};
 
       factures.forEach((f, idx) => {
-        const fKey = normTexte(f.client);
-        const pKey = normTexte(f.produit);
+        const fKey = normTexte(f.client), pKey = normTexte(f.produit);
         if (fKey && pKey && f.ttc > 0) (recurrencesProduit[`${fKey}|${pKey}`] ||= []).push(f.ttc);
         if (fKey && f.date && f.ttc > 0) (facturesParFournisseurDate[`${fKey}|${f.date}`] ||= []).push({ idx, ttc: f.ttc });
         const numInfo = extractNumPart(f.numero);
-        if (fKey && numInfo) {
-          (facturesParFournisseur[fKey] ||= []).push({ idx, numInfo, date: f.date, dt: parseDateLocale(f.date), numero: f.numero });
-        }
+        if (fKey && numInfo) (facturesParFournisseur[fKey] ||= []).push({ idx, numInfo, date: f.date, dt: parseDateLocale(f.date), numero: f.numero });
       });
 
-      const trousParIdx = {};
-      const antidateParIdx = {};
+      const trousParIdx = {}, antidateParIdx = {};
       Object.values(facturesParFournisseur).forEach(liste => {
         const parPrefix = {};
         liste.forEach(item => (parPrefix[item.numInfo.prefix] ||= []).push(item));
         Object.values(parPrefix).forEach(groupe => {
           groupe.sort((a, b) => a.numInfo.num - b.numInfo.num);
           for (let k = 1; k < groupe.length; k++) {
-            const prev = groupe[k - 1], curr = groupe[k];
-            const diff = curr.numInfo.num - prev.numInfo.num;
+            const prev = groupe[k - 1], curr = groupe[k], diff = curr.numInfo.num - prev.numInfo.num;
             if (diff > 1) {
               const manquants = [];
               for (let m = 1; m <= Math.min(diff - 1, 5); m++) {
@@ -1102,105 +1061,64 @@
 
       return factures.map((f, i) => {
         const details = [];
-        const ajouter = (niveau, titre, detail, perte = 0, estDoublon = false) => {
-          details.push({ niveau, titre, detail, perte, estDoublon });
-        };
+        const ajouter = (niveau, titre, detail, perte = 0, estDoublon = false) => details.push({ niveau, titre, detail, perte, estDoublon });
 
-        const ht = f.ht ?? 0;
-        const tva = f.tva ?? 0;
-        const ttc = f.ttc ?? 0;
-        const fKey = normTexte(f.client);
-        const pKey = normTexte(f.produit);
-        const dt = parseDateLocale(f.date);
-        const ecart = ttc - (ht + tva);
+        const ht = f.ht ?? 0, tva = f.tva ?? 0, ttc = f.ttc ?? 0;
+        const fKey = normTexte(f.client), pKey = normTexte(f.produit);
+        const dt = parseDateLocale(f.date), ecart = ttc - (ht + tva);
 
         if (f.estImage) {
-          if (f.incertain || f.ttc === null) {
-            ajouter('vigilance', 'Image trop floue ou coupée pour conclure', 'Merci de fournir une photo plus nette et mieux éclairée.', 0);
-          }
-          if (!f.numero) {
-            ajouter('vigilance', 'Ce document ne permet pas de déduire la TVA', 'Ressemble à un simple reçu ou ticket sans numéro de facture.', 0);
-          }
+          if (f.incertain || f.ttc === null) ajouter('vigilance', 'Image trop floue ou coupée pour conclure', 'Merci de fournir une photo plus nette et mieux éclairée.', 0);
+          if (!f.numero) ajouter('vigilance', 'Ce document ne permet pas de déduire la TVA', 'Ressemble à un simple reçu ou ticket sans numéro de facture.', 0);
           if (f.contact) {
             const digits = f.contact.replace(/\D/g, '');
-            if (/^(\d\d)?0{6,}$/.test(digits) || /(\d)\1{5,}/.test(digits)) {
-              ajouter('vigilance', `Contact suspect ou fictif : ${f.contact}`, 'Numéro de téléphone invalide ou factice.', 0);
-            }
+            if (/^(\d\d)?0{6,}$/.test(digits) || /(\d)\1{5,}/.test(digits)) ajouter('vigilance', `Contact suspect ou fictif : ${f.contact}`, 'Numéro de téléphone invalide ou factice.', 0);
           }
-          if (f.client === 'illisible' || !f.client) {
-            ajouter('vigilance', "En-tête d'entreprise absent ou incomplet", "Nom du fournisseur non lisible sur l'image.", 0);
-          }
-          if (f.tvaMentionnee === false && ttc > 0) {
-            ajouter('vigilance', 'TVA non mentionnée sur la facture', "Aucune TVA détectée sur l'image.", 0);
-          }
+          if (f.client === 'illisible' || !f.client) ajouter('vigilance', "En-tête d'entreprise absent ou incomplet", "Nom du fournisseur non lisible sur l'image.", 0);
+          if (f.tvaMentionnee === false && ttc > 0) ajouter('vigilance', 'TVA non mentionnée sur la facture', "Aucune TVA détectée sur l'image.", 0);
         }
 
         if (ht < 0 && tva <= 0 && ttc < 0) {
-          const origine = factures.find((g, j) =>
-            j !== i && normTexte(g.client) === fKey &&
-            Math.abs((g.ht ?? 0) + ht) < 1 && Math.abs((g.tva ?? 0) + tva) < 1 && Math.abs((g.ttc ?? 0) + ttc) < 1
-          );
+          const origine = factures.find((g, j) => j !== i && normTexte(g.client) === fKey && Math.abs((g.ht ?? 0) + ht) < 1 && Math.abs((g.tva ?? 0) + tva) < 1 && Math.abs((g.ttc ?? 0) + ttc) < 1);
           if (origine) {
             ajouter('info', `Avoir rapproché de la facture ${origine.numero || 'sans N°'}`, 'Montants exactement opposés chez le même fournisseur.', 0);
             return { ...f, ht, tva, ttc, details, perte: 0, niveau: 'info' };
-          } else {
-            ajouter('vigilance', "Avoir sans facture d'origine retrouvée", 'Aucun montant opposé exact trouvé pour ce fournisseur.', 0);
-            return { ...f, ht, tva, ttc, details, perte: 0, niveau: 'vigilance' };
           }
+          ajouter('vigilance', "Avoir sans facture d'origine retrouvée", 'Aucun montant opposé exact trouvé pour ce fournisseur.', 0);
+          return { ...f, ht, tva, ttc, details, perte: 0, niveau: 'vigilance' };
         }
 
-        if (ht === 0 && tva === 0 && ttc === 0 && f.ttc !== null) {
-          ajouter('vigilance', 'Facture à 0 FCFA', 'Montant nul.', 0);
-        }
-
+        if (ht === 0 && tva === 0 && ttc === 0 && f.ttc !== null) ajouter('vigilance', 'Facture à 0 FCFA', 'Montant nul.', 0);
         if (f.quantite !== null && f.prixUnitaire !== null && f.quantite > 0 && f.prixUnitaire > 0) {
           const attendu = f.quantite * f.prixUnitaire;
-          if (Math.abs(attendu - ht) > 1) {
-            ajouter('critique', 'Quantité × prix unitaire ≠ HT', `${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(attendu)} au lieu de ${fmt(ht)}.`, Math.abs(attendu - ht));
-          }
+          if (Math.abs(attendu - ht) > 1) ajouter('critique', 'Quantité × prix unitaire ≠ HT', `${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(attendu)} au lieu de ${fmt(ht)}.`, Math.abs(attendu - ht));
         }
-
-        if (f.ttc !== null && Math.abs(ecart) > 1) {
-          ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecart)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} ≠ ${fmt(ttc)}.`, Math.abs(ecart));
-        }
+        if (f.ttc !== null && Math.abs(ecart) > 1) ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecart)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} ≠ ${fmt(ttc)}.`, Math.abs(ecart));
 
         const numKey = String(f.numero || '').trim().toUpperCase();
         if (numKey) {
-          if (numerosVus.has(numKey)) {
-            ajouter('critique', `Doublon exact : ${f.numero}`, 'Numéro de facture déjà présent.', Math.max(0, ttc), true);
-          } else {
-            numerosVus.set(numKey, i);
-          }
+          if (numerosVus.has(numKey)) ajouter('critique', `Doublon exact : ${f.numero}`, 'Numéro de facture déjà présent.', Math.max(0, ttc), true);
+          else numerosVus.set(numKey, i);
         }
 
         if (numKey && fKey && pKey && ttc > 0 && dt) {
-          const prixRec = recurrencesProduit[`${fKey}|${pKey}`] || [];
-          const nbSimilaires = prixRec.filter(p => Math.abs(p - ttc) / ttc < 0.02).length;
+          const nbSimilaires = (recurrencesProduit[`${fKey}|${pKey}`] || []).filter(p => Math.abs(p - ttc) / ttc < 0.02).length;
           if (nbSimilaires < 3) {
             const quasi = factures.find((g, j) => {
-              if (j >= i) return false;
-              if (normTexte(g.client) !== fKey || normTexte(g.produit) !== pKey) return false;
+              if (j >= i || normTexte(g.client) !== fKey || normTexte(g.produit) !== pKey) return false;
               const gNum = String(g.numero || '').trim().toUpperCase();
-              if (!gNum || gNum === numKey) return false;
-              if (!g.ttc || g.ttc <= 0) return false;
-              if (Math.abs(g.ttc - ttc) / ttc >= 0.005) return false;
+              if (!gNum || gNum === numKey || !g.ttc || g.ttc <= 0 || Math.abs(g.ttc - ttc) / ttc >= 0.005) return false;
               const dg = parseDateLocale(g.date);
-              if (!dg || Math.abs(dt - dg) / 86400000 > 7) return false;
-              return true;
+              return dg && Math.abs(dt - dg) / 86400000 <= 7;
             });
-            if (quasi) {
-              ajouter('vigilance', `Quasi-doublon possible avec ${quasi.numero} du ${isoVersFR(quasi.date)}`, 'Montant presque identique (< 0,5%) à moins de 7 jours.', Math.max(0, ttc), true);
-            }
+            if (quasi) ajouter('vigilance', `Quasi-doublon possible avec ${quasi.numero} du ${isoVersFR(quasi.date)}`, 'Montant presque identique (< 0,5%) à moins de 7 jours.', Math.max(0, ttc), true);
           }
         }
 
         const fneClean = String(f.fne || '').trim().toUpperCase();
         if (fneClean) {
-          if (fneVus.has(fneClean) && (!numKey || fneVus.get(fneClean) !== numKey)) {
-            ajouter('critique', `Doublon FNE : ${fneClean}`, `FNE déjà utilisé sur ${fneVus.get(fneClean) || 'une autre facture'}.`, Math.max(0, tva));
-          } else {
-            fneVus.set(fneClean, numKey);
-          }
+          if (fneVus.has(fneClean) && (!numKey || fneVus.get(fneClean) !== numKey)) ajouter('critique', `Doublon FNE : ${fneClean}`, `FNE déjà utilisé sur ${fneVus.get(fneClean) || 'une autre facture'}.`, Math.max(0, tva));
+          else fneVus.set(fneClean, numKey);
         }
 
         if (fKey && pKey && f.quantite !== null && f.quantite > 0) {
@@ -1227,18 +1145,12 @@
         }
 
         const nccClean = String(f.ncc || '').trim().toUpperCase();
-        if (!nccClean) {
-          ajouter('critique', 'NCC manquant', 'Fournisseur sans compte contribuable.', Math.max(0, tva));
-        } else {
-          if (!/^\d{7}[A-Z]$/.test(nccClean)) {
-            ajouter('vigilance', `Format de NCC invalide : ${nccClean}`, 'Attendu : 7 chiffres + 1 lettre.', 0);
-          }
+        if (!nccClean) ajouter('critique', 'NCC manquant', 'Fournisseur sans compte contribuable.', Math.max(0, tva));
+        else {
+          if (!/^\d{7}[A-Z]$/.test(nccClean)) ajouter('vigilance', `Format de NCC invalide : ${nccClean}`, 'Attendu : 7 chiffres + 1 lettre.', 0);
           if (fKey) {
-            if (nccParFournisseur.has(fKey) && nccParFournisseur.get(fKey) !== nccClean) {
-              ajouter('critique', `NCC incohérent (${nccClean} au lieu de ${nccParFournisseur.get(fKey)})`, "Vérifier qu'il ne s'agit pas d'un fournisseur fantôme.", Math.max(0, tva));
-            } else {
-              nccParFournisseur.set(fKey, nccClean);
-            }
+            if (nccParFournisseur.has(fKey) && nccParFournisseur.get(fKey) !== nccClean) ajouter('critique', `NCC incohérent (${nccClean} au lieu de ${nccParFournisseur.get(fKey)})`, "Vérifier qu'il ne s'agit pas d'un fournisseur fantôme.", Math.max(0, tva));
+            else nccParFournisseur.set(fKey, nccClean);
           }
         }
 
@@ -1246,8 +1158,7 @@
         if (!String(f.client || '').trim() || f.client === 'illisible') ajouter('critique', 'Fournisseur manquant', 'Tiers non identifié.', Math.max(0, tva));
 
         if (ht > 0 && Math.abs(ecart) <= 1 && !f.estImage) {
-          const prodLow = String(f.produit || '').toLowerCase();
-          const estExonere = /exon[eé]r[eé]|hors\s*tva/.test(prodLow);
+          const estExonere = /exon[eé]r[eé]|hors\s*tva/.test(String(f.produit || '').toLowerCase());
           if (tva === 0) {
             if (!estExonere) ajouter('vigilance', "TVA à 0% sans mention d'exonération, vérifier", 'Ajouter "exonéré" ou vérifier le taux.', 0);
           } else if (tva > 0) {
@@ -1257,16 +1168,12 @@
           }
         }
 
-        if (ht >= 100000 && Math.round(ht) % 50000 === 0) {
-          ajouter('vigilance', 'Montant très rond, vérifier le justificatif', `HT exactement égal à ${fmt(ht)}.`, 0);
-        }
+        if (ht >= 100000 && Math.round(ht) % 50000 === 0) ajouter('vigilance', 'Montant très rond, vérifier le justificatif', `HT exactement égal à ${fmt(ht)}.`, 0);
 
         if (fKey && f.date && ttc > 0 && ttc < 100000) {
           const grp = (facturesParFournisseurDate[`${fKey}|${f.date}`] || []).filter(x => x.ttc < 100000);
           const totalJour = grp.reduce((s, x) => s + x.ttc, 0);
-          if (grp.length >= 3 && totalJour > 100000) {
-            ajouter('vigilance', `Fractionnement possible : ${grp.length} factures le même jour (${fmt(totalJour)})`, 'Vérifier les autorisations de dépenses.', 0);
-          }
+          if (grp.length >= 3 && totalJour > 100000) ajouter('vigilance', `Fractionnement possible : ${grp.length} factures le même jour (${fmt(totalJour)})`, 'Vérifier les autorisations de dépenses.', 0);
         }
 
         if (trousParIdx[i]) ajouter('vigilance', trousParIdx[i], 'Réclamer les pièces manquantes.', 0);
@@ -1279,24 +1186,22 @@
         }
 
         const aDoublon = details.some(d => d.estDoublon);
-        const sommePertesBrutes = details.reduce((s, d) => s + (d.perte || 0), 0);
-        const plafondLigne = aDoublon ? Math.max(0, ttc) : Math.max(0, tva);
-        const perte = Math.min(sommePertesBrutes, plafondLigne);
-
-        let niveau = 'conforme';
-        if (details.some(d => d.niveau === 'critique')) niveau = 'critique';
-        else if (details.some(d => d.niveau === 'vigilance')) niveau = 'vigilance';
-        else if (details.some(d => d.niveau === 'info')) niveau = 'info';
+        const perte = Math.min(details.reduce((s, d) => s + (d.perte || 0), 0), aDoublon ? Math.max(0, ttc) : Math.max(0, tva));
+        const niveau = details.some(d => d.niveau === 'critique') ? 'critique'
+                     : details.some(d => d.niveau === 'vigilance') ? 'vigilance'
+                     : details.some(d => d.niveau === 'info') ? 'info' : 'conforme';
 
         return { ...f, ht, tva, ttc, details, perte, niveau };
       });
     }
 
+    // =========================================================================
+    // 7. AFFICHAGE, EXPORTS & RÉINITIALISATION UNIQUE
+    // =========================================================================
     function lancerAudit() {
       window.sourceRapport = 'tableau';
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
-      const texte = document.getElementById('excel-paste-text').value;
-      const { factures, erreurs } = parseFacturesUniversel(texte);
+      const { factures, erreurs } = parseFacturesUniversel(document.getElementById('excel-paste-text').value);
       window.resultats = analyser(factures);
       afficherResultats(erreurs);
     }
@@ -1313,7 +1218,6 @@
       for (let i = 0; i < brut.length; i++) h = (h * 31 + brut.charCodeAt(i)) >>> 0;
       window.certificat = 'SHIELD-' + h.toString(16).toUpperCase().padStart(8, '0');
       document.getElementById('certificat-badge').textContent = window.certificat;
-
       document.getElementById('bandeau-prix').style.display = window.colonnesPrixPresentes ? 'none' : 'block';
 
       const rh = document.getElementById('rapport-header');
@@ -1344,17 +1248,16 @@
 
       const tbody = document.getElementById('audit-tbody');
       if (!total) {
-        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:20px;">Aucune facture valide trouvée.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Aucune facture valide trouvée.</td></tr>';
         document.getElementById('panneau-details').style.display = 'none';
         return;
       }
 
-      tbody.innerHTML = window.resultats.map((f, idx) => {
+      tbody.innerHTML = window.resultats.map(f => {
         const pill = f.niveau === 'critique' ? '<span class="pill pill-crit">CRITIQUE</span>'
                    : f.niveau === 'vigilance' ? '<span class="pill pill-warn">VIGILANCE</span>'
                    : f.niveau === 'info' ? '<span class="pill pill-info">INFO</span>'
                    : '<span class="pill pill-ok">CONFORME</span>';
-
         const diagHTML = f.details.length
           ? f.details.map(d => {
               const cls = d.niveau === 'critique' ? 'diag-crit' : d.niveau === 'vigilance' ? 'diag-vig' : 'diag-info';
@@ -1362,10 +1265,8 @@
               return `<div class="diag-item ${cls}">${icon} <strong>${escapeHTML(d.titre)}</strong></div>`;
             }).join('') + (f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:4px;">Perte : ${fmt(f.perte)}</div>` : '')
           : '<span class="diag-ok">✅ Aucune anomalie</span>';
-
         const qtePu = (f.quantite !== null && f.prixUnitaire !== null)
-          ? `<div style="font-size:0.72rem;color:var(--muted);">${f.quantite} × ${fmt(f.prixUnitaire)}</div>`
-          : '';
+          ? `<div style="font-size:0.72rem;color:var(--muted);">${f.quantite} × ${fmt(f.prixUnitaire)}</div>` : '';
 
         return `<tr>
           <td>${escapeHTML(isoVersFR(f.date) || '—')}</td>
@@ -1377,7 +1278,6 @@
           <td style="text-align:right;"><strong>${fmt(f.ttc)}</strong></td>
           <td style="text-align:center;">${pill}</td>
           <td>${diagHTML}</td>
-          <td style="text-align:center;"><button type="button" class="btn-trash" title="Supprimer cette ligne" onclick="supprimerLigne(${idx})">🗑️</button></td>
         </tr>`;
       }).join('');
 
@@ -1405,19 +1305,11 @@
         !window.colonnesPrixPresentes ? ['ATTENTION : Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier'] : [],
         ['Date', 'Fournisseur', 'NCC', 'Facture', 'FNE', 'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC', 'Statut', 'Perte estimee', 'Diagnostics']
       ].filter(l => l.length > 0);
-
       window.resultats.forEach(f => {
-        lignes.push([
-          isoVersFR(f.date), f.client, f.ncc, f.numero, f.fne, f.produit,
-          f.quantite ?? '', f.prixUnitaire ?? '', f.ht, f.tva, f.ttc,
-          f.niveau.toUpperCase(), f.perte,
-          f.details.map(d => d.titre).join(' | ') || 'Aucune anomalie'
-        ]);
+        lignes.push([isoVersFR(f.date), f.client, f.ncc, f.numero, f.fne, f.produit, f.quantite ?? '', f.prixUnitaire ?? '', f.ht, f.tva, f.ttc, f.niveau.toUpperCase(), f.perte, f.details.map(d => d.titre).join(' | ') || 'Aucune anomalie']);
       });
-
-      const csv = '\uFEFF' + lignes.map(r => r.map(cel).join(';')).join('\r\n');
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + lignes.map(r => r.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
       a.download = 'rapport-shieldaudit.csv';
       a.click();
     }
@@ -1434,71 +1326,56 @@
           y += dy;
         });
       };
-
-      doc.setFontSize(15);
-      doc.text("RAPPORT D'AUDIT - ShieldAudit PRO", 105, y, { align: 'center' }); y += 8;
+      doc.setFontSize(15); doc.text("RAPPORT D'AUDIT - ShieldAudit PRO", 105, y, { align: 'center' }); y += 8;
       doc.setFontSize(10);
       if (window.nomEntreprise) write(`Entreprise : ${window.nomEntreprise}`);
       write(`${window.periodeTexte} | Mode : ${labelActivite()}`);
       write(`Source : ${labelSource()}`);
       write(`Certificat : ${window.certificat}`);
-      if (!window.colonnesPrixPresentes) {
-        write('ATTENTION : Analyse des prix et des quantites impossible : colonnes Quantite et Prix unitaire absentes du fichier.');
-      }
-      const vol = window.resultats.reduce((s, f) => s + f.ttc, 0);
-      const perte = window.resultats.reduce((s, f) => s + f.perte, 0);
+      if (!window.colonnesPrixPresentes) write('ATTENTION : Analyse des prix et des quantites impossible : colonnes Quantite et Prix unitaire absentes du fichier.');
+      const vol = window.resultats.reduce((s, f) => s + f.ttc, 0), perte = window.resultats.reduce((s, f) => s + f.perte, 0);
       write(`Factures : ${window.resultats.length} | Volume : ${fmtPdf(vol)} | Perte estimee : ${fmtPdf(perte)}`, 8);
-
       window.resultats.forEach(f => {
-        doc.setFont(undefined, 'bold');
-        write(`${f.numero || 'Sans N.'} | ${isoVersFR(f.date) || '-'} | ${f.client || 'MANQUANT'} [${f.niveau.toUpperCase()}]`);
-        doc.setFont(undefined, 'normal');
-        write(`HT ${fmtPdf(f.ht)} | TVA ${fmtPdf(f.tva)} | TTC ${fmtPdf(f.ttc)}${f.perte > 0 ? ' | Perte ' + fmtPdf(f.perte) : ''}`);
-        if (f.details.length) f.details.forEach(d => write(`  - ${d.titre}`));
-        else write('  - Conforme');
+        doc.setFont(undefined, 'bold'); write(`${f.numero || 'Sans N.'} | ${isoVersFR(f.date) || '-'} | ${f.client || 'MANQUANT'} [${f.niveau.toUpperCase()}]`);
+        doc.setFont(undefined, 'normal'); write(`HT ${fmtPdf(f.ht)} | TVA ${fmtPdf(f.tva)} | TTC ${fmtPdf(f.ttc)}${f.perte > 0 ? ' | Perte ' + fmtPdf(f.perte) : ''}`);
+        if (f.details.length) f.details.forEach(d => write(`  - ${d.titre}`)); else write('  - Conforme');
         y += 2;
       });
-
       doc.save('rapport-shieldaudit.pdf');
     }
 
     function partagerWhatsApp() {
       if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      const vol = window.resultats.reduce((s, f) => s + f.ttc, 0);
-      const perte = window.resultats.reduce((s, f) => s + f.perte, 0);
-      const crit = window.resultats.filter(f => f.niveau === 'critique').length;
-      const vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
-      const info = window.resultats.filter(f => f.niveau === 'info').length;
-      const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
+      const vol = window.resultats.reduce((s, f) => s + f.ttc, 0), perte = window.resultats.reduce((s, f) => s + f.perte, 0);
+      const crit = window.resultats.filter(f => f.niveau === 'critique').length, vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
+      const info = window.resultats.filter(f => f.niveau === 'info').length, conf = window.resultats.filter(f => f.niveau === 'conforme').length;
       const msg = [
-        '🛡️ *ShieldAudit PRO*',
-        window.nomEntreprise ? `🏢 *${window.nomEntreprise}*` : '',
-        `📅 ${window.periodeTexte}`,
-        `⚙️ Mode : ${labelActivite()}`,
-        `📎 ${labelSource()}`,
-        `📄 Factures : ${window.resultats.length} | Volume : ${fmt(vol)}`,
+        '🛡️ *ShieldAudit PRO*', window.nomEntreprise ? `🏢 *${window.nomEntreprise}*` : '', `📅 ${window.periodeTexte}`,
+        `⚙️ Mode : ${labelActivite()}`, `📎 ${labelSource()}`, `📄 Factures : ${window.resultats.length} | Volume : ${fmt(vol)}`,
         `🔴 Critiques : ${crit} | 🟠 Vigilances : ${vig} | ℹ️ Info : ${info} | 🟢 Conformes : ${conf}`,
-        `💸 *Perte estimée : ${fmt(perte)}*`,
-        `🏅 Certificat : ${window.certificat}`
+        `💸 *Perte estimée : ${fmt(perte)}*`, `🏅 Certificat : ${window.certificat}`
       ].filter(Boolean).join('\n');
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
     }
 
     window.reinitialiser = function () {
+      const ent = document.getElementById('entreprise');
+      if (ent) ent.value = '';
+      localStorage.removeItem('as_entreprise');
       document.getElementById('excel-paste-text').value = '';
       document.getElementById('rapport-header').style.display = 'none';
       document.getElementById('bandeau-prix').style.display = 'none';
       document.getElementById('panneau-details').style.display = 'none';
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
       document.getElementById('ocr-progress').style.display = 'none';
-      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l\'audit.</td></tr>';
+      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l\'audit.</td></tr>';
       ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
       document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
       document.getElementById('kpi-perte').textContent = 'Perte estimée : 0 FCFA';
       document.getElementById('kpi-score').textContent = '100 %';
       document.getElementById('kpi-conf').textContent = '0 conforme(s)';
-      window.resultats = [];
-      window.ocrFactures = [];
+      document.getElementById('certificat-badge').textContent = 'SHIELD-00000000';
+      window.resultats = []; window.ocrFactures = []; window.nomEntreprise = ''; window.periodeTexte = '';
     };
 
     window.chargerExempleTest = function () {
