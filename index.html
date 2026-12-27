@@ -675,7 +675,7 @@
     }
 
     // =========================================================================
-    // 3. ANALYSE D'IMAGE PAR VISION GEMINI (SANS TESSERACT)
+    // 3. ANALYSE D'IMAGE PAR VISION GEMINI 3.8 FLASH (SANS TESSERACT)
     // =========================================================================
     function fichierVersBase64(file) {
       return new Promise((resolve, reject) => {
@@ -758,7 +758,7 @@ Format JSON exact attendu :
         texteReponse = data.texte || '';
       } else {
         const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -1567,7 +1567,7 @@ Format JSON exact attendu :
     };
 
     // =========================================================================
-    // 7. CONFIGURATION & SYNTHÈSE IA GEMINI
+    // 7. CONFIGURATION & SYNTHÈSE IA GEMINI 3.8 FLASH
     // =========================================================================
     function ouvrirConfigGemini() {
       document.getElementById('cfg-gemini-url').value = localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT;
@@ -1632,7 +1632,7 @@ Donne en 4 points courts :
           texte = data.texte || data.error || 'Aucune réponse reçue.';
         } else {
           const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
