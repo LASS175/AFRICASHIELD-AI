@@ -272,7 +272,7 @@
           🛡️ AFRICASHIELD AI — ShieldAudit PRO
           <span id="badge-pro" class="badge-pro">⭐ PRO SANS PUB</span>
         </h1>
-        <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • 100 % local</p>
+        <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • 100 % local + Gemini</p>
       </div>
       <div class="row">
         <button id="btn-activer-pro" class="gold" onclick="ouvrirModalLicence()">🔑 Sans Pub (5 000 F)</button>
@@ -341,6 +341,8 @@
       <textarea id="excel-paste-text" rows="6" placeholder="Ou collez / glissez-déposez vos factures ici (séparateur ; , tabulation ou |)..."></textarea>
       <div class="row" style="margin-top:10px;">
         <button id="btn-audit-paste" type="button" onclick="lancerAudit()">🔍 Lancer l'audit complet</button>
+        <button type="button" class="gold" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
+        <button type="button" class="secondary" onclick="ouvrirConfigGemini()">⚙️ Config IA</button>
         <button type="button" class="secondary" onclick="copierBilanRapide()">📋 Copier bilan</button>
         <button id="btn-wa-global" type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
         <button id="btn-pdf-global" type="button" class="gold" onclick="exporterPDF()">🖨️ Export PDF</button>
@@ -389,8 +391,16 @@
       </div>
     </div>
 
-    <!-- 4. EN-TÊTE DU RAPPORT & AVERTISSEMENT -->
+    <!-- 4. EN-TÊTE DU RAPPORT, GEMINI & AVERTISSEMENT -->
     <div id="rapport-header" class="card" style="display:none;border-color:rgba(16,185,129,0.45);"></div>
+
+    <section id="panneau-gemini" class="card" style="display:none;border-color:rgba(245,158,11,0.5);">
+      <div class="card-title">
+        <span>✨ Synthèse & Recommandations IA (Gemini)</span>
+        <button type="button" class="secondary" onclick="document.getElementById('panneau-gemini').style.display='none'">✖</button>
+      </div>
+      <div id="gemini-contenu" style="font-size:0.84rem;line-height:1.5;color:#fde68a;white-space:pre-wrap;"></div>
+    </section>
 
     <div id="bandeau-prix" class="banner-warn" style="display:none;">
       ⚠️ Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier
@@ -466,6 +476,25 @@
     </div>
   </div>
 
+  <!-- MODALE CONFIGURATION IA GEMINI -->
+  <div id="modal-gemini" class="modal-overlay">
+    <div class="modal-box" style="border-color:#f59e0b;">
+      <h3 style="color:#fde68a;margin-bottom:8px;">⚙️ Configuration IA Gemini</h3>
+      <p style="font-size:0.78rem;color:#cbd5e1;margin-bottom:10px;">
+        <strong>Option 1 (Recommandé pour tes utilisateurs) :</strong> colle l'URL de ta fonction Supabase.<br/>
+        <strong>Option 2 (Test local uniquement) :</strong> colle ta clé API Gemini (stockée uniquement sur ce téléphone).
+      </p>
+      <label style="font-size:0.75rem;color:var(--muted);">URL Supabase Edge Function</label>
+      <input type="text" id="cfg-gemini-url" placeholder="https://xxxx.supabase.co/functions/v1/gemini-audit" style="width:100%;margin-bottom:10px;" />
+      <label style="font-size:0.75rem;color:var(--muted);">Ou Clé API Gemini (locale)</label>
+      <input type="password" id="cfg-gemini-key" placeholder="AIza... ou AQ..." style="width:100%;margin-bottom:12px;" />
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="secondary" onclick="document.getElementById('modal-gemini').style.display='none'">Annuler</button>
+        <button type="button" class="gold" onclick="sauvegarderConfigGemini()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALE HISTORIQUE -->
   <div id="modal-historique" class="modal-overlay">
     <div class="modal-box" style="border-color:#38bdf8;">
@@ -519,6 +548,7 @@
     // =========================================================================
     const PRO_STORAGE_KEY = 'africashield_pro_actif';
     const HIST_KEY = 'africashield_historique_audits';
+    const GEMINI_URL_DEFAULT = ''; // Colle ton URL Supabase Edge Function ici quand tu seras prêt
     let clicsTitre = 0, timerClics = null;
 
     function appliquerEtatPro() {
@@ -1543,6 +1573,7 @@
       const fr = document.getElementById('filtre-recherche');
       if (fr) fr.value = '';
       document.getElementById('rapport-header').style.display = 'none';
+      document.getElementById('panneau-gemini').style.display = 'none';
       document.getElementById('bandeau-prix').style.display = 'none';
       document.getElementById('panneau-limites').style.display = 'none';
       document.getElementById('panneau-details').style.display = 'none';
@@ -1574,6 +1605,87 @@
       ].join('\n');
       lancerAudit();
     };
+
+    // =========================================================================
+    // 8. INTÉGRATION GEMINI (SUPABASE EDGE FUNCTION OU CLÉ LOCALE)
+    // =========================================================================
+    function ouvrirConfigGemini() {
+      document.getElementById('cfg-gemini-url').value = localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT;
+      document.getElementById('cfg-gemini-key').value = localStorage.getItem('as_gemini_key') || '';
+      document.getElementById('modal-gemini').style.display = 'flex';
+    }
+
+    function sauvegarderConfigGemini() {
+      localStorage.setItem('as_gemini_url', document.getElementById('cfg-gemini-url').value.trim());
+      localStorage.setItem('as_gemini_key', document.getElementById('cfg-gemini-key').value.trim());
+      document.getElementById('modal-gemini').style.display = 'none';
+      alert('Configuration Gemini enregistrée en local.');
+    }
+
+    async function lancerAnalyseGemini() {
+      if (!window.resultats || !window.resultats.length) {
+        return alert("Lancez d'abord un audit (Jeu de test, fichier ou photo).");
+      }
+
+      const edgeUrl = localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT;
+      const apiKey = localStorage.getItem('as_gemini_key') || '';
+
+      if (!edgeUrl && !apiKey) {
+        ouvrirConfigGemini();
+        return;
+      }
+
+      const panneau = document.getElementById('panneau-gemini');
+      const zone = document.getElementById('gemini-contenu');
+      panneau.style.display = 'block';
+      zone.textContent = "⏳ Analyse intelligente en cours avec Gemini...";
+
+      const resume = window.resultats.slice(0, 30).map(f => ({
+        numero: f.numero, date: isoVersFR(f.date), fournisseur: f.client,
+        ht: f.ht, tva: f.tva, ttc: f.ttc, statut: f.niveau, perte: f.perte,
+        anomalies: f.details.map(d => d.titre)
+      }));
+
+      const prompt = `Tu es un expert en audit fiscal en Côte d'Ivoire (DGI, NCC, FNE, TVA 18%).
+Analyse ce résultat d'audit en français clair et concis :
+- Mode d'activité : ${labelActivite()}
+- Période : ${window.periodeTexte}
+- Nombre de factures : ${window.resultats.length}
+- Données : ${JSON.stringify(resume)}
+
+Donne en 4 points courts :
+1) Résumé du risque global
+2) Les 2 ou 3 anomalies prioritaires à corriger
+3) L'impact fiscal estimé (TVA / déductibilité)
+4) Une action concrète immédiate pour le gérant.`;
+
+      try {
+        let texte = '';
+        if (edgeUrl) {
+          const res = await fetch(edgeUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt })
+          });
+          const data = await res.json();
+          texte = data.texte || data.error || 'Aucune réponse reçue.';
+        } else {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            }
+          );
+          const data = await res.json();
+          texte = data?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data?.error?.message || 'Erreur API Gemini.');
+        }
+        zone.textContent = texte;
+      } catch (err) {
+        zone.textContent = '❌ Erreur de connexion à Gemini : ' + err.message;
+      }
+    }
   </script>
 
   <!-- SCRIPT GLOBAL ADSTERRA (chargé uniquement en mode gratuit) -->
