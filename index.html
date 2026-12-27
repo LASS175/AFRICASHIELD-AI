@@ -479,6 +479,7 @@
     const HIST_KEY = 'africashield_historique_audits';
     const GEMINI_URL_DEFAULT = '';
     const GEMINI_MODELS_FALLBACK = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+    const GEMINI_TIMEOUT_MS = 20000;
 
     window.typeActivite = 'commerce';
     window.resultats = [];
@@ -676,7 +677,7 @@
     }
 
     // =========================================================================
-    // 3. COMPRESSION D'IMAGE & VISION GEMINI AVEC FALLBACK AUTOMATIQUE
+    // 3. COMPRESSION D'IMAGE & VISION GEMINI (FALLBACK + TIMEOUT 20s)
     // =========================================================================
     function compresserImageVersBase64(file, maxWidth = 1280, quality = 0.82) {
       return new Promise((resolve) => {
@@ -729,6 +730,16 @@
       }
     }
 
+    async function fetchAvecTimeout(url, options, timeoutMs = GEMINI_TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function analyserImageAvecGemini(file, progEl = null) {
       const edgeUrl = (localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT).trim();
       const apiKey = (localStorage.getItem('as_gemini_key') || '').trim();
@@ -772,7 +783,7 @@ Format JSON exact attendu :
 
       let texteReponse = '';
       if (edgeUrl) {
-        const res = await fetch(edgeUrl, {
+        const res = await fetchAvecTimeout(edgeUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ prompt, imageBase64, mimeType })
@@ -783,9 +794,9 @@ Format JSON exact attendu :
       } else {
         let derniereErreur = '';
         for (const modele of GEMINI_MODELS_FALLBACK) {
-          if (progEl) progEl.textContent = `✨ Analyse via ${modele} : ${file.name}...`;
+          if (progEl) progEl.textContent = `✨ Analyse via ${modele} (max 20 s) : ${file.name}...`;
           try {
-            const res = await fetch(
+            const res = await fetchAvecTimeout(
               `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${encodeURIComponent(apiKey)}`,
               {
                 method: 'POST',
@@ -814,7 +825,9 @@ Format JSON exact attendu :
             }
             derniereErreur = data?.error?.message || `Erreur API Gemini (${res.status})`;
           } catch (err) {
-            derniereErreur = err.message;
+            derniereErreur = err.name === 'AbortError'
+              ? `Délai dépassé (> 20 s) sur ${modele}`
+              : err.message;
           }
         }
         if (!texteReponse) throw new Error(derniereErreur || "Tous les modèles Gemini sont temporairement indisponibles.");
@@ -1606,7 +1619,7 @@ Format JSON exact attendu :
     };
 
     // =========================================================================
-    // 7. CONFIGURATION & SYNTHÈSE IA GEMINI (AVEC FALLBACK)
+    // 7. CONFIGURATION & SYNTHÈSE IA GEMINI (FALLBACK + TIMEOUT 20s)
     // =========================================================================
     function ouvrirConfigGemini() {
       document.getElementById('cfg-gemini-url').value = localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT;
@@ -1662,7 +1675,7 @@ Donne en 4 points courts :
       try {
         let texte = '';
         if (edgeUrl) {
-          const res = await fetch(edgeUrl, {
+          const res = await fetchAvecTimeout(edgeUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ prompt })
@@ -1672,26 +1685,33 @@ Donne en 4 points courts :
         } else {
           let derniereErreur = '';
           for (const modele of GEMINI_MODELS_FALLBACK) {
-            const res = await fetch(
-              `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${encodeURIComponent(apiKey)}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            zone.textContent = `⏳ Analyse intelligente en cours avec ${modele} (max 20 s)...`;
+            try {
+              const res = await fetchAvecTimeout(
+                `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                }
+              );
+              const data = await res.json();
+              if (res.ok && !data.error) {
+                texte = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (texte) break;
               }
-            );
-            const data = await res.json();
-            if (res.ok && !data.error) {
-              texte = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-              if (texte) break;
+              derniereErreur = data?.error?.message || `Erreur API Gemini (${res.status})`;
+            } catch (err) {
+              derniereErreur = err.name === 'AbortError'
+                ? `Délai dépassé (> 20 s) sur ${modele}`
+                : err.message;
             }
-            derniereErreur = data?.error?.message || `Erreur API Gemini (${res.status})`;
           }
           if (!texte) texte = '❌ Erreur API Gemini : ' + derniereErreur;
         }
         zone.textContent = texte;
       } catch (err) {
-        zone.textContent = '❌ Erreur de connexion à Gemini : ' + err.message;
+        zone.textContent = '❌ Erreur de connexion à Gemini : ' + (err.name === 'AbortError' ? 'Délai dépassé (> 20 s).' : err.message);
       }
     }
   </script>
