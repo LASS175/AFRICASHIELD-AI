@@ -487,7 +487,8 @@
 
     <footer>
       AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
-      <span class="dev-credit">Conçu par Lanciné Doumbia</span>
+      <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
+      <small style="font-size:0.68rem;color:#64748b;">Version entete-27-12</small>
     </footer>
   </main>
 
@@ -1441,7 +1442,7 @@ Format JSON exact attendu :
       const premieresLignes = clean.split('\n').map(l => l.trim()).filter(Boolean);
       const premiereLigne = premieresLignes[0] || '';
 
-      // 1. Numéro de facture complet (format code avec tiret/slash, ex: FB-2026-101)
+      // 1. Numéro de facture complet (format code avec tiret/slash, ex: FB-2026-201)
       let numero = find(/(?:fact\.?|facture|n°|no|numéro)\s*[:#]?\s*([A-Z0-9]+(?:[-\/][A-Z0-9]+)+)/i);
       if (!numero) {
         const cand = find(/(?:fact\.?|facture|fac\.?|ref\.?|r[eé]f\.?)\s*(?:n[°o]\.?|no\.?|#|:|-)?\s*([A-Z0-9]*\d[A-Z0-9]*)/i);
@@ -1451,23 +1452,29 @@ Format JSON exact attendu :
         numero = numero.replace(/\s*\bdu\b.*$/i, '').trim();
       }
 
-      // 2. Date : retirer le numéro de facture du texte AVANT de chercher la date (évite de confondre 101 et 18)
+      // 2. Date : retirer le numéro de facture du texte AVANT de chercher la date
       const cleanSansNum = numero ? clean.split(numero).join(' ') : clean;
       const dateRaw = find(/(?:date\s*[:.\-]?\s*)?(\d{1,2}\s+(?:janvier|f[eé]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[eé]cembre|janv?\.?|f[eé]vr?\.?|avr\.?|juil\.?|sept\.?|oct\.?|nov\.?|d[eé]c\.?)\s+\d{2,4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2})/i, cleanSansNum);
 
-      // 3. NCC & FNE (regex exacte /NCC\s*:\s*([0-9]+\s*[A-Za-z]?)/i + fallback large)
-      const mNcc = clean.match(/NCC\s*:\s*([0-9]+\s*[A-Za-z]?)/i);
+      // 3. NCC & FNE : lecture directe de la ligne "NCC : X" (champ unifié `ncc`)
+      const mNcc = clean.match(/^\s*NCC\s*:\s*(.+)$/im) || clean.match(/NCC\s*:\s*([0-9]+\s*[A-Za-z]?)/i);
       const ncc = (mNcc && mNcc[1])
         ? mNcc[1].trim().toUpperCase()
         : find(/(?:ncc|c\.?c\.?)\s*[:.\-]?\s*([0-9]+\s*[A-Za-z]?)/i).trim().toUpperCase();
       const fne = find(/(?:fne|sticker)\s*[:.\-#]?\s*([A-Z0-9\-]{4,24})/i);
 
-      // 4. Fournisseur : regex /^FACTURE\s+(.+)$/im sur la première ligne (ou en-tête du bloc), affecté au champ `client`
+      // 4. Fournisseur : ligne "Fournisseur : X" OU première ligne "FACTURE X" (champ unifié `client`)
       let client = '';
-      const mPremiere = premiereLigne.match(/^FACTURE\s+(?!n[°o]\.?|no\.?|#)(.+)$/i)
-        || clean.match(/^\s*FACTURE\s+(?!n[°o]\.?|no\.?|#)(.+)$/im);
-      if (mPremiere && mPremiere[1]) {
-        client = mPremiere[1].trim();
+      const mFournisseur = clean.match(/^\s*Fournisseur\s*:\s*(.+)$/im);
+      if (mFournisseur && mFournisseur[1]) {
+        client = mFournisseur[1].trim();
+      }
+      if (!client) {
+        const mPremiere = premiereLigne.match(/^FACTURE\s+(?!n[°o]\.?|no\.?|#)(.+)$/i)
+          || clean.match(/^\s*FACTURE\s+(?!n[°o]\.?|no\.?|#)(.+)$/im);
+        if (mPremiere && mPremiere[1]) {
+          client = mPremiere[1].trim();
+        }
       }
       if (!client) {
         client = find(/(?:fournisseur|vendeur|magasin|client|chez)\s*[:.\-]?\s*([^\/\n;|]+?)(?=\s*(?:fact|n°|no\b|date|ht|tva|ttc|mont|qte|qté|pu|ncc|fne|$))/i);
@@ -1483,8 +1490,6 @@ Format JSON exact attendu :
       client = nettoyerNomFournisseur(client);
 
       // 5. Extraction des lignes produit :
-      //    Format A : "[nom du produit] : [quantité] x [prix unitaire] = [montant]" (accepte x, ×, * et espaces dans les nombres)
-      //    Format B : "[quantité] [nom du produit] x [prix unitaire] = [montant]"
       const lignes = [];
       let ml;
       const reLigneProduitColon = /(?:^|[\n;|]|-\s*)([^:\n;|=]{2,60}?)\s*:\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?\s*=\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?/gi;
@@ -1520,14 +1525,14 @@ Format JSON exact attendu :
       // 7. HT
       const ht = parseMontant(find(/(?:total\s*ht|mont(?:ant)?\s*ht|\bht\b(?:\s*annonc[eé])?)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
 
-      // 8. TVA & Taux de TVA annoncé (ex: "TVA 18% : 25 000" -> taux = 18, tva = 25000)
+      // 8. TVA & Taux de TVA annoncé
       const tauxTvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(\d+(?:[.,]\d+)?)\s*%/i);
       const tvaTauxAnnonce = tauxTvaStr ? parseFloat(tauxTvaStr.replace(',', '.')) : null;
       const tvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(?:\d+(?:[.,]\d+)?\s*%)?\s*[:.\-=]\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i)
         || find(/(?:mont(?:ant)?\s*tva|\btva\b)\s+(?!\d+(?:[.,]\d+)?\s*%)(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
       const tva = parseMontant(tvaStr);
 
-      // 9. TTC prioritaire ("TOTAL A PAYER", "Net à payer", "TTC") : jamais remplacé par HT + TVA
+      // 9. TTC prioritaire
       const ttcStr = find(/(?:total\s*[aà]\s*payer|net\s*[aà]\s*payer|mont(?:ant)?\s*ttc|total\s*ttc|\bttc\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i)
         || find(/(?:\btotal\b|\bmont(?:ant)?\b)(?!\s*ht\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
       let ttc = parseMontant(ttcStr);
@@ -1561,28 +1566,25 @@ Format JSON exact attendu :
 
     function decouperBlocsTexteLibre(brut) {
       // 1. Découpe prioritaire sur les lignes séparatrices "---" (au moins 3 tirets)
-      let blocs = brut.split(/\r?\n\s*-{3,}\s*\r?\n|\r?\n\s*-{3,}\s*$|\s*^-{3,}\s*\r?\n/m)
-        .map(b => b.trim())
-        .filter(Boolean);
-
-      // 2. Si un bloc contient plusieurs en-têtes "FACTURE" (ou "Facture n°"), on le redécoupe
-      const sousBlocs = [];
-      blocs.forEach(bloc => {
-        const parties = bloc.split(/(?=(?:^|\n)\s*FACTURE\b)/i).map(p => p.trim()).filter(Boolean);
-        if (parties.length > 1) {
-          parties.forEach(p => sousBlocs.push(p));
-        } else {
-          sousBlocs.push(bloc);
-        }
-      });
-
-      // 3. Si toujours un seul bloc, on tente aussi le découpage par ligne vide ou liste numérotée
-      if (sousBlocs.length === 1) {
-        const parParagraphe = sousBlocs[0].split(/\n\s*\n|(?=\n\s*\d+[.)]\s+)/).map(b => b.trim()).filter(Boolean);
-        if (parParagraphe.length > 1) return parParagraphe;
+      if (/\r?\n\s*-{3,}\s*\r?\n|\r?\n\s*-{3,}\s*$|\s*^-{3,}\s*\r?\n/m.test(brut)) {
+        return brut.split(/\r?\n\s*-{3,}\s*\r?\n|\r?\n\s*-{3,}\s*$|\s*^-{3,}\s*\r?\n/m)
+          .map(b => b.trim())
+          .filter(Boolean);
       }
 
-      return sousBlocs;
+      // 2. Découpe par ligne vide (paragraphes séparés)
+      const parParagraphe = brut.split(/\r?\n\s*\r?\n+/).map(b => b.trim()).filter(Boolean);
+      if (parParagraphe.length > 1) return parParagraphe;
+
+      // 3. Découpe avant "FACTURE <nom>" (ne découpe JAMAIS avant "Facture n° / no / #")
+      const parEntete = brut.split(/(?=(?:^|\n)\s*FACTURE\s+(?!n[°o]\.?|no\.?|#))/i)
+        .map(p => p.trim())
+        .filter(Boolean);
+      if (parEntete.length > 1) return parEntete;
+
+      // 4. Découpe par liste numérotée
+      const parListe = brut.split(/(?=\n\s*\d+[.)]\s+)/).map(b => b.trim()).filter(Boolean);
+      return parListe.length > 1 ? parListe : [brut.trim()];
     }
 
     function parseFacturesUniversel(texte) {
