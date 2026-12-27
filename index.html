@@ -47,13 +47,13 @@
     header {
       background: linear-gradient(135deg, rgba(6, 95, 70, 0.95), rgba(2, 44, 34, 0.95));
       border-bottom: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 16px 0;
-      margin-bottom: 16px;
+      padding: 14px 0;
+      margin-bottom: 14px;
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
     .header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; user-select: none; cursor: pointer; flex-wrap: wrap; }
-    .brand p { color: #a7f3d0; font-size: 0.78rem; margin-top: 2px; }
+    .brand h1 { font-size: 1.18rem; display: flex; align-items: center; gap: 8px; user-select: none; cursor: pointer; flex-wrap: wrap; }
+    .brand p { color: #a7f3d0; font-size: 0.76rem; margin-top: 2px; }
 
     .badge-pro {
       background: linear-gradient(135deg, #fbbf24, #d97706);
@@ -65,13 +65,13 @@
       background: var(--surface);
       border: 1px solid var(--border-soft);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 14px;
       box-shadow: 0 10px 28px rgba(0,0,0,0.35);
       backdrop-filter: blur(8px);
     }
     .card-title {
-      font-size: 0.96rem; font-weight: 700; margin-bottom: 12px;
+      font-size: 0.95rem; font-weight: 700; margin-bottom: 12px;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
     }
 
@@ -86,7 +86,7 @@
     button, .btn-wa, .btn-file {
       background: linear-gradient(135deg, #10b981, #059669);
       color: #022c22; font-weight: 800; border: none;
-      padding: 10px 14px; border-radius: 9px; cursor: pointer; font-size: 0.84rem;
+      padding: 9px 13px; border-radius: 9px; cursor: pointer; font-size: 0.83rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       text-decoration: none;
     }
@@ -95,23 +95,23 @@
     button.gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #291502; }
     button.cam-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
     button.btn-clear {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      font-weight: 700;
+      background: rgba(239, 68, 68, 0.28);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.7);
+      font-weight: 800;
     }
-    button.btn-clear:hover { background: rgba(239, 68, 68, 0.28); }
+    button.btn-clear:hover { background: rgba(239, 68, 68, 0.42); }
     .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; }
 
     .activity-bar {
       background: rgba(16, 185, 129, 0.08);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       margin-bottom: 12px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .activity-label { font-weight: 800; font-size: 0.88rem; color: #6ee7b7; }
+    .activity-label { font-weight: 800; font-size: 0.86rem; color: #6ee7b7; }
     .activity-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
     .activity-btn {
       background: var(--surface-2); color: var(--muted);
@@ -140,14 +140,6 @@
       text-align: center; color: var(--muted); font-size: 0.72rem;
       margin-bottom: 14px; padding: 6px;
       overflow: hidden;
-    }
-
-    .pro-banner {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.08));
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      border-radius: 12px; padding: 12px; margin-bottom: 14px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      font-size: 0.83rem;
     }
 
     .cam-modal, .modal-overlay {
@@ -272,22 +264,13 @@
         <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • 100 % local</p>
       </div>
       <div class="row">
-        <button id="btn-activer-pro" class="gold" onclick="ouvrirModalLicence()">🔑 Activer Sans Pub (5 000 F)</button>
+        <button id="btn-activer-pro" class="gold" onclick="ouvrirModalLicence()">🔑 Sans Pub (5 000 F)</button>
         <button class="btn-clear" onclick="window.reinitialiser()" title="Vider les lancements et la case de recherche">🗑️ Tout vider</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-
-    <!-- BANNIÈRE VERSION PRO SANS PUB -->
-    <div id="pro-banner" class="pro-banner">
-      <div>
-        <strong>✨ Passez en version PRO sans publicité — 5 000 FCFA (paiement unique)</strong>
-        <div style="font-size:0.76rem;color:#fde68a;">Payez 5 000 FCFA puis entrez votre code d'activation fourni par le développeur pour retirer définitivement les pubs.</div>
-      </div>
-      <button class="gold" onclick="ouvrirModalLicence()">Entrer mon code</button>
-    </div>
 
     <!-- EMPLACEMENT ADSTERRA HAUT (Bannière 320x50) -->
     <div id="adsterra-top" class="adsterra-slot ad-zone">
@@ -310,7 +293,7 @@
       <div class="card-title">
         <span>⚙️ Paramètres & Importation des factures</span>
         <div class="row">
-          <button class="secondary" onclick="chargerExempleTest()">🧪 Charger jeu de test</button>
+          <button type="button" class="secondary" onclick="chargerExempleTest()">🧪 Charger jeu de test</button>
           <button type="button" class="cam-btn" onclick="ouvrirCamera()">📸 Caméra (photo nette)</button>
         </div>
       </div>
@@ -463,13 +446,13 @@
     <div class="modal-box">
       <h3 style="color:#fde68a;margin-bottom:6px;">🔑 Activation Sans Pub (5 000 FCFA)</h3>
       <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:12px;">
-        Après votre paiement de <strong>5 000 FCFA</strong>, entrez le code d'activation reçu du développeur pour profiter de l'application sans aucune publicité.
+        Après votre paiement unique de <strong>5 000 FCFA</strong>, entrez le code d'activation reçu du développeur pour retirer définitivement les publicités.
       </p>
       <input type="text" id="input-code-pro" placeholder="Ex : AS-XXXXXX" style="width:100%;margin-bottom:10px;text-transform:uppercase;" />
       <div id="msg-licence" style="font-size:0.78rem;margin-bottom:10px;"></div>
       <div class="row" style="justify-content:flex-end;">
-        <button class="secondary" onclick="fermerModalLicence()">Annuler</button>
-        <button class="gold" onclick="verifierCodePro()">✅ Activer</button>
+        <button type="button" class="secondary" onclick="fermerModalLicence()">Annuler</button>
+        <button type="button" class="gold" onclick="verifierCodePro()">✅ Activer</button>
       </div>
     </div>
   </div>
@@ -505,9 +488,10 @@
     function appliquerEtatPro() {
       const estPro = localStorage.getItem(PRO_STORAGE_KEY) === 'OUI';
       document.querySelectorAll('.ad-zone').forEach(el => { el.style.display = estPro ? 'none' : 'flex'; });
-      document.getElementById('pro-banner').style.display = estPro ? 'none' : 'flex';
-      document.getElementById('badge-pro').style.display = estPro ? 'inline-block' : 'none';
-      document.getElementById('btn-activer-pro').style.display = estPro ? 'none' : 'inline-flex';
+      const badge = document.getElementById('badge-pro');
+      if (badge) badge.style.display = estPro ? 'inline-block' : 'none';
+      const btnPro = document.getElementById('btn-activer-pro');
+      if (btnPro) btnPro.style.display = estPro ? 'none' : 'inline-flex';
     }
 
     function clicSecretDev() {
