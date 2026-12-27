@@ -478,6 +478,7 @@
     // =========================================================================
     const HIST_KEY = 'africashield_historique_audits';
     const GEMINI_URL_DEFAULT = '';
+    const GEMINI_MODELS_FALLBACK = ['gemini-3.8-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
 
     window.typeActivite = 'commerce';
     window.resultats = [];
@@ -671,22 +672,46 @@
       canvas.toBlob(blob => {
         if (!blob) return;
         traiterListeImagesGemini([new File([blob], `facture-camera-${Date.now()}.jpg`, { type: 'image/jpeg' })]);
-      }, 'image/jpeg', 0.95);
+      }, 'image/jpeg', 0.92);
     }
 
     // =========================================================================
-    // 3. ANALYSE D'IMAGE PAR VISION GEMINI 3.8 FLASH (SANS TESSERACT)
+    // 3. COMPRESSION D'IMAGE & VISION GEMINI AVEC FALLBACK AUTOMATIQUE
     // =========================================================================
-    function fichierVersBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const res = String(reader.result || '');
-          const idx = res.indexOf(',');
-          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+    function compresserImageVersBase64(file, maxWidth = 1280, quality = 0.82) {
+      return new Promise((resolve) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxWidth) {
+            h = Math.round((h * maxWidth) / w);
+            w = maxWidth;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const idx = dataUrl.indexOf(',');
+          resolve({ base64: idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl, mimeType: 'image/jpeg' });
         };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            const idx = res.indexOf(',');
+            resolve({ base64: idx >= 0 ? res.slice(idx + 1) : res, mimeType: file.type || 'image/jpeg' });
+          };
+          reader.readAsDataURL(file);
+        };
+        img.src = url;
       });
     }
 
@@ -704,7 +729,7 @@
       }
     }
 
-    async function analyserImageAvecGemini(file) {
+    async function analyserImageAvecGemini(file, progEl = null) {
       const edgeUrl = (localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT).trim();
       const apiKey = (localStorage.getItem('as_gemini_key') || '').trim();
       if (!edgeUrl && !apiKey) {
@@ -712,8 +737,7 @@
         throw new Error("Configurez votre URL Supabase ou votre clé API Gemini dans Config IA.");
       }
 
-      const imageBase64 = await fichierVersBase64(file);
-      const mimeType = file.type || 'image/jpeg';
+      const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1280, 0.82);
 
       const prompt = `Tu es un expert en lecture de factures commerciales en Côte d'Ivoire.
 Analyse cette image de facture et réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ni après, pas de balises markdown).
@@ -757,28 +781,43 @@ Format JSON exact attendu :
         if (!res.ok || data.error) throw new Error(data.error || `Erreur serveur (${res.status})`);
         texteReponse = data.texte || '';
       } else {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: mimeType, data: imageBase64 } }
-                ]
-              }],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0
+        let derniereErreur = '';
+        for (const modele of GEMINI_MODELS_FALLBACK) {
+          if (progEl) progEl.textContent = `✨ Analyse via ${modele} : ${file.name}...`;
+          try {
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{
+                    parts: [
+                      { text: prompt },
+                      { inline_data: { mime_type: mimeType, data: imageBase64 } }
+                    ]
+                  }],
+                  generationConfig: {
+                    responseMimeType: 'application/json',
+                    temperature: 0
+                  }
+                })
               }
-            })
+            );
+            const data = await res.json();
+            if (res.ok && !data.error) {
+              const t = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (t) {
+                texteReponse = t;
+                break;
+              }
+            }
+            derniereErreur = data?.error?.message || `Erreur API Gemini (${res.status})`;
+          } catch (err) {
+            derniereErreur = err.message;
           }
-        );
-        const data = await res.json();
-        if (!res.ok || data.error) throw new Error(data?.error?.message || `Erreur API Gemini (${res.status})`);
-        texteReponse = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        }
+        if (!texteReponse) throw new Error(derniereErreur || "Tous les modèles Gemini sont temporairement indisponibles.");
       }
 
       const j = extraireJsonDepuisReponse(texteReponse);
@@ -844,9 +883,9 @@ Format JSON exact attendu :
 
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        prog.textContent = `✨ Analyse Gemini Vision (${i + 1}/${files.length}) : ${f.name}...`;
+        prog.textContent = `✨ Compression & analyse Gemini Vision (${i + 1}/${files.length}) : ${f.name}...`;
         try {
-          const fExt = await analyserImageAvecGemini(f);
+          const fExt = await analyserImageAvecGemini(f, prog);
           window.ocrFactures.push(fExt);
         } catch (err) {
           prog.style.display = 'none';
@@ -1567,7 +1606,7 @@ Format JSON exact attendu :
     };
 
     // =========================================================================
-    // 7. CONFIGURATION & SYNTHÈSE IA GEMINI 3.8 FLASH
+    // 7. CONFIGURATION & SYNTHÈSE IA GEMINI (AVEC FALLBACK)
     // =========================================================================
     function ouvrirConfigGemini() {
       document.getElementById('cfg-gemini-url').value = localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT;
@@ -1631,16 +1670,24 @@ Donne en 4 points courts :
           const data = await res.json();
           texte = data.texte || data.error || 'Aucune réponse reçue.';
         } else {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          let derniereErreur = '';
+          for (const modele of GEMINI_MODELS_FALLBACK) {
+            const res = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${encodeURIComponent(apiKey)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+              }
+            );
+            const data = await res.json();
+            if (res.ok && !data.error) {
+              texte = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+              if (texte) break;
             }
-          );
-          const data = await res.json();
-          texte = data?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data?.error?.message || 'Erreur API Gemini.');
+            derniereErreur = data?.error?.message || `Erreur API Gemini (${res.status})`;
+          }
+          if (!texte) texte = '❌ Erreur API Gemini : ' + derniereErreur;
         }
         zone.textContent = texte;
       } catch (err) {
