@@ -1434,11 +1434,11 @@ Format JSON exact attendu :
     // 4. PARSEUR UNIVERSEL (EXCEL, CSV, WHATSAPP, MULTI-FACTURES "---", TEXTE SALE)
     // =========================================================================
     function parseBlocTexteLibre(bloc) {
-      const clean = nettoyerLigneSale(bloc);
+      const clean = nettoyerLigneSale(bloc).replace(/\r/g, '');
       if (!clean) return null;
 
       const find = (re, str = clean) => { const m = str.match(re); return m && m[1] ? m[1].trim() : ''; };
-      const premieresLignes = clean.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const premieresLignes = clean.split('\n').map(l => l.trim()).filter(Boolean);
       const premiereLigne = premieresLignes[0] || '';
 
       // 1. Numéro de facture complet (format code avec tiret/slash, ex: FB-2026-101)
@@ -1455,14 +1455,18 @@ Format JSON exact attendu :
       const cleanSansNum = numero ? clean.split(numero).join(' ') : clean;
       const dateRaw = find(/(?:date\s*[:.\-]?\s*)?(\d{1,2}\s+(?:janvier|f[eé]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[eé]cembre|janv?\.?|f[eé]vr?\.?|avr\.?|juil\.?|sept\.?|oct\.?|nov\.?|d[eé]c\.?)\s+\d{2,4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2})/i, cleanSansNum);
 
-      // 3. NCC & FNE
-      const ncc = find(/(?:ncc|c\.?c\.?)\s*[:.\-]?\s*([0-9]{7}\s*[A-Z])/i).replace(/\s+/g, '').toUpperCase();
+      // 3. NCC & FNE (regex exacte /NCC\s*:\s*([0-9]+\s*[A-Za-z]?)/i + fallback large)
+      const mNcc = clean.match(/NCC\s*:\s*([0-9]+\s*[A-Za-z]?)/i);
+      const ncc = (mNcc && mNcc[1])
+        ? mNcc[1].trim().toUpperCase()
+        : find(/(?:ncc|c\.?c\.?)\s*[:.\-]?\s*([0-9]+\s*[A-Za-z]?)/i).trim().toUpperCase();
       const fne = find(/(?:fne|sticker)\s*[:.\-#]?\s*([A-Z0-9\-]{4,24})/i);
 
-      // 4. Fournisseur : priorité absolue à "FACTURE <NOM>" sur la première ligne
+      // 4. Fournisseur : regex /^FACTURE\s+(.+)$/im sur la première ligne (ou en-tête du bloc), affecté au champ `client`
       let client = '';
-      const mPremiere = premiereLigne.match(/^\s*facture\s+(.+)$/i);
-      if (mPremiere && mPremiere[1] && !/^(?:n[°o]\.?|no\.?|#)\s*/i.test(mPremiere[1].trim())) {
+      const mPremiere = premiereLigne.match(/^FACTURE\s+(?!n[°o]\.?|no\.?|#)(.+)$/i)
+        || clean.match(/^\s*FACTURE\s+(?!n[°o]\.?|no\.?|#)(.+)$/im);
+      if (mPremiere && mPremiere[1]) {
         client = mPremiere[1].trim();
       }
       if (!client) {
@@ -1470,7 +1474,7 @@ Format JSON exact attendu :
       }
       if (!client) {
         const avantFact = clean.split(/(?:\s*\/\s*|\s+)(?:fact(?:ure)?\.?|fac\.?|n[°o]\.?|ref\.?)\b/i)[0] || '';
-        const premierSeg = avantFact.split(/\r?\n/)[0] || '';
+        const premierSeg = avantFact.split('\n')[0] || '';
         const candidat = premierSeg.split(/\s+-\s+/)[0].trim();
         if (candidat && (/\b(ETS|SARL|SA|SAS|EURL|STE|SOCIETE|GROUPE)\b/i.test(candidat) || /&\s*FILS/i.test(candidat) || (candidat.length >= 3 && candidat === candidat.toUpperCase()))) {
           client = candidat;
@@ -1929,7 +1933,7 @@ Format JSON exact attendu :
           ajouter('info', 'Montant très rond, vérifier le justificatif', `HT exactement égal à ${fmt(ht)}.`, 0);
         }
 
-        // Facture antidatée possible (note : alerte "factures manquantes / séquence interrompue" retirée pour les factures fournisseurs)
+        // Facture antidatée possible
         if (antidateParIdx[i]) ajouter('vigilance', antidateParIdx[i], 'Vérifier la date réelle de livraison.', 0);
 
         // Mode bureau : dimanches & jours fériés CI (C18)
@@ -1938,7 +1942,7 @@ Format JSON exact attendu :
           if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
-        // Calcul de perte sans double comptage (A2 + dédoublonnage rature/lignes/HT+TVA/TVA incohérente/Qté×PU)
+        // Calcul de perte sans double comptage
         let perte = 0;
         const morceaux = [];
         const pDoublon = details.filter(d => d.typePerte === 'doublon').reduce((s, d) => s + d.perte, 0);
@@ -1952,7 +1956,6 @@ Format JSON exact attendu :
           perte = pDoublon;
           morceaux.push(`Doublon TTC : ${fmt(pDoublon)}`);
         } else {
-          // Dédoublonnage : si deux écarts ont le même montant, on ne compte qu'une seule fois
           const ecartsUniques = [];
           const ajouterEcartUnique = (montant, libelle) => {
             if (montant <= 0) return;
@@ -1979,7 +1982,7 @@ Format JSON exact attendu :
         }
         const perteDetail = morceaux.length > 1 ? `${morceaux.join(' + ')} = ${fmt(perte)}` : (morceaux[0] || '');
 
-        // Statut (A3) : critique > vigilance (à vérifier) > conforme (les motifs "info" ne changent pas le statut)
+        // Statut (A3) : critique > vigilance (à vérifier) > conforme (les motifs "info" ne changent jamais le statut)
         const niveau = details.some(d => d.niveau === 'critique') ? 'critique'
                      : details.some(d => d.niveau === 'vigilance') ? 'vigilance'
                      : 'conforme';
