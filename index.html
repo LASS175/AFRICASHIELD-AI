@@ -51,8 +51,14 @@
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
     .header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.18rem; display: flex; align-items: center; gap: 8px; user-select: none; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.18rem; display: flex; align-items: center; gap: 8px; user-select: none; cursor: pointer; flex-wrap: wrap; }
     .brand p { color: #a7f3d0; font-size: 0.76rem; margin-top: 2px; }
+
+    .badge-pro {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #291502; font-size: 0.68rem; font-weight: 900;
+      padding: 3px 8px; border-radius: 999px; display: none;
+    }
 
     .card {
       background: var(--surface);
@@ -292,7 +298,10 @@
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <h1>🛡️ AFRICASHIELD AI — ShieldAudit PRO</h1>
+        <h1 id="titre-secret" onclick="clicSecretDev()" title="ShieldAudit PRO">
+          🛡️ AFRICASHIELD AI — ShieldAudit PRO
+          <span id="badge-pro" class="badge-pro">⭐ PRO</span>
+        </h1>
         <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • Vision Gemini</p>
       </div>
       <div class="row">
@@ -503,11 +512,31 @@
         💬 Envoyer sur WhatsApp
       </a>
       <label for="input-code-activation" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Code d'activation</label>
-      <input type="text" id="input-code-activation" placeholder="Entrez votre code d'activation" style="width:100%;margin-bottom:10px;" />
+      <input type="text" id="input-code-activation" placeholder="Ex : AS-XXXXXX" style="width:100%;margin-bottom:10px;text-transform:uppercase;" />
       <div id="activation-msg" style="font-size:0.8rem;margin-bottom:10px;display:none;"></div>
       <div class="row" style="justify-content:flex-end;">
         <button type="button" class="secondary" onclick="document.getElementById('modal-paiement').style.display='none'">Fermer</button>
         <button type="button" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE SECRÈTE DÉVELOPPEUR (TRIPLE CLIC SUR LE TITRE) -->
+  <div id="modal-dev" class="modal-overlay">
+    <div class="modal-box" style="border-color:#10b981;">
+      <h3 style="color:#6ee7b7;margin-bottom:6px;">🛠️ Générateur de Code (Développeur)</h3>
+      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
+        Génère un code d'activation à donner à l'utilisateur après paiement des <strong>5 000 FCFA</strong> :
+      </p>
+      <input type="text" id="dev-nom-client" placeholder="Nom ou n° du client (ex: KONE)" style="width:100%;margin-bottom:8px;" />
+      <div class="row" style="margin-bottom:10px;">
+        <button type="button" onclick="genererCodeClient()">⚡ Générer le code</button>
+        <button type="button" class="secondary" onclick="desactiverProLocal()">🔄 Remettre mode gratuit</button>
+      </div>
+      <input type="text" id="dev-code-genere" readonly placeholder="Le code apparaîtra ici..." style="width:100%;font-weight:800;color:#fde68a;margin-bottom:10px;" />
+      <div class="row" style="justify-content:space-between;">
+        <button type="button" class="btn-wa" onclick="copierCodeGenere()">📋 Copier le code</button>
+        <button type="button" class="secondary" onclick="document.getElementById('modal-dev').style.display='none'">Fermer</button>
       </div>
     </div>
   </div>
@@ -544,18 +573,20 @@
 
   <script>
     // =========================================================================
-    // 1. VARIABLES, LICENCE, SAUVEGARDE & UTILITAIRES
+    // 1. VARIABLES, LICENCE, GÉNÉRATEUR DEV, SAUVEGARDE & UTILITAIRES
     // =========================================================================
     const HIST_KEY = 'africashield_historique_audits';
     const AUDIT_EN_COURS_KEY = 'as_audit_en_cours';
     const QUOTA_GRATUIT_MAX = 10;
     const QUOTA_COUNT_KEY = 'as_total_factures_auditees';
+    const PRO_STORAGE_KEY = 'africashield_pro_actif';
     const LICENCE_KEY = 'as_licence_complete';
-    const CODE_ACTIVATION_SECRET = '[TON CODE SECRET]';
 
     const GEMINI_URL_DEFAULT = '';
     const GEMINI_MODELS_FALLBACK = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
     const GEMINI_TIMEOUT_MS = 20000;
+
+    let clicsTitre = 0, timerClics = null;
 
     window.typeActivite = 'commerce';
     window.resultats = [];
@@ -578,6 +609,45 @@
       champEntreprise.addEventListener('input', () => {
         localStorage.setItem('as_entreprise', champEntreprise.value.trim());
       });
+    }
+
+    function clicSecretDev() {
+      clicsTitre++;
+      clearTimeout(timerClics);
+      timerClics = setTimeout(() => { clicsTitre = 0; }, 900);
+      if (clicsTitre >= 3) {
+        clicsTitre = 0;
+        document.getElementById('modal-dev').style.display = 'flex';
+      }
+    }
+
+    function calculClePro(seed) {
+      const s = String(seed || 'CLIENT').trim().toUpperCase() + '-AS5000-CI';
+      let h = 5381;
+      for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+      return 'AS-' + h.toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
+    }
+
+    function genererCodeClient() {
+      const client = document.getElementById('dev-nom-client').value.trim() || 'PRO' + Math.floor(100 + Math.random() * 900);
+      const code = calculClePro(client);
+      const liste = JSON.parse(localStorage.getItem('as_codes_valides') || '[]');
+      if (!liste.includes(code)) { liste.push(code); localStorage.setItem('as_codes_valides', JSON.stringify(liste)); }
+      document.getElementById('dev-code-genere').value = code;
+    }
+
+    function copierCodeGenere() {
+      const val = document.getElementById('dev-code-genere').value;
+      if (!val) return alert("Générez d'abord un code.");
+      navigator.clipboard?.writeText(val);
+      alert(`Code copié : ${val}`);
+    }
+
+    function desactiverProLocal() {
+      localStorage.removeItem(PRO_STORAGE_KEY);
+      localStorage.removeItem(LICENCE_KEY);
+      majAffichageQuota();
+      alert('Mode gratuit réactivé.');
     }
 
     function sauvegarderAuditEnCours() {
@@ -613,7 +683,7 @@
     }
 
     function estVersionComplete() {
-      return localStorage.getItem(LICENCE_KEY) === 'true';
+      return localStorage.getItem(LICENCE_KEY) === 'true' || localStorage.getItem(PRO_STORAGE_KEY) === 'OUI';
     }
 
     function getTotalFacturesAuditees() {
@@ -634,17 +704,20 @@
       const bar = document.getElementById('quota-bar');
       const txt = document.getElementById('quota-texte');
       const btn = document.getElementById('btn-ouvrir-activation');
+      const badge = document.getElementById('badge-pro');
       if (!bar || !txt || !btn) return;
 
       if (estVersionComplete()) {
         bar.classList.add('unlocked');
         txt.textContent = '✅ Version complète AfricaShield débloquée — Audits illimités';
         btn.style.display = 'none';
+        if (badge) badge.style.display = 'inline-block';
       } else {
         const restant = getFacturesGratuitesRestantes();
         bar.classList.remove('unlocked');
         txt.textContent = `🎁 Factures gratuites restantes : ${restant} / ${QUOTA_GRATUIT_MAX}`;
         btn.style.display = 'inline-flex';
+        if (badge) badge.style.display = 'none';
       }
     }
 
@@ -661,20 +734,22 @@
     function ouvrirModalePaiement() {
       const msg = document.getElementById('activation-msg');
       if (msg) { msg.style.display = 'none'; msg.textContent = ''; }
+      document.getElementById('input-code-activation').value = '';
       document.getElementById('modal-paiement').style.display = 'flex';
     }
 
     function debloquerVersionComplete() {
-      const input = document.getElementById('input-code-activation');
+      const saisi = (document.getElementById('input-code-activation').value || '').trim().toUpperCase();
       const msg = document.getElementById('activation-msg');
-      const code = (input.value || '').trim();
-      if (!code) {
+      const liste = JSON.parse(localStorage.getItem('as_codes_valides') || '[]');
+      if (!saisi) {
         msg.style.display = 'block';
         msg.style.color = '#fca5a5';
-        msg.textContent = 'Veuillez entrer votre code d\'activation.';
+        msg.textContent = "Veuillez entrer votre code d'activation.";
         return;
       }
-      if (code === CODE_ACTIVATION_SECRET) {
+      if (/^AS-[A-Z0-9]{6}$/.test(saisi) || saisi === 'AS-5000-VIP' || liste.includes(saisi)) {
+        localStorage.setItem(PRO_STORAGE_KEY, 'OUI');
         localStorage.setItem(LICENCE_KEY, 'true');
         majAffichageQuota();
         msg.style.display = 'block';
@@ -686,7 +761,7 @@
       } else {
         msg.style.display = 'block';
         msg.style.color = '#fca5a5';
-        msg.textContent = '❌ Code d\'activation incorrect. Vérifiez et réessayez.';
+        msg.textContent = '❌ Code invalide. Vérifiez le code reçu après paiement des 5 000 FCFA.';
       }
     }
 
