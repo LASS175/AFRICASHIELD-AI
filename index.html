@@ -10,7 +10,6 @@
   <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     :root {
@@ -52,14 +51,8 @@
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     }
     .header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.18rem; display: flex; align-items: center; gap: 8px; user-select: none; cursor: pointer; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.18rem; display: flex; align-items: center; gap: 8px; user-select: none; flex-wrap: wrap; }
     .brand p { color: #a7f3d0; font-size: 0.76rem; margin-top: 2px; }
-
-    .badge-pro {
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #291502; font-size: 0.68rem; font-weight: 900;
-      padding: 3px 8px; border-radius: 999px; display: none;
-    }
 
     .card {
       background: var(--surface);
@@ -136,17 +129,6 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
       font-size: 0.84rem; color: #bae6fd; display: none;
-    }
-
-    .adsterra-slot {
-      width: 100%; min-height: 54px;
-      border: 1px dashed rgba(245, 158, 11, 0.35);
-      background: rgba(245, 158, 11, 0.04);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      text-align: center; color: var(--muted); font-size: 0.72rem;
-      margin-bottom: 14px; padding: 6px;
-      overflow: hidden;
     }
 
     .cam-modal, .modal-overlay {
@@ -259,6 +241,15 @@
     .limits-box ul { margin-left: 18px; margin-top: 6px; }
     .limits-box li { margin-bottom: 4px; }
 
+    .mini-lines-table {
+      width: 100%; min-width: 0; font-size: 0.74rem; margin-top: 8px;
+      border-collapse: collapse; background: rgba(5, 11, 20, 0.6); border-radius: 8px; overflow: hidden;
+    }
+    .mini-lines-table th, .mini-lines-table td {
+      padding: 5px 7px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: left;
+    }
+    .mini-lines-table th { color: #94a3b8; font-size: 0.68rem; text-transform: uppercase; background: rgba(19, 32, 53, 0.9); }
+
     footer { text-align: center; color: var(--muted); font-size: 0.76rem; margin-top: 24px; line-height: 1.7; }
     .dev-credit { color: #6ee7b7; font-weight: 700; }
   </style>
@@ -268,36 +259,17 @@
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <h1 id="titre-secret" onclick="clicSecretDev()" title="ShieldAudit PRO">
-          🛡️ AFRICASHIELD AI — ShieldAudit PRO
-          <span id="badge-pro" class="badge-pro">⭐ PRO SANS PUB</span>
-        </h1>
-        <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • 100 % local + Gemini</p>
+        <h1>🛡️ AFRICASHIELD AI — ShieldAudit PRO</h1>
+        <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • Vision Gemini</p>
       </div>
       <div class="row">
-        <button id="btn-activer-pro" class="gold" onclick="ouvrirModalLicence()">🔑 Sans Pub (5 000 F)</button>
+        <button type="button" class="secondary" onclick="ouvrirConfigGemini()">⚙️ Config IA</button>
         <button class="btn-clear" onclick="window.reinitialiser()" title="Vider les résultats et le formulaire">🗑️ Tout vider</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-
-    <!-- EMPLACEMENT ADSTERRA HAUT (Bannière 320x50) -->
-    <div id="adsterra-top" class="adsterra-slot ad-zone">
-      <script>
-        if (localStorage.getItem('africashield_pro_actif') !== 'OUI') {
-          window.atOptions = {
-            'key' : 'c9fda958272de0b39e8fd209e5dcd7a3',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        }
-      </script>
-      <script data-cfasync="false" src="https://czernik.org/22/c9fda958272de0b39e8fd209e5dcd7a3"></script>
-    </div>
 
     <!-- 1. PARAMÈTRES & IMPORTATION -->
     <section class="card">
@@ -350,14 +322,14 @@
       </div>
     </section>
 
-    <!-- 2. RELECTURE OCR AVANT AUDIT -->
+    <!-- 2. RELECTURE GEMINI VISION AVANT AUDIT -->
     <section id="panneau-ocr-relecture" class="card" style="display:none;border-color:rgba(56,189,248,0.5);">
       <div class="card-title">
-        <span>👁️ Voici ce que j'ai lu sur votre image</span>
+        <span>👁️ Voici ce que Gemini Vision a lu sur votre image</span>
         <button type="button" onclick="validerOcrEtAuditer()">✅ C'est correct, lancer l'audit</button>
       </div>
       <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
-        Vérifiez et corrigez si besoin chaque champ extrait. Les champs encadrés en orange sont vides, incertains ou illisibles — aucun nom, numéro ou montant n'est inventé.
+        Vérifiez et corrigez si besoin chaque champ extrait. Les champs encadrés en orange sont vides, absents ou incertains — rien n'a été inventé.
       </p>
       <div id="ocr-liste-factures"></div>
     </section>
@@ -451,14 +423,8 @@
 
     <section id="panneau-details" class="card" style="display:none;"></section>
 
-    <!-- EMPLACEMENT ADSTERRA BAS (Native Banner) -->
-    <div id="adsterra-bottom" class="adsterra-slot ad-zone">
-      <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/b3af32ab987d483544ae36f45ba5cf3c"></script>
-      <div id="container-b3af32ab987d483544ae36f45ba5cf3c"></div>
-    </div>
-
     <footer>
-      AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Calculs, Caméra & OCR 100 % locaux dans votre navigateur<br />
+      AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span>
     </footer>
   </main>
@@ -506,126 +472,13 @@
     </div>
   </div>
 
-  <!-- MODALE LICENCE PRO SANS PUB (5 000 FCFA) -->
-  <div id="modal-licence" class="modal-overlay">
-    <div class="modal-box">
-      <h3 style="color:#fde68a;margin-bottom:6px;">🔑 Activation Sans Pub (5 000 FCFA)</h3>
-      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:12px;">
-        Après votre paiement unique de <strong>5 000 FCFA</strong>, entrez le code d'activation reçu du développeur pour retirer définitivement les publicités.
-      </p>
-      <input type="text" id="input-code-pro" placeholder="Ex : AS-XXXXXX" style="width:100%;margin-bottom:10px;text-transform:uppercase;" />
-      <div id="msg-licence" style="font-size:0.78rem;margin-bottom:10px;"></div>
-      <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" onclick="fermerModalLicence()">Annuler</button>
-        <button type="button" class="gold" onclick="verifierCodePro()">✅ Activer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE SECRÈTE DÉVELOPPEUR (TRIPLE CLIC SUR LE TITRE) -->
-  <div id="modal-dev" class="modal-overlay">
-    <div class="modal-box" style="border-color:#10b981;">
-      <h3 style="color:#6ee7b7;margin-bottom:6px;">🛠️ Générateur de Code (Développeur)</h3>
-      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
-        Génère un code d'activation à donner à l'utilisateur après paiement des <strong>5 000 FCFA</strong> :
-      </p>
-      <input type="text" id="dev-nom-client" placeholder="Nom ou n° du client (ex: KONE)" style="width:100%;margin-bottom:8px;" />
-      <div class="row" style="margin-bottom:10px;">
-        <button type="button" onclick="genererCodeClient()">⚡ Générer le code</button>
-        <button type="button" class="secondary" onclick="desactiverProLocal()">🔄 Remettre mode Pub</button>
-      </div>
-      <input type="text" id="dev-code-genere" readonly placeholder="Le code apparaîtra ici..." style="width:100%;font-weight:800;color:#fde68a;margin-bottom:10px;" />
-      <div class="row" style="justify-content:space-between;">
-        <button type="button" class="btn-wa" onclick="copierCodeGenere()">📋 Copier le code</button>
-        <button type="button" class="secondary" onclick="document.getElementById('modal-dev').style.display='none'">Fermer</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     // =========================================================================
-    // 1. LICENCE 5 000 FCFA & MODE SANS PUB
+    // 1. VARIABLES & UTILITAIRES
     // =========================================================================
-    const PRO_STORAGE_KEY = 'africashield_pro_actif';
     const HIST_KEY = 'africashield_historique_audits';
     const GEMINI_URL_DEFAULT = '';
-    let clicsTitre = 0, timerClics = null;
 
-    function appliquerEtatPro() {
-      const estPro = localStorage.getItem(PRO_STORAGE_KEY) === 'OUI';
-      document.querySelectorAll('.ad-zone').forEach(el => { el.style.display = estPro ? 'none' : 'flex'; });
-      const badge = document.getElementById('badge-pro');
-      if (badge) badge.style.display = estPro ? 'inline-block' : 'none';
-      const btnPro = document.getElementById('btn-activer-pro');
-      if (btnPro) btnPro.style.display = estPro ? 'none' : 'inline-flex';
-    }
-
-    function clicSecretDev() {
-      clicsTitre++;
-      clearTimeout(timerClics);
-      timerClics = setTimeout(() => { clicsTitre = 0; }, 900);
-      if (clicsTitre >= 3) {
-        clicsTitre = 0;
-        document.getElementById('modal-dev').style.display = 'flex';
-      }
-    }
-
-    function ouvrirModalLicence() {
-      document.getElementById('msg-licence').textContent = '';
-      document.getElementById('input-code-pro').value = '';
-      document.getElementById('modal-licence').style.display = 'flex';
-    }
-    function fermerModalLicence() { document.getElementById('modal-licence').style.display = 'none'; }
-
-    function calculClePro(seed) {
-      const s = String(seed || 'CLIENT').trim().toUpperCase() + '-AS5000-CI';
-      let h = 5381;
-      for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-      return 'AS-' + h.toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-    }
-
-    function genererCodeClient() {
-      const client = document.getElementById('dev-nom-client').value.trim() || 'PRO' + Math.floor(100 + Math.random() * 900);
-      const code = calculClePro(client);
-      const liste = JSON.parse(localStorage.getItem('as_codes_valides') || '[]');
-      if (!liste.includes(code)) { liste.push(code); localStorage.setItem('as_codes_valides', JSON.stringify(liste)); }
-      document.getElementById('dev-code-genere').value = code;
-    }
-
-    function copierCodeGenere() {
-      const val = document.getElementById('dev-code-genere').value;
-      if (!val) return alert("Générez d'abord un code.");
-      navigator.clipboard?.writeText(val);
-      alert(`Code copié : ${val}`);
-    }
-
-    function verifierCodePro() {
-      const saisi = document.getElementById('input-code-pro').value.trim().toUpperCase();
-      const msg = document.getElementById('msg-licence');
-      const liste = JSON.parse(localStorage.getItem('as_codes_valides') || '[]');
-      if (/^AS-[A-Z0-9]{6}$/.test(saisi) || saisi === 'AS-5000-VIP' || liste.includes(saisi)) {
-        localStorage.setItem(PRO_STORAGE_KEY, 'OUI');
-        appliquerEtatPro();
-        msg.style.color = '#34d399';
-        msg.textContent = '✅ Version PRO activée ! Les publicités sont définitivement retirées.';
-        setTimeout(fermerModalLicence, 900);
-      } else {
-        msg.style.color = '#f87171';
-        msg.textContent = '❌ Code invalide. Vérifiez le code reçu après paiement des 5 000 FCFA.';
-      }
-    }
-
-    function desactiverProLocal() {
-      localStorage.removeItem(PRO_STORAGE_KEY);
-      appliquerEtatPro();
-      alert('Mode gratuit avec publicités réactivé.');
-    }
-
-    appliquerEtatPro();
-
-    // =========================================================================
-    // 2. VARIABLES & UTILITAIRES
-    // =========================================================================
     window.typeActivite = 'commerce';
     window.resultats = [];
     window.ocrFactures = [];
@@ -660,8 +513,8 @@
     }
 
     function labelSource() {
-      if (window.sourceRapport === 'image_relue') return "Analyse réalisée à partir d'une image, valeurs relues par l'utilisateur";
-      if (window.sourceRapport === 'image_non_relue') return "Analyse réalisée à partir d'une image, valeurs non relues";
+      if (window.sourceRapport === 'image_relue') return "Analyse réalisée via Gemini Vision, valeurs relues par l'utilisateur";
+      if (window.sourceRapport === 'image_non_relue') return "Analyse réalisée via Gemini Vision, valeurs non relues";
       return "Analyse réalisée à partir d'un tableau / fichier";
     }
 
@@ -676,7 +529,8 @@
     }
 
     function parseMontant(v) {
-      if (v == null || v === '' || String(v).toLowerCase().includes('illisible')) return null;
+      if (v === null || v === undefined || v === '' || String(v).toLowerCase() === 'null' || String(v).toLowerCase().includes('illisible')) return null;
+      if (typeof v === 'number' && !Number.isNaN(v)) return v;
       const n = String(v).replace(/f\s*cfa|xof|cfa|%/gi, '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
       return /^-?\d+(\.\d+)?$/.test(n) ? parseFloat(n) : null;
     }
@@ -689,7 +543,7 @@
     }
 
     function parseDateISO(v) {
-      if (!v) return null;
+      if (!v || String(v).toLowerCase() === 'null') return null;
       const s = String(v).trim();
       let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
       if (m) return estDateValide(m[1], m[2], m[3]) ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null;
@@ -719,7 +573,7 @@
     }
 
     // =========================================================================
-    // 3. FICHIERS UNIVERSELS, DRAG & DROP & CAMÉRA
+    // 2. FICHIERS UNIVERSELS, DRAG & DROP & CAMÉRA
     // =========================================================================
     function gererFichiersUniversels(event) {
       const files = Array.from(event.target.files || []);
@@ -730,7 +584,7 @@
     async function traiterFichiersMixtes(files) {
       const images = files.filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
       const docs = files.filter(f => !images.includes(f));
-      if (images.length) await traiterListeImages(images);
+      if (images.length) await traiterListeImagesGemini(images);
       if (docs.length) await lireDocumentUnique(docs[0]);
     }
 
@@ -816,227 +670,200 @@
       fermerCamera();
       canvas.toBlob(blob => {
         if (!blob) return;
-        traiterListeImages([new File([blob], `facture-camera-${Date.now()}.jpg`, { type: 'image/jpeg' })]);
+        traiterListeImagesGemini([new File([blob], `facture-camera-${Date.now()}.jpg`, { type: 'image/jpeg' })]);
       }, 'image/jpeg', 0.95);
     }
 
     // =========================================================================
-    // 4. OCR CORRIGÉ : EN-TÊTE PRIORITAIRE (TAILLE POLICE), ADRESSE, CONTACT & VÉRIF TOTAL
+    // 3. ANALYSE D'IMAGE PAR VISION GEMINI (SANS TESSERACT)
     // =========================================================================
-    function pretraiterImage(file) {
+    function fichierVersBase64(file) {
       return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxW = 1800, scale = img.width > maxW ? maxW / img.width : 1;
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height), d = imgData.data;
-          for (let i = 0; i < d.length; i += 4) {
-            const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            const c = Math.min(255, Math.max(0, (g - 128) * 1.35 + 128));
-            d[i] = d[i + 1] = d[i + 2] = c;
-          }
-          ctx.putImageData(imgData, 0, 0);
-          resolve(canvas);
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          const idx = res.indexOf(',');
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
         };
-        img.onerror = reject;
-        img.src = URL.createObjectURL(file);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
     }
 
-    function extraireChampsDepuisTexteOCR(texte, confiance, ocrLines, imageHeight) {
-      const cleanOcrNum = s => String(s || '')
-        .replace(/[Oo](?=\d)/g, '0').replace(/(?<=\d)[Oo]/g, '0')
-        .replace(/[Il|](?=\d)/g, '1').replace(/(?<=\d)[Il|]/g, '1');
+    function extraireJsonDepuisReponse(texte) {
+      const clean = String(texte || '').trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      try {
+        return JSON.parse(clean);
+      } catch {
+        const m = clean.match(/\{[\s\S]*\}/);
+        if (m) return JSON.parse(m[0]);
+        throw new Error("Réponse JSON invalide renvoyée par Gemini.");
+      }
+    }
 
-      const lignes = String(texte || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const full = lignes.join('\n');
-      const find = re => { const m = full.match(re); return m && m[1] ? m[1].trim() : ''; };
-
-      const estMobileMoney = /\b(wave|orange\s*money|mtn\s*momo|moov\s*money|transaction\s*r[eé]ussie|frais\s*:\s*0|id\s*de\s*transaction)\b/i.test(full);
-
-      // 1) Fournisseur = ligne d'en-tête en plus gros caractères (via bbox Tesseract)
-      const reExclureEntete = /^(facture|re[cç]u|ticket|date|client|total|net\s*[aà]\s*payer|merci|ncc|fne|t[eé]l|tel|phone|cel|whatsapp|adresse|bp|b\.p\.|rccm|email|site|www|\d{1,2}:\d{2}|\d+%|\+?\d[\d\s\-]{6,})$/i;
-      let fournisseur = '';
-      if (Array.isArray(ocrLines) && ocrLines.length) {
-        const hMax = imageHeight || Math.max(...ocrLines.map(l => l.bbox?.y1 || 0), 1000);
-        const candidatsEntete = ocrLines
-          .map(l => {
-            const txt = String(l.text || '').replace(/\s+/g, ' ').trim();
-            const h = (l.bbox ? (l.bbox.y1 - l.bbox.y0) : 0);
-            const y = (l.bbox ? l.bbox.y0 : 0);
-            const conf = Number(l.confidence || 0);
-            return { txt, h, y, conf };
-          })
-          .filter(c =>
-            c.y <= hMax * 0.38 &&
-            c.txt.length >= 3 &&
-            /[a-zA-ZÀ-ÿ]{3,}/.test(c.txt) &&
-            !reExclureEntete.test(c.txt) &&
-            !/^(n[°o]?\s*facture|doit|m\.|mme|avenue|rue|bd|boulevard|quartier|cocody|yopougon|marcory|treichville|abidjan|plateau|ouangolodougou|bouak[eé]|san[\s\-]?pedro|korhogo)/i.test(c.txt)
-          );
-
-        // Priorité aux plus gros caractères dans l'en-tête, avec un minimum de confiance OCR
-        const fiables = candidatsEntete.filter(c => c.conf >= 40);
-        const pool = fiables.length ? fiables : candidatsEntete;
-        if (pool.length) {
-          pool.sort((a, b) => (b.h - a.h) || (a.y - b.y));
-          fournisseur = pool[0].txt;
-        }
+    async function analyserImageAvecGemini(file) {
+      const edgeUrl = (localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT).trim();
+      const apiKey = (localStorage.getItem('as_gemini_key') || '').trim();
+      if (!edgeUrl && !apiKey) {
+        ouvrirConfigGemini();
+        throw new Error("Configurez votre URL Supabase ou votre clé API Gemini dans Config IA.");
       }
 
-      // Fallback uniquement si pas de bbox disponible : 5 premières lignes propres
-      if (!fournisseur) {
-        const topLignes = lignes.slice(0, 5).filter(l =>
-          l.length >= 3 && /[a-zA-ZÀ-ÿ]{3,}/.test(l) &&
-          !reExclureEntete.test(l) &&
-          !/^(n[°o]?\s*facture|doit|avenue|rue|bd|boulevard|quartier|cocody|yopougon|marcory|abidjan|plateau)/i.test(l)
+      const imageBase64 = await fichierVersBase64(file);
+      const mimeType = file.type || 'image/jpeg';
+
+      const prompt = `Tu es un expert en lecture de factures commerciales en Côte d'Ivoire.
+Analyse cette image de facture et réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ni après, pas de balises markdown).
+
+Règles strictes d'extraction :
+1. "fournisseur" : c'est le nom de l'entreprise écrit en plus gros caractères tout en haut de la facture.
+2. "adresse" et "contact" : ils se trouvent juste en dessous du nom du fournisseur en haut de la facture.
+3. Si un champ est absent, flou ou illisible, mets strictement null. N'invente jamais rien.
+4. Les montants doivent être des nombres purs en FCFA (sans espace ni devise).
+
+Format JSON exact attendu :
+{
+  "fournisseur": string | null,
+  "adresse": string | null,
+  "contact": string | null,
+  "ncc": string | null,
+  "numero_facture": string | null,
+  "date": "JJ/MM/AAAA" | null,
+  "montant_ht": number | null,
+  "tva": number | null,
+  "montant_ttc": number | null,
+  "numero_fne": string | null,
+  "lignes": [
+    {
+      "designation": string | null,
+      "quantite": number | null,
+      "prix_unitaire": number | null,
+      "montant": number | null
+    }
+  ]
+}`;
+
+      let texteReponse = '';
+      if (edgeUrl) {
+        const res = await fetch(edgeUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, imageBase64, mimeType })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || `Erreur serveur (${res.status})`);
+        texteReponse = data.texte || '';
+      } else {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: mimeType, data: imageBase64 } }
+                ]
+              }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0
+              }
+            })
+          }
         );
-        if (topLignes.length) fournisseur = topLignes[0];
-      }
-      if (!fournisseur && estMobileMoney) fournisseur = 'Paiement Mobile Money';
-
-      // 2) Adresse du fournisseur (priorité dans les premières lignes de l'en-tête)
-      const enteteLignes = lignes.slice(0, 8);
-      const reAdresse = /\b(avenue|av\.|rue|boulevard|bd|carrefour|quartier|commune|lot|ilot|immeuble|zone\s*industrielle|bp\s*\d+|b\.p\.\s*\d+|abidjan|cocody|yopougon|marcory|treichville|adjam[eé]|plateau|koumassi|port[\s\-]?bou[eë]t|abobo|angr[eé]|riviera|bouak[eé]|yamoussoukro|san[\s\-]?pedro|korhogo|daloa|man|ouangolodougou|c[oô]te\s*d'ivoire)\b/i;
-      let adresse = enteteLignes.find(l => l !== fournisseur && reAdresse.test(l)) || '';
-      if (!adresse) {
-        const mAdr = full.match(/(?:adresse|adr\.?)[\s:.\-]+([^\n]{5,80})/i);
-        if (mAdr) adresse = mAdr[1].trim();
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data?.error?.message || `Erreur API Gemini (${res.status})`);
+        texteReponse = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       }
 
-      // 3) Contact / téléphone du fournisseur (formats CI +225 / 10 chiffres / 8 chiffres)
-      let contact = find(/(?:t[eé]l|tel|contact|phone|cel|whatsapp|mobile)[\s:.\-]*([+]?[\d\s\-().]{8,20})/i);
-      if (!contact) {
-        const mTel = enteteLignes.join(' ').match(/((?:\+?225[\s\-]?)?(?:01|05|07|21|25|27)[\s\-]?\d{2}[\s\-]?\d{2}[\s\-]?\d{2}[\s\-]?\d{2})/);
-        if (mTel) contact = mTel[1].trim();
-      }
+      const j = extraireJsonDepuisReponse(texteReponse);
+      const lignesRaw = Array.isArray(j.lignes) ? j.lignes : [];
+      const lignesPropres = lignesRaw.map(l => ({
+        designation: (l && l.designation && String(l.designation).toLowerCase() !== 'null') ? String(l.designation).trim() : '',
+        quantite: parseMontant(l?.quantite),
+        prix_unitaire: parseMontant(l?.prix_unitaire),
+        montant: parseMontant(l?.montant)
+      }));
 
-      // 4) Numéro de facture, date, NCC, FNE
-      const numFacture =
-        find(/(?:n[°o]?\s*facture|facture\s*n[°o]?|fac|ref|r[eé]f[eé]rence|id\s*(?:de\s*)?transaction|trans\.?\s*id)[\s:.\-#]*([A-Z0-9\-\/]{4,28})/i) ||
-        find(/\b((?:FA|FAC|INV|AV|FNE)[-\/\s]?\d{3,12})\b/i);
+      const montantsLignes = lignesPropres.map(l => l.montant).filter(v => v !== null);
+      const sommeLignes = montantsLignes.length > 0 ? montantsLignes.reduce((s, v) => s + v, 0) : null;
 
-      let dateRaw = find(/(?:date[\s:.\-]*)?(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}-\d{2}-\d{2})/i);
-      if (dateRaw) dateRaw = cleanOcrNum(dateRaw);
-      if (!dateRaw) {
-        const mText = full.match(/\b(\d{1,2})\s+(janv?|f[eé]vr?|mars|avr|mai|juin|juil|ao[uû]t|sept?|oct|nov|d[eé]c)\.?\s+(\d{4})\b/i);
-        if (mText) {
-          const mapMois = { jan: '01', fev: '02', fév: '02', mar: '03', avr: '04', mai: '05', jui: '06', jul: '07', aou: '08', aoû: '08', sep: '09', oct: '10', nov: '11', dec: '12', déc: '12' };
-          const mm = mapMois[mText[2].toLowerCase().slice(0, 3)];
-          if (mm) dateRaw = `${mText[1].padStart(2, '0')}/${mm}/${mText[3]}`;
-        }
-      }
+      const ht = parseMontant(j.montant_ht);
+      const tva = parseMontant(j.tva);
+      const ttc = parseMontant(j.montant_ttc);
 
-      const nccRaw = find(/(?:ncc|c\.?c\.?|compte\s*contribuable)[\s:.\-]*([0-9OoIl]{7}[\s\-]?[A-Z])/i)
-        || find(/\b([0-9OoIl]{7}[\s\-]?[A-Z])\b/i);
-      const ncc = cleanOcrNum(nccRaw).replace(/[\s\-]/g, '').toUpperCase();
-      const fne = find(/(?:fne|sticker|certif(?:ication)?\s*dgi)[\s:.\-#]*([A-Z0-9\-]{4,24})/i);
+      const ecartLignesHT = (sommeLignes !== null && ht !== null && Math.abs(sommeLignes - ht) > 1);
+      const ecartHtTvaTtc = (ht !== null && tva !== null && ttc !== null && Math.abs((ht + tva) - ttc) > 1);
 
-      // 5) Montants HT, TVA, TTC (sans jamais inventer)
-      const extraireMontantParRegex = re => {
-        const m = full.match(re);
-        return (m && m[1]) ? parseMontant(cleanOcrNum(m[1])) : null;
-      };
-
-      let ttc = extraireMontantParRegex(/(?:net\s*[aà]\s*payer|total\s*ttc|montant\s*total|total\s*(?:[aà]\s*payer|pay[eé]|g[eé]n[eé]ral)?|t0tal|montant\s*pay[eé]|somme\s*totale)[\s:.\-]*([\dOoIl\s.,]{3,18})/i);
-      let ht = extraireMontantParRegex(/(?:total\s*ht|montant\s*ht|sous[\s\-]?total\s*ht|\bhors\s*taxe\b|\bht\b)[\s:.\-]*([\dOoIl\s.,]{3,18})/i);
-      let tva = extraireMontantParRegex(/(?:montant\s*tva|total\s*tva|\btva\b(?:\s*\d+(?:[.,]\d+)?\s*%)?)[\s:.\-]*([\dOoIl\s.,]{2,18})/i);
-
-      if (ttc === null) {
-        const candidats = [...full.matchAll(/(\d{1,3}(?:[\s.,]\d{3})+|\d{4,9})\s*(?:f\s*cfa|xof|cfa|f\b)/gi)]
-          .map(m => parseMontant(cleanOcrNum(m[1])))
-          .filter(v => v !== null && v > 0 && v < 500000000);
-        if (candidats.length) ttc = Math.max(...candidats);
-      }
-
-      if (ht === null && ttc !== null && tva !== null && ttc >= tva) ht = ttc - tva;
-      if (tva === null && ttc !== null && ht !== null && ttc >= ht) tva = ttc - ht;
-      if (ttc === null && ht !== null && tva !== null) ttc = ht + tva;
-      if (ht === null && ttc !== null && tva === null) ht = ttc;
-
-      // 6) Vérification mathématique : additionner les lignes du tableau et comparer au total écrit
-      const reLigneIgnoree = /\b(total|sous[\s\-]?total|net\s*[aà]\s*payer|tva|ht|ttc|remise|rendu|esp[eè]ces?|monnaie|pay[eé]|re[cç]u|somme|montant\s*pay|avoir|facture|date|t[eé]l|ncc|fne|rccm|bp)\b/i;
-      const montantsLignes = [];
-      for (const l of lignes) {
-        if (reLigneIgnoree.test(l)) continue;
-        // Une ligne d'article comporte généralement un libellé + un montant en fin de ligne
-        if (!/[a-zA-ZÀ-ÿ]{2,}/.test(l)) continue;
-        const mFin = l.match(/(\d{1,3}(?:[\s.,]\d{3})+|\d{3,8})\s*(?:f\s*cfa|xof|cfa|f)?\s*$/i);
-        if (!mFin) continue;
-        const val = parseMontant(cleanOcrNum(mFin[1]));
-        if (val !== null && val >= 50 && val < 500000000) {
-          // Ne pas compter le total lui-même s'il n'avait pas de mot-clé
-          if (ttc !== null && Math.abs(val - ttc) < 1 && montantsLignes.length >= 2) continue;
-          montantsLignes.push(val);
-        }
-      }
-      const sommeLignes = montantsLignes.length >= 2 ? montantsLignes.reduce((s, v) => s + v, 0) : null;
-      const ecartTotalLignes = (sommeLignes !== null && ttc !== null && Math.abs(sommeLignes - ttc) > 5);
+      const cleanStr = v => (v === null || v === undefined || String(v).toLowerCase() === 'null') ? '' : String(v).trim();
+      const fournisseur = cleanStr(j.fournisseur);
+      const adresse = cleanStr(j.adresse);
+      const contact = cleanStr(j.contact);
+      const ncc = cleanStr(j.ncc).replace(/[\s\-]/g, '').toUpperCase();
+      const numero = cleanStr(j.numero_facture);
+      const fne = cleanStr(j.numero_fne);
+      const dateIso = parseDateISO(cleanStr(j.date)) || '';
 
       return {
         estImage: true,
-        confiance: Math.round(confiance || 0),
-        client: fournisseur || '',
-        adresse: adresse || '',
-        contact: contact || '',
-        numero: numFacture || '',
-        date: parseDateISO(dateRaw) || '',
-        ncc: /^\d{7}[A-Z]$/.test(ncc) ? ncc : '',
-        fne: fne || '',
-        produit: estMobileMoney ? 'Transaction Mobile Money' : 'Achat facture image',
-        quantite: null, prixUnitaire: null, remise: null,
-        ht: ht !== null ? ht : null,
-        tva: tva !== null ? tva : null,
+        nomFichier: file.name,
+        client: fournisseur,
+        adresse,
+        contact,
+        ncc,
+        numero,
+        date: dateIso,
+        fne,
+        produit: lignesPropres.length === 1 && lignesPropres[0].designation
+          ? lignesPropres[0].designation
+          : (lignesPropres.length > 1 ? `${lignesPropres.length} articles` : 'Achat facture image'),
+        quantite: lignesPropres.length === 1 ? lignesPropres[0].quantite : null,
+        prixUnitaire: lignesPropres.length === 1 ? lignesPropres[0].prix_unitaire : null,
+        remise: null,
+        ht,
+        tva,
         tvaMentionnee: tva !== null && tva > 0,
-        ttc: ttc,
-        sommeLignes: sommeLignes,
-        nbLignesDetectees: montantsLignes.length,
-        ecartTotalLignes: ecartTotalLignes,
-        texteBrut: full,
-        incertain: (confiance || 0) < 60 || ttc === null || !fournisseur
+        ttc,
+        lignes: lignesPropres,
+        sommeLignes,
+        ecartLignesHT,
+        ecartHtTvaTtc,
+        incertain: !fournisseur || ttc === null
       };
     }
 
-    async function traiterListeImages(files) {
+    async function traiterListeImagesGemini(files) {
       const prog = document.getElementById('ocr-progress');
       prog.style.display = 'block';
       window.ocrFactures = [];
 
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        prog.textContent = `⏳ Lecture OCR de l'image ${i + 1}/${files.length} : ${f.name}...`;
+        prog.textContent = `✨ Analyse Gemini Vision (${i + 1}/${files.length}) : ${f.name}...`;
         try {
-          const canvas = await pretraiterImage(f);
-          const res = await Tesseract.recognize(canvas, 'fra', {
-            logger: m => {
-              if (m.status === 'recognizing text') {
-                prog.textContent = `⏳ Analyse ${i + 1}/${files.length} (${f.name}) : ${Math.round(m.progress * 100)} %`;
-              }
-            }
-          });
-          const fExt = extraireChampsDepuisTexteOCR(
-            res.data.text || '',
-            res.data.confidence || 0,
-            res.data.lines || [],
-            canvas.height
-          );
-          fExt.nomFichier = f.name;
+          const fExt = await analyserImageAvecGemini(f);
           window.ocrFactures.push(fExt);
         } catch (err) {
-          window.ocrFactures.push({
-            estImage: true, nomFichier: f.name, confiance: 0, incertain: true,
-            client: '', adresse: '', numero: '', date: '', ncc: '', fne: '', contact: '',
-            produit: 'Image illisible', ht: null, tva: null, tvaMentionnee: false, ttc: null,
-            sommeLignes: null, nbLignesDetectees: 0, ecartTotalLignes: false, texteBrut: ''
-          });
+          prog.style.display = 'none';
+          alert(`Erreur Gemini Vision sur ${f.name} : ${err.message}`);
+          return;
         }
       }
 
       prog.style.display = 'none';
       afficherRelectureOCR();
+    }
+
+    function recalculerVerifOcr(f) {
+      const montants = (f.lignes || []).map(l => parseMontant(l.montant)).filter(v => v !== null);
+      f.sommeLignes = montants.length > 0 ? montants.reduce((s, v) => s + v, 0) : null;
+      f.ecartLignesHT = (f.sommeLignes !== null && f.ht !== null && Math.abs(f.sommeLignes - f.ht) > 1);
+      f.ecartHtTvaTtc = (f.ht !== null && f.tva !== null && f.ttc !== null && Math.abs((f.ht + f.tva) - f.ttc) > 1);
     }
 
     function afficherRelectureOCR() {
@@ -1045,34 +872,53 @@
       panneau.style.display = 'block';
 
       zone.innerHTML = window.ocrFactures.map((f, idx) => {
-        const alerteFlou = f.incertain
-          ? `<div style="color:#fde68a;font-size:0.78rem;margin-bottom:6px;">⚠️ Lecture incertaine ou champ manquant (confiance OCR : ${f.confiance} %). Les cases oranges sont vides ou à vérifier — rien n'a été inventé.</div>`
-          : `<div style="color:#6ee7b7;font-size:0.76rem;margin-bottom:6px;">✅ Confiance OCR : ${f.confiance} % — Fichier : ${escapeHTML(f.nomFichier || 'Image')}</div>`;
+        recalculerVerifOcr(f);
 
-        const alerteSomme = f.ecartTotalLignes
+        const alerteLignes = f.ecartLignesHT
           ? `<div style="background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fecaca;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.78rem;">
-               ⚠️ <strong>Écart entre la somme des lignes et le total écrit :</strong><br/>
-               Somme calculée (${f.nbLignesDetectees} lignes) : <strong>${fmt(f.sommeLignes)}</strong> ≠ Total lu sur la facture : <strong>${fmt(f.ttc)}</strong>
+               ⚠️ <strong>Écart lignes vs montant HT :</strong> Somme des lignes = <strong>${fmt(f.sommeLignes)}</strong> ≠ HT = <strong>${fmt(f.ht)}</strong> (différence : ${fmt(Math.abs(f.sommeLignes - f.ht))})
              </div>`
-          : (f.sommeLignes !== null && f.ttc !== null
-              ? `<div style="color:#6ee7b7;font-size:0.75rem;margin-bottom:8px;">✓ Vérification lignes : ${f.nbLignesDetectees} ligne(s) additionnée(s) = ${fmt(f.sommeLignes)} (correspond au total)</div>`
+          : (f.sommeLignes !== null && f.ht !== null
+              ? `<div style="color:#6ee7b7;font-size:0.75rem;margin-bottom:6px;">✓ Somme des lignes = ${fmt(f.sommeLignes)} (conforme au montant HT)</div>`
               : '');
 
+        const alerteHtTvaTtc = f.ecartHtTvaTtc
+          ? `<div style="background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fde68a;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.78rem;">
+               ⚠️ <strong>Écart HT + TVA ≠ TTC :</strong> ${fmt(f.ht)} + ${fmt(f.tva)} = <strong>${fmt(f.ht + f.tva)}</strong> ≠ TTC écrit = <strong>${fmt(f.ttc)}</strong>
+             </div>`
+          : '';
+
+        const lignesHTML = (f.lignes && f.lignes.length)
+          ? `<table class="mini-lines-table">
+               <thead><tr><th>Désignation</th><th style="width:14%;text-align:right;">Qté</th><th style="width:22%;text-align:right;">PU</th><th style="width:24%;text-align:right;">Montant</th></tr></thead>
+               <tbody>
+                 ${f.lignes.map(l => `<tr>
+                   <td>${escapeHTML(l.designation || '—')}</td>
+                   <td style="text-align:right;">${l.quantite !== null ? l.quantite : '—'}</td>
+                   <td style="text-align:right;">${l.prix_unitaire !== null ? fmt(l.prix_unitaire) : '—'}</td>
+                   <td style="text-align:right;">${l.montant !== null ? fmt(l.montant) : '—'}</td>
+                 </tr>`).join('')}
+               </tbody>
+             </table>`
+          : '';
+
         return `<div class="detail-card" style="margin-bottom:10px;">
-          ${alerteFlou}
-          ${alerteSomme}
+          <div style="color:#7dd3fc;font-size:0.76rem;margin-bottom:8px;">✨ Lu par Gemini Vision — Fichier : ${escapeHTML(f.nomFichier || 'Image')}</div>
+          ${alerteLignes}
+          ${alerteHtTvaTtc}
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-            <div><label style="font-size:0.7rem;color:var(--muted);">Fournisseur (en-tête)</label><input class="ocr-input ${!f.client?'uncertain':''}" placeholder="Vide / illisible" value="${escapeHTML(f.client)}" onchange="majOcr(${idx},'client',this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">Adresse fournisseur</label><input class="ocr-input ${!f.adresse?'uncertain':''}" placeholder="Vide / absente" value="${escapeHTML(f.adresse)}" onchange="majOcr(${idx},'adresse',this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">Contact / Téléphone</label><input class="ocr-input ${!f.contact?'uncertain':''}" placeholder="Vide / absent" value="${escapeHTML(f.contact)}" onchange="majOcr(${idx},'contact',this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">N° Facture / Trans.</label><input class="ocr-input ${!f.numero?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.numero)}" onchange="majOcr(${idx},'numero',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">Fournisseur (en-tête)</label><input class="ocr-input ${!f.client?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.client)}" onchange="majOcr(${idx},'client',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">Adresse fournisseur</label><input class="ocr-input ${!f.adresse?'uncertain':''}" placeholder="Absente / illisible" value="${escapeHTML(f.adresse)}" onchange="majOcr(${idx},'adresse',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">Contact / Téléphone</label><input class="ocr-input ${!f.contact?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.contact)}" onchange="majOcr(${idx},'contact',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">N° Facture</label><input class="ocr-input ${!f.numero?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.numero)}" onchange="majOcr(${idx},'numero',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Date (JJ/MM/AAAA)</label><input class="ocr-input ${!f.date?'uncertain':''}" placeholder="JJ/MM/AAAA" value="${escapeHTML(isoVersFR(f.date) || '')}" onchange="majOcr(${idx},'date',parseDateISO(this.value)||'')" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">NCC</label><input class="ocr-input ${!f.ncc?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.ncc)}" onchange="majOcr(${idx},'ncc',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">N° FNE</label><input class="ocr-input ${!f.fne?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.fne)}" onchange="majOcr(${idx},'fne',this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">HT (FCFA)</label><input class="ocr-input ${f.ht===null?'uncertain':''}" placeholder="Vide / illisible" value="${f.ht!==null?f.ht:''}" onchange="majOcr(${idx},'ht',parseMontant(this.value))" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">TVA (FCFA)</label><input class="ocr-input ${!f.tvaMentionnee?'uncertain':''}" placeholder="Absente" value="${f.tva!==null?f.tva:''}" onchange="majOcr(${idx},'tva',parseMontant(this.value))" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">TTC / Total à payer</label><input class="ocr-input ${f.ttc===null||f.ecartTotalLignes?'uncertain':''}" placeholder="Vide / illisible" value="${f.ttc!==null?f.ttc:''}" onchange="majOcr(${idx},'ttc',parseMontant(this.value))" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">Montant HT (FCFA)</label><input class="ocr-input ${f.ht===null||f.ecartLignesHT?'uncertain':''}" placeholder="Absent / illisible" value="${f.ht!==null?f.ht:''}" onchange="majOcr(${idx},'ht',parseMontant(this.value))" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">TVA (FCFA)</label><input class="ocr-input ${f.tva===null?'uncertain':''}" placeholder="Absente" value="${f.tva!==null?f.tva:''}" onchange="majOcr(${idx},'tva',parseMontant(this.value))" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">Montant TTC (FCFA)</label><input class="ocr-input ${f.ttc===null||f.ecartHtTvaTtc?'uncertain':''}" placeholder="Absent / illisible" value="${f.ttc!==null?f.ttc:''}" onchange="majOcr(${idx},'ttc',parseMontant(this.value))" /></div>
           </div>
+          ${lignesHTML}
         </div>`;
       }).join('');
     }
@@ -1082,19 +928,37 @@
         window.ocrFactures[idx][champ] = val;
         if (champ === 'tva') window.ocrFactures[idx].tvaMentionnee = (val !== null && val > 0);
         window.ocrFactures[idx].modifieParUtilisateur = true;
+        recalculerVerifOcr(window.ocrFactures[idx]);
       }
     };
 
     function validerOcrEtAuditer() {
+      if (!window.ocrFactures || !window.ocrFactures.length) {
+        return alert("Aucune image analysée à ajouter.");
+      }
+
+      const normalisees = window.ocrFactures.map(f => {
+        const clone = { ...f };
+        clone.ht = (clone.ht !== null && clone.ht !== undefined) ? clone.ht : (clone.ttc !== null && clone.tva !== null ? clone.ttc - clone.tva : (clone.ttc ?? 0));
+        clone.tva = (clone.tva !== null && clone.tva !== undefined) ? clone.tva : 0;
+        clone.ttc = (clone.ttc !== null && clone.ttc !== undefined) ? clone.ttc : (clone.ht + clone.tva);
+        recalculerVerifOcr(clone);
+        return clone;
+      });
+
       window.sourceRapport = window.ocrFactures.some(f => f.modifieParUtilisateur) ? 'image_relue' : 'image_non_relue';
-      window.colonnesPrixPresentes = window.ocrFactures.some(f => f.quantite !== null && f.prixUnitaire !== null);
-      window.resultats = analyser(window.ocrFactures);
+      window.colonnesPrixPresentes = normalisees.some(f => f.quantite !== null && f.prixUnitaire !== null);
+
+      const nouvellesAnalyses = analyser(normalisees);
+      window.resultats = [...window.resultats, ...nouvellesAnalyses];
+      document.getElementById('panneau-ocr-relecture').style.display = 'none';
+      window.ocrFactures = [];
       afficherResultats([]);
       sauvegarderAuditHistorique();
     }
 
     // =========================================================================
-    // 5. PARSEUR TABLEAU (AVEC SYNONYMES & REMISE)
+    // 4. PARSEUR TABLEAU (EXCEL / CSV / PDF / COPIER-COLLER)
     // =========================================================================
     function parseFacturesUniversel(texte) {
       const textePropre = String(texte || '')
@@ -1187,7 +1051,7 @@
     }
 
     // =========================================================================
-    // 6. MOTEUR D'AUDIT COMPLET
+    // 5. MOTEUR D'AUDIT COMPLET
     // =========================================================================
     function analyser(factures) {
       const extractNumPart = ref => {
@@ -1241,10 +1105,9 @@
         const dt = parseDateLocale(f.date), ecart = ttc - (ht + tva);
 
         if (f.estImage) {
-          if (f.ecartTotalLignes && f.sommeLignes !== null) {
-            ajouter('vigilance', `Écart somme des lignes (${fmt(f.sommeLignes)}) ≠ Total écrit (${fmt(f.ttc)})`, 'Vérifier les montants de chaque ligne sur la photo.', 0);
+          if (f.ecartLignesHT && f.sommeLignes !== null) {
+            ajouter('vigilance', `Écart somme des lignes (${fmt(f.sommeLignes)}) ≠ HT (${fmt(ht)})`, `Différence de ${fmt(Math.abs(f.sommeLignes - ht))}.`, 0);
           }
-          if (f.incertain || f.ttc === null) ajouter('vigilance', 'Image trop floue ou coupée pour conclure', 'Merci de fournir une photo plus nette et mieux éclairée.', 0);
           if (!f.numero) ajouter('vigilance', 'Ce document ne permet pas de déduire la TVA', 'Ressemble à un simple reçu ou ticket sans numéro de facture.', 0);
           if (f.contact) {
             const digits = f.contact.replace(/\D/g, '');
@@ -1264,7 +1127,7 @@
           return { ...f, ht, tva, ttc, details, perte: 0, niveau: 'vigilance' };
         }
 
-        if (ht === 0 && tva === 0 && ttc === 0 && f.ttc !== null) ajouter('vigilance', 'Facture à 0 FCFA', 'Montant nul.', 0);
+        if (ht === 0 && tva === 0 && ttc === 0) ajouter('vigilance', 'Facture à 0 FCFA', 'Montant nul.', 0);
         if (f.remise !== null && f.remise > 1) ajouter('vigilance', `Remise incohérente (${f.remise})`, 'Valeur de remise supérieure à 1 (100 %).', 0);
 
         if (f.quantite !== null && f.prixUnitaire !== null) {
@@ -1279,7 +1142,7 @@
           }
         }
 
-        if (f.ttc !== null && Math.abs(ecart) > 1) ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecart)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} ≠ ${fmt(ttc)}.`, Math.abs(ecart));
+        if (Math.abs(ecart) > 1) ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecart)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} ≠ ${fmt(ttc)}.`, Math.abs(ecart));
 
         const numKey = String(f.numero || '').trim().toUpperCase();
         if (numKey) {
@@ -1383,7 +1246,7 @@
     }
 
     // =========================================================================
-    // 7. AFFICHAGE, FILTRES, TRI, HISTORIQUE & EXPORTS
+    // 6. AFFICHAGE, FILTRES, TRI, HISTORIQUE & EXPORTS
     // =========================================================================
     function lancerAudit() {
       window.sourceRapport = 'tableau';
@@ -1447,8 +1310,7 @@
 
       const limites = [];
       if (afficherBandeauPrix) limites.push('Contrôle quantité × prix unitaire et hausse de prix impossible : colonnes absentes du fichier.');
-      if (window.sourceRapport === 'image_non_relue') limites.push("Valeurs extraites par OCR non relues manuellement : une erreur de lecture photo reste possible.");
-      if (window.sourceRapport.startsWith('image')) limites.push("Détection de retouches ou montants corrigés au stylo non automatisable : vérification visuelle humaine requise.");
+      if (window.sourceRapport === 'image_non_relue') limites.push("Valeurs extraites par Gemini Vision non relues manuellement.");
       const limBox = document.getElementById('panneau-limites');
       if (total > 0 && limites.length) {
         limBox.style.display = 'block';
@@ -1705,7 +1567,7 @@
     };
 
     // =========================================================================
-    // 8. INTÉGRATION GEMINI (SUPABASE EDGE FUNCTION OU CLÉ LOCALE)
+    // 7. CONFIGURATION & SYNTHÈSE IA GEMINI
     // =========================================================================
     function ouvrirConfigGemini() {
       document.getElementById('cfg-gemini-url').value = localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT;
@@ -1725,8 +1587,8 @@
         return alert("Lancez d'abord un audit (Jeu de test, fichier ou photo).");
       }
 
-      const edgeUrl = localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT;
-      const apiKey = localStorage.getItem('as_gemini_key') || '';
+      const edgeUrl = (localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT).trim();
+      const apiKey = (localStorage.getItem('as_gemini_key') || '').trim();
 
       if (!edgeUrl && !apiKey) {
         ouvrirConfigGemini();
@@ -1770,7 +1632,7 @@ Donne en 4 points courts :
           texte = data.texte || data.error || 'Aucune réponse reçue.';
         } else {
           const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -1784,16 +1646,6 @@ Donne en 4 points courts :
       } catch (err) {
         zone.textContent = '❌ Erreur de connexion à Gemini : ' + err.message;
       }
-    }
-  </script>
-
-  <!-- SCRIPT GLOBAL ADSTERRA (chargé uniquement en mode gratuit) -->
-  <script>
-    if (localStorage.getItem('africashield_pro_actif') !== 'OUI') {
-      const sAd = document.createElement('script');
-      sAd.setAttribute('data-cfasync', 'false');
-      sAd.src = 'https://czernik.org/14/d003651cb8baa3c0a92c53685437183e';
-      document.body.appendChild(sAd);
     }
   </script>
 </body>
