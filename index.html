@@ -1769,7 +1769,7 @@ Format JSON exact attendu :
           if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
-        // Calcul de perte sans double comptage (A2)
+        // Calcul de perte sans double comptage (A2 + dédoublonnage rature/lignes/HT+TVA)
         let perte = 0;
         const morceaux = [];
         const pDoublon = details.filter(d => d.typePerte === 'doublon').reduce((s, d) => s + d.perte, 0);
@@ -1782,15 +1782,25 @@ Format JSON exact attendu :
           perte = pDoublon;
           morceaux.push(`Doublon TTC : ${fmt(pDoublon)}`);
         } else {
-          if (pRature > 0) { perte += pRature; morceaux.push(`Rature manuscrite : ${fmt(pRature)}`); }
-          // Éviter le double comptage si écart lignes == écart TTC ou écart Qté×PU
-          const ecartCalculMax = Math.max(pEcartLignes, pEcartQte, pEcartTtc);
-          if (ecartCalculMax > 0) {
-            perte += ecartCalculMax;
-            if (pEcartLignes === ecartCalculMax) morceaux.push(`Écart lignes/total : ${fmt(pEcartLignes)}`);
-            else if (pEcartTtc === ecartCalculMax) morceaux.push(`Écart HT+TVA/TTC : ${fmt(pEcartTtc)}`);
-            else morceaux.push(`Écart Qté×PU/HT : ${fmt(pEcartQte)}`);
-          }
+          // Dédoublonnage : si deux écarts (rature, lignes/total, HT+TVA/TTC, Qté×PU/HT) ont le même montant, on ne compte qu'une seule fois
+          const ecartsUniques = [];
+          const ajouterEcartUnique = (montant, libelle) => {
+            if (montant <= 0) return;
+            const dejaPresent = ecartsUniques.find(e => Math.abs(e.montant - montant) <= 1);
+            if (!dejaPresent) {
+              ecartsUniques.push({ montant, libelle });
+            }
+          };
+
+          ajouterEcartUnique(pRature, 'Rature manuscrite');
+          ajouterEcartUnique(pEcartLignes, 'Écart lignes/total');
+          ajouterEcartUnique(pEcartTtc, 'Écart HT+TVA/TTC');
+          ajouterEcartUnique(pEcartQte, 'Écart Qté×PU/HT');
+
+          ecartsUniques.forEach(e => {
+            perte += e.montant;
+            morceaux.push(`${e.libelle} : ${fmt(e.montant)}`);
+          });
         }
         const perteDetail = morceaux.length > 1 ? `${morceaux.join(' + ')} = ${fmt(perte)}` : (morceaux[0] || '');
 
