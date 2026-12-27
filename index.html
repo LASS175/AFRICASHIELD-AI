@@ -488,7 +488,7 @@
     <footer>
       AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version entete-27-12</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version doublon-27-12</small>
     </footer>
   </main>
 
@@ -1813,7 +1813,9 @@ Format JSON exact attendu :
           ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecartTtc)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} = ${fmt(ht + tva)} ≠ TTC écrit ${fmt(ttc)}.`, Math.abs(ecartTtc), 'ecart_ttc');
         }
 
-        // Doublons (A1) : FNE -> Fournisseur+Num -> Num+Date+TTC (même si fournisseur absent/mal lu) -> Fournisseur+TTC+3j
+        // Doublons (A1) :
+        // 1. Doublon certain = même N° FNE, ou même fournisseur + même N°, ou même N° + date + TTC -> CRITIQUE, perte = TTC
+        // 2. Doublon probable = même fournisseur + même TTC + <= 3 jours (numéros différents) -> VIGILANCE ("à vérifier"), perte = 0
         const fneClean = String(f.fne || '').trim().toUpperCase();
         const numKey = String(f.numero || '').trim().toUpperCase();
         let estDoublonCritique = false;
@@ -1853,8 +1855,7 @@ Format JSON exact attendu :
         if (!estDoublonCritique && fKey && ttc > 0 && dt) {
           const match = fourTtcVus.find(v => v.fKey === fKey && Math.abs(v.ttc - ttc) < 1 && Math.abs(dt - v.dt) / 86400000 <= 3);
           if (match) {
-            estDoublonCritique = true;
-            ajouter('critique', `Doublon probable (même fournisseur + TTC + ≤ 3 jours)`, `Identique à ${match.numero || 'une facture précédente'} du ${isoVersFR(match.date)}.`, Math.max(0, ttc), 'doublon');
+            ajouter('vigilance', `Doublon probable (même fournisseur + TTC + ≤ 3 jours)`, `Identique à ${match.numero || 'une facture précédente'} du ${isoVersFR(match.date)} (numéro différent).`, 0);
           }
         }
         if (fKey && ttc > 0 && dt) fourTtcVus.push({ fKey, ttc, dt, date: f.date, numero: f.numero });
