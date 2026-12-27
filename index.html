@@ -1507,7 +1507,9 @@ Format JSON exact attendu :
       // 7. HT
       const ht = parseMontant(find(/(?:total\s*ht|mont(?:ant)?\s*ht|\bht\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
 
-      // 8. TVA : ignore le pourcentage (ex: "TVA 18%: 18.720 F" -> 18720, jamais 18)
+      // 8. TVA & Taux de TVA annoncé (ex: "TVA 18% : 25 000" -> taux = 18, tva = 25000)
+      const tauxTvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(\d+(?:[.,]\d+)?)\s*%/i);
+      const tvaTauxAnnonce = tauxTvaStr ? parseFloat(tauxTvaStr.replace(',', '.')) : null;
       const tvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(?:\d+(?:[.,]\d+)?\s*%)?\s*[:.\-=]\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i)
         || find(/(?:mont(?:ant)?\s*tva|\btva\b)\s+(?!\d+(?:[.,]\d+)?\s*%)(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
       const tva = parseMontant(tvaStr);
@@ -1536,6 +1538,7 @@ Format JSON exact attendu :
         remise: remise !== null && remise > 1 ? remise / 100 : remise,
         ht: ht !== null ? ht : (ttc !== null && tva !== null ? ttc - tva : ttc),
         tva: tva !== null ? tva : null,
+        tvaTauxAnnonce,
         ttc: ttc !== null ? ttc : (ht + (tva || 0)),
         lignes,
         ncc,
@@ -1605,6 +1608,7 @@ Format JSON exact attendu :
             remise: remVal,
             ht: colonnes.ht !== undefined ? parseMontant(c[colonnes.ht]) : null,
             tva: colonnes.tva !== undefined ? parseMontant(c[colonnes.tva]) : null,
+            tvaTauxAnnonce: null,
             ttc: colonnes.ttc !== undefined ? parseMontant(c[colonnes.ttc]) : null,
             ncc: colonnes.ncc !== undefined ? (c[colonnes.ncc] || '') : '',
             fne: colonnes.fne !== undefined ? (c[colonnes.fne] || '') : ''
@@ -1828,16 +1832,35 @@ Format JSON exact attendu :
           pHist.push(f.prixUnitaire);
         }
 
-        // TVA (C11) : 18%, 9% ou exonéré. Absente sur > 50 000 = vigilance
+        // TVA (C11) : si un taux est annoncé et que le montant s'écarte de HT * taux de > 1% ou > 100 FCFA -> CRITIQUE
         const estExonere = /exon[eé]r[eé]|hors\s*tva/.test(String(f.produit || '').toLowerCase());
+        const tauxAnnonce = (f.tvaTauxAnnonce !== null && f.tvaTauxAnnonce !== undefined && !Number.isNaN(f.tvaTauxAnnonce)) ? Number(f.tvaTauxAnnonce) : null;
         if (tvaNum === null || (tvaNum === 0 && !estExonere)) {
           if (ttc > 50000) ajouter('vigilance', "TVA non récupérable en l'état", "TVA absente sur un montant supérieur à 50 000 FCFA.", 0);
         } else if (ht > 0 && tvaNum > 0) {
-          const taux = (tvaNum / ht) * 100;
-          const ok18 = Math.abs(taux - 18) <= 0.6;
-          const ok9 = Math.abs(taux - 9) <= 0.6;
-          if (!ok18 && !ok9) {
-            ajouter('vigilance', `Taux de TVA inhabituel : ${taux.toFixed(1)}%`, "Taux attendus : 18 %, 9 % ou exonéré.", 0);
+          if (tauxAnnonce !== null) {
+            const tvaAttendue = ht * (tauxAnnonce / 100);
+            const ecartAbs = Math.abs(tvaNum - tvaAttendue);
+            const seuil = Math.max(100, tvaAttendue * 0.01);
+            if (ecartAbs > seuil) {
+              const ecartSigne = tvaNum - tvaAttendue;
+              const perteTva = ecartSigne > 0 ? ecartSigne : 0;
+              const signeStr = ecartSigne >= 0 ? `+${Math.round(ecartSigne).toLocaleString('fr-FR')}` : Math.round(ecartSigne).toLocaleString('fr-FR');
+              ajouter(
+                'critique',
+                `TVA incohérente : ${tauxAnnonce}% annoncé = ${Math.round(tvaAttendue).toLocaleString('fr-FR')} attendus, ${Math.round(tvaNum).toLocaleString('fr-FR')} facturés, écart ${signeStr}`,
+                `Base HT ${fmt(ht)} × ${tauxAnnonce}% = ${fmt(tvaAttendue)} au lieu de ${fmt(tvaNum)}.`,
+                perteTva,
+                'ecart_tva'
+              );
+            }
+          } else {
+            const taux = (tvaNum / ht) * 100;
+            const ok18 = Math.abs(taux - 18) <= 0.6;
+            const ok9 = Math.abs(taux - 9) <= 0.6;
+            if (!ok18 && !ok9) {
+              ajouter('vigilance', `Taux de TVA inhabituel : ${taux.toFixed(1)}%`, "Taux attendus : 18 %, 9 % ou exonéré.", 0);
+            }
           }
         }
 
@@ -1855,7 +1878,7 @@ Format JSON exact attendu :
           if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
-        // Calcul de perte sans double comptage (A2 + dédoublonnage rature/lignes/HT+TVA)
+        // Calcul de perte sans double comptage (A2 + dédoublonnage rature/lignes/HT+TVA/TVA incohérente)
         let perte = 0;
         const morceaux = [];
         const pDoublon = details.filter(d => d.typePerte === 'doublon').reduce((s, d) => s + d.perte, 0);
@@ -1863,12 +1886,13 @@ Format JSON exact attendu :
         const pEcartTtc = details.filter(d => d.typePerte === 'ecart_ttc').reduce((s, d) => s + d.perte, 0);
         const pEcartLignes = details.filter(d => d.typePerte === 'ecart_lignes').reduce((s, d) => s + d.perte, 0);
         const pEcartQte = details.filter(d => d.typePerte === 'ecart_qte').reduce((s, d) => s + d.perte, 0);
+        const pEcartTva = details.filter(d => d.typePerte === 'ecart_tva').reduce((s, d) => s + d.perte, 0);
 
         if (pDoublon > 0) {
           perte = pDoublon;
           morceaux.push(`Doublon TTC : ${fmt(pDoublon)}`);
         } else {
-          // Dédoublonnage : si deux écarts (rature, lignes/total, HT+TVA/TTC, Qté×PU/HT) ont le même montant, on ne compte qu'une seule fois
+          // Dédoublonnage : si deux écarts ont le même montant, on ne compte qu'une seule fois
           const ecartsUniques = [];
           const ajouterEcartUnique = (montant, libelle) => {
             if (montant <= 0) return;
@@ -1879,6 +1903,7 @@ Format JSON exact attendu :
           };
 
           ajouterEcartUnique(pRature, 'Rature manuscrite');
+          ajouterEcartUnique(pEcartTva, 'Écart TVA');
           ajouterEcartUnique(pEcartLignes, 'Écart lignes/total');
           ajouterEcartUnique(pEcartTtc, 'Écart HT+TVA/TTC');
           ajouterEcartUnique(pEcartQte, 'Écart Qté×PU/HT');
