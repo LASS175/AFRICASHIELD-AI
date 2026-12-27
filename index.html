@@ -199,17 +199,44 @@
     }
 
     .table-scroll-box {
-      width: 100%; max-height: 65vh; overflow-y: auto; overflow-x: auto;
-      border: 1px solid var(--border-soft); border-radius: 12px; background: rgba(7, 13, 24, 0.92);
+      width: 100%;
+      max-height: 58vh;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      background: rgba(7, 13, 24, 0.92);
     }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 820px; }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      min-width: 780px;
+    }
     thead th {
-      position: sticky; top: 0; z-index: 10; background: #132035; color: #f3f4f6;
-      font-size: 0.69rem; font-weight: 800; text-transform: uppercase;
-      padding: 10px 8px; border-bottom: 2px solid #059669; text-align: left;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #132035;
+      color: #f3f4f6;
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 10px 6px;
+      border-bottom: 2px solid #059669;
+      text-align: left;
+      overflow-wrap: break-word;
     }
-    tbody td { padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; }
-    tbody tr:nth-child(even) { background: rgba(255,255,255,0.015); }
+    tbody td {
+      padding: 9px 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: top;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
     tbody tr:hover { background: rgba(16, 185, 129, 0.08); }
 
     .ocr-input {
@@ -239,7 +266,8 @@
       border-radius: 10px; padding: 12px; margin-top: 10px;
     }
 
-    footer { text-align: center; color: var(--muted); font-size: 0.76rem; margin-top: 24px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.76rem; margin-top: 24px; line-height: 1.7; }
+    .dev-credit { color: #6ee7b7; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -417,7 +445,8 @@
     </div>
 
     <footer>
-      AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Calculs, Caméra & OCR 100 % locaux dans votre navigateur
+      AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Calculs, Caméra & OCR 100 % locaux dans votre navigateur<br />
+      <span class="dev-credit">Conçu par Lanciné Doumbia</span>
     </footer>
   </main>
 
