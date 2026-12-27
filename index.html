@@ -366,7 +366,7 @@
 
       <div id="ocr-progress" class="ocr-progress"></div>
 
-      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos factures ici : tableau Excel, CSV (; , |), message WhatsApp, liste numérotée ou un paragraphe par facture..."></textarea>
+      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos factures ici : tableau Excel, CSV (; , |), message WhatsApp, plusieurs factures séparées par --- ou un paragraphe par facture..."></textarea>
       <div class="row" style="margin-top:10px;">
         <button id="btn-audit-paste" type="button" class="gold" onclick="lancerAudit()">🔍 Lancer l'audit texte / Excel</button>
         <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
@@ -1431,7 +1431,7 @@ Format JSON exact attendu :
     }
 
     // =========================================================================
-    // 4. PARSEUR UNIVERSEL (EXCEL, CSV, WHATSAPP, PARAGRAPHES, TEXTE SALE)
+    // 4. PARSEUR UNIVERSEL (EXCEL, CSV, WHATSAPP, MULTI-FACTURES "---", TEXTE SALE)
     // =========================================================================
     function parseBlocTexteLibre(bloc) {
       const clean = nettoyerLigneSale(bloc);
@@ -1546,6 +1546,32 @@ Format JSON exact attendu :
       };
     }
 
+    function decouperBlocsTexteLibre(brut) {
+      // 1. Découpe prioritaire sur les lignes séparatrices "---" (au moins 3 tirets)
+      let blocs = brut.split(/\r?\n\s*-{3,}\s*\r?\n|\r?\n\s*-{3,}\s*$|\s*^-{3,}\s*\r?\n/m)
+        .map(b => b.trim())
+        .filter(Boolean);
+
+      // 2. Si un bloc contient plusieurs en-têtes "FACTURE" (ou "Facture n°"), on le redécoupe
+      const sousBlocs = [];
+      blocs.forEach(bloc => {
+        const parties = bloc.split(/(?=(?:^|\n)\s*FACTURE\b)/i).map(p => p.trim()).filter(Boolean);
+        if (parties.length > 1) {
+          parties.forEach(p => sousBlocs.push(p));
+        } else {
+          sousBlocs.push(bloc);
+        }
+      });
+
+      // 3. Si toujours un seul bloc, on tente aussi le découpage par ligne vide ou liste numérotée
+      if (sousBlocs.length === 1) {
+        const parParagraphe = sousBlocs[0].split(/\n\s*\n|(?=\n\s*\d+[.)]\s+)/).map(b => b.trim()).filter(Boolean);
+        if (parParagraphe.length > 1) return parParagraphe;
+      }
+
+      return sousBlocs;
+    }
+
     function parseFacturesUniversel(texte) {
       const brut = String(texte || '').replace(/[\u00a0\u202f]/g, ' ').trim();
       if (!brut) return { factures: [], erreurs: [], hasPrixCols: false };
@@ -1627,8 +1653,8 @@ Format JSON exact attendu :
         return { factures, erreurs, hasPrixCols };
       }
 
-      // Mode texte libre / WhatsApp / paragraphes / liste numérotée
-      const blocs = brut.split(/\n\s*\n|(?=\n\s*\d+[.)]\s+)/).map(b => b.trim()).filter(Boolean);
+      // Mode texte libre / WhatsApp / multi-factures séparées par "---" ou "FACTURE"
+      const blocs = decouperBlocsTexteLibre(brut);
       let facturesLibres = blocs.map(parseBlocTexteLibre).filter(Boolean);
       if (!facturesLibres.length) {
         facturesLibres = lignes.map(parseBlocTexteLibre).filter(Boolean);
@@ -1875,9 +1901,9 @@ Format JSON exact attendu :
           }
         }
 
-        // Montant rond (C17) : vigilance uniquement, jamais critique
+        // Montant rond (C17) : simple information, ne change jamais le statut
         if (ht >= 100000 && Math.round(ht) % 50000 === 0) {
-          ajouter('vigilance', 'Montant très rond, vérifier le justificatif', `HT exactement égal à ${fmt(ht)}.`, 0);
+          ajouter('info', 'Montant très rond, vérifier le justificatif', `HT exactement égal à ${fmt(ht)}.`, 0);
         }
 
         // Facture antidatée possible (note : alerte "factures manquantes / séquence interrompue" retirée pour les factures fournisseurs)
@@ -1930,10 +1956,10 @@ Format JSON exact attendu :
         }
         const perteDetail = morceaux.length > 1 ? `${morceaux.join(' + ')} = ${fmt(perte)}` : (morceaux[0] || '');
 
-        // Statut (A3) : critique > vigilance (à vérifier) > info > conforme
+        // Statut (A3) : critique > vigilance (à vérifier) > conforme (les motifs "info" ne changent pas le statut)
         const niveau = details.some(d => d.niveau === 'critique') ? 'critique'
                      : details.some(d => d.niveau === 'vigilance') ? 'vigilance'
-                     : details.some(d => d.niveau === 'info') ? 'info' : 'conforme';
+                     : 'conforme';
 
         return { ...f, ht, tva, ttc, details, perte, perteDetail, niveau };
       });
