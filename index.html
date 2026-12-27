@@ -124,16 +124,6 @@
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
     }
 
-    .drop-zone {
-      border: 2px dashed rgba(52, 211, 153, 0.45);
-      background: rgba(16, 185, 129, 0.05);
-      border-radius: 12px; padding: 16px; text-align: center;
-      cursor: pointer; margin-bottom: 12px; transition: 0.2s;
-    }
-    .drop-zone:hover, .drop-zone.dragover {
-      border-color: #38bdf8; background: rgba(56, 189, 248, 0.10);
-    }
-
     .ocr-progress {
       background: rgba(15, 39, 72, 0.9);
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -338,16 +328,21 @@
         </div>
       </div>
 
-      <div class="drop-zone" id="drop-zone-all" onclick="document.getElementById('universal-file').click()"
-           ondragover="event.preventDefault();this.classList.add('dragover');"
-           ondragleave="this.classList.remove('dragover');"
-           ondrop="gererDropUniversel(event)">
-        <div style="font-size:1rem;font-weight:800;color:#6ee7b7;">📁 Fouiller dans mes fichiers (téléphone ou ordinateur)</div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">Excel (.xlsx/.xls), CSV, TXT, Word (.docx), PDF, Photos & Captures (JPG, PNG, WebP) — plusieurs fichiers possibles</div>
-        <input type="file" id="universal-file"
-               accept=".csv,.txt,.xlsx,.xls,.docx,.pdf,image/jpeg,image/png,image/webp"
-               multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
+      <!-- BOUTONS SÉPARÉS : GALERIE PHOTOS vs DOCUMENTS -->
+      <div class="row" style="margin-bottom:12px;">
+        <button type="button" class="btn-file" style="flex:1;min-width:180px;" onclick="document.getElementById('photo-file').click()">
+          🖼️ Choisir des photos (Galerie)
+        </button>
+        <button type="button" class="secondary" style="flex:1;min-width:180px;" onclick="document.getElementById('doc-file').click()">
+          📁 Choisir un document (Excel / PDF / CSV)
+        </button>
       </div>
+
+      <!-- Sélecteur dédié Galerie Photos (Android / Samsung) -->
+      <input type="file" id="photo-file" accept="image/*" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
+
+      <!-- Sélecteur dédié Documents -->
+      <input type="file" id="doc-file" accept=".csv,.txt,.xlsx,.xls,.docx,.pdf" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
 
       <div id="ocr-progress" class="ocr-progress"></div>
 
@@ -430,7 +425,7 @@
             </tr>
           </thead>
           <tbody id="audit-tbody">
-            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l'audit.</td></tr>
+            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l'audit.</td></tr>
           </tbody>
         </table>
       </div>
@@ -680,12 +675,6 @@
     // =========================================================================
     // 3. FICHIERS UNIVERSELS & CAMÉRA
     // =========================================================================
-    function gererDropUniversel(e) {
-      e.preventDefault();
-      document.getElementById('drop-zone-all').classList.remove('dragover');
-      if (e.dataTransfer.files && e.dataTransfer.files.length) traiterFichiersMixtes(Array.from(e.dataTransfer.files));
-    }
-
     function gererFichiersUniversels(event) {
       const files = Array.from(event.target.files || []);
       if (files.length) traiterFichiersMixtes(files);
@@ -749,14 +738,10 @@
         }
       } catch (err) {
         fermerCamera();
-        const inp = document.getElementById('universal-file');
-        inp.setAttribute('accept', 'image/*');
+        const inp = document.getElementById('photo-file');
         inp.setAttribute('capture', 'environment');
         inp.click();
-        setTimeout(() => {
-          inp.setAttribute('accept', '.csv,.txt,.xlsx,.xls,.docx,.pdf,image/jpeg,image/png,image/webp');
-          inp.removeAttribute('capture');
-        }, 500);
+        setTimeout(() => inp.removeAttribute('capture'), 500);
       }
     }
 
@@ -1407,7 +1392,7 @@
       document.getElementById('panneau-details').style.display = 'none';
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
       document.getElementById('ocr-progress').style.display = 'none';
-      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez un fichier (téléphone ou PC) ou collez vos données puis lancez l\'audit.</td></tr>';
+      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l\'audit.</td></tr>';
       ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
       document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
       document.getElementById('kpi-perte').textContent = 'Perte estimée : 0 FCFA';
