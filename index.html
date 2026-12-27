@@ -12,9 +12,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
-  <!-- EMPLACEMENT ADSTERRA HEAD (désactivé automatiquement si l'utilisateur est en mode PRO) -->
-  <!-- <script type="text/javascript" src="https://pl..."></script> -->
-
   <style>
     :root {
       --bg: #050b14;
@@ -152,6 +149,7 @@
       display: flex; align-items: center; justify-content: center;
       text-align: center; color: var(--muted); font-size: 0.72rem;
       margin-bottom: 14px; padding: 6px;
+      overflow: hidden;
     }
 
     .pro-banner {
@@ -273,9 +271,20 @@
       <button class="gold" onclick="ouvrirModalLicence()">Entrer mon code</button>
     </div>
 
-    <!-- EMPLACEMENT ADSTERRA HAUT -->
+    <!-- EMPLACEMENT ADSTERRA HAUT (Bannière 320x50) -->
     <div id="adsterra-top" class="adsterra-slot ad-zone">
-      <span>Espace partenaire Adsterra (bannière haute)</span>
+      <script>
+        if (localStorage.getItem('africashield_pro_actif') !== 'OUI') {
+          window.atOptions = {
+            'key' : 'c9fda958272de0b39e8fd209e5dcd7a3',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        }
+      </script>
+      <script data-cfasync="false" src="https://czernik.org/22/c9fda958272de0b39e8fd209e5dcd7a3"></script>
     </div>
 
     <!-- 1. PARAMÈTRES & IMPORTATION -->
@@ -401,9 +410,10 @@
 
     <section id="panneau-details" class="card" style="display:none;"></section>
 
-    <!-- EMPLACEMENT ADSTERRA BAS -->
+    <!-- EMPLACEMENT ADSTERRA BAS (Native Banner) -->
     <div id="adsterra-bottom" class="adsterra-slot ad-zone">
-      <span>Espace partenaire Adsterra (bannière native basse)</span>
+      <script async fetchpriority="high" data-cfasync="false" src="https://czernik.org/21/b3af32ab987d483544ae36f45ba5cf3c"></script>
+      <div id="container-b3af32ab987d483544ae36f45ba5cf3c"></div>
     </div>
 
     <footer>
@@ -1392,6 +1402,16 @@
       ].join('\n');
       lancerAudit();
     };
+  </script>
+
+  <!-- SCRIPT GLOBAL ADSTERRA (chargé uniquement en mode gratuit) -->
+  <script>
+    if (localStorage.getItem('africashield_pro_actif') !== 'OUI') {
+      const sAd = document.createElement('script');
+      sAd.setAttribute('data-cfasync', 'false');
+      sAd.src = 'https://czernik.org/14/d003651cb8baa3c0a92c53685437183e';
+      document.body.appendChild(sAd);
+    }
   </script>
 </body>
 </html>
