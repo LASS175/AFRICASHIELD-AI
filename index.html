@@ -68,6 +68,39 @@
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
     }
 
+    .quota-bar {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+    .quota-bar.unlocked {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .toast-ok {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid #10b981;
+      color: #d1fae5;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      display: none;
+    }
+
     .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     input, select, textarea {
       background: var(--surface-2); border: 1px solid rgba(255,255,255,0.14); color: var(--text);
@@ -271,6 +304,15 @@
 
   <main class="container">
 
+    <!-- COMPTEUR GRATUIT / VERSION COMPLÈTE -->
+    <div id="quota-bar" class="quota-bar">
+      <span id="quota-texte">🎁 Factures gratuites restantes : 10 / 10</span>
+      <button type="button" id="btn-ouvrir-activation" class="gold" onclick="ouvrirModalePaiement()">🔓 Activer version complète</button>
+    </div>
+
+    <!-- MESSAGE DE CONFIRMATION D'AJOUT -->
+    <div id="toast-ajout" class="toast-ok">✅ Facture ajoutée à l'audit</div>
+
     <!-- 1. PARAMÈTRES & IMPORTATION -->
     <section class="card">
       <div class="card-title">
@@ -312,8 +354,8 @@
 
       <textarea id="excel-paste-text" rows="6" placeholder="Ou collez / glissez-déposez vos factures ici (séparateur ; , tabulation ou |)..."></textarea>
       <div class="row" style="margin-top:10px;">
-        <button id="btn-audit-paste" type="button" onclick="lancerAudit()">🔍 Lancer l'audit complet</button>
-        <button type="button" class="gold" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
+        <button id="btn-audit-paste" type="button" class="gold" onclick="lancerAudit()">🔍 Lancer l'audit Excel / CSV</button>
+        <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
         <button type="button" class="secondary" onclick="ouvrirConfigGemini()">⚙️ Config IA</button>
         <button type="button" class="secondary" onclick="copierBilanRapide()">📋 Copier bilan</button>
         <button id="btn-wa-global" type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
@@ -332,10 +374,13 @@
         Vérifiez et corrigez si besoin chaque champ extrait. Les champs encadrés en orange sont vides, absents ou incertains — rien n'a été inventé.
       </p>
       <div id="ocr-liste-factures"></div>
+      <div class="row" style="margin-top:12px;justify-content:center;">
+        <button type="button" onclick="validerOcrEtAuditer()" style="width:100%;padding:12px 16px;font-size:0.92rem;">✅ C'est correct, lancer l'audit</button>
+      </div>
     </section>
 
     <!-- 3. TABLEAU DE SCORE -->
-    <div class="kpi-grid">
+    <div id="kpi-section" class="kpi-grid">
       <div class="kpi">
         <div class="label">Factures Auditées</div>
         <div class="value" id="kpi-total" style="color:var(--sky);">0</div>
@@ -442,6 +487,27 @@
     </div>
   </div>
 
+  <!-- MODALE PAIEMENT / CODE D'ACTIVATION -->
+  <div id="modal-paiement" class="modal-overlay">
+    <div class="modal-box" style="border-color:#f59e0b;">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+        <h3 style="color:#fde68a;">🔒 Version complète AfricaShield</h3>
+        <button type="button" class="secondary" onclick="document.getElementById('modal-paiement').style.display='none'">✖</button>
+      </div>
+      <p style="font-size:0.86rem;color:#f3f4f6;line-height:1.5;margin-bottom:12px;">
+        Version complète AfricaShield : <strong>5 000 FCFA, paiement unique.</strong><br/>
+        Payez par <strong>Wave / Orange Money au [TON NUMÉRO]</strong>, envoyez la capture du paiement pour recevoir votre code d'activation.
+      </p>
+      <label for="input-code-activation" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Code d'activation</label>
+      <input type="text" id="input-code-activation" placeholder="Entrez votre code d'activation" style="width:100%;margin-bottom:10px;" />
+      <div id="activation-msg" style="font-size:0.8rem;margin-bottom:10px;display:none;"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="secondary" onclick="document.getElementById('modal-paiement').style.display='none'">Fermer</button>
+        <button type="button" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALE CONFIGURATION IA GEMINI -->
   <div id="modal-gemini" class="modal-overlay">
     <div class="modal-box" style="border-color:#f59e0b;">
@@ -474,9 +540,14 @@
 
   <script>
     // =========================================================================
-    // 1. VARIABLES & UTILITAIRES
+    // 1. VARIABLES, LICENCE & UTILITAIRES
     // =========================================================================
     const HIST_KEY = 'africashield_historique_audits';
+    const QUOTA_GRATUIT_MAX = 10;
+    const QUOTA_COUNT_KEY = 'as_total_factures_auditees';
+    const LICENCE_KEY = 'as_licence_complete';
+    const CODE_ACTIVATION_SECRET = '[TON CODE SECRET]';
+
     const GEMINI_URL_DEFAULT = '';
     const GEMINI_MODELS_FALLBACK = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
     const GEMINI_TIMEOUT_MS = 20000;
@@ -503,6 +574,95 @@
         localStorage.setItem('as_entreprise', champEntreprise.value.trim());
       });
     }
+
+    function estVersionComplete() {
+      return localStorage.getItem(LICENCE_KEY) === 'true';
+    }
+
+    function getTotalFacturesAuditees() {
+      return Math.max(0, parseInt(localStorage.getItem(QUOTA_COUNT_KEY) || '0', 10) || 0);
+    }
+
+    function getFacturesGratuitesRestantes() {
+      return Math.max(0, QUOTA_GRATUIT_MAX - getTotalFacturesAuditees());
+    }
+
+    function ajouterAuQuota(nb) {
+      if (estVersionComplete() || nb <= 0) return;
+      localStorage.setItem(QUOTA_COUNT_KEY, String(getTotalFacturesAuditees() + nb));
+      majAffichageQuota();
+    }
+
+    function majAffichageQuota() {
+      const bar = document.getElementById('quota-bar');
+      const txt = document.getElementById('quota-texte');
+      const btn = document.getElementById('btn-ouvrir-activation');
+      if (!bar || !txt || !btn) return;
+
+      if (estVersionComplete()) {
+        bar.classList.add('unlocked');
+        txt.textContent = '✅ Version complète AfricaShield débloquée — Audits illimités';
+        btn.style.display = 'none';
+      } else {
+        const restant = getFacturesGratuitesRestantes();
+        bar.classList.remove('unlocked');
+        txt.textContent = `🎁 Factures gratuites restantes : ${restant} / ${QUOTA_GRATUIT_MAX}`;
+        btn.style.display = 'inline-flex';
+      }
+    }
+
+    function verifierQuotaAvantAudit(nbNouvellesFactures = 1) {
+      if (estVersionComplete()) return true;
+      const totalActuel = getTotalFacturesAuditees();
+      if (totalActuel >= QUOTA_GRATUIT_MAX || (totalActuel + nbNouvellesFactures) > QUOTA_GRATUIT_MAX) {
+        ouvrirModalePaiement();
+        return false;
+      }
+      return true;
+    }
+
+    function ouvrirModalePaiement() {
+      const msg = document.getElementById('activation-msg');
+      if (msg) { msg.style.display = 'none'; msg.textContent = ''; }
+      document.getElementById('modal-paiement').style.display = 'flex';
+    }
+
+    function debloquerVersionComplete() {
+      const input = document.getElementById('input-code-activation');
+      const msg = document.getElementById('activation-msg');
+      const code = (input.value || '').trim();
+      if (!code) {
+        msg.style.display = 'block';
+        msg.style.color = '#fca5a5';
+        msg.textContent = 'Veuillez entrer votre code d\'activation.';
+        return;
+      }
+      if (code === CODE_ACTIVATION_SECRET) {
+        localStorage.setItem(LICENCE_KEY, 'true');
+        majAffichageQuota();
+        msg.style.display = 'block';
+        msg.style.color = '#6ee7b7';
+        msg.textContent = '✅ Version complète débloquée définitivement !';
+        setTimeout(() => {
+          document.getElementById('modal-paiement').style.display = 'none';
+        }, 900);
+      } else {
+        msg.style.display = 'block';
+        msg.style.color = '#fca5a5';
+        msg.textContent = '❌ Code d\'activation incorrect. Vérifiez et réessayez.';
+      }
+    }
+
+    function afficherToastAjout(texte = "Facture ajoutée à l'audit") {
+      const toast = document.getElementById('toast-ajout');
+      if (!toast) return;
+      toast.textContent = `✅ ${texte}`;
+      toast.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 4500);
+    }
+
+    majAffichageQuota();
 
     function setTypeActivite(mode) {
       window.typeActivite = (mode === 'bureau') ? 'bureau' : 'commerce';
@@ -632,6 +792,7 @@
 
     let camStream = null;
     async function ouvrirCamera() {
+      if (!verifierQuotaAvantAudit(1)) return;
       const modal = document.getElementById('cam-modal');
       const video = document.getElementById('cam-video');
       modal.style.display = 'flex';
@@ -890,6 +1051,7 @@ Format JSON exact attendu :
     }
 
     async function traiterListeImagesGemini(files) {
+      if (!verifierQuotaAvantAudit(files.length)) return;
       const prog = document.getElementById('ocr-progress');
       prog.style.display = 'block';
       window.ocrFactures = [];
@@ -989,6 +1151,8 @@ Format JSON exact attendu :
         return alert("Aucune image analysée à ajouter.");
       }
 
+      if (!verifierQuotaAvantAudit(window.ocrFactures.length)) return;
+
       const normalisees = window.ocrFactures.map(f => {
         const clone = { ...f };
         clone.ht = (clone.ht !== null && clone.ht !== undefined) ? clone.ht : (clone.ttc !== null && clone.tva !== null ? clone.ttc - clone.tva : (clone.ttc ?? 0));
@@ -1003,10 +1167,16 @@ Format JSON exact attendu :
 
       const nouvellesAnalyses = analyser(normalisees);
       window.resultats = [...window.resultats, ...nouvellesAnalyses];
+      ajouterAuQuota(nouvellesAnalyses.length);
+
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
       window.ocrFactures = [];
       afficherResultats([]);
       sauvegarderAuditHistorique();
+      afficherToastAjout(nouvellesAnalyses.length > 1 ? `${nouvellesAnalyses.length} factures ajoutées à l'audit` : "Facture ajoutée à l'audit");
+
+      const kpiEl = document.getElementById('kpi-section');
+      if (kpiEl) kpiEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // =========================================================================
@@ -1301,10 +1471,13 @@ Format JSON exact attendu :
     // 6. AFFICHAGE, FILTRES, TRI, HISTORIQUE & EXPORTS
     // =========================================================================
     function lancerAudit() {
+      const { factures, erreurs } = parseFacturesUniversel(document.getElementById('excel-paste-text').value);
+      if (factures.length > 0 && !verifierQuotaAvantAudit(factures.length)) return;
+
       window.sourceRapport = 'tableau';
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
-      const { factures, erreurs } = parseFacturesUniversel(document.getElementById('excel-paste-text').value);
       window.resultats = analyser(factures);
+      ajouterAuQuota(factures.length);
       afficherResultats(erreurs);
       sauvegarderAuditHistorique();
     }
@@ -1591,6 +1764,7 @@ Format JSON exact attendu :
       document.getElementById('panneau-details').style.display = 'none';
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
       document.getElementById('ocr-progress').style.display = 'none';
+      document.getElementById('toast-ajout').style.display = 'none';
       document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l\'audit.</td></tr>';
       ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
       document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
