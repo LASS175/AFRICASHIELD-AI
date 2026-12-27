@@ -2170,64 +2170,30 @@ Format JSON exact attendu :
       const vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
 
-      // Construire la liste des alertes critiques et vigilances triées par montant décroissant
-      const alertesListe = [];
-      const facturesCritiques = window.resultats.filter(f => f.niveau === 'critique');
+      const lignesDetail = [];
+      const facturesAlerte = window.resultats.filter(f => f.niveau === 'critique' || f.niveau === 'vigilance');
 
-      window.resultats.forEach(f => {
+      facturesAlerte.forEach(f => {
         const nom = nettoyerNomFournisseur(f.client || 'Fournisseur inconnu');
         const num = (f.numero || 'Sans N°').trim();
-        const ref = `${nom} (${num})`;
+        const ttcAttendu = (f.ht || 0) + (f.tva || 0);
+        const ecart = (f.ttc || 0) - ttcAttendu;
 
-        (f.details || []).forEach(d => {
-          if (d.niveau === 'critique') {
-            let montant = d.perte || f.perte || 0;
-            let texte = '';
-            if (d.typePerte === 'ecart_ttc') {
-              const attendu = (f.ht || 0) + (f.tva || 0);
-              const signe = (f.ttc - attendu) >= 0 ? '+' : '';
-              texte = `🔴 ${ref} : total facturé ${fmtNum(f.ttc)} au lieu de ${fmtNum(attendu)}, écart ${signe}${fmtNum(f.ttc - attendu)} FCFA`;
-            } else if (d.typePerte === 'rature' && f.montantImprime !== null && f.montantManuscrit !== null) {
-              texte = `🔴 ${ref} : montant modifié à la main (${fmtNum(f.montantImprime)} → ${fmtNum(f.montantManuscrit)}), écart +${fmtNum(montant)} FCFA`;
-            } else {
-              texte = `🔴 ${ref} : ${d.titre}${montant > 0 ? `, écart ${fmtNum(montant)} FCFA` : ''}`;
-            }
-            alertesListe.push({ montant, texte });
-          } else if (d.niveau === 'vigilance') {
-            let montant = 0;
-            let texte = '';
-            const mPrix = String(d.titre || '').match(/Prix gonflé \(\+(\d+)%\).*?=\s*([\d\s\u00a0\u202f]+)\s*FCFA/i);
-            if (mPrix) {
-              const pct = mPrix[1];
-              montant = parseMontant(mPrix[2]) || 0;
-              const prod = f.produit ? `prix du ${f.produit}` : 'prix';
-              texte = `🟠 ${ref} : ${prod} gonflé de ${pct}%, +${fmtNum(montant)} FCFA de trop`;
-            } else {
-              texte = `🟠 ${ref} : ${d.titre}`;
-            }
-            alertesListe.push({ montant, texte });
+        if (f.niveau === 'critique') {
+          const ecartAffiche = f.perte > 0 ? f.perte : Math.abs(ecart);
+          if (Math.abs(ecart) > 1) {
+            lignesDetail.push(`🔴 FACTURE ${nom} (${num}) : total facturé ${fmtNum(f.ttc)} au lieu de ${fmtNum(ttcAttendu)}, écart +${fmtNum(ecartAffiche)} FCFA`);
+          } else {
+            const premierDiag = (f.details.find(d => d.niveau === 'critique') || {}).titre || 'Anomalie critique';
+            lignesDetail.push(`🔴 FACTURE ${nom} (${num}) : ${premierDiag}${ecartAffiche > 0 ? `, écart +${fmtNum(ecartAffiche)} FCFA` : ''}`);
           }
-        });
+          lignesDetail.push(`👉 Action conseillée : réclamer un avoir de ${fmtNum(ecartAffiche)} FCFA à ${nom} pour la facture ${num}.`);
+        } else {
+          const premierDiag = (f.details.find(d => d.niveau === 'vigilance') || {}).titre || 'À vérifier';
+          lignesDetail.push(`🟠 FACTURE ${nom} (${num}) : ${premierDiag}`);
+          lignesDetail.push(`👉 Action conseillée : vérifier la facture ${num} auprès de ${nom}.`);
+        }
       });
-
-      alertesListe.sort((a, b) => b.montant - a.montant);
-      const topAlertes = alertesListe.slice(0, 5).map(a => a.texte);
-      const resteAlertes = alertesListe.length - 5;
-
-      let actionConseillee = '✅ Aucune anomalie détectée sur cette période.';
-      if (facturesCritiques.length === 1) {
-        const fc = facturesCritiques[0];
-        const mAvoir = fc.perte > 0 ? fc.perte : 0;
-        const nom = nettoyerNomFournisseur(fc.client || 'le fournisseur');
-        const num = (fc.numero || 'Sans N°').trim();
-        actionConseillee = mAvoir > 0
-          ? `👉 Action conseillée : réclamer un avoir de ${fmtNum(mAvoir)} FCFA à ${nom} pour la facture ${num}.`
-          : `👉 Action conseillée : vérifier la facture ${num} auprès de ${nom}.`;
-      } else if (facturesCritiques.length > 1) {
-        actionConseillee = '👉 Action conseillée : réclamer les écarts ci-dessus auprès des fournisseurs concernés.';
-      } else if (vig > 0) {
-        actionConseillee = '👉 Action conseillée : vérifier les alertes ci-dessus auprès des fournisseurs concernés.';
-      }
 
       const msg = [
         '🛡️ *ShieldAudit PRO*',
@@ -2236,9 +2202,7 @@ Format JSON exact attendu :
         `📄 Factures : ${window.resultats.length} | Volume : ${fmt(vol)}`,
         `🟢 Conformes : ${conf} | 🟠 À vérifier : ${vig} | 🔴 Critiques : ${crit}`,
         `💸 *Perte estimée : ${fmt(perte)}*`,
-        ...topAlertes,
-        resteAlertes > 0 ? `+ ${resteAlertes} autres alertes dans le rapport complet` : '',
-        actionConseillee,
+        ...lignesDetail,
         `🏅 Certificat : ${window.certificat}`
       ].filter(Boolean).join('\n');
       window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
