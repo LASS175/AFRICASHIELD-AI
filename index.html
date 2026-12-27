@@ -1469,17 +1469,34 @@ Format JSON exact attendu :
       }
       client = nettoyerNomFournisseur(client);
 
-      // 5. Extraction des lignes produit (ex: "15 sacs ciment x 4.800 F = 72.000 F")
+      // 5. Extraction des lignes produit :
+      //    Format A : "[nom du produit] : [quantité] x [prix unitaire] = [montant]" (accepte x, ×, * et espaces dans les nombres)
+      //    Format B : "[quantité] [nom du produit] x [prix unitaire] = [montant]"
       const lignes = [];
-      const reLigne = /(\d+(?:[.,]\d+)?)\s+([a-zA-ZéèêëàâäîïôöùûüçÉÈÊÀÂÎÔÛÇ0-9'\s\-]{2,40}?)\s*[x×*]\s*([\d.,\s]+)\s*(?:fcfa|xof|f\b)?\s*=\s*([\d.,\s]+)\s*(?:fcfa|xof|f\b)?/gi;
       let ml;
-      while ((ml = reLigne.exec(clean)) !== null) {
-        lignes.push({
-          designation: ml[2].trim(),
-          quantite: parseMontant(ml[1]),
-          prix_unitaire: parseMontant(ml[3]),
-          montant: parseMontant(ml[4])
-        });
+      const reLigneProduitColon = /(?:^|[\n;|]|-\s*)([^:\n;|=]{2,60}?)\s*:\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?\s*=\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?/gi;
+      while ((ml = reLigneProduitColon.exec(clean)) !== null) {
+        const desig = ml[1].trim();
+        if (!/^(total|sous[\s\-]?total|tva|ht|ttc|net|remise|date|fact|facture|ncc|fne)/i.test(desig)) {
+          lignes.push({
+            designation: desig,
+            quantite: parseMontant(ml[2]),
+            prix_unitaire: parseMontant(ml[3]),
+            montant: parseMontant(ml[4])
+          });
+        }
+      }
+
+      if (!lignes.length) {
+        const reLigne = /(\d+(?:[.,]\d+)?)\s+([a-zA-ZéèêëàâäîïôöùûüçÉÈÊÀÂÎÔÛÇ0-9'\s\-]{2,40}?)\s*[x×*]\s*([\d.,\s]+)\s*(?:fcfa|xof|f\b)?\s*=\s*([\d.,\s]+)\s*(?:fcfa|xof|f\b)?/gi;
+        while ((ml = reLigne.exec(clean)) !== null) {
+          lignes.push({
+            designation: ml[2].trim(),
+            quantite: parseMontant(ml[1]),
+            prix_unitaire: parseMontant(ml[3]),
+            montant: parseMontant(ml[4])
+          });
+        }
       }
 
       // 6. Quantité / PU / Remise
