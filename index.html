@@ -1505,7 +1505,7 @@ Format JSON exact attendu :
       const remise = parseMontant(find(/(?:remise|rabais|discount)\s*[:.\-=]?\s*([\d.,]+)/i));
 
       // 7. HT
-      const ht = parseMontant(find(/(?:total\s*ht|mont(?:ant)?\s*ht|\bht\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
+      const ht = parseMontant(find(/(?:total\s*ht|mont(?:ant)?\s*ht|\bht\b(?:\s*annonc[eé])?)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
 
       // 8. TVA & Taux de TVA annoncé (ex: "TVA 18% : 25 000" -> taux = 18, tva = 25000)
       const tauxTvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(\d+(?:[.,]\d+)?)\s*%/i);
@@ -1747,11 +1747,22 @@ Format JSON exact attendu :
         }
 
         // Qté x PU (avec remise) vs HT (A2 + C12)
+        let ecartQteHT = 0;
         if (f.quantite !== null && f.prixUnitaire !== null && f.quantite > 0 && f.prixUnitaire > 0) {
           const rem = (f.remise !== null && f.remise >= 0 && f.remise <= 1) ? f.remise : 0;
           const attendu = f.quantite * f.prixUnitaire * (1 - rem);
           if (Math.abs(attendu - ht) > 1) {
-            ajouter('critique', 'Quantité × prix unitaire ≠ HT', `${f.quantite} × ${fmt(f.prixUnitaire)}${rem ? ` × (1-${rem})` : ''} = ${fmt(attendu)} au lieu de ${fmt(ht)}.`, Math.abs(attendu - ht), 'ecart_qte');
+            ecartQteHT = ht - attendu;
+            let perteQte = Math.abs(ecartQteHT);
+            let detailQte = `${f.quantite} × ${fmt(f.prixUnitaire)}${rem ? ` × (1-${rem})` : ''} = ${fmt(attendu)} au lieu de ${fmt(ht)}.`;
+            if (ecartQteHT > 0 && tvaNum !== null && tvaNum > 0 && ht > 0) {
+              const tauxApplique = (f.tvaTauxAnnonce !== null && f.tvaTauxAnnonce !== undefined && !Number.isNaN(f.tvaTauxAnnonce))
+                ? Number(f.tvaTauxAnnonce) / 100
+                : (tvaNum / ht);
+              perteQte = Math.round(ecartQteHT * (1 + tauxApplique));
+              detailQte += ` Soit ${fmt(ecartQteHT)} HT × (1 + ${(tauxApplique * 100).toFixed(0)}%) = ${fmt(perteQte)} TTC.`;
+            }
+            ajouter('critique', 'Quantité × prix unitaire ≠ HT', detailQte, perteQte, 'ecart_qte');
           }
         }
 
@@ -1878,7 +1889,7 @@ Format JSON exact attendu :
           if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
-        // Calcul de perte sans double comptage (A2 + dédoublonnage rature/lignes/HT+TVA/TVA incohérente)
+        // Calcul de perte sans double comptage (A2 + dédoublonnage rature/lignes/HT+TVA/TVA incohérente/Qté×PU)
         let perte = 0;
         const morceaux = [];
         const pDoublon = details.filter(d => d.typePerte === 'doublon').reduce((s, d) => s + d.perte, 0);
@@ -1902,15 +1913,19 @@ Format JSON exact attendu :
             }
           };
 
-          ajouterEcartUnique(pRature, 'Rature manuscrite');
-          ajouterEcartUnique(pEcartTva, 'Écart TVA');
-          ajouterEcartUnique(pEcartLignes, 'Écart lignes/total');
-          ajouterEcartUnique(pEcartTtc, 'Écart HT+TVA/TTC');
-          ajouterEcartUnique(pEcartQte, 'Écart Qté×PU/HT');
+          const labelEcartQte = (ecartQteHT > 0 && tvaNum !== null && tvaNum > 0 && ht > 0)
+            ? `Écart Qté×PU/HT : ${Math.round(ecartQteHT).toLocaleString('fr-FR')} HT, soit ${Math.round(pEcartQte).toLocaleString('fr-FR')} TTC`
+            : `Écart Qté×PU/HT : ${fmt(pEcartQte)}`;
+
+          ajouterEcartUnique(pRature, `Rature manuscrite : ${fmt(pRature)}`);
+          ajouterEcartUnique(pEcartTva, `Écart TVA : ${fmt(pEcartTva)}`);
+          ajouterEcartUnique(pEcartLignes, `Écart lignes/total : ${fmt(pEcartLignes)}`);
+          ajouterEcartUnique(pEcartTtc, `Écart HT+TVA/TTC : ${fmt(pEcartTtc)}`);
+          ajouterEcartUnique(pEcartQte, labelEcartQte);
 
           ecartsUniques.forEach(e => {
             perte += e.montant;
-            morceaux.push(`${e.libelle} : ${fmt(e.montant)}`);
+            morceaux.push(e.libelle);
           });
         }
         const perteDetail = morceaux.length > 1 ? `${morceaux.join(' + ')} = ${fmt(perte)}` : (morceaux[0] || '');
