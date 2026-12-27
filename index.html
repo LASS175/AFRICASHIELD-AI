@@ -1707,6 +1707,11 @@ Format JSON exact attendu :
           ajouter('vigilance', `Date dans le futur (${isoVersFR(f.date)})`, "Date postérieure à aujourd'hui, à vérifier.", 0);
         }
 
+        // NCC absent ou vide -> vigilance (à vérifier), perte = 0
+        if (!f.ncc || !String(f.ncc).trim()) {
+          ajouter('vigilance', 'NCC absent ou illisible', "Numéro de compte contribuable (NCC) non renseigné sur la facture.", 0);
+        }
+
         // Rapprochement noms fournisseurs similaires (vigilance uniquement)
         if (fKey) {
           for (const [k, labelOrig] of nomsFournisseursVus.entries()) {
