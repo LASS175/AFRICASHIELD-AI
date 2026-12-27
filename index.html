@@ -97,11 +97,18 @@
     button.btn-clear {
       background: rgba(239, 68, 68, 0.28);
       color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.7);
+      border: 1px solid rgba(248, 113, 113, 0.75);
       font-weight: 800;
     }
-    button.btn-clear:hover { background: rgba(239, 68, 68, 0.42); }
+    button.btn-clear:hover { background: rgba(239, 68, 68, 0.44); }
     .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; }
+
+    .filtre-btn.active {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      border-color: #34d399;
+      font-weight: 800;
+    }
 
     .activity-bar {
       background: rgba(16, 185, 129, 0.08);
@@ -149,10 +156,11 @@
       align-items: center; justify-content: center; padding: 12px;
     }
     .modal-box {
-      width: 100%; max-width: 460px;
+      width: 100%; max-width: 480px;
       background: #0d1524; border: 1px solid rgba(245, 158, 11, 0.5);
       border-radius: 16px; padding: 18px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+      max-height: 85vh; overflow-y: auto;
     }
     .cam-wrap {
       position: relative; width: 100%; max-width: 520px;
@@ -172,12 +180,12 @@
     @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
     .kpi { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 13px; }
     .kpi .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; }
-    .kpi .value { font-size: 1.25rem; font-weight: 800; margin-top: 3px; }
+    .kpi .value { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
     .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 
     .banner-warn {
       background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fde68a;
-      border-radius: 10px; padding: 11px 13px; margin-bottom: 12px; font-weight: 700; font-size: 0.85rem;
+      border-radius: 10px; padding: 11px 13px; margin-bottom: 12px; font-weight: 700; font-size: 0.84rem;
     }
 
     .table-scroll-box {
@@ -197,26 +205,16 @@
       min-width: 780px;
     }
     thead th {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: #132035;
-      color: #f3f4f6;
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      padding: 10px 6px;
-      border-bottom: 2px solid #059669;
-      text-align: left;
-      overflow-wrap: break-word;
+      position: sticky; top: 0; z-index: 10;
+      background: #132035; color: #f3f4f6;
+      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
+      padding: 10px 6px; border-bottom: 2px solid #059669;
+      text-align: left; overflow-wrap: break-word;
     }
     tbody td {
-      padding: 9px 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      vertical-align: top;
-      white-space: normal;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      padding: 9px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      vertical-align: top; white-space: normal;
+      overflow-wrap: anywhere; word-break: break-word;
     }
     tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
     tbody tr:hover { background: rgba(16, 185, 129, 0.08); }
@@ -236,7 +234,7 @@
     .pill-crit { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid #ef4444; }
     .pill-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #0284c7; }
 
-    .diag-item { margin-bottom: 6px; line-height: 1.35; }
+    .diag-item { margin-bottom: 5px; line-height: 1.35; }
     .diag-item:last-child { margin-bottom: 0; }
     .diag-crit { color: #fca5a5; }
     .diag-vig { color: #fde68a; }
@@ -247,6 +245,19 @@
       background: #0f2748; border: 1px solid rgba(56, 189, 248, 0.25);
       border-radius: 10px; padding: 12px; margin-top: 10px;
     }
+
+    .limits-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px dashed rgba(148, 163, 184, 0.4);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      display: none;
+    }
+    .limits-box ul { margin-left: 18px; margin-top: 6px; }
+    .limits-box li { margin-bottom: 4px; }
 
     footer { text-align: center; color: var(--muted); font-size: 0.76rem; margin-top: 24px; line-height: 1.7; }
     .dev-credit { color: #6ee7b7; font-weight: 700; }
@@ -265,7 +276,7 @@
       </div>
       <div class="row">
         <button id="btn-activer-pro" class="gold" onclick="ouvrirModalLicence()">🔑 Sans Pub (5 000 F)</button>
-        <button class="btn-clear" onclick="window.reinitialiser()" title="Vider les lancements et la case de recherche">🗑️ Tout vider</button>
+        <button class="btn-clear" onclick="window.reinitialiser()" title="Vider les résultats et le formulaire">🗑️ Tout vider</button>
       </div>
     </div>
   </header>
@@ -293,7 +304,8 @@
       <div class="card-title">
         <span>⚙️ Paramètres & Importation des factures</span>
         <div class="row">
-          <button type="button" class="secondary" onclick="chargerExempleTest()">🧪 Charger jeu de test</button>
+          <button type="button" class="secondary" onclick="ouvrirHistorique()">📜 Historique</button>
+          <button type="button" class="secondary" onclick="chargerExempleTest()">🧪 Jeu de test</button>
           <button type="button" class="cam-btn" onclick="ouvrirCamera()">📸 Caméra (photo nette)</button>
         </div>
       </div>
@@ -321,17 +333,15 @@
         </button>
       </div>
 
-      <!-- Sélecteur dédié Galerie Photos (Android / Samsung) -->
       <input type="file" id="photo-file" accept="image/*" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
-
-      <!-- Sélecteur dédié Documents -->
       <input type="file" id="doc-file" accept=".csv,.txt,.xlsx,.xls,.docx,.pdf" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
 
       <div id="ocr-progress" class="ocr-progress"></div>
 
-      <textarea id="excel-paste-text" rows="6" placeholder="Ou collez vos factures ici (séparateur ; , tabulation ou |)..."></textarea>
+      <textarea id="excel-paste-text" rows="6" placeholder="Ou collez / glissez-déposez vos factures ici (séparateur ; , tabulation ou |)..."></textarea>
       <div class="row" style="margin-top:10px;">
         <button id="btn-audit-paste" type="button" onclick="lancerAudit()">🔍 Lancer l'audit complet</button>
+        <button type="button" class="secondary" onclick="copierBilanRapide()">📋 Copier bilan</button>
         <button id="btn-wa-global" type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
         <button id="btn-pdf-global" type="button" class="gold" onclick="exporterPDF()">🖨️ Export PDF</button>
         <button id="btn-csv-global" type="button" class="secondary" onclick="exporterCSV()">⬇️ Export CSV / Excel</button>
@@ -345,12 +355,12 @@
         <button type="button" onclick="validerOcrEtAuditer()">✅ C'est correct, lancer l'audit</button>
       </div>
       <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
-        Vérifiez et corrigez si besoin chaque champ extrait en un clic. Les champs encadrés en orange sont incertains ou illisibles.
+        Vérifiez et corrigez si besoin chaque champ extrait. Les champs encadrés en orange sont incertains, absents ou illisibles.
       </p>
       <div id="ocr-liste-factures"></div>
     </section>
 
-    <!-- 3. TABLEAU DE SCORE EN HAUT DES DÉTAILS -->
+    <!-- 3. TABLEAU DE SCORE -->
     <div class="kpi-grid">
       <div class="kpi">
         <div class="label">Factures Auditées</div>
@@ -374,8 +384,8 @@
       </div>
       <div class="kpi" style="border-color:rgba(16,185,129,0.5);">
         <div class="label">Conformes / Score</div>
-        <div class="value" id="kpi-score" style="color:var(--emerald);">100 %</div>
-        <div class="sub" id="kpi-conf">0 conforme(s)</div>
+        <div class="value" id="kpi-score" style="color:var(--muted);">Non calculable</div>
+        <div class="sub" id="kpi-conf">Aucune facture lue</div>
       </div>
     </div>
 
@@ -386,12 +396,24 @@
       ⚠️ Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier
     </div>
 
-    <!-- 5. RAPPORT DÉTAILLÉ D'AUDIT -->
+    <!-- 5. RAPPORT DÉTAILLÉ D'AUDIT + FILTRES -->
     <section class="card">
       <div class="card-title">
         <span>📑 Rapport détaillé d'audit</span>
         <span id="certificat-badge" class="pill pill-info">SHIELD-00000000</span>
       </div>
+
+      <div class="row" style="margin-bottom:10px;justify-content:space-between;">
+        <input type="text" id="filtre-recherche" placeholder="🔎 Filtrer fournisseur, N°, NCC, produit..." oninput="appliquerFiltresTableau()" style="flex:1;min-width:200px;padding:8px 10px;font-size:0.8rem;" />
+        <div class="row" style="gap:6px;">
+          <button type="button" class="secondary filtre-btn active" onclick="setFiltreStatut('tous', this)">Toutes</button>
+          <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('critique', this)">🔴 Critiques</button>
+          <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('vigilance', this)">🟠 Vigilances</button>
+          <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('conforme', this)">🟢 Conformes</button>
+          <button type="button" class="secondary" onclick="trierParPerte()">↕️ Tri Perte</button>
+        </div>
+      </div>
+
       <div class="table-scroll-box">
         <table>
           <thead>
@@ -413,6 +435,9 @@
         </table>
       </div>
     </section>
+
+    <!-- 6. CE QUE JE N'AI PAS PU VÉRIFIER -->
+    <section id="panneau-limites" class="limits-box"></section>
 
     <section id="panneau-details" class="card" style="display:none;"></section>
 
@@ -438,6 +463,17 @@
     <div class="cam-actions">
       <button type="button" onclick="capturerPhotoCamera()" style="padding:12px 22px;font-size:0.95rem;">⭕ Capturer & Lire</button>
       <button type="button" class="secondary" onclick="fermerCamera()">✖ Fermer</button>
+    </div>
+  </div>
+
+  <!-- MODALE HISTORIQUE -->
+  <div id="modal-historique" class="modal-overlay">
+    <div class="modal-box" style="border-color:#38bdf8;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="color:#7dd3fc;">📜 Historique des 10 derniers audits</h3>
+        <button type="button" class="secondary" onclick="document.getElementById('modal-historique').style.display='none'">✖</button>
+      </div>
+      <div id="liste-historique"></div>
     </div>
   </div>
 
@@ -482,8 +518,8 @@
     // 1. LICENCE 5 000 FCFA & MODE SANS PUB
     // =========================================================================
     const PRO_STORAGE_KEY = 'africashield_pro_actif';
-    let clicsTitre = 0;
-    let timerClics = null;
+    const HIST_KEY = 'africashield_historique_audits';
+    let clicsTitre = 0, timerClics = null;
 
     function appliquerEtatPro() {
       const estPro = localStorage.getItem(PRO_STORAGE_KEY) === 'OUI';
@@ -509,10 +545,7 @@
       document.getElementById('input-code-pro').value = '';
       document.getElementById('modal-licence').style.display = 'flex';
     }
-
-    function fermerModalLicence() {
-      document.getElementById('modal-licence').style.display = 'none';
-    }
+    function fermerModalLicence() { document.getElementById('modal-licence').style.display = 'none'; }
 
     function calculClePro(seed) {
       const s = String(seed || 'CLIENT').trim().toUpperCase() + '-AS5000-CI';
@@ -525,10 +558,7 @@
       const client = document.getElementById('dev-nom-client').value.trim() || 'PRO' + Math.floor(100 + Math.random() * 900);
       const code = calculClePro(client);
       const liste = JSON.parse(localStorage.getItem('as_codes_valides') || '[]');
-      if (!liste.includes(code)) {
-        liste.push(code);
-        localStorage.setItem('as_codes_valides', JSON.stringify(liste));
-      }
+      if (!liste.includes(code)) { liste.push(code); localStorage.setItem('as_codes_valides', JSON.stringify(liste)); }
       document.getElementById('dev-code-genere').value = code;
     }
 
@@ -574,6 +604,8 @@
     window.colonnesPrixPresentes = true;
     window.periodeTexte = '';
     window.nomEntreprise = '';
+    window.filtreStatutActif = 'tous';
+    window.triPerteDesc = true;
 
     const JOURS_FERIES_CI = new Set(['01-01', '05-01', '08-07', '08-15', '11-01', '12-25']);
     const fmt = n => Math.round(n || 0).toLocaleString('fr-FR') + ' FCFA';
@@ -615,7 +647,7 @@
 
     function parseMontant(v) {
       if (v == null || v === '' || String(v).toLowerCase().includes('illisible')) return null;
-      const n = String(v).replace(/f\s*cfa|xof|cfa/gi, '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+      const n = String(v).replace(/f\s*cfa|xof|cfa|%/gi, '').replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
       return /^-?\d+(\.\d+)?$/.test(n) ? parseFloat(n) : null;
     }
 
@@ -657,7 +689,7 @@
     }
 
     // =========================================================================
-    // 3. FICHIERS UNIVERSELS & CAMÉRA
+    // 3. FICHIERS UNIVERSELS, DRAG & DROP & CAMÉRA
     // =========================================================================
     function gererFichiersUniversels(event) {
       const files = Array.from(event.target.files || []);
@@ -700,8 +732,19 @@
       }
     }
 
-    let camStream = null;
+    const taDrop = document.getElementById('excel-paste-text');
+    if (taDrop) {
+      taDrop.addEventListener('dragover', e => { e.preventDefault(); taDrop.style.borderColor = '#10b981'; });
+      taDrop.addEventListener('dragleave', () => { taDrop.style.borderColor = 'rgba(255,255,255,0.14)'; });
+      taDrop.addEventListener('drop', e => {
+        e.preventDefault();
+        taDrop.style.borderColor = 'rgba(255,255,255,0.14)';
+        const files = Array.from(e.dataTransfer.files || []);
+        if (files.length) traiterFichiersMixtes(files);
+      });
+    }
 
+    let camStream = null;
     async function ouvrirCamera() {
       const modal = document.getElementById('cam-modal');
       const video = document.getElementById('cam-video');
@@ -748,7 +791,7 @@
     }
 
     // =========================================================================
-    // 4. OCR INTELLIGENT (FACTURES CI, DGI, FNE, TICKETS & MOBILE MONEY)
+    // 4. OCR INTELLIGENT
     // =========================================================================
     function pretraiterImage(file) {
       return new Promise((resolve, reject) => {
@@ -762,7 +805,7 @@
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height), d = imgData.data;
           for (let i = 0; i < d.length; i += 4) {
             const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-            const c = Math.min(255, Math.max(0, (g - 128) * 1.25 + 128));
+            const c = Math.min(255, Math.max(0, (g - 128) * 1.3 + 128));
             d[i] = d[i + 1] = d[i + 2] = c;
           }
           ctx.putImageData(imgData, 0, 0);
@@ -775,10 +818,8 @@
 
     function extraireChampsDepuisTexteOCR(texte, confiance) {
       const cleanOcrNum = s => String(s || '')
-        .replace(/[Oo](?=\d)/g, '0')
-        .replace(/(?<=\d)[Oo]/g, '0')
-        .replace(/[Il|](?=\d)/g, '1')
-        .replace(/(?<=\d)[Il|]/g, '1');
+        .replace(/[Oo](?=\d)/g, '0').replace(/(?<=\d)[Oo]/g, '0')
+        .replace(/[Il|](?=\d)/g, '1').replace(/(?<=\d)[Il|]/g, '1');
 
       const lignes = String(texte || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const full = lignes.join('\n');
@@ -806,7 +847,6 @@
       const ncc = cleanOcrNum(nccRaw).replace(/[\s\-]/g, '').toUpperCase();
 
       const fne = find(/(?:fne|sticker|certif(?:ication)?\s*dgi)[\s:.\-#]*([A-Z0-9\-]{4,24})/i);
-      const rccm = find(/(?:rccm)[\s:.\-]*([A-Z0-9\-\s\/]{5,28})/i);
       const contact = find(/(?:t[eé]l|contact|phone|cel|whatsapp|\+225)[\s:.\-]*([0-9\s\-+]{8,18})/i);
 
       const extraireMontantParRegex = re => {
@@ -840,14 +880,12 @@
         confiance: Math.round(confiance || 0),
         client: entrepriseLigne || (estMobileMoney ? 'Paiement Mobile Money' : 'illisible'),
         contact: contact || '',
-        rccm: rccm || '',
         numero: numFacture || '',
         date: parseDateISO(dateRaw) || '',
         ncc: /^\d{7}[A-Z]$/.test(ncc) ? ncc : '',
         fne: fne || '',
         produit: estMobileMoney ? 'Transaction Mobile Money' : 'Achat facture image',
-        quantite: null,
-        prixUnitaire: null,
+        quantite: null, prixUnitaire: null, remise: null,
         ht: ht !== null ? ht : null,
         tva: tva !== null ? tva : 0,
         tvaMentionnee: tva !== null && tva > 0,
@@ -898,7 +936,7 @@
       zone.innerHTML = window.ocrFactures.map((f, idx) => {
         const clsFlou = f.incertain ? 'uncertain' : '';
         const alerteFlou = f.incertain
-          ? `<div style="color:#fde68a;font-size:0.78rem;margin-bottom:8px;">⚠️ Image floue ou difficile à lire (confiance OCR : ${f.confiance} %). Vérifiez les champs ci-dessous — aucun chiffre n'a été inventé.</div>`
+          ? `<div style="color:#fde68a;font-size:0.78rem;margin-bottom:8px;">⚠️ Image floue ou difficile à lire (confiance OCR : ${f.confiance} %). Vérifiez les champs — aucun chiffre n'a été inventé.</div>`
           : `<div style="color:#6ee7b7;font-size:0.76rem;margin-bottom:8px;">✅ Confiance OCR : ${f.confiance} % — Fichier : ${escapeHTML(f.nomFichier || 'Image')}</div>`;
 
         return `<div class="detail-card" style="margin-bottom:10px;">
@@ -931,10 +969,11 @@
       window.colonnesPrixPresentes = window.ocrFactures.some(f => f.quantite !== null && f.prixUnitaire !== null);
       window.resultats = analyser(window.ocrFactures);
       afficherResultats([]);
+      sauvegarderAuditHistorique();
     }
 
     // =========================================================================
-    // 5. PARSEUR TABLEAU (AVEC AUTO-RÉPARATION DES LIGNES COLLÉES)
+    // 5. PARSEUR TABLEAU (AVEC SYNONYMES & REMISE)
     // =========================================================================
     function parseFacturesUniversel(texte) {
       const textePropre = String(texte || '')
@@ -942,14 +981,15 @@
         .replace(/(\S)\s+(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\s*[;,\t|])/g, '$1\n$2');
 
       const synonymes = {
-        numero: ['numero', 'numéro', 'n°', 'no', 'ref', 'réf', 'reference', 'facture', 'n° facture', 'num facture', 'piece', 'pièce'],
+        numero: ['numero', 'numéro', 'n°', 'no', 'ref', 'réf', 'reference', 'facture', 'n° facture', 'num facture', 'piece', 'pièce', 'n° piece', 'n° pièce'],
         date: ['date', 'jour', 'emission', 'émission', 'date facture'],
         client: ['client', 'fournisseur', 'nom', 'tiers', 'entreprise', 'societe', 'société', 'vendeur'],
         produit: ['produit', 'designation', 'désignation', 'article', 'libelle', 'libellé', 'marchandise', 'prestation', 'nature'],
         quantite: ['quantite', 'quantité', 'qte', 'qté', 'nombre', 'nb', 'qty'],
         prixUnitaire: ['prix unitaire', 'pu', 'p.u.', 'prix', 'tarif unitaire'],
+        remise: ['remise', 'rabais', 'ristourne', 'discount', 'taux remise'],
         ht: ['ht', 'montant ht', 'total ht', 'base', 'hors taxe', 'net ht'],
-        tva: ['tva', 'taxe', 'montant tva'],
+        tva: ['tva', 'taxe', 'montant tva', 'tva deductible', 'tva déductible'],
         ttc: ['ttc', 'montant ttc', 'total ttc', 'total', 'net a payer', 'net à payer', 'montant'],
         ncc: ['ncc', 'cc', 'compte contribuable', 'identifiant fiscal'],
         fne: ['fne', 'numero fne', 'n° fne', 'certification', 'sticker']
@@ -990,6 +1030,9 @@
         if (matchHeader >= 3) return;
         if (debut < 0) { erreurs.push(`En-tête non reconnu pour la ligne ${idx + 1}`); return; }
 
+        let remVal = colonnes.remise !== undefined ? parseMontant(c[colonnes.remise]) : null;
+        if (remVal !== null && String(c[colonnes.remise]).includes('%')) remVal = remVal / 100;
+
         const f = {
           numero: c[colonnes.numero] || '',
           date: parseDateISO(c[colonnes.date]),
@@ -997,6 +1040,7 @@
           produit: c[colonnes.produit] || '',
           quantite: colonnes.quantite !== undefined ? parseMontant(c[colonnes.quantite]) : null,
           prixUnitaire: colonnes.prixUnitaire !== undefined ? parseMontant(c[colonnes.prixUnitaire]) : null,
+          remise: remVal,
           ht: colonnes.ht !== undefined ? parseMontant(c[colonnes.ht]) : null,
           tva: colonnes.tva !== undefined ? parseMontant(c[colonnes.tva]) : null,
           ttc: colonnes.ttc !== undefined ? parseMontant(c[colonnes.ttc]) : null,
@@ -1082,7 +1126,7 @@
             const digits = f.contact.replace(/\D/g, '');
             if (/^(\d\d)?0{6,}$/.test(digits) || /(\d)\1{5,}/.test(digits)) ajouter('vigilance', `Contact suspect ou fictif : ${f.contact}`, 'Numéro de téléphone invalide ou factice.', 0);
           }
-          if (f.client === 'illisible' || !f.client) ajouter('vigilance', "En-tête d'entreprise absent ou incomplet", "Nom du fournisseur non lisible sur l'image.", 0);
+          if (f.client === 'illisible' || !f.client) ajouter('vigilance', 'Client / fournisseur non identifié', "Nom du fournisseur non lisible sur l'image.", 0);
           if (f.tvaMentionnee === false && ttc > 0) ajouter('vigilance', 'TVA non mentionnée sur la facture', "Aucune TVA détectée sur l'image.", 0);
         }
 
@@ -1097,14 +1141,25 @@
         }
 
         if (ht === 0 && tva === 0 && ttc === 0 && f.ttc !== null) ajouter('vigilance', 'Facture à 0 FCFA', 'Montant nul.', 0);
-        if (f.quantite !== null && f.prixUnitaire !== null && f.quantite > 0 && f.prixUnitaire > 0) {
-          const attendu = f.quantite * f.prixUnitaire;
-          if (Math.abs(attendu - ht) > 1) ajouter('critique', 'Quantité × prix unitaire ≠ HT', `${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(attendu)} au lieu de ${fmt(ht)}.`, Math.abs(attendu - ht));
+        if (f.remise !== null && f.remise > 1) ajouter('vigilance', `Remise incohérente (${f.remise})`, 'Valeur de remise supérieure à 1 (100 %).', 0);
+
+        if (f.quantite !== null && f.prixUnitaire !== null) {
+          if (f.quantite === 0 || f.prixUnitaire === 0) {
+            ajouter('vigilance', 'Quantité ou prix unitaire à 0', 'Vérifier la saisie de la ligne.', 0);
+          } else if (f.quantite > 0 && f.prixUnitaire > 0) {
+            const rem = (f.remise !== null && f.remise >= 0 && f.remise <= 1) ? f.remise : 0;
+            const attendu = f.quantite * f.prixUnitaire * (1 - rem);
+            if (Math.abs(attendu - ht) > 1) {
+              ajouter('critique', 'Quantité × prix unitaire ≠ HT', `${f.quantite} × ${fmt(f.prixUnitaire)}${rem ? ` × (1-${rem})` : ''} = ${fmt(attendu)} au lieu de ${fmt(ht)}.`, Math.abs(attendu - ht));
+            }
+          }
         }
+
         if (f.ttc !== null && Math.abs(ecart) > 1) ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecart)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} ≠ ${fmt(ttc)}.`, Math.abs(ecart));
 
         const numKey = String(f.numero || '').trim().toUpperCase();
         if (numKey) {
+          if (/^FAC[-\s]?20\d{2}[-\s]?0*1$/.test(numKey)) ajouter('vigilance', `Numéro générique détecté : ${f.numero}`, "Vérifier qu'il ne s'agit pas d'un modèle non numéroté.", 0);
           if (numerosVus.has(numKey)) ajouter('critique', `Doublon exact : ${f.numero}`, 'Numéro de facture déjà présent.', Math.max(0, ttc), true);
           else numerosVus.set(numKey, i);
         }
@@ -1204,7 +1259,7 @@
     }
 
     // =========================================================================
-    // 7. AFFICHAGE, EXPORTS & RÉINITIALISATION UNIQUE
+    // 7. AFFICHAGE, FILTRES, TRI, HISTORIQUE & EXPORTS
     // =========================================================================
     function lancerAudit() {
       window.sourceRapport = 'tableau';
@@ -1212,10 +1267,12 @@
       const { factures, erreurs } = parseFacturesUniversel(document.getElementById('excel-paste-text').value);
       window.resultats = analyser(factures);
       afficherResultats(erreurs);
+      sauvegarderAuditHistorique();
     }
 
     function afficherResultats(erreurs = []) {
       window.nomEntreprise = (document.getElementById('entreprise').value || '').trim();
+      const total = window.resultats.length;
       const datesValides = window.resultats.map(f => f.date).filter(Boolean).sort();
       window.periodeTexte = datesValides.length >= 1
         ? `Période : du ${isoVersFR(datesValides[0])} au ${isoVersFR(datesValides[datesValides.length - 1])}`
@@ -1226,17 +1283,18 @@
       for (let i = 0; i < brut.length; i++) h = (h * 31 + brut.charCodeAt(i)) >>> 0;
       window.certificat = 'SHIELD-' + h.toString(16).toUpperCase().padStart(8, '0');
       document.getElementById('certificat-badge').textContent = window.certificat;
-      document.getElementById('bandeau-prix').style.display = window.colonnesPrixPresentes ? 'none' : 'block';
+
+      const afficherBandeauPrix = total > 0 && window.sourceRapport === 'tableau' && !window.colonnesPrixPresentes;
+      document.getElementById('bandeau-prix').style.display = afficherBandeauPrix ? 'block' : 'none';
 
       const rh = document.getElementById('rapport-header');
-      rh.style.display = 'block';
+      rh.style.display = total || erreurs.length ? 'block' : 'none';
       rh.innerHTML =
         (window.nomEntreprise ? `<div style="font-size:1.05rem;font-weight:800;color:#6ee7b7;margin-bottom:4px;">🏢 ${escapeHTML(window.nomEntreprise)}</div>` : '') +
         `<div style="font-size:0.9rem;font-weight:700;">${escapeHTML(window.periodeTexte)} • Mode : <span style="color:#fde68a;">${labelActivite()}</span></div>` +
         `<div style="font-size:0.78rem;color:#7dd3fc;margin-top:3px;">Source : ${labelSource()}</div>` +
         (erreurs.length ? `<div style="color:#fca5a5;font-size:0.78rem;margin-top:6px;">${erreurs.map(escapeHTML).join('<br>')}</div>` : '');
 
-      const total = window.resultats.length;
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
       const vig  = window.resultats.filter(f => f.niveau === 'vigilance').length;
       const info = window.resultats.filter(f => f.niveau === 'info').length;
@@ -1250,9 +1308,30 @@
       document.getElementById('kpi-perte').textContent = `Perte estimée : ${fmt(perte)}`;
       document.getElementById('kpi-vig').textContent = vig;
       document.getElementById('kpi-info').textContent = info;
-      document.getElementById('kpi-conf').textContent = `${conf} conforme(s)`;
-      const pct = total ? Math.round(((conf + info) / total) * 100) : 100;
-      document.getElementById('kpi-score').textContent = window.colonnesPrixPresentes ? `${pct} %` : `${pct} % (partiel)`;
+
+      const scoreEl = document.getElementById('kpi-score');
+      if (!total) {
+        scoreEl.textContent = 'Non calculable';
+        scoreEl.style.color = 'var(--muted)';
+        document.getElementById('kpi-conf').textContent = 'Aucune facture lue';
+      } else {
+        const pct = Math.round(((conf + info) / total) * 100);
+        scoreEl.textContent = afficherBandeauPrix ? `${pct} % (partiel)` : `${pct} %`;
+        scoreEl.style.color = pct >= 80 ? 'var(--emerald)' : (pct >= 50 ? 'var(--gold)' : 'var(--danger)');
+        document.getElementById('kpi-conf').textContent = `${conf} conforme(s)`;
+      }
+
+      const limites = [];
+      if (afficherBandeauPrix) limites.push('Contrôle quantité × prix unitaire et hausse de prix impossible : colonnes absentes du fichier.');
+      if (window.sourceRapport === 'image_non_relue') limites.push("Valeurs extraites par OCR non relues manuellement : une erreur de lecture photo reste possible.");
+      if (window.sourceRapport.startsWith('image')) limites.push("Détection de retouches ou montants corrigés au stylo non automatisable : vérification visuelle humaine requise.");
+      const limBox = document.getElementById('panneau-limites');
+      if (total > 0 && limites.length) {
+        limBox.style.display = 'block';
+        limBox.innerHTML = `<strong>🔎 Ce que je n'ai pas pu vérifier et pourquoi :</strong><ul>${limites.map(l => `<li>${escapeHTML(l)}</li>`).join('')}</ul>`;
+      } else {
+        limBox.style.display = 'none';
+      }
 
       const tbody = document.getElementById('audit-tbody');
       if (!total) {
@@ -1289,6 +1368,8 @@
         </tr>`;
       }).join('');
 
+      appliquerFiltresTableau();
+
       const pd = document.getElementById('panneau-details');
       const alertes = window.resultats.filter(f => f.details.length);
       if (alertes.length) {
@@ -1305,12 +1386,98 @@
       }
     }
 
+    function setFiltreStatut(statut, btn) {
+      window.filtreStatutActif = statut;
+      document.querySelectorAll('.filtre-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      appliquerFiltresTableau();
+    }
+
+    function appliquerFiltresTableau() {
+      const q = normTexte(document.getElementById('filtre-recherche')?.value || '');
+      const st = window.filtreStatutActif || 'tous';
+      const lignes = document.querySelectorAll('#audit-tbody tr');
+      if (!window.resultats.length) return;
+      window.resultats.forEach((f, idx) => {
+        const tr = lignes[idx];
+        if (!tr) return;
+        const matchStatut = (st === 'tous') || (f.niveau === st);
+        const haystack = normTexte(`${f.client} ${f.numero} ${f.ncc} ${f.fne} ${f.produit}`);
+        const matchTexte = !q || haystack.includes(q);
+        tr.style.display = (matchStatut && matchTexte) ? '' : 'none';
+      });
+    }
+
+    function trierParPerte() {
+      if (!window.resultats.length) return;
+      window.resultats.sort((a, b) => window.triPerteDesc ? (b.perte - a.perte) : (a.perte - b.perte));
+      window.triPerteDesc = !window.triPerteDesc;
+      afficherResultats([]);
+    }
+
+    function sauvegarderAuditHistorique() {
+      if (!window.resultats.length) return;
+      const hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+      const vol = window.resultats.reduce((s, f) => s + (f.ttc || 0), 0);
+      const perte = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
+      hist.unshift({
+        date: new Date().toLocaleString('fr-FR'),
+        entreprise: window.nomEntreprise || 'Sans nom',
+        certificat: window.certificat,
+        total: window.resultats.length,
+        volume: vol,
+        perte: perte,
+        resultats: window.resultats
+      });
+      localStorage.setItem(HIST_KEY, JSON.stringify(hist.slice(0, 10)));
+    }
+
+    function ouvrirHistorique() {
+      const hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+      const zone = document.getElementById('liste-historique');
+      if (!hist.length) {
+        zone.innerHTML = '<p style="color:var(--muted);font-size:0.84rem;">Aucun audit sauvegardé pour le moment.</p>';
+      } else {
+        zone.innerHTML = hist.map((h, i) => `
+          <div class="detail-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong>${escapeHTML(h.entreprise)}</strong> • <span style="color:#7dd3fc;">${escapeHTML(h.certificat)}</span><br/>
+              <span style="font-size:0.74rem;color:var(--muted);">${escapeHTML(h.date)} • ${h.total} facture(s) • Perte : ${fmt(h.perte)}</span>
+            </div>
+            <button type="button" class="secondary" onclick="rechargerHistorique(${i})">📂 Ouvrir</button>
+          </div>
+        `).join('');
+      }
+      document.getElementById('modal-historique').style.display = 'flex';
+    }
+
+    window.rechargerHistorique = function(idx) {
+      const hist = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+      const item = hist[idx];
+      if (!item) return;
+      window.resultats = item.resultats;
+      document.getElementById('modal-historique').style.display = 'none';
+      afficherResultats([]);
+    };
+
+    function copierBilanRapide() {
+      if (!window.resultats.length) return alert("Lancez d'abord un audit.");
+      const vol = window.resultats.reduce((s, f) => s + f.ttc, 0);
+      const perte = window.resultats.reduce((s, f) => s + f.perte, 0);
+      const crit = window.resultats.filter(f => f.niveau === 'critique').length;
+      const vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
+      const texte = `ShieldAudit PRO (${window.certificat})\n${window.periodeTexte}\nFactures : ${window.resultats.length} | Volume : ${fmt(vol)}\nCritiques : ${crit} | Vigilances : ${vig}\nPerte estimée : ${fmt(perte)}`;
+      navigator.clipboard?.writeText(texte);
+      alert('Bilan copié dans le presse-papiers !');
+    }
+
     function exporterCSV() {
       if (!window.resultats.length) return alert("Lancez d'abord un audit.");
       const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const bandeau = window.sourceRapport === 'tableau' && !window.colonnesPrixPresentes;
       const lignes = [
         [window.nomEntreprise ? `Entreprise : ${window.nomEntreprise}` : '', window.periodeTexte, `Mode : ${labelActivite()}`, `Source : ${labelSource()}`, `Certificat : ${window.certificat}`],
-        !window.colonnesPrixPresentes ? ['ATTENTION : Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier'] : [],
+        bandeau ? ['ATTENTION : Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier'] : [],
         ['Date', 'Fournisseur', 'NCC', 'Facture', 'FNE', 'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC', 'Statut', 'Perte estimee', 'Diagnostics']
       ].filter(l => l.length > 0);
       window.resultats.forEach(f => {
@@ -1340,7 +1507,9 @@
       write(`${window.periodeTexte} | Mode : ${labelActivite()}`);
       write(`Source : ${labelSource()}`);
       write(`Certificat : ${window.certificat}`);
-      if (!window.colonnesPrixPresentes) write('ATTENTION : Analyse des prix et des quantites impossible : colonnes Quantite et Prix unitaire absentes du fichier.');
+      if (window.sourceRapport === 'tableau' && !window.colonnesPrixPresentes) {
+        write('ATTENTION : Analyse des prix et des quantites impossible : colonnes Quantite et Prix unitaire absentes du fichier.');
+      }
       const vol = window.resultats.reduce((s, f) => s + f.ttc, 0), perte = window.resultats.reduce((s, f) => s + f.perte, 0);
       write(`Factures : ${window.resultats.length} | Volume : ${fmtPdf(vol)} | Perte estimee : ${fmtPdf(perte)}`, 8);
       window.resultats.forEach(f => {
@@ -1371,8 +1540,11 @@
       if (ent) ent.value = '';
       localStorage.removeItem('as_entreprise');
       document.getElementById('excel-paste-text').value = '';
+      const fr = document.getElementById('filtre-recherche');
+      if (fr) fr.value = '';
       document.getElementById('rapport-header').style.display = 'none';
       document.getElementById('bandeau-prix').style.display = 'none';
+      document.getElementById('panneau-limites').style.display = 'none';
       document.getElementById('panneau-details').style.display = 'none';
       document.getElementById('panneau-ocr-relecture').style.display = 'none';
       document.getElementById('ocr-progress').style.display = 'none';
@@ -1380,8 +1552,10 @@
       ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
       document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
       document.getElementById('kpi-perte').textContent = 'Perte estimée : 0 FCFA';
-      document.getElementById('kpi-score').textContent = '100 %';
-      document.getElementById('kpi-conf').textContent = '0 conforme(s)';
+      const scoreEl = document.getElementById('kpi-score');
+      scoreEl.textContent = 'Non calculable';
+      scoreEl.style.color = 'var(--muted)';
+      document.getElementById('kpi-conf').textContent = 'Aucune facture lue';
       document.getElementById('certificat-badge').textContent = 'SHIELD-00000000';
       window.resultats = []; window.ocrFactures = []; window.nomEntreprise = ''; window.periodeTexte = '';
     };
