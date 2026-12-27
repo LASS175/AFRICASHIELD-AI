@@ -874,7 +874,7 @@
       return d.getFullYear() === a && d.getMonth() === m - 1 && d.getDate() === j;
     }
 
-    // Parseur de dates ultra-robuste (15/12/2026, 15-12-26, 15 décembre 2026, 2026-12-15, 15.12.2026)
+    // Parseur de dates ultra-robuste (15/12/2026, 15-12-26, 18 décembre 2026, 2026-12-15, 15.12.2026)
     function parseDateISO(v) {
       if (!v || String(v).toLowerCase() === 'null') return null;
       const s = String(v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -890,7 +890,7 @@
         return estDateValide(an, m[2], m[1]) ? `${an}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
       }
 
-      // 15 decembre 2026 / 15 dec 2026
+      // 18 decembre 2026 / 18 dec 2026
       const moisMap = {
         janv: '01', jan: '01', janvier: '01', fevr: '02', fev: '02', fevrier: '02',
         mar: '03', mars: '03', avr: '04', avril: '04', mai: '05',
@@ -1429,14 +1429,21 @@ Format JSON exact attendu :
       const clean = nettoyerLigneSale(bloc);
       if (!clean) return null;
 
-      const find = re => { const m = clean.match(re); return m && m[1] ? m[1].trim() : ''; };
+      const find = (re, str = clean) => { const m = str.match(re); return m && m[1] ? m[1].trim() : ''; };
 
-      // 1. Numéro de facture complet (doit contenir au moins un chiffre — ne jamais prendre "du", "le", etc.)
-      const numero = find(/(?:fact(?:ure)?\.?|fac\.?|ref\.?|r[eé]f\.?)\s*(?:n[°o]\.?|no\.?|#|:|-)?\s*([A-Z0-9]*\d[A-Z0-9]*(?:[-\/][A-Z0-9]+)*)/i)
-        || find(/(?:n[°o]\.?|\bno\.?)\s*[:.\-#]?\s*([A-Z0-9]*\d[A-Z0-9]*(?:[-\/][A-Z0-9]+)*)/i);
+      // 1. Numéro de facture complet (format code avec tiret/slash, ex: FB-2026-089)
+      let numero = find(/(?:fact\.?|facture|n°|no|numéro)\s*[:#]?\s*([A-Z0-9]+(?:[-\/][A-Z0-9]+)+)/i);
+      if (!numero) {
+        const cand = find(/(?:fact\.?|facture|fac\.?|ref\.?|r[eé]f\.?)\s*(?:n[°o]\.?|no\.?|#|:|-)?\s*([A-Z0-9]*\d[A-Z0-9]*)/i);
+        if (cand && cand.toLowerCase() !== 'du') numero = cand;
+      }
+      if (numero && /\bdu\b/i.test(numero)) {
+        numero = numero.replace(/\s*\bdu\b.*$/i, '').trim();
+      }
 
-      // 2. Date
-      const dateRaw = find(/(?:date\s*[:.\-]?\s*)?(\d{1,2}\s+[a-zéû]+\.?\s+\d{2,4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2})/i);
+      // 2. Date : retirer le numéro de facture du texte AVANT de chercher la date (évite de confondre 089 et 18)
+      const cleanSansNum = numero ? clean.split(numero).join(' ') : clean;
+      const dateRaw = find(/(?:date\s*[:.\-]?\s*)?(\d{1,2}\s+(?:janvier|f[eé]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[eé]cembre|janv?\.?|f[eé]vr?\.?|avr\.?|juil\.?|sept\.?|oct\.?|nov\.?|d[eé]c\.?)\s+\d{2,4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2})/i, cleanSansNum);
 
       // 3. NCC & FNE
       const ncc = find(/(?:ncc|c\.?c\.?)\s*[:.\-]?\s*([0-9]{7}\s*[A-Z])/i).replace(/\s+/g, '').toUpperCase();
@@ -1596,7 +1603,10 @@ Format JSON exact attendu :
       if (!facturesLibres.length) {
         facturesLibres = lignes.map(parseBlocTexteLibre).filter(Boolean);
       }
-      const hasPrixCols = facturesLibres.some(f => f.quantite !== null && f.prixUnitaire !== null);
+      const hasPrixCols = facturesLibres.some(f =>
+        (f.quantite !== null && f.prixUnitaire !== null) ||
+        (Array.isArray(f.lignes) && f.lignes.some(l => l.quantite !== null && l.prix_unitaire !== null))
+      );
       window.colonnesPrixPresentes = hasPrixCols;
       return { factures: facturesLibres, erreurs: [], hasPrixCols };
     }
@@ -1903,7 +1913,11 @@ Format JSON exact attendu :
       window.certificat = 'SHIELD-' + h.toString(16).toUpperCase().padStart(8, '0');
       document.getElementById('certificat-badge').textContent = window.certificat;
 
-      const afficherBandeauPrix = total > 0 && window.sourceRapport === 'tableau' && !window.colonnesPrixPresentes;
+      const aDesLignesPrix = window.resultats.some(f =>
+        (f.quantite !== null && f.prixUnitaire !== null) ||
+        (Array.isArray(f.lignes) && f.lignes.some(l => l.quantite !== null && l.prix_unitaire !== null))
+      );
+      const afficherBandeauPrix = total > 0 && window.sourceRapport === 'tableau' && !window.colonnesPrixPresentes && !aDesLignesPrix;
       document.getElementById('bandeau-prix').style.display = afficherBandeauPrix ? 'block' : 'none';
 
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
