@@ -811,6 +811,13 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    // Nettoyage des préfixes indésirables devant le nom du fournisseur (FACTURE, FACTURE N°, FACT., REÇU)
+    function nettoyerNomFournisseur(s) {
+      return String(s || '')
+        .replace(/^\s*(?:facture\s*(?:n[°o]\.?|no\.?|#)?|fact\.?|re[cç]u)\s*[:.\-]?\s*/i, '')
+        .trim();
+    }
+
     // Normalisation fournisseur (ignore accents, majuscules, ponctuation & formes juridiques)
     function normFournisseur(s) {
       return String(s || '')
@@ -1127,7 +1134,7 @@
       const estRature = Boolean(j.rature_detectee) || (montantImprime !== null && montantManuscrit !== null && Math.abs(montantManuscrit - montantImprime) > 0);
 
       const cleanStr = v => (v === null || v === undefined || String(v).toLowerCase() === 'null') ? '' : String(v).trim();
-      const fournisseur = cleanStr(j.fournisseur);
+      const fournisseur = nettoyerNomFournisseur(cleanStr(j.fournisseur));
       const adresse = cleanStr(j.adresse);
       const contact = cleanStr(j.contact);
       const ncc = cleanStr(j.ncc).replace(/[\s\-]/g, '').toUpperCase();
@@ -1373,7 +1380,7 @@ Format JSON exact attendu :
 
     window.majOcr = function(idx, champ, val) {
       if (window.ocrFactures[idx]) {
-        window.ocrFactures[idx][champ] = val;
+        window.ocrFactures[idx][champ] = champ === 'client' ? nettoyerNomFournisseur(val) : val;
         if (champ === 'tva') window.ocrFactures[idx].tvaMentionnee = (val !== null && val > 0);
         window.ocrFactures[idx].modifieParUtilisateur = true;
         recalculerVerifOcr(window.ocrFactures[idx]);
@@ -1395,6 +1402,7 @@ Format JSON exact attendu :
 
       const normalisees = window.ocrFactures.map(f => {
         const clone = { ...f };
+        clone.client = nettoyerNomFournisseur(clone.client);
         clone.ht = (clone.ht !== null && clone.ht !== undefined) ? clone.ht : (clone.ttc !== null && clone.tva !== null ? clone.ttc - clone.tva : (clone.ttc ?? 0));
         clone.tva = (clone.tva !== null && clone.tva !== undefined) ? clone.tva : null;
         clone.ttc = (clone.ttc !== null && clone.ttc !== undefined) ? clone.ttc : (clone.ht + (clone.tva || 0));
@@ -1459,6 +1467,7 @@ Format JSON exact attendu :
           client = candidat;
         }
       }
+      client = nettoyerNomFournisseur(client);
 
       // 5. Extraction des lignes produit (ex: "15 sacs ciment x 4.800 F = 72.000 F")
       const lignes = [];
@@ -1572,7 +1581,7 @@ Format JSON exact attendu :
             numero: c[colonnes.numero] || '',
             date: parseDateISO(dateRaw) || '',
             dateRaw,
-            client: c[colonnes.client] || '',
+            client: nettoyerNomFournisseur(c[colonnes.client] || ''),
             produit: c[colonnes.produit] || '',
             quantite: colonnes.quantite !== undefined ? parseMontant(c[colonnes.quantite]) : null,
             prixUnitaire: colonnes.prixUnitaire !== undefined ? parseMontant(c[colonnes.prixUnitaire]) : null,
@@ -1634,6 +1643,7 @@ Format JSON exact attendu :
       const facturesParFournisseur = {}, recurrencesProduit = {};
 
       factures.forEach((f, idx) => {
+        f.client = nettoyerNomFournisseur(f.client);
         const fKey = normFournisseur(f.client), pKey = normTexte(f.produit);
         if (fKey && pKey && f.ttc > 0) (recurrencesProduit[`${fKey}|${pKey}`] ||= []).push(f.ttc);
         const numInfo = extractNumPart(f.numero);
@@ -2111,7 +2121,7 @@ Format JSON exact attendu :
         ['Date', 'Fournisseur', 'Adresse', 'Contact', 'NCC', 'Facture', 'FNE', 'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC', 'Statut', 'Perte estimee', 'Detail perte', 'Diagnostics']
       ];
       window.resultats.forEach(f => {
-        lignes.push([isoVersFR(f.date), f.client, f.adresse || '', f.contact || '', f.ncc, f.numero, f.fne, f.produit, f.quantite ?? '', f.prixUnitaire ?? '', f.ht, f.tva, f.ttc, f.niveau.toUpperCase(), f.perte, f.perteDetail || '', f.details.map(d => d.titre).join(' | ') || 'Aucune anomalie']);
+        lignes.push([isoVersFR(f.date), nettoyerNomFournisseur(f.client), f.adresse || '', f.contact || '', f.ncc, f.numero, f.fne, f.produit, f.quantite ?? '', f.prixUnitaire ?? '', f.ht, f.tva, f.ttc, f.niveau.toUpperCase(), f.perte, f.perteDetail || '', f.details.map(d => d.titre).join(' | ') || 'Aucune anomalie']);
       });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + lignes.map(r => r.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
@@ -2140,7 +2150,7 @@ Format JSON exact attendu :
       const vol = window.resultats.reduce((s, f) => s + f.ttc, 0), perte = window.resultats.reduce((s, f) => s + f.perte, 0);
       write(`Factures : ${window.resultats.length} | Volume : ${fmtPdf(vol)} | Perte estimee : ${fmtPdf(perte)}`, 8);
       window.resultats.forEach(f => {
-        doc.setFont(undefined, 'bold'); write(`${f.numero || 'Sans N.'} | ${isoVersFR(f.date) || '-'} | ${f.client || 'MANQUANT'} [${f.niveau.toUpperCase()}]`);
+        doc.setFont(undefined, 'bold'); write(`${f.numero || 'Sans N.'} | ${isoVersFR(f.date) || '-'} | ${nettoyerNomFournisseur(f.client) || 'MANQUANT'} [${f.niveau.toUpperCase()}]`);
         doc.setFont(undefined, 'normal');
         if (f.adresse || f.contact) write(`  ${[f.adresse, f.contact].filter(Boolean).join(' | ')}`);
         write(`HT ${fmtPdf(f.ht)} | TVA ${fmtPdf(f.tva)} | TTC ${fmtPdf(f.ttc)}${f.perte > 0 ? ' | Perte ' + fmtPdf(f.perte) : ''}`);
@@ -2165,7 +2175,7 @@ Format JSON exact attendu :
       const facturesCritiques = window.resultats.filter(f => f.niveau === 'critique');
 
       window.resultats.forEach(f => {
-        const nom = (f.client || 'Fournisseur inconnu').trim();
+        const nom = nettoyerNomFournisseur(f.client || 'Fournisseur inconnu');
         const num = (f.numero || 'Sans N°').trim();
         const ref = `${nom} (${num})`;
 
@@ -2208,7 +2218,7 @@ Format JSON exact attendu :
       if (facturesCritiques.length === 1) {
         const fc = facturesCritiques[0];
         const mAvoir = fc.perte > 0 ? fc.perte : 0;
-        const nom = (fc.client || 'le fournisseur').trim();
+        const nom = nettoyerNomFournisseur(fc.client || 'le fournisseur');
         const num = (fc.numero || 'Sans N°').trim();
         actionConseillee = mAvoir > 0
           ? `👉 Action conseillée : réclamer un avoir de ${fmtNum(mAvoir)} FCFA à ${nom} pour la facture ${num}.`
