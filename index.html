@@ -528,7 +528,7 @@
     <footer>
       👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v3</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v4</small>
     </footer>
   </main>
 
@@ -902,6 +902,32 @@
       return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
 
+    // Normalisation d'unité (kg, g, l, sac, carton, etc.)
+    function extraireUnite(designation, uniteExplicite = '') {
+      const source = `${uniteExplicite || ''} ${designation || ''}`.toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const mapUnites = [
+        { re: /\b(kgs?|kilos?|kilogrammes?)\b/, norm: 'kg' },
+        { re: /\b(grammes?|g)\b/, norm: 'g' },
+        { re: /\b(litres?|l)\b/, norm: 'L' },
+        { re: /\b(ml|millilitres?)\b/, norm: 'ml' },
+        { re: /\b(tonnes?|t)\b/, norm: 't' },
+        { re: /\b(sacs?)\b/, norm: 'sac' },
+        { re: /\b(cartons?|ctn)\b/, norm: 'carton' },
+        { re: /\b(boites?|bte)\b/, norm: 'boîte' },
+        { re: /\b(bouteilles?|btl)\b/, norm: 'bouteille' },
+        { re: /\b(paquets?|pkt)\b/, norm: 'paquet' },
+        { re: /\b(bidons?)\b/, norm: 'bidon' },
+        { re: /\b(pieces?|pcs)\b/, norm: 'pièce' },
+        { re: /\b(unites?|u)\b/, norm: 'u' },
+        { re: /\b(metres?|m)\b/, norm: 'm' }
+      ];
+      for (const item of mapUnites) {
+        if (item.re.test(source)) return item.norm;
+      }
+      return '';
+    }
+
     function parseMontant(v) {
       if (v === null || v === undefined || v === '' || String(v).toLowerCase() === 'null' || String(v).toLowerCase().includes('illisible')) return null;
       if (typeof v === 'number' && !Number.isNaN(v)) return v;
@@ -1172,12 +1198,23 @@
 
     function normaliserObjetFactureGemini(j, nomFichier) {
       const lignesRaw = Array.isArray(j.lignes) ? j.lignes : [];
-      const lignesPropres = lignesRaw.map(l => ({
-        designation: (l && l.designation && String(l.designation).toLowerCase() !== 'null') ? String(l.designation).trim() : '',
-        quantite: parseMontant(l?.quantite),
-        prix_unitaire: parseMontant(l?.prix_unitaire),
-        montant: parseMontant(l?.montant)
-      }));
+      const lignesPropres = lignesRaw.map(l => {
+        const desig = (l && l.designation && String(l.designation).toLowerCase() !== 'null') ? String(l.designation).trim() : '';
+        const uniteBrute = (l && l.unite && String(l.unite).toLowerCase() !== 'null') ? String(l.unite).trim() : '';
+        const qte = parseMontant(l?.quantite);
+        const montant = parseMontant(l?.montant);
+        let pu = parseMontant(l?.prix_unitaire);
+        if ((pu === null || pu <= 0) && qte !== null && qte > 0 && montant !== null && montant > 0) {
+          pu = montant / qte;
+        }
+        return {
+          designation: desig,
+          unite: extraireUnite(desig, `${uniteBrute} ${l?.quantite ?? ''}`),
+          quantite: qte,
+          prix_unitaire: pu,
+          montant
+        };
+      });
 
       const montantsLignes = lignesPropres.map(l => l.montant).filter(v => v !== null);
       const sommeLignes = montantsLignes.length > 0 ? montantsLignes.reduce((s, v) => s + v, 0) : null;
@@ -1265,6 +1302,7 @@ Règles strictes :
 4. Si un total est barré, raturé ou réécrit à la main / au stylo, mets "rature_detectee": true, "montant_imprime": le montant imprimé d'origine, et "montant_manuscrit": le montant réécrit à la main.
 5. Les montants doivent être des nombres purs en FCFA (sans espace ni devise).
 6. Indique le titre exact imprimé en haut du document dans "titre_document" (ex: "FACTURE", "BON DE LIVRAISON", "REÇU", "RECEIPT", ou null si absent).
+7. Pour chaque ligne, si une unité est visible (ex: kg, L, sac, carton, pièce), mets-la dans "unite".
 
 Format JSON exact attendu :
 {
@@ -1289,6 +1327,7 @@ Format JSON exact attendu :
       "lignes": [
         {
           "designation": string | null,
+          "unite": string | null,
           "quantite": number | null,
           "prix_unitaire": number | null,
           "montant": number | null
@@ -1594,6 +1633,7 @@ Format JSON exact attendu :
         if (!/^(total|sous[\s\-]?total|tva|ht|ttc|net|remise|date|fact|facture|ncc|fne)/i.test(desig)) {
           lignes.push({
             designation: desig,
+            unite: extraireUnite(desig),
             quantite: parseMontant(ml[2]),
             prix_unitaire: parseMontant(ml[3]),
             montant: parseMontant(ml[4])
@@ -1604,8 +1644,10 @@ Format JSON exact attendu :
       if (!lignes.length) {
         const reLigne = /(\d+(?:[.,]\d+)?)\s+([a-zA-ZéèêëàâäîïôöùûüçÉÈÊÀÂÎÔÛÇ0-9'\s\-]{2,40}?)\s*[x×*]\s*([\d.,\s]+)\s*(?:fcfa|xof|f\b)?\s*=\s*([\d.,\s]+)\s*(?:fcfa|xof|f\b)?/gi;
         while ((ml = reLigne.exec(clean)) !== null) {
+          const desig = ml[2].trim();
           lignes.push({
-            designation: ml[2].trim(),
+            designation: desig,
+            unite: extraireUnite(desig),
             quantite: parseMontant(ml[1]),
             prix_unitaire: parseMontant(ml[3]),
             montant: parseMontant(ml[4])
@@ -1805,52 +1847,125 @@ Format JSON exact attendu :
       const bonRecuNumVus = new Set();
       const bonRecuMontantDateVus = new Set();
 
-      // Recensement des prix unitaires par produit (intra-document et inter-documents)
-      const prixUnitaireParProduit = new Map();
-      const enregistrerPrixProduit = (nomProd, pu) => {
-        const key = normTexte(nomProd);
-        const val = parseMontant(pu);
-        if (!key || key.length < 2 || val === null || val <= 0) return;
-        if (/^\d+articles?$/.test(key)) return;
-        if (!prixUnitaireParProduit.has(key)) {
-          prixUnitaireParProduit.set(key, { label: String(nomProd).trim(), prix: new Set() });
-        }
-        prixUnitaireParProduit.get(key).prix.add(Math.round(val));
+      // Extraction & calcul automatique du prix unitaire pour chaque ligne (et doc sans lignes)
+      const estNomProduitValide = (nom) => {
+        const k = normTexte(nom);
+        if (!k || k.length < 2) return false;
+        if (/^\d+articles?$/.test(k)) return false;
+        if (/^(illisible|inconnu|sansnom|article|articles|achatdocumentimage|divers|produit)$/.test(k)) return false;
+        return true;
       };
 
-      factures.forEach((f) => {
+      const lignesAuditables = [];
+      factures.forEach((f, docIdx) => {
         if (Array.isArray(f.lignes) && f.lignes.length > 0) {
-          f.lignes.forEach(l => enregistrerPrixProduit(l?.designation, l?.prix_unitaire));
-        }
-        if (f.produit && f.prixUnitaire !== null && f.prixUnitaire > 0) {
-          enregistrerPrixProduit(f.produit, f.prixUnitaire);
+          f.lignes.forEach((l, lineIdx) => {
+            const qte = parseMontant(l?.quantite);
+            const montant = parseMontant(l?.montant);
+            let pu = parseMontant(l?.prix_unitaire);
+            if ((pu === null || pu <= 0) && qte !== null && qte > 0 && montant !== null && montant > 0) {
+              pu = montant / qte;
+            }
+            if (pu === null || pu <= 0) return;
+
+            const nomBrut = String(l?.designation || '').trim();
+            const nomValide = estNomProduitValide(nomBrut);
+            const unite = extraireUnite(nomBrut, `${l?.unite || ''} ${l?.quantite ?? ''}`);
+            const groupKey = nomValide
+              ? `prod:${normTexte(nomBrut)}`
+              : (unite ? `unit:${docIdx}:${unite}` : '');
+            if (!groupKey) return;
+
+            lignesAuditables.push({
+              docIdx,
+              lineIdx,
+              groupKey,
+              nom: nomValide ? nomBrut : (unite ? `article (${unite})` : 'article'),
+              unite,
+              qte,
+              pu
+            });
+          });
+        } else {
+          const qte = parseMontant(f.quantite);
+          const totalDoc = (f.ht !== null && f.ht > 0) ? f.ht : ((f.ttc !== null && f.ttc > 0) ? f.ttc : null);
+          let pu = parseMontant(f.prixUnitaire);
+          if ((pu === null || pu <= 0) && qte !== null && qte > 0 && totalDoc !== null && totalDoc > 0) {
+            pu = totalDoc / qte;
+          }
+          if (pu === null || pu <= 0) return;
+
+          const nomBrut = String(f.produit || '').trim();
+          const nomValide = estNomProduitValide(nomBrut);
+          const unite = extraireUnite(nomBrut);
+          const groupKey = nomValide
+            ? `prod:${normTexte(nomBrut)}`
+            : (unite ? `unit:${docIdx}:${unite}` : '');
+          if (!groupKey) return;
+
+          lignesAuditables.push({
+            docIdx,
+            lineIdx: 0,
+            groupKey,
+            nom: nomValide ? nomBrut : (unite ? `article (${unite})` : 'article'),
+            unite,
+            qte,
+            pu
+          });
         }
       });
 
-      const verifierPrixDifferentsProduit = (f, ajouter) => {
-        const produitsDoc = new Set();
-        if (Array.isArray(f.lignes) && f.lignes.length > 0) {
-          f.lignes.forEach(l => {
-            const k = normTexte(l?.designation);
-            if (k && parseMontant(l?.prix_unitaire) > 0) produitsDoc.add(k);
-          });
-        }
-        if (f.produit && f.prixUnitaire !== null && f.prixUnitaire > 0) {
-          const k = normTexte(f.produit);
-          if (k) produitsDoc.add(k);
-        }
+      // Comparaison des prix unitaires (intra-document et inter-documents, écart > 2 %)
+      const alertesPrixParDoc = new Map();
+      const groupesPrix = new Map();
+      lignesAuditables.forEach(item => {
+        if (!groupesPrix.has(item.groupKey)) groupesPrix.set(item.groupKey, []);
+        groupesPrix.get(item.groupKey).push(item);
+      });
 
-        produitsDoc.forEach(key => {
-          const entry = prixUnitaireParProduit.get(key);
-          if (entry && entry.prix.size > 1) {
-            const listePrix = [...entry.prix].sort((a, b) => a - b).map(p => fmt(p)).join(', ');
-            ajouter(
-              'vigilance',
-              `Prix unitaire différent pour le même produit (${entry.label} : ${listePrix})`,
-              `Écart de prix unitaire détecté pour "${entry.label}" : ${listePrix}.`,
-              0
-            );
+      groupesPrix.forEach((items) => {
+        if (items.length < 2) return;
+        const pairesVues = new Set();
+        for (let a = 0; a < items.length; a++) {
+          for (let b = a + 1; b < items.length; b++) {
+            const x = items[a];
+            const y = items[b];
+            const minP = Math.min(x.pu, y.pu);
+            const maxP = Math.max(x.pu, y.pu);
+            if (minP <= 0) continue;
+            const ecartRatio = (maxP - minP) / minP;
+            if (ecartRatio <= 0.02) continue;
+
+            const haut = x.pu >= y.pu ? x : y;
+            const bas = x.pu >= y.pu ? y : x;
+            const pairKey = `${Math.round(haut.pu)}|${haut.qte ?? ''}|${Math.round(bas.pu)}|${bas.qte ?? ''}`;
+            if (pairesVues.has(pairKey)) continue;
+            pairesVues.add(pairKey);
+
+            const uniteStr = haut.unite || bas.unite || '';
+            const suffixeUnite = uniteStr ? `/${uniteStr}` : '';
+            const pHaut = `${Math.round(haut.pu).toLocaleString('fr-FR')} FCFA${suffixeUnite}`;
+            const pBas = `${Math.round(bas.pu).toLocaleString('fr-FR')} FCFA${suffixeUnite}`;
+            const qHaut = haut.qte !== null ? ` (qté ${haut.qte})` : '';
+            const qBas = bas.qte !== null ? ` (qté ${bas.qte})` : '';
+            const pct = Math.round(ecartRatio * 100);
+
+            const titre = `Prix unitaire différent pour le même produit : ${pHaut} contre ${pBas}`;
+            const detail = `${haut.nom} — ${pHaut}${qHaut} contre ${pBas}${qBas} (écart de ${pct} %).`;
+
+            const docsConcernes = new Set([haut.docIdx, bas.docIdx]);
+            docsConcernes.forEach(dIdx => {
+              if (!alertesPrixParDoc.has(dIdx)) alertesPrixParDoc.set(dIdx, []);
+              alertesPrixParDoc.get(dIdx).push({ titre, detail });
+            });
           }
+        }
+      });
+
+      const verifierPrixDifferentsProduit = (docIdx, ajouter) => {
+        const alertes = alertesPrixParDoc.get(docIdx) || [];
+        alertes.forEach(a => {
+          ajouter('vigilance', a.titre, a.detail, 0, 'vigilance_pu');
         });
       };
 
@@ -1965,7 +2080,7 @@ Format JSON exact attendu :
           if (numClean) bonRecuNumVus.add(numClean);
           if (mdKey) bonRecuMontantDateVus.add(mdKey);
 
-          verifierPrixDifferentsProduit(f, ajouter);
+          verifierPrixDifferentsProduit(i, ajouter);
 
           let perte = 0;
           const morceaux = [];
@@ -2192,7 +2307,7 @@ Format JSON exact attendu :
           if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
-        verifierPrixDifferentsProduit(f, ajouter);
+        verifierPrixDifferentsProduit(i, ajouter);
 
         let perte = 0;
         const morceaux = [];
@@ -2312,7 +2427,7 @@ Format JSON exact attendu :
       document.getElementById('bandeau-prix').style.display = afficherBandeauPrix ? 'block' : 'none';
 
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
-      const vig  = window.resultats.filter(f => f.niveau === 'vigilance').length;
+      const vig  = window.resultats.filter(f => f.niveau === 'vigilance' || (f.details && f.details.some(d => d.typePerte === 'vigilance_pu'))).length;
       const info = window.resultats.filter(f => f.niveau === 'info').length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
 
@@ -2393,7 +2508,8 @@ Format JSON exact attendu :
             ? `<div style="font-size:0.68rem;color:#94a3b8;">${escapeHTML([f.adresse, f.contact].filter(Boolean).join(' • '))}</div>` : '';
           const nccTexte = sec.type === 'FACTURE' ? `NCC : ${escapeHTML(f.ncc || 'Absent')}` : escapeHTML(labelTypeDoc(sec.type));
 
-          htmlRows += `<tr class="data-row" data-statut="${escapeHTML(f.niveau)}" data-search="${escapeHTML(normTexte(`${f.client} ${f.adresse || ''} ${f.contact || ''} ${f.numero} ${f.ncc} ${f.fne} ${f.produit} ${f.typeDoc}`))}">
+          const aVigilance = f.details && f.details.some(d => d.typePerte === 'vigilance_pu');
+          htmlRows += `<tr class="data-row" data-statut="${escapeHTML(f.niveau)}" data-has-vig="${aVigilance ? '1' : '0'}" data-search="${escapeHTML(normTexte(`${f.client} ${f.adresse || ''} ${f.contact || ''} ${f.numero} ${f.ncc} ${f.fne} ${f.produit} ${f.typeDoc}`))}">
             <td>${escapeHTML(isoVersFR(f.date) || f.dateRaw || '—')}</td>
             <td><strong>${escapeHTML(f.client || 'MANQUANT')}</strong>${adrTel}<div style="font-size:0.7rem;color:var(--muted);">${nccTexte}</div></td>
             <td>${escapeHTML(f.numero || 'Sans N°')}<div style="font-size:0.7rem;color:var(--muted);">${sec.type === 'FACTURE' ? `FNE : ${escapeHTML(f.fne || 'Absent')}` : ''}</div></td>
@@ -2437,7 +2553,9 @@ Format JSON exact attendu :
       const q = normTexte(document.getElementById('filtre-recherche')?.value || '');
       const st = window.filtreStatutActif || 'tous';
       document.querySelectorAll('#audit-tbody tr.data-row').forEach(tr => {
-        const matchStatut = (st === 'tous') || (tr.dataset.statut === st);
+        const matchStatut = (st === 'tous')
+          || (tr.dataset.statut === st)
+          || (st === 'vigilance' && tr.dataset.hasVig === '1');
         const matchTexte = !q || (tr.dataset.search || '').includes(q);
         tr.style.display = (matchStatut && matchTexte) ? '' : 'none';
       });
@@ -2502,7 +2620,7 @@ Format JSON exact attendu :
       const vol = window.resultats.reduce((s, f) => s + f.ttc, 0);
       const perte = window.resultats.reduce((s, f) => s + f.perte, 0);
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
-      const vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
+      const vig = window.resultats.filter(f => f.niveau === 'vigilance' || (f.details && f.details.some(d => d.typePerte === 'vigilance_pu'))).length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
       const nbFact = window.resultats.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === 'FACTURE').length;
       const nbBon = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'BON').length;
@@ -2566,7 +2684,7 @@ Format JSON exact attendu :
       const vol = window.resultats.reduce((s, f) => s + f.ttc, 0);
       const perte = window.resultats.reduce((s, f) => s + f.perte, 0);
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
-      const vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
+      const vig = window.resultats.filter(f => f.niveau === 'vigilance' || (f.details && f.details.some(d => d.typePerte === 'vigilance_pu'))).length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
 
       const ordonnes = grouperParType(window.resultats);
