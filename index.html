@@ -244,6 +244,15 @@
     }
     tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
     tbody tr:hover { background: rgba(16, 185, 129, 0.08); }
+    tbody tr.group-row td {
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      font-weight: 800;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 7px 10px;
+    }
 
     .ocr-input {
       width: 100%; padding: 6px 8px; font-size: 0.8rem; border-radius: 6px;
@@ -366,7 +375,7 @@
 
       <div id="ocr-progress" class="ocr-progress"></div>
 
-      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos factures ici : tableau Excel, CSV (; , |), message WhatsApp, plusieurs factures séparées par --- ou un paragraphe par facture..."></textarea>
+      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos documents ici : tableau Excel, CSV (; , |), message WhatsApp, factures / bons de livraison / reçus séparés par --- ou un paragraphe par document..."></textarea>
       <div class="row" style="margin-top:10px;">
         <button id="btn-audit-paste" type="button" class="gold" onclick="lancerAudit()">🔍 Lancer l'audit texte / Excel</button>
         <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
@@ -388,7 +397,7 @@
         <button type="button" onclick="validerOcrEtAuditer()">✅ C'est correct, lancer l'audit</button>
       </div>
       <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
-        Vérifiez et corrigez si besoin chaque champ extrait. Les champs encadrés en orange sont vides, absents, illisibles ou incertains — rien n'a été inventé.
+        Vérifiez et corrigez si besoin chaque champ extrait ainsi que le <strong>type de document</strong> détecté. Les champs encadrés en orange sont vides, absents, illisibles ou à choisir manuellement — rien n'a été inventé.
       </p>
       <div id="ocr-liste-factures"></div>
       <div class="row" style="margin-top:12px;justify-content:center;">
@@ -399,7 +408,7 @@
     <!-- 3. TABLEAU DE SCORE -->
     <div id="kpi-section" class="kpi-grid">
       <div class="kpi">
-        <div class="label">Factures Auditées</div>
+        <div class="label">Documents Audités</div>
         <div class="value" id="kpi-total" style="color:var(--sky);">0</div>
         <div class="sub" id="kpi-volume">Volume : 0 FCFA</div>
       </div>
@@ -498,7 +507,7 @@
       <video id="cam-video" class="cam-video" autoplay playsinline muted></video>
       <div class="cam-guide"></div>
     </div>
-    <div class="cam-hint">Aligne la facture dans le cadre vert • Évite les reflets et reste stable</div>
+    <div class="cam-hint">Aligne le document dans le cadre vert • Évite les reflets et reste stable</div>
     <div class="cam-actions">
       <button type="button" onclick="capturerPhotoCamera()" style="padding:12px 22px;font-size:0.95rem;">⭕ Capturer & Lire</button>
       <button type="button" class="secondary" onclick="fermerCamera()">✖ Fermer</button>
@@ -612,6 +621,36 @@
     const JOURS_FERIES_CI = new Set(['01-01', '05-01', '08-07', '08-15', '11-01', '12-25']);
     const fmt = n => Math.round(n || 0).toLocaleString('fr-FR') + ' FCFA';
     const fmtPdf = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+
+    // Détection automatique du type de document
+    function detecterTypeDocument(texte) {
+      const t = String(texte || '').toUpperCase();
+      const aNcc = /\bNCC\b/.test(t);
+      const aTva = /\bTVA\b/.test(t);
+      if (/\bFACTURE\b/.test(t) || (aNcc && aTva)) return 'FACTURE';
+      if (/BON\s+DE\s+LIVRAISON/.test(t) || /\bLIVRAISON\b/.test(t)) return 'BON';
+      if (/\bRE[CÇ]U\b/.test(t) || /\bRECEIPT\b/.test(t)) return 'RECU';
+      return 'INCONNU';
+    }
+
+    function labelTypeDoc(type) {
+      if (type === 'BON') return 'Bon de livraison';
+      if (type === 'RECU') return 'Reçu';
+      if (type === 'FACTURE') return 'Facture';
+      return 'Inconnu (à choisir)';
+    }
+
+    function ordreTypeDoc(type) {
+      const t = String(type || 'FACTURE').toUpperCase();
+      if (t === 'FACTURE') return 0;
+      if (t === 'BON') return 1;
+      if (t === 'RECU') return 2;
+      return 3;
+    }
+
+    function grouperParType(liste) {
+      return [...liste].sort((a, b) => ordreTypeDoc(a.typeDoc) - ordreTypeDoc(b.typeDoc));
+    }
 
     const champEntreprise = document.getElementById('entreprise');
     if (champEntreprise) {
@@ -812,14 +851,12 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
-    // Nettoyage des préfixes indésirables devant le nom du fournisseur (FACTURE, FACTURE N°, FACT., REÇU)
     function nettoyerNomFournisseur(s) {
       return String(s || '')
         .replace(/^\s*(?:facture\s*(?:n[°o]\.?|no\.?|#)?|fact\.?|re[cç]u)\s*[:.\-]?\s*/i, '')
         .trim();
     }
 
-    // Normalisation fournisseur (ignore accents, majuscules, ponctuation & formes juridiques)
     function normFournisseur(s) {
       return String(s || '')
         .toLowerCase()
@@ -832,7 +869,6 @@
       return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
 
-    // Parseur de montants ultra-robuste (413000, 413 000, 413.000, 413,000, 413k, FCFA, F, espaces insécables)
     function parseMontant(v) {
       if (v === null || v === undefined || v === '' || String(v).toLowerCase() === 'null' || String(v).toLowerCase().includes('illisible')) return null;
       if (typeof v === 'number' && !Number.isNaN(v)) return v;
@@ -844,29 +880,23 @@
 
       if (!s) return null;
 
-      // Notation "413k" ou "413.5k"
       const mK = s.match(/^(-?\d+(?:[.,]\d+)?)\s*k$/i);
       if (mK) {
         return parseFloat(mK[1].replace(',', '.')) * 1000;
       }
 
-      // Signe négatif éventuel
       const neg = s.startsWith('-') ? -1 : 1;
       s = s.replace(/^[+-]/, '').replace(/\s+/g, '');
 
-      // Cas "413.000" ou "1.250.000" (séparateur de milliers = point)
       if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
         return neg * parseFloat(s.replace(/\./g, ''));
       }
-      // Cas "413,000" ou "1,250,000" (séparateur de milliers = virgule)
       if (/^\d{1,3}(,\d{3})+$/.test(s)) {
         return neg * parseFloat(s.replace(/,/g, ''));
       }
-      // Cas "1.250.000,50"
       if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) {
         return neg * parseFloat(s.replace(/\./g, '').replace(',', '.'));
       }
-      // Cas "1,250,000.50"
       if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) {
         return neg * parseFloat(s.replace(/,/g, ''));
       }
@@ -882,23 +912,19 @@
       return d.getFullYear() === a && d.getMonth() === m - 1 && d.getDate() === j;
     }
 
-    // Parseur de dates ultra-robuste (15/12/2026, 15-12-26, 18 décembre 2026, 2026-12-15, 15.12.2026)
     function parseDateISO(v) {
       if (!v || String(v).toLowerCase() === 'null') return null;
       const s = String(v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-      // YYYY-MM-DD ou YYYY/MM/DD
       let m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
       if (m) return estDateValide(m[1], m[2], m[3]) ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null;
 
-      // JJ/MM/AAAA, JJ-MM-AA, JJ.MM.AAAA
       m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
       if (m) {
         const an = m[3].length === 2 ? '20' + m[3] : m[3];
         return estDateValide(an, m[2], m[1]) ? `${an}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
       }
 
-      // 18 decembre 2026 / 18 dec 2026
       const moisMap = {
         janv: '01', jan: '01', janvier: '01', fevr: '02', fev: '02', fevrier: '02',
         mar: '03', mars: '03', avr: '04', avril: '04', mai: '05',
@@ -935,14 +961,11 @@
       return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
     }
 
-    // Nettoyage des préfixes WhatsApp (heure/date ou date/heure) et émojis en début de ligne
     function nettoyerLigneSale(ligne) {
       return String(ligne || '')
         .replace(/[\u00a0\u202f]/g, ' ')
-        // Ex: [10:42, 18/12/2026] Nom : ou [12/12/2026 14:35] Nom : ou 12/12/2026, 14:35 - Nom :
         .replace(/^\s*\[?\d{1,2}:\d{2}(?::\d{2})?[,\s]+\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\]?\s*(?:-\s*)?(?:[^:\n]{1,40}:\s*)?/i, '')
         .replace(/^\s*\[?\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}[,\s]+\d{1,2}:\d{2}(?::\d{2})?\]?\s*(?:-\s*)?(?:[^:\n]{1,40}:\s*)?/i, '')
-        // Retirer les émojis courants
         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
         .trim();
     }
@@ -1051,7 +1074,7 @@
     }
 
     // =========================================================================
-    // 3. COMPRESSION D'IMAGE & VISION GEMINI (MULTI-FACTURES + RATURE)
+    // 3. COMPRESSION D'IMAGE & VISION GEMINI (MULTI-FACTURES + RATURE + TYPE DOC)
     // =========================================================================
     function compresserImageVersBase64(file, maxWidth = 1280, quality = 0.82) {
       return new Promise((resolve) => {
@@ -1144,8 +1167,22 @@
       const dateRaw = cleanStr(j.date);
       const dateIso = parseDateISO(dateRaw) || '';
 
+      // Construction du texte OCR synthétisé pour la détection du type de document
+      const titreDoc = cleanStr(j.titre_document);
+      const typeBrut = cleanStr(j.type_document);
+      const textePourDetection = [
+        titreDoc,
+        typeBrut,
+        cleanStr(j.fournisseur),
+        ncc ? 'NCC' : '',
+        (tva !== null && tva > 0) ? 'TVA' : '',
+        numero
+      ].join(' ');
+      const typeDoc = detecterTypeDocument(textePourDetection);
+
       return {
         estImage: true,
+        typeDoc,
         nomFichier,
         client: fournisseur,
         adresse,
@@ -1157,7 +1194,7 @@
         fne,
         produit: lignesPropres.length === 1 && lignesPropres[0].designation
           ? lignesPropres[0].designation
-          : (lignesPropres.length > 1 ? `${lignesPropres.length} articles` : 'Achat facture image'),
+          : (lignesPropres.length > 1 ? `${lignesPropres.length} articles` : 'Achat document image'),
         quantite: lignesPropres.length === 1 ? lignesPropres[0].quantite : null,
         prixUnitaire: lignesPropres.length === 1 ? lignesPropres[0].prix_unitaire : null,
         remise,
@@ -1172,7 +1209,7 @@
         sommeLignes,
         ecartLignesHT: (sommeLignes !== null && ht !== null && Math.abs(sommeLignes - ht) > 1),
         ecartHtTvaTtc: (ht !== null && tva !== null && ttc !== null && Math.abs((ht + tva) - ttc) > 1),
-        incertain: !fournisseur || (ttc === null && montantManuscrit === null)
+        incertain: !fournisseur || (ttc === null && montantManuscrit === null) || typeDoc === 'INCONNU'
       };
     }
 
@@ -1186,20 +1223,23 @@
 
       const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1280, 0.82);
 
-      const prompt = `Tu es un expert en lecture de factures commerciales en Côte d'Ivoire.
+      const prompt = `Tu es un expert en lecture de documents commerciaux en Côte d'Ivoire.
 Analyse cette image et réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ni après, pas de balises markdown).
 
 Règles strictes :
-1. Ignore tout ce qui n'est pas une facture (barre de statut téléphone, heure, batterie, icônes, arrière-plan).
-2. S'il y a PLUSIEURS factures distinctes dans l'image, mets chacune dans le tableau "factures".
+1. Ignore tout ce qui n'est pas un document commercial (barre de statut téléphone, heure, batterie, icônes, arrière-plan).
+2. S'il y a PLUSIEURS documents distincts dans l'image, mets chacun dans le tableau "factures".
 3. Si un champ est absent, flou, coupé ou illisible, mets strictement null. N'invente jamais rien.
 4. Si un total est barré, raturé ou réécrit à la main / au stylo, mets "rature_detectee": true, "montant_imprime": le montant imprimé d'origine, et "montant_manuscrit": le montant réécrit à la main.
 5. Les montants doivent être des nombres purs en FCFA (sans espace ni devise).
+6. Indique le titre exact imprimé en haut du document dans "titre_document" (ex: "FACTURE", "BON DE LIVRAISON", "REÇU", "RECEIPT", ou null si absent).
 
 Format JSON exact attendu :
 {
   "factures": [
     {
+      "titre_document": string | null,
+      "type_document": "FACTURE" | "BON" | "RECU" | "INCONNU",
       "fournisseur": string | null,
       "adresse": string | null,
       "contact": string | null,
@@ -1320,6 +1360,13 @@ Format JSON exact attendu :
 
       zone.innerHTML = window.ocrFactures.map((f, idx) => {
         recalculerVerifOcr(f);
+        const typeActuel = f.typeDoc || 'INCONNU';
+
+        const alerteType = typeActuel === 'INCONNU'
+          ? `<div style="background:rgba(245,158,11,0.22);border:1px solid #f59e0b;color:#fde68a;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.78rem;">
+               ❓ <strong>Type de document non détecté :</strong> veuillez sélectionner manuellement <strong>Facture</strong>, <strong>Bon de livraison</strong> ou <strong>Reçu</strong> avant de lancer l'audit.
+             </div>`
+          : '';
 
         const alerteRature = f.ratureDetectee
           ? `<div style="background:rgba(239,68,68,0.22);border:1px solid #ef4444;color:#fecaca;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.78rem;">
@@ -1335,7 +1382,7 @@ Format JSON exact attendu :
               ? `<div style="color:#6ee7b7;font-size:0.75rem;margin-bottom:6px;">✓ Somme des lignes = ${fmt(f.sommeLignes)} (conforme au montant HT)</div>`
               : '');
 
-        const alerteHtTvaTtc = f.ecartHtTvaTtc
+        const alerteHtTvaTtc = (typeActuel === 'FACTURE' && f.ecartHtTvaTtc)
           ? `<div style="background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fde68a;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.78rem;">
                ⚠️ <strong>Écart HT + TVA ≠ TTC :</strong> ${fmt(f.ht)} + ${fmt(f.tva)} = <strong>${fmt(f.ht + f.tva)}</strong> ≠ TTC écrit = <strong>${fmt(f.ttc)}</strong>
              </div>`
@@ -1356,21 +1403,34 @@ Format JSON exact attendu :
           : '';
 
         return `<div class="detail-card" style="margin-bottom:10px;">
-          <div style="color:#7dd3fc;font-size:0.76rem;margin-bottom:8px;">✨ Facture #${idx + 1} — Fichier : ${escapeHTML(f.nomFichier || 'Image')}</div>
+          <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+            <div style="color:#7dd3fc;font-size:0.76rem;">✨ Document #${idx + 1} — Fichier : ${escapeHTML(f.nomFichier || 'Texte / Image')}</div>
+            <span class="pill ${typeActuel === 'INCONNU' ? 'pill-warn' : 'pill-info'}">Type détecté : ${escapeHTML(labelTypeDoc(typeActuel))}</span>
+          </div>
+          ${alerteType}
           ${alerteRature}
           ${alerteLignes}
           ${alerteHtTvaTtc}
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+            <div>
+              <label style="font-size:0.7rem;color:var(--muted);">Type de document</label>
+              <select class="ocr-input ${typeActuel === 'INCONNU' ? 'uncertain' : ''}" onchange="majOcr(${idx},'typeDoc',this.value); afficherRelectureOCR();">
+                <option value="INCONNU" ${typeActuel === 'INCONNU' ? 'selected' : ''}>— Choisir le type —</option>
+                <option value="FACTURE" ${typeActuel === 'FACTURE' ? 'selected' : ''}>Facture</option>
+                <option value="BON" ${typeActuel === 'BON' ? 'selected' : ''}>Bon de livraison</option>
+                <option value="RECU" ${typeActuel === 'RECU' ? 'selected' : ''}>Reçu</option>
+              </select>
+            </div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Fournisseur</label><input class="ocr-input ${!f.client?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.client)}" onchange="majOcr(${idx},'client',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Adresse</label><input class="ocr-input ${!f.adresse?'uncertain':''}" placeholder="Absente" value="${escapeHTML(f.adresse)}" onchange="majOcr(${idx},'adresse',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Contact</label><input class="ocr-input ${!f.contact?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.contact)}" onchange="majOcr(${idx},'contact',this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">N° Facture</label><input class="ocr-input ${!f.numero?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.numero)}" onchange="majOcr(${idx},'numero',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">N° Document</label><input class="ocr-input ${!f.numero?'uncertain':''}" placeholder="Absent / illisible" value="${escapeHTML(f.numero)}" onchange="majOcr(${idx},'numero',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Date (JJ/MM/AAAA)</label><input class="ocr-input ${!f.date?'uncertain':''}" placeholder="JJ/MM/AAAA" value="${escapeHTML(isoVersFR(f.date) || f.dateRaw || '')}" onchange="majOcrDate(${idx},this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">NCC</label><input class="ocr-input ${!f.ncc?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.ncc)}" onchange="majOcr(${idx},'ncc',this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">N° FNE</label><input class="ocr-input ${!f.fne?'uncertain':''}" placeholder="Absent" value="${escapeHTML(f.fne)}" onchange="majOcr(${idx},'fne',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">NCC</label><input class="ocr-input ${typeActuel === 'FACTURE' && !f.ncc?'uncertain':''}" placeholder="${typeActuel === 'FACTURE' ? 'Absent' : 'Non requis'}" value="${escapeHTML(f.ncc)}" onchange="majOcr(${idx},'ncc',this.value)" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">N° FNE</label><input class="ocr-input ${typeActuel === 'FACTURE' && !f.fne?'uncertain':''}" placeholder="${typeActuel === 'FACTURE' ? 'Absent' : 'Non requis'}" value="${escapeHTML(f.fne)}" onchange="majOcr(${idx},'fne',this.value)" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Montant HT (FCFA)</label><input class="ocr-input ${f.ht===null||f.ecartLignesHT?'uncertain':''}" placeholder="illisible" value="${f.ht!==null?f.ht:''}" onchange="majOcr(${idx},'ht',parseMontant(this.value))" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">TVA (FCFA)</label><input class="ocr-input ${f.tva===null?'uncertain':''}" placeholder="Absente" value="${f.tva!==null?f.tva:''}" onchange="majOcr(${idx},'tva',parseMontant(this.value))" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">Montant TTC (FCFA)</label><input class="ocr-input ${f.ttc===null||f.ecartHtTvaTtc?'uncertain':''}" placeholder="illisible" value="${f.ttc!==null?f.ttc:''}" onchange="majOcr(${idx},'ttc',parseMontant(this.value))" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">TVA (FCFA)</label><input class="ocr-input ${typeActuel === 'FACTURE' && f.tva===null?'uncertain':''}" placeholder="${typeActuel === 'FACTURE' ? 'Absente' : 'Non requise'}" value="${f.tva!==null?f.tva:''}" onchange="majOcr(${idx},'tva',parseMontant(this.value))" /></div>
+            <div><label style="font-size:0.7rem;color:var(--muted);">Montant TTC / Total (FCFA)</label><input class="ocr-input ${f.ttc===null||(typeActuel === 'FACTURE' && f.ecartHtTvaTtc)?'uncertain':''}" placeholder="illisible" value="${f.ttc!==null?f.ttc:''}" onchange="majOcr(${idx},'ttc',parseMontant(this.value))" /></div>
             <div><label style="font-size:0.7rem;color:#fca5a5;">Imprimé (si raturé)</label><input class="ocr-input ${f.ratureDetectee?'uncertain':''}" placeholder="Optionnel" value="${f.montantImprime!==null?f.montantImprime:''}" onchange="majOcr(${idx},'montantImprime',parseMontant(this.value))" /></div>
             <div><label style="font-size:0.7rem;color:#fca5a5;">Manuscrit (si raturé)</label><input class="ocr-input ${f.ratureDetectee?'uncertain':''}" placeholder="Optionnel" value="${f.montantManuscrit!==null?f.montantManuscrit:''}" onchange="majOcr(${idx},'montantManuscrit',parseMontant(this.value))" /></div>
           </div>
@@ -1397,12 +1457,21 @@ Format JSON exact attendu :
 
     function validerOcrEtAuditer() {
       if (!window.ocrFactures || !window.ocrFactures.length) {
-        return alert("Aucune image analysée à ajouter.");
+        return alert("Aucun document analysé à ajouter.");
       }
+
+      // Bloquer si un document a un type INCONNU
+      const inconnus = window.ocrFactures.filter(f => !f.typeDoc || f.typeDoc === 'INCONNU');
+      if (inconnus.length > 0) {
+        alert("Type de document inconnu détecté : veuillez choisir manuellement Facture, Bon de livraison ou Reçu pour chaque document avant de lancer l'audit.");
+        return;
+      }
+
       if (!verifierQuotaAvantAudit(window.ocrFactures.length)) return;
 
       const normalisees = window.ocrFactures.map(f => {
         const clone = { ...f };
+        clone.typeDoc = (clone.typeDoc || 'FACTURE').toUpperCase();
         clone.client = nettoyerNomFournisseur(clone.client);
         clone.ht = (clone.ht !== null && clone.ht !== undefined) ? clone.ht : (clone.ttc !== null && clone.tva !== null ? clone.ttc - clone.tva : (clone.ttc ?? 0));
         clone.tva = (clone.tva !== null && clone.tva !== undefined) ? clone.tva : null;
@@ -1412,7 +1481,7 @@ Format JSON exact attendu :
       });
 
       const dejaTableau = window.facturesBrutes.some(f => !f.estImage);
-      window.sourceRapport = dejaTableau ? 'mixte' : 'image_validee';
+      window.sourceRapport = dejaTableau ? 'mixte' : (normalisees.some(f => f.estImage) ? 'image_validee' : 'tableau');
       window.colonnesPrixPresentes = window.colonnesPrixPresentes || normalisees.some(f => f.quantite !== null && f.prixUnitaire !== null);
 
       window.facturesBrutes = [...window.facturesBrutes, ...normalisees];
@@ -1425,7 +1494,7 @@ Format JSON exact attendu :
       afficherResultats([]);
       sauvegarderAuditEnCours();
       sauvegarderAuditHistorique();
-      afficherToastAjout(normalisees.length > 1 ? `${normalisees.length} factures ajoutées à l'audit` : "Facture ajoutée à l'audit");
+      afficherToastAjout(normalisees.length > 1 ? `${normalisees.length} documents ajoutés à l'audit` : "Document ajouté à l'audit");
 
       const kpiEl = document.getElementById('kpi-section');
       if (kpiEl) kpiEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1441,29 +1510,26 @@ Format JSON exact attendu :
       const find = (re, str = clean) => { const m = str.match(re); return m && m[1] ? m[1].trim() : ''; };
       const premieresLignes = clean.split('\n').map(l => l.trim()).filter(Boolean);
       const premiereLigne = premieresLignes[0] || '';
+      const typeDoc = detecterTypeDocument(clean);
 
-      // 1. Numéro de facture complet (format code avec tiret/slash, ex: FB-2026-201)
-      let numero = find(/(?:fact\.?|facture|n°|no|numéro)\s*[:#]?\s*([A-Z0-9]+(?:[-\/][A-Z0-9]+)+)/i);
+      let numero = find(/(?:fact\.?|facture|bon(?:\s+de\s+livraison)?|bl|re[cç]u|receipt|n°|no|numéro)\s*[:#]?\s*([A-Z0-9]+(?:[-\/][A-Z0-9]+)+)/i);
       if (!numero) {
-        const cand = find(/(?:fact\.?|facture|fac\.?|ref\.?|r[eé]f\.?)\s*(?:n[°o]\.?|no\.?|#|:|-)?\s*([A-Z0-9]*\d[A-Z0-9]*)/i);
+        const cand = find(/(?:fact\.?|facture|fac\.?|bon|bl|re[cç]u|receipt|ref\.?|r[eé]f\.?)\s*(?:n[°o]\.?|no\.?|#|:|-)?\s*([A-Z0-9]*\d[A-Z0-9]*)/i);
         if (cand && cand.toLowerCase() !== 'du') numero = cand;
       }
       if (numero && /\bdu\b/i.test(numero)) {
         numero = numero.replace(/\s*\bdu\b.*$/i, '').trim();
       }
 
-      // 2. Date : retirer le numéro de facture du texte AVANT de chercher la date
       const cleanSansNum = numero ? clean.split(numero).join(' ') : clean;
       const dateRaw = find(/(?:date\s*[:.\-]?\s*)?(\d{1,2}\s+(?:janvier|f[eé]vrier|mars|avril|mai|juin|juillet|ao[uû]t|septembre|octobre|novembre|d[eé]cembre|janv?\.?|f[eé]vr?\.?|avr\.?|juil\.?|sept\.?|oct\.?|nov\.?|d[eé]c\.?)\s+\d{2,4}|\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2})/i, cleanSansNum);
 
-      // 3. NCC & FNE : lecture directe de la ligne "NCC : X" (champ unifié `ncc`)
       const mNcc = clean.match(/^\s*NCC\s*:\s*(.+)$/im) || clean.match(/NCC\s*:\s*([0-9]+\s*[A-Za-z]?)/i);
       const ncc = (mNcc && mNcc[1])
         ? mNcc[1].trim().toUpperCase()
         : find(/(?:ncc|c\.?c\.?)\s*[:.\-]?\s*([0-9]+\s*[A-Za-z]?)/i).trim().toUpperCase();
       const fne = find(/(?:fne|sticker)\s*[:.\-#]?\s*([A-Z0-9\-]{4,24})/i);
 
-      // 4. Fournisseur : ligne "Fournisseur : X" OU première ligne "FACTURE X" (champ unifié `client`)
       let client = '';
       const mFournisseur = clean.match(/^\s*Fournisseur\s*:\s*(.+)$/im);
       if (mFournisseur && mFournisseur[1]) {
@@ -1489,7 +1555,6 @@ Format JSON exact attendu :
       }
       client = nettoyerNomFournisseur(client);
 
-      // 5. Extraction des lignes produit :
       const lignes = [];
       let ml;
       const reLigneProduitColon = /(?:^|[\n;|]|-\s*)([^:\n;|=]{2,60}?)\s*:\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?\s*=\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?/gi;
@@ -1517,22 +1582,18 @@ Format JSON exact attendu :
         }
       }
 
-      // 6. Quantité / PU / Remise
       const qte = lignes.length === 1 ? lignes[0].quantite : parseMontant(find(/(?:qt[eé]|quantit[eé]|qty)\s*[:.\-=]?\s*([\d.,\s]+)/i));
       const pu = lignes.length === 1 ? lignes[0].prix_unitaire : parseMontant(find(/(?:p\.?u\.?|prix\s*unit(?:aire)?)\s*[:.\-=]?\s*([\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
       const remise = parseMontant(find(/(?:remise|rabais|discount)\s*[:.\-=]?\s*([\d.,]+)/i));
 
-      // 7. HT
       const ht = parseMontant(find(/(?:total\s*ht|mont(?:ant)?\s*ht|\bht\b(?:\s*annonc[eé])?)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
 
-      // 8. TVA & Taux de TVA annoncé
       const tauxTvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(\d+(?:[.,]\d+)?)\s*%/i);
       const tvaTauxAnnonce = tauxTvaStr ? parseFloat(tauxTvaStr.replace(',', '.')) : null;
       const tvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(?:\d+(?:[.,]\d+)?\s*%)?\s*[:.\-=]\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i)
         || find(/(?:mont(?:ant)?\s*tva|\btva\b)\s+(?!\d+(?:[.,]\d+)?\s*%)(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
       const tva = parseMontant(tvaStr);
 
-      // 9. TTC prioritaire
       const ttcStr = find(/(?:total\s*[aà]\s*payer|net\s*[aà]\s*payer|mont(?:ant)?\s*ttc|total\s*ttc|\bttc\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i)
         || find(/(?:\btotal\b|\bmont(?:ant)?\b)(?!\s*ht\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
       let ttc = parseMontant(ttcStr);
@@ -1544,8 +1605,12 @@ Format JSON exact attendu :
 
       if (ttc === null && ht === null) return null;
 
+      const montantsLignes = lignes.map(l => l.montant).filter(v => v !== null);
+      const sommeLignes = montantsLignes.length > 0 ? montantsLignes.reduce((s, v) => s + v, 0) : null;
+
       return {
         estImage: false,
+        typeDoc,
         numero,
         date: parseDateISO(dateRaw) || '',
         dateRaw,
@@ -1559,30 +1624,28 @@ Format JSON exact attendu :
         tvaTauxAnnonce,
         ttc: ttc !== null ? ttc : (ht + (tva || 0)),
         lignes,
+        sommeLignes,
+        ecartLignesHT: (sommeLignes !== null && ht !== null && Math.abs(sommeLignes - ht) > 1),
         ncc,
         fne
       };
     }
 
     function decouperBlocsTexteLibre(brut) {
-      // 1. Découpe prioritaire sur les lignes séparatrices "---" (au moins 3 tirets)
       if (/\r?\n\s*-{3,}\s*\r?\n|\r?\n\s*-{3,}\s*$|\s*^-{3,}\s*\r?\n/m.test(brut)) {
         return brut.split(/\r?\n\s*-{3,}\s*\r?\n|\r?\n\s*-{3,}\s*$|\s*^-{3,}\s*\r?\n/m)
           .map(b => b.trim())
           .filter(Boolean);
       }
 
-      // 2. Découpe par ligne vide (paragraphes séparés)
       const parParagraphe = brut.split(/\r?\n\s*\r?\n+/).map(b => b.trim()).filter(Boolean);
       if (parParagraphe.length > 1) return parParagraphe;
 
-      // 3. Découpe avant "FACTURE <nom>" (ne découpe JAMAIS avant "Facture n° / no / #")
       const parEntete = brut.split(/(?=(?:^|\n)\s*FACTURE\s+(?!n[°o]\.?|no\.?|#))/i)
         .map(p => p.trim())
         .filter(Boolean);
       if (parEntete.length > 1) return parEntete;
 
-      // 4. Découpe par liste numérotée
       const parListe = brut.split(/(?=\n\s*\d+[.)]\s+)/).map(b => b.trim()).filter(Boolean);
       return parListe.length > 1 ? parListe : [brut.trim()];
     }
@@ -1603,7 +1666,8 @@ Format JSON exact attendu :
         tva: ['tva', 'taxe', 'montant tva', 'tva deductible', 'tva déductible', 'vat', 'tax'],
         ttc: ['ttc', 'montant ttc', 'total ttc', 'total', 'net a payer', 'net à payer', 'montant', 'mont.', 'amount', 'grand total'],
         ncc: ['ncc', 'cc', 'compte contribuable', 'identifiant fiscal', 'tax id'],
-        fne: ['fne', 'numero fne', 'n° fne', 'certification', 'sticker']
+        fne: ['fne', 'numero fne', 'n° fne', 'certification', 'sticker'],
+        typeDoc: ['type', 'type document', 'document']
       };
 
       const lignes = brut.split(/\r?\n/).map(nettoyerLigneSale).filter(Boolean);
@@ -1620,7 +1684,6 @@ Format JSON exact attendu :
         if (Object.keys(cols).length >= 3) { sep = s; colonnes = cols; debut = i + 1; break; }
       }
 
-      // Mode tableau structuré
       if (debut >= 0) {
         const hasPrixCols = (colonnes.quantite !== undefined && colonnes.prixUnitaire !== undefined);
         window.colonnesPrixPresentes = hasPrixCols;
@@ -1637,8 +1700,12 @@ Format JSON exact attendu :
           if (remVal !== null && String(c[colonnes.remise]).includes('%')) remVal = remVal / 100;
 
           const dateRaw = colonnes.date !== undefined ? (c[colonnes.date] || '') : '';
+          const typeRaw = colonnes.typeDoc !== undefined ? (c[colonnes.typeDoc] || '') : '';
+          const typeDetecte = typeRaw ? detecterTypeDocument(typeRaw) : 'FACTURE';
+
           const f = {
             estImage: false,
+            typeDoc: typeDetecte === 'INCONNU' ? 'FACTURE' : typeDetecte,
             numero: c[colonnes.numero] || '',
             date: parseDateISO(dateRaw) || '',
             dateRaw,
@@ -1668,7 +1735,6 @@ Format JSON exact attendu :
         return { factures, erreurs, hasPrixCols };
       }
 
-      // Mode texte libre / WhatsApp / multi-factures séparées par "---" ou "FACTURE"
       const blocs = decouperBlocsTexteLibre(brut);
       let facturesLibres = blocs.map(parseBlocTexteLibre).filter(Boolean);
       if (!facturesLibres.length) {
@@ -1683,7 +1749,7 @@ Format JSON exact attendu :
     }
 
     // =========================================================================
-    // 5. MOTEUR D'AUDIT COMPLET (A1-A4, B7-B8, C11-C18)
+    // 5. MOTEUR D'AUDIT COMPLET (A1-A4, B7-B8, C11-C18) + RÈGLES PAR TYPE DOC
     // =========================================================================
     function nomsFournisseursSimilaires(a, b) {
       if (!a || !b || a === b) return false;
@@ -1704,6 +1770,10 @@ Format JSON exact attendu :
       const nomsFournisseursVus = new Map();
       const prixHistorique = {};
       const facturesParFournisseur = {}, recurrencesProduit = {};
+
+      // Registres de doublons pour BON et RECU (même numéro ou même montant + même date)
+      const bonRecuNumVus = new Set();
+      const bonRecuMontantDateVus = new Set();
 
       factures.forEach((f, idx) => {
         f.client = nettoyerNomFournisseur(f.client);
@@ -1737,28 +1807,124 @@ Format JSON exact attendu :
           details.push({ niveau, titre, detail, perte, typePerte });
         };
 
+        const typeDoc = String(f.typeDoc || 'FACTURE').toUpperCase();
         const ht = f.ht ?? 0;
         const tvaNum = (f.tva !== null && f.tva !== undefined) ? f.tva : null;
         const tva = tvaNum !== null ? tvaNum : 0;
         const ttc = f.ttc ?? 0;
+
+        // -----------------------------------------------------------------
+        // CONTRÔLES SPÉCIFIQUES : BON DE LIVRAISON & REÇU
+        // Uniquement : Qté x PU = montant de ligne, somme lignes = total, doublon
+        // Jamais d'alerte NCC ou TVA.
+        // -----------------------------------------------------------------
+        if (typeDoc === 'BON' || typeDoc === 'RECU') {
+          const totalDoc = ttc > 0 ? ttc : ht;
+
+          // 1. Quantité × prix unitaire = montant de la ligne
+          if (Array.isArray(f.lignes) && f.lignes.length > 0) {
+            f.lignes.forEach((l, li) => {
+              const q = parseMontant(l?.quantite);
+              const p = parseMontant(l?.prix_unitaire);
+              const m = parseMontant(l?.montant);
+              if (q !== null && p !== null && m !== null && q > 0 && p > 0) {
+                const attendu = q * p;
+                if (Math.abs(attendu - m) > 1) {
+                  ajouter(
+                    'critique',
+                    `Ligne ${li + 1} : Qté × PU ≠ montant (${q} × ${fmt(p)} = ${fmt(attendu)} ≠ ${fmt(m)})`,
+                    `Écart de ${fmt(Math.abs(m - attendu))} sur "${l.designation || 'article'}".`,
+                    Math.abs(m - attendu),
+                    'ecart_qte'
+                  );
+                }
+              }
+            });
+          } else if (f.quantite !== null && f.prixUnitaire !== null && f.quantite > 0 && f.prixUnitaire > 0 && totalDoc > 0) {
+            const attendu = f.quantite * f.prixUnitaire;
+            if (Math.abs(attendu - totalDoc) > 1) {
+              ajouter(
+                'critique',
+                'Quantité × prix unitaire ≠ total',
+                `${f.quantite} × ${fmt(f.prixUnitaire)} = ${fmt(attendu)} ≠ ${fmt(totalDoc)}.`,
+                Math.abs(totalDoc - attendu),
+                'ecart_qte'
+              );
+            }
+          }
+
+          // 2. Somme des lignes = total
+          if (Array.isArray(f.lignes) && f.lignes.length > 0) {
+            const montants = f.lignes.map(l => parseMontant(l?.montant)).filter(v => v !== null);
+            if (montants.length > 0 && totalDoc > 0) {
+              const sommeL = montants.reduce((s, v) => s + v, 0);
+              if (Math.abs(sommeL - totalDoc) > 1) {
+                ajouter(
+                  'critique',
+                  `Somme des lignes différente du total (${fmt(sommeL)} ≠ ${fmt(totalDoc)})`,
+                  `Écart de ${fmt(Math.abs(sommeL - totalDoc))}.`,
+                  Math.abs(sommeL - totalDoc),
+                  'ecart_lignes'
+                );
+              }
+            }
+          }
+
+          // 3. Doublon (même numéro ou même montant + même date déjà enregistré)
+          const numClean = String(f.numero || '').trim().toUpperCase();
+          const estDoublonNum = Boolean(numClean && bonRecuNumVus.has(numClean));
+          const mdKey = (totalDoc > 0 && f.date) ? `${Math.round(totalDoc)}|${f.date}` : '';
+          const estDoublonMD = Boolean(mdKey && bonRecuMontantDateVus.has(mdKey));
+
+          if (estDoublonNum) {
+            ajouter('critique', `Doublon certain (même N° ${f.numero})`, 'Ce numéro est déjà enregistré dans cet audit.', Math.max(0, totalDoc), 'doublon');
+          } else if (estDoublonMD) {
+            ajouter('critique', `Doublon certain (même montant + même date)`, `Montant ${fmt(totalDoc)} du ${isoVersFR(f.date)} déjà enregistré.`, Math.max(0, totalDoc), 'doublon');
+          }
+
+          if (numClean) bonRecuNumVus.add(numClean);
+          if (mdKey) bonRecuMontantDateVus.add(mdKey);
+
+          let perte = 0;
+          const morceaux = [];
+          const pDoublon = details.filter(d => d.typePerte === 'doublon').reduce((s, d) => s + d.perte, 0);
+          if (pDoublon > 0) {
+            perte = pDoublon;
+            morceaux.push(`Doublon : ${fmt(pDoublon)}`);
+          } else {
+            details.forEach(d => {
+              if (d.perte > 0) {
+                perte += d.perte;
+                morceaux.push(d.titre);
+              }
+            });
+          }
+          const perteDetail = morceaux.length > 1 ? `${morceaux.join(' + ')} = ${fmt(perte)}` : (morceaux[0] || '');
+          const niveau = details.some(d => d.niveau === 'critique') ? 'critique'
+                       : details.some(d => d.niveau === 'vigilance') ? 'vigilance'
+                       : 'conforme';
+
+          return { ...f, typeDoc, ht, tva, ttc, details, perte, perteDetail, niveau };
+        }
+
+        // -----------------------------------------------------------------
+        // CONTRÔLES COMPLETS : FACTURE (inchangés)
+        // -----------------------------------------------------------------
         const fKey = normFournisseur(f.client);
         const pKey = normTexte(f.produit);
         const dt = parseDateLocale(f.date);
         const ecartTtc = ttc - (ht + tva);
 
-        // Date impossible (ex: 32/13) ou future
         if (f.dateRaw && !f.date) {
           ajouter('vigilance', `Date illisible (${f.dateRaw})`, "Format de date invalide ou impossible (non bloquante).", 0);
         } else if (dt && dt > aujourdhui) {
           ajouter('vigilance', `Date dans le futur (${isoVersFR(f.date)})`, "Date postérieure à aujourd'hui, à vérifier.", 0);
         }
 
-        // NCC absent ou vide -> vigilance (à vérifier), perte = 0
         if (!f.ncc || !String(f.ncc).trim()) {
           ajouter('vigilance', 'NCC absent ou illisible', "Numéro de compte contribuable (NCC) non renseigné sur la facture.", 0);
         }
 
-        // Rapprochement noms fournisseurs similaires (vigilance uniquement)
         if (fKey) {
           for (const [k, labelOrig] of nomsFournisseursVus.entries()) {
             if (nomsFournisseursSimilaires(fKey, k)) {
@@ -1769,26 +1935,22 @@ Format JSON exact attendu :
           if (!nomsFournisseursVus.has(fKey)) nomsFournisseursVus.set(fKey, f.client);
         }
 
-        // Rature / modification manuscrite (A4)
         if (f.ratureDetectee && f.montantImprime !== null && f.montantManuscrit !== null && Math.abs(f.montantManuscrit - f.montantImprime) > 0) {
           const diffRature = f.montantManuscrit > f.montantImprime ? (f.montantManuscrit - f.montantImprime) : 0;
           ajouter('critique', `Montant modifié à la main, imprimé ${fmt(f.montantImprime)}, manuscrit ${fmt(f.montantManuscrit)}`, diffRature > 0 ? `Hausse manuscrite de ${fmt(diffRature)}.` : "Montant manuscrit inférieur au montant imprimé.", diffRature, 'rature');
         }
 
-        // Avoir / facture négative (C13)
         if (ht < 0 || ttc < 0) {
           const origine = factures.find((g, j) => j !== i && normFournisseur(g.client) === fKey && Math.abs((g.ttc ?? 0) + ttc) < 1);
           ajouter('info', origine ? `Avoir rapproché de la facture ${origine.numero || 'sans N°'}` : "Avoir / facture négative détectée", "Exclu du calcul des pertes.", 0);
-          return { ...f, ht, tva, ttc, details, perte: 0, perteDetail: '', niveau: 'info' };
+          return { ...f, typeDoc, ht, tva, ttc, details, perte: 0, perteDetail: '', niveau: 'info' };
         }
 
-        // Écart lignes vs HT (A2)
         if (f.ecartLignesHT && f.sommeLignes !== null) {
           const diffLignes = Math.abs(f.sommeLignes - ht);
           ajouter('critique', `Somme des lignes différente du total HT (${fmt(f.sommeLignes)} ≠ ${fmt(ht)})`, `Écart de ${fmt(diffLignes)}.`, diffLignes, 'ecart_lignes');
         }
 
-        // Qté x PU (avec remise) vs HT (A2 + C12)
         let ecartQteHT = 0;
         if (f.quantite !== null && f.prixUnitaire !== null && f.quantite > 0 && f.prixUnitaire > 0) {
           const rem = (f.remise !== null && f.remise >= 0 && f.remise <= 1) ? f.remise : 0;
@@ -1808,14 +1970,10 @@ Format JSON exact attendu :
           }
         }
 
-        // Écart HT + TVA ≠ TTC (A2)
         if (Math.abs(ecartTtc) > 1 && tvaNum !== null) {
           ajouter('critique', `Écart HT + TVA ≠ TTC (${fmt(ecartTtc)})`, `HT ${fmt(ht)} + TVA ${fmt(tva)} = ${fmt(ht + tva)} ≠ TTC écrit ${fmt(ttc)}.`, Math.abs(ecartTtc), 'ecart_ttc');
         }
 
-        // Doublons (A1) :
-        // 1. Doublon certain = même N° FNE, ou même fournisseur + même N°, ou même N° + date + TTC -> CRITIQUE, perte = TTC
-        // 2. Doublon probable = même fournisseur + même TTC + <= 3 jours (numéros différents) -> VIGILANCE ("à vérifier"), perte = 0
         const fneClean = String(f.fne || '').trim().toUpperCase();
         const numKey = String(f.numero || '').trim().toUpperCase();
         let estDoublonCritique = false;
@@ -1860,7 +2018,6 @@ Format JSON exact attendu :
         }
         if (fKey && ttc > 0 && dt) fourTtcVus.push({ fKey, ttc, dt, date: f.date, numero: f.numero });
 
-        // Quasi-doublon (C14) : < 0.5%, <= 7j, exclu si récurrent (3+)
         if (!estDoublonCritique && fKey && ttc > 0 && dt) {
           const nbSimilaires = pKey ? (recurrencesProduit[`${fKey}|${pKey}`] || []).filter(p => Math.abs(p - ttc) / ttc < 0.02).length : 0;
           if (nbSimilaires < 3) {
@@ -1875,7 +2032,6 @@ Format JSON exact attendu :
           }
         }
 
-        // Prix gonflé > +15% médiane (C15) : impact total = écart unitaire × quantité
         if (fKey && pKey && f.prixUnitaire !== null && f.prixUnitaire > 0) {
           const pHist = (prixHistorique[`${fKey}|${pKey}`] ||= []);
           if (pHist.length >= 2) {
@@ -1899,7 +2055,6 @@ Format JSON exact attendu :
           pHist.push(f.prixUnitaire);
         }
 
-        // TVA (C11) : si un taux est annoncé et que le montant s'écarte de HT * taux de > 1% ou > 100 FCFA -> CRITIQUE
         const estExonere = /exon[eé]r[eé]|hors\s*tva/.test(String(f.produit || '').toLowerCase());
         const tauxAnnonce = (f.tvaTauxAnnonce !== null && f.tvaTauxAnnonce !== undefined && !Number.isNaN(f.tvaTauxAnnonce)) ? Number(f.tvaTauxAnnonce) : null;
         if (tvaNum === null || (tvaNum === 0 && !estExonere)) {
@@ -1931,21 +2086,17 @@ Format JSON exact attendu :
           }
         }
 
-        // Montant rond (C17) : simple information, ne change jamais le statut
         if (ht >= 100000 && Math.round(ht) % 50000 === 0) {
           ajouter('info', 'Montant très rond, vérifier le justificatif', `HT exactement égal à ${fmt(ht)}.`, 0);
         }
 
-        // Facture antidatée possible
         if (antidateParIdx[i]) ajouter('vigilance', antidateParIdx[i], 'Vérifier la date réelle de livraison.', 0);
 
-        // Mode bureau : dimanches & jours fériés CI (C18)
         if (window.typeActivite === 'bureau' && dt) {
           if (dt.getDay() === 0) ajouter('vigilance', 'Facture un dimanche', 'Activité de bureau fermée le dimanche.', 0);
           if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
-        // Calcul de perte sans double comptage
         let perte = 0;
         const morceaux = [];
         const pDoublon = details.filter(d => d.typePerte === 'doublon').reduce((s, d) => s + d.perte, 0);
@@ -1985,12 +2136,11 @@ Format JSON exact attendu :
         }
         const perteDetail = morceaux.length > 1 ? `${morceaux.join(' + ')} = ${fmt(perte)}` : (morceaux[0] || '');
 
-        // Statut (A3) : critique > vigilance (à vérifier) > conforme (les motifs "info" ne changent jamais le statut)
         const niveau = details.some(d => d.niveau === 'critique') ? 'critique'
                      : details.some(d => d.niveau === 'vigilance') ? 'vigilance'
                      : 'conforme';
 
-        return { ...f, ht, tva, ttc, details, perte, perteDetail, niveau };
+        return { ...f, typeDoc, ht, tva, ttc, details, perte, perteDetail, niveau };
       });
     }
 
@@ -2004,12 +2154,24 @@ Format JSON exact attendu :
 
       if (!factures.length) {
         bandeauVide.style.display = 'block';
-        bandeauVide.innerHTML = `<strong>Aucune facture détectée, voici ce que j'attends :</strong><br/>
+        bandeauVide.innerHTML = `<strong>Aucun document détecté, voici ce que j'attends :</strong><br/>
         • Un tableau Excel / CSV avec en-têtes (Date ; Fournisseur ; N° Facture ; HT ; TVA ; TTC ; NCC ; FNE)<br/>
-        • Ou un message WhatsApp du type : <em>« Quincaillerie Moderne, Fact FA-102, 15/12/2026, TTC 413 000 FCFA, TVA 63 000 »</em>`;
+        • Ou un texte / message WhatsApp (Facture, Bon de livraison ou Reçu) du type : <em>« Quincaillerie Moderne, Fact FA-102, 15/12/2026, TTC 413 000 FCFA, TVA 63 000 »</em>`;
         return;
       }
       bandeauVide.style.display = 'none';
+
+      // Si un document texte n'a pas de mot-clé permettant de détecter son type -> demander à l'utilisateur
+      if (factures.some(f => f.typeDoc === 'INCONNU')) {
+        window.ocrFactures = factures.map((f, i) => ({
+          ...f,
+          nomFichier: `Document texte #${i + 1}`,
+          tvaMentionnee: f.tva !== null && f.tva > 0,
+          lignes: Array.isArray(f.lignes) ? f.lignes : []
+        }));
+        afficherRelectureOCR();
+        return;
+      }
 
       if (!verifierQuotaAvantAudit(factures.length)) return;
 
@@ -2023,7 +2185,7 @@ Format JSON exact attendu :
       afficherResultats(erreurs);
       sauvegarderAuditEnCours();
       sauvegarderAuditHistorique();
-      afficherToastAjout(factures.length > 1 ? `${factures.length} factures ajoutées à l'audit` : "Facture ajoutée à l'audit");
+      afficherToastAjout(factures.length > 1 ? `${factures.length} documents ajoutés à l'audit` : "Document ajouté à l'audit");
     }
 
     function afficherResultats(erreurs = []) {
@@ -2053,11 +2215,16 @@ Format JSON exact attendu :
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
       const sansCritique = total - crit;
 
+      const nbFactures = window.resultats.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === 'FACTURE').length;
+      const nbBons = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'BON').length;
+      const nbRecus = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'RECU').length;
+
       const rh = document.getElementById('rapport-header');
       rh.style.display = total || erreurs.length ? 'block' : 'none';
       rh.innerHTML =
         (window.nomEntreprise ? `<div style="font-size:1.05rem;font-weight:800;color:#6ee7b7;margin-bottom:4px;">🏢 ${escapeHTML(window.nomEntreprise)}</div>` : '') +
         `<div style="font-size:0.9rem;font-weight:700;">${escapeHTML(window.periodeTexte)} • Mode : <span style="color:#fde68a;">${labelActivite()}</span></div>` +
+        `<div style="font-size:0.84rem;color:#7dd3fc;margin-top:4px;"><strong>${nbFactures} Facture(s) • ${nbBons} Bon(s) de livraison • ${nbRecus} Reçu(s)</strong></div>` +
         `<div style="font-size:0.84rem;color:#e2e8f0;margin-top:4px;"><strong>${conf} conforme(s), ${vig} à vérifier, ${crit} critique(s)</strong>${info ? `, ${info} info(s)` : ''}</div>` +
         `<div style="font-size:0.78rem;color:#7dd3fc;margin-top:3px;">Source : ${labelSource()}</div>` +
         (erreurs.length ? `<div style="color:#fca5a5;font-size:0.78rem;margin-top:6px;">${erreurs.map(escapeHTML).join('<br>')}</div>` : '');
@@ -2089,50 +2256,66 @@ Format JSON exact attendu :
 
       const tbody = document.getElementById('audit-tbody');
       if (!total) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Aucune facture valide trouvée.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Aucun document valide trouvé.</td></tr>';
         document.getElementById('panneau-details').style.display = 'none';
         return;
       }
 
-      tbody.innerHTML = window.resultats.map(f => {
-        const pill = f.niveau === 'critique' ? '<span class="pill pill-crit">CRITIQUE</span>'
-                   : f.niveau === 'vigilance' ? '<span class="pill pill-warn">À VÉRIFIER</span>'
-                   : f.niveau === 'info' ? '<span class="pill pill-info">INFO</span>'
-                   : '<span class="pill pill-ok">CONFORME</span>';
-        const diagHTML = f.details.length
-          ? f.details.map(d => {
-              const cls = d.niveau === 'critique' ? 'diag-crit' : d.niveau === 'vigilance' ? 'diag-vig' : 'diag-info';
-              const icon = d.niveau === 'critique' ? '🔴' : d.niveau === 'vigilance' ? '🟠' : 'ℹ️';
-              return `<div class="diag-item ${cls}">${icon} <strong>${escapeHTML(d.titre)}</strong></div>`;
-            }).join('') + (f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:4px;">Perte : ${fmt(f.perte)}${f.perteDetail ? `<div style="font-size:0.68rem;font-weight:400;color:#fca5a5;">${escapeHTML(f.perteDetail)}</div>` : ''}</div>` : '')
-          : '<span class="diag-ok">✅ Aucune anomalie</span>';
-        const qtePu = (f.quantite !== null && f.prixUnitaire !== null)
-          ? `<div style="font-size:0.72rem;color:var(--muted);">${f.quantite} × ${fmt(f.prixUnitaire)}</div>` : '';
-        const adrTel = (f.adresse || f.contact)
-          ? `<div style="font-size:0.68rem;color:#94a3b8;">${escapeHTML([f.adresse, f.contact].filter(Boolean).join(' • '))}</div>` : '';
+      // Regroupement par type : FACTURE -> BON -> RECU
+      const ordonnes = grouperParType(window.resultats);
+      const sections = [
+        { type: 'FACTURE', titre: '🧾 FACTURES' },
+        { type: 'BON', titre: '📦 BONS DE LIVRAISON' },
+        { type: 'RECU', titre: '🧾 REÇUS' }
+      ];
 
-        return `<tr>
-          <td>${escapeHTML(isoVersFR(f.date) || f.dateRaw || '—')}</td>
-          <td><strong>${escapeHTML(f.client || 'MANQUANT')}</strong>${adrTel}<div style="font-size:0.7rem;color:var(--muted);">NCC : ${escapeHTML(f.ncc || 'Absent')}</div></td>
-          <td>${escapeHTML(f.numero || 'Sans N°')}<div style="font-size:0.7rem;color:var(--muted);">FNE : ${escapeHTML(f.fne || 'Absent')}</div></td>
-          <td>${escapeHTML(f.produit || '—')}${qtePu}</td>
-          <td style="text-align:right;">${fmt(f.ht)}</td>
-          <td style="text-align:right;">${fmt(f.tva)}</td>
-          <td style="text-align:right;"><strong>${fmt(f.ttc)}</strong></td>
-          <td style="text-align:center;">${pill}</td>
-          <td>${diagHTML}</td>
-        </tr>`;
-      }).join('');
+      let htmlRows = '';
+      sections.forEach(sec => {
+        const items = ordonnes.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === sec.type);
+        if (!items.length) return;
+        htmlRows += `<tr class="group-row"><td colspan="9">${sec.titre} (${items.length})</td></tr>`;
+        items.forEach(f => {
+          const pill = f.niveau === 'critique' ? '<span class="pill pill-crit">CRITIQUE</span>'
+                     : f.niveau === 'vigilance' ? '<span class="pill pill-warn">À VÉRIFIER</span>'
+                     : f.niveau === 'info' ? '<span class="pill pill-info">INFO</span>'
+                     : '<span class="pill pill-ok">CONFORME</span>';
+          const diagHTML = f.details.length
+            ? f.details.map(d => {
+                const cls = d.niveau === 'critique' ? 'diag-crit' : d.niveau === 'vigilance' ? 'diag-vig' : 'diag-info';
+                const icon = d.niveau === 'critique' ? '🔴' : d.niveau === 'vigilance' ? '🟠' : 'ℹ️';
+                return `<div class="diag-item ${cls}">${icon} <strong>${escapeHTML(d.titre)}</strong></div>`;
+              }).join('') + (f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:4px;">Perte : ${fmt(f.perte)}${f.perteDetail ? `<div style="font-size:0.68rem;font-weight:400;color:#fca5a5;">${escapeHTML(f.perteDetail)}</div>` : ''}</div>` : '')
+            : '<span class="diag-ok">✅ Aucune anomalie</span>';
+          const qtePu = (f.quantite !== null && f.prixUnitaire !== null)
+            ? `<div style="font-size:0.72rem;color:var(--muted);">${f.quantite} × ${fmt(f.prixUnitaire)}</div>` : '';
+          const adrTel = (f.adresse || f.contact)
+            ? `<div style="font-size:0.68rem;color:#94a3b8;">${escapeHTML([f.adresse, f.contact].filter(Boolean).join(' • '))}</div>` : '';
+          const nccTexte = sec.type === 'FACTURE' ? `NCC : ${escapeHTML(f.ncc || 'Absent')}` : escapeHTML(labelTypeDoc(sec.type));
 
+          htmlRows += `<tr class="data-row" data-statut="${escapeHTML(f.niveau)}" data-search="${escapeHTML(normTexte(`${f.client} ${f.adresse || ''} ${f.contact || ''} ${f.numero} ${f.ncc} ${f.fne} ${f.produit} ${f.typeDoc}`))}">
+            <td>${escapeHTML(isoVersFR(f.date) || f.dateRaw || '—')}</td>
+            <td><strong>${escapeHTML(f.client || 'MANQUANT')}</strong>${adrTel}<div style="font-size:0.7rem;color:var(--muted);">${nccTexte}</div></td>
+            <td>${escapeHTML(f.numero || 'Sans N°')}<div style="font-size:0.7rem;color:var(--muted);">${sec.type === 'FACTURE' ? `FNE : ${escapeHTML(f.fne || 'Absent')}` : ''}</div></td>
+            <td>${escapeHTML(f.produit || '—')}${qtePu}</td>
+            <td style="text-align:right;">${fmt(f.ht)}</td>
+            <td style="text-align:right;">${fmt(f.tva)}</td>
+            <td style="text-align:right;"><strong>${fmt(f.ttc)}</strong></td>
+            <td style="text-align:center;">${pill}</td>
+            <td>${diagHTML}</td>
+          </tr>`;
+        });
+      });
+
+      tbody.innerHTML = htmlRows;
       appliquerFiltresTableau();
 
       const pd = document.getElementById('panneau-details');
-      const alertes = window.resultats.filter(f => f.details.length);
+      const alertes = ordonnes.filter(f => f.details.length);
       if (alertes.length) {
         pd.style.display = 'block';
         pd.innerHTML = `<div class="card-title"><span>📋 Détail complet des alertes (${alertes.length} ligne(s))</span></div>` +
           alertes.map(f => `<div class="detail-card">
-            <strong>${escapeHTML(f.numero || 'Sans N°')} | ${escapeHTML(isoVersFR(f.date) || '—')} | ${escapeHTML(f.client || 'Fournisseur manquant')}</strong>
+            <strong>[${escapeHTML(labelTypeDoc((f.typeDoc || 'FACTURE').toUpperCase()))}] ${escapeHTML(f.numero || 'Sans N°')} | ${escapeHTML(isoVersFR(f.date) || '—')} | ${escapeHTML(f.client || 'Fournisseur manquant')}</strong>
             <div style="font-size:0.78rem;color:#cbd5e1;margin:4px 0;">HT : ${fmt(f.ht)} | TVA : ${fmt(f.tva)} | TTC : ${fmt(f.ttc)}</div>
             ${f.details.map(d => `<div style="margin-top:4px;font-size:0.82rem;">• <strong>${escapeHTML(d.titre)}</strong> — <span style="color:#94a3b8;">${escapeHTML(d.detail)}</span></div>`).join('')}
             ${f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:6px;">💸 Perte estimée : ${fmt(f.perte)}${f.perteDetail ? `<div style="font-size:0.76rem;font-weight:600;color:#fca5a5;margin-top:2px;">Détail du calcul : ${escapeHTML(f.perteDetail)}</div>` : ''}</div>` : ''}
@@ -2152,14 +2335,9 @@ Format JSON exact attendu :
     function appliquerFiltresTableau() {
       const q = normTexte(document.getElementById('filtre-recherche')?.value || '');
       const st = window.filtreStatutActif || 'tous';
-      const lignes = document.querySelectorAll('#audit-tbody tr');
-      if (!window.resultats.length) return;
-      window.resultats.forEach((f, idx) => {
-        const tr = lignes[idx];
-        if (!tr) return;
-        const matchStatut = (st === 'tous') || (f.niveau === st);
-        const haystack = normTexte(`${f.client} ${f.adresse || ''} ${f.contact || ''} ${f.numero} ${f.ncc} ${f.fne} ${f.produit}`);
-        const matchTexte = !q || haystack.includes(q);
+      document.querySelectorAll('#audit-tbody tr.data-row').forEach(tr => {
+        const matchStatut = (st === 'tous') || (tr.dataset.statut === st);
+        const matchTexte = !q || (tr.dataset.search || '').includes(q);
         tr.style.display = (matchStatut && matchTexte) ? '' : 'none';
       });
     }
@@ -2198,7 +2376,7 @@ Format JSON exact attendu :
           <div class="detail-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
               <strong>${escapeHTML(h.entreprise)}</strong> • <span style="color:#7dd3fc;">${escapeHTML(h.certificat)}</span><br/>
-              <span style="font-size:0.74rem;color:var(--muted);">${escapeHTML(h.date)} • ${h.total} facture(s) • Perte : ${fmt(h.perte)}</span>
+              <span style="font-size:0.74rem;color:var(--muted);">${escapeHTML(h.date)} • ${h.total} document(s) • Perte : ${fmt(h.perte)}</span>
             </div>
             <button type="button" class="secondary" onclick="rechargerHistorique(${i})">📂 Ouvrir</button>
           </div>
@@ -2225,7 +2403,10 @@ Format JSON exact attendu :
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
       const vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
-      const texte = `ShieldAudit PRO (${window.certificat})\n${window.periodeTexte}\n${conf} conformes, ${vig} à vérifier, ${crit} critiques\nVolume : ${fmt(vol)} | Perte estimée : ${fmt(perte)}`;
+      const nbFact = window.resultats.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === 'FACTURE').length;
+      const nbBon = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'BON').length;
+      const nbRecu = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'RECU').length;
+      const texte = `ShieldAudit PRO (${window.certificat})\n${window.periodeTexte}\n${nbFact} Facture(s) • ${nbBon} Bon(s) • ${nbRecu} Reçu(s)\n${conf} conformes, ${vig} à vérifier, ${crit} critiques\nVolume : ${fmt(vol)} | Perte estimée : ${fmt(perte)}`;
       navigator.clipboard?.writeText(texte);
       alert('Bilan copié dans le presse-papiers !');
     }
@@ -2235,10 +2416,10 @@ Format JSON exact attendu :
       const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const lignes = [
         [window.nomEntreprise ? `Entreprise : ${window.nomEntreprise}` : '', window.periodeTexte, `Mode : ${labelActivite()}`, `Source : ${labelSource()}`, `Certificat : ${window.certificat}`],
-        ['Date', 'Fournisseur', 'Adresse', 'Contact', 'NCC', 'Facture', 'FNE', 'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC', 'Statut', 'Perte estimee', 'Detail perte', 'Diagnostics']
+        ['Type', 'Date', 'Fournisseur', 'Adresse', 'Contact', 'NCC', 'Facture', 'FNE', 'Produit', 'Quantite', 'Prix unitaire', 'HT', 'TVA', 'TTC', 'Statut', 'Perte estimee', 'Detail perte', 'Diagnostics']
       ];
-      window.resultats.forEach(f => {
-        lignes.push([isoVersFR(f.date), nettoyerNomFournisseur(f.client), f.adresse || '', f.contact || '', f.ncc, f.numero, f.fne, f.produit, f.quantite ?? '', f.prixUnitaire ?? '', f.ht, f.tva, f.ttc, f.niveau.toUpperCase(), f.perte, f.perteDetail || '', f.details.map(d => d.titre).join(' | ') || 'Aucune anomalie']);
+      grouperParType(window.resultats).forEach(f => {
+        lignes.push([labelTypeDoc(f.typeDoc || 'FACTURE'), isoVersFR(f.date), nettoyerNomFournisseur(f.client), f.adresse || '', f.contact || '', f.ncc, f.numero, f.fne, f.produit, f.quantite ?? '', f.prixUnitaire ?? '', f.ht, f.tva, f.ttc, f.niveau.toUpperCase(), f.perte, f.perteDetail || '', f.details.map(d => d.titre).join(' | ') || 'Aucune anomalie']);
       });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + lignes.map(r => r.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
@@ -2265,9 +2446,9 @@ Format JSON exact attendu :
       write(`Source : ${labelSource()}`);
       write(`Certificat : ${window.certificat}`);
       const vol = window.resultats.reduce((s, f) => s + f.ttc, 0), perte = window.resultats.reduce((s, f) => s + f.perte, 0);
-      write(`Factures : ${window.resultats.length} | Volume : ${fmtPdf(vol)} | Perte estimee : ${fmtPdf(perte)}`, 8);
-      window.resultats.forEach(f => {
-        doc.setFont(undefined, 'bold'); write(`${f.numero || 'Sans N.'} | ${isoVersFR(f.date) || '-'} | ${nettoyerNomFournisseur(f.client) || 'MANQUANT'} [${f.niveau.toUpperCase()}]`);
+      write(`Documents : ${window.resultats.length} | Volume : ${fmtPdf(vol)} | Perte estimee : ${fmtPdf(perte)}`, 8);
+      grouperParType(window.resultats).forEach(f => {
+        doc.setFont(undefined, 'bold'); write(`[${labelTypeDoc(f.typeDoc || 'FACTURE')}] ${f.numero || 'Sans N.'} | ${isoVersFR(f.date) || '-'} | ${nettoyerNomFournisseur(f.client) || 'MANQUANT'} [${f.niveau.toUpperCase()}]`);
         doc.setFont(undefined, 'normal');
         if (f.adresse || f.contact) write(`  ${[f.adresse, f.contact].filter(Boolean).join(' | ')}`);
         write(`HT ${fmtPdf(f.ht)} | TVA ${fmtPdf(f.tva)} | TTC ${fmtPdf(f.ttc)}${f.perte > 0 ? ' | Perte ' + fmtPdf(f.perte) : ''}`);
@@ -2287,36 +2468,51 @@ Format JSON exact attendu :
       const vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
 
+      const ordonnes = grouperParType(window.resultats);
+      const nbFact = ordonnes.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === 'FACTURE').length;
+      const nbBon = ordonnes.filter(f => (f.typeDoc || '').toUpperCase() === 'BON').length;
+      const nbRecu = ordonnes.filter(f => (f.typeDoc || '').toUpperCase() === 'RECU').length;
+
       const lignesDetail = [];
-      const facturesAlerte = window.resultats.filter(f => f.niveau === 'critique' || f.niveau === 'vigilance');
+      const groupes = [
+        { type: 'FACTURE', titre: '*🧾 FACTURES*' },
+        { type: 'BON', titre: '*📦 BONS DE LIVRAISON*' },
+        { type: 'RECU', titre: '*🧾 REÇUS*' }
+      ];
 
-      facturesAlerte.forEach(f => {
-        const nom = nettoyerNomFournisseur(f.client || 'Fournisseur inconnu');
-        const num = (f.numero || 'Sans N°').trim();
-        const ttcAttendu = (f.ht || 0) + (f.tva || 0);
-        const ecart = (f.ttc || 0) - ttcAttendu;
+      groupes.forEach(g => {
+        const itemsAlerte = ordonnes.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === g.type && (f.niveau === 'critique' || f.niveau === 'vigilance'));
+        if (!itemsAlerte.length) return;
+        lignesDetail.push('', g.titre);
+        itemsAlerte.forEach(f => {
+          const nom = nettoyerNomFournisseur(f.client || 'Fournisseur inconnu');
+          const num = (f.numero || 'Sans N°').trim();
+          const ttcAttendu = (f.ht || 0) + (f.tva || 0);
+          const ecart = (f.ttc || 0) - ttcAttendu;
 
-        if (f.niveau === 'critique') {
-          const ecartAffiche = f.perte > 0 ? f.perte : Math.abs(ecart);
-          if (Math.abs(ecart) > 1) {
-            lignesDetail.push(`🔴 FACTURE ${nom} (${num}) : total facturé ${fmtNum(f.ttc)} au lieu de ${fmtNum(ttcAttendu)}, écart +${fmtNum(ecartAffiche)} FCFA`);
+          if (f.niveau === 'critique') {
+            const ecartAffiche = f.perte > 0 ? f.perte : Math.abs(ecart);
+            if (g.type === 'FACTURE' && Math.abs(ecart) > 1) {
+              lignesDetail.push(`🔴 ${labelTypeDoc(g.type).toUpperCase()} ${nom} (${num}) : total facturé ${fmtNum(f.ttc)} au lieu de ${fmtNum(ttcAttendu)}, écart +${fmtNum(ecartAffiche)} FCFA`);
+            } else {
+              const premierDiag = (f.details.find(d => d.niveau === 'critique') || {}).titre || 'Anomalie critique';
+              lignesDetail.push(`🔴 ${labelTypeDoc(g.type).toUpperCase()} ${nom} (${num}) : ${premierDiag}${ecartAffiche > 0 ? `, écart +${fmtNum(ecartAffiche)} FCFA` : ''}`);
+            }
+            lignesDetail.push(`👉 Action conseillée : réclamer un avoir de ${fmtNum(ecartAffiche)} FCFA à ${nom} pour ${num}.`);
           } else {
-            const premierDiag = (f.details.find(d => d.niveau === 'critique') || {}).titre || 'Anomalie critique';
-            lignesDetail.push(`🔴 FACTURE ${nom} (${num}) : ${premierDiag}${ecartAffiche > 0 ? `, écart +${fmtNum(ecartAffiche)} FCFA` : ''}`);
+            const premierDiag = (f.details.find(d => d.niveau === 'vigilance') || {}).titre || 'À vérifier';
+            lignesDetail.push(`🟠 ${labelTypeDoc(g.type).toUpperCase()} ${nom} (${num}) : ${premierDiag}`);
+            lignesDetail.push(`👉 Action conseillée : vérifier ${num} auprès de ${nom}.`);
           }
-          lignesDetail.push(`👉 Action conseillée : réclamer un avoir de ${fmtNum(ecartAffiche)} FCFA à ${nom} pour la facture ${num}.`);
-        } else {
-          const premierDiag = (f.details.find(d => d.niveau === 'vigilance') || {}).titre || 'À vérifier';
-          lignesDetail.push(`🟠 FACTURE ${nom} (${num}) : ${premierDiag}`);
-          lignesDetail.push(`👉 Action conseillée : vérifier la facture ${num} auprès de ${nom}.`);
-        }
+        });
       });
 
       const msg = [
         '🛡️ *ShieldAudit PRO*',
         window.nomEntreprise ? `🏢 *${window.nomEntreprise}*` : '',
         `📅 ${window.periodeTexte}`,
-        `📄 Factures : ${window.resultats.length} | Volume : ${fmt(vol)}`,
+        `📂 ${nbFact} Facture(s) • ${nbBon} Bon(s) • ${nbRecu} Reçu(s)`,
+        `📄 Documents : ${window.resultats.length} | Volume : ${fmt(vol)}`,
         `🟢 Conformes : ${conf} | 🟠 À vérifier : ${vig} | 🔴 Critiques : ${crit}`,
         `💸 *Perte estimée : ${fmt(perte)}*`,
         ...lignesDetail,
@@ -2326,7 +2522,7 @@ Format JSON exact attendu :
     }
 
     window.nouvelAudit = function () {
-      if (window.resultats.length > 0 && !confirm("Voulez-vous vraiment démarrer un nouvel audit ? Les factures et résultats affichés seront effacés.")) {
+      if (window.resultats.length > 0 && !confirm("Voulez-vous vraiment démarrer un nouvel audit ? Les documents et résultats affichés seront effacés.")) {
         return;
       }
       localStorage.removeItem(AUDIT_EN_COURS_KEY);
@@ -2407,6 +2603,7 @@ Format JSON exact attendu :
       zone.textContent = "⏳ Analyse intelligente en cours avec Gemini...";
 
       const resume = window.resultats.slice(0, 30).map(f => ({
+        type: f.typeDoc || 'FACTURE',
         numero: f.numero, date: isoVersFR(f.date), fournisseur: f.client,
         ht: f.ht, tva: f.tva, ttc: f.ttc, statut: f.niveau, perte: f.perte,
         perteDetail: f.perteDetail || '',
@@ -2417,7 +2614,7 @@ Format JSON exact attendu :
 Analyse ce résultat d'audit en français clair et concis :
 - Mode d'activité : ${labelActivite()}
 - Période : ${window.periodeTexte}
-- Nombre de factures : ${window.resultats.length}
+- Nombre de documents : ${window.resultats.length}
 - Données : ${JSON.stringify(resume)}
 
 Donne en 4 points courts :
