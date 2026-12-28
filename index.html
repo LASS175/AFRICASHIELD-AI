@@ -727,6 +727,8 @@
         window.colonnesPrixPresentes = etat.colonnesPrixPresentes !== undefined ? etat.colonnesPrixPresentes : true;
         if (etat.typeActivite) setTypeActivite(etat.typeActivite);
         if (etat.nomEntreprise && champEntreprise) champEntreprise.value = etat.nomEntreprise;
+        const bv = document.getElementById('bandeau-vide');
+        if (bv) bv.style.display = 'none';
         afficherResultats([]);
       } catch (e) {
         console.warn('Restauration locale impossible :', e);
@@ -1167,7 +1169,6 @@
       const dateRaw = cleanStr(j.date);
       const dateIso = parseDateISO(dateRaw) || '';
 
-      // Construction du texte OCR synthétisé pour la détection du type de document
       const titreDoc = cleanStr(j.titre_document);
       const typeBrut = cleanStr(j.type_document);
       const textePourDetection = [
@@ -1460,7 +1461,6 @@ Format JSON exact attendu :
         return alert("Aucun document analysé à ajouter.");
       }
 
-      // Bloquer si un document a un type INCONNU
       const inconnus = window.ocrFactures.filter(f => !f.typeDoc || f.typeDoc === 'INCONNU');
       if (inconnus.length > 0) {
         alert("Type de document inconnu détecté : veuillez choisir manuellement Facture, Bon de livraison ou Reçu pour chaque document avant de lancer l'audit.");
@@ -1771,7 +1771,6 @@ Format JSON exact attendu :
       const prixHistorique = {};
       const facturesParFournisseur = {}, recurrencesProduit = {};
 
-      // Registres de doublons pour BON et RECU (même numéro ou même montant + même date)
       const bonRecuNumVus = new Set();
       const bonRecuMontantDateVus = new Set();
 
@@ -1813,15 +1812,10 @@ Format JSON exact attendu :
         const tva = tvaNum !== null ? tvaNum : 0;
         const ttc = f.ttc ?? 0;
 
-        // -----------------------------------------------------------------
-        // CONTRÔLES SPÉCIFIQUES : BON DE LIVRAISON & REÇU
-        // Uniquement : Qté x PU = montant de ligne, somme lignes = total, doublon
-        // Jamais d'alerte NCC ou TVA.
-        // -----------------------------------------------------------------
+        // BON DE LIVRAISON & REÇU
         if (typeDoc === 'BON' || typeDoc === 'RECU') {
           const totalDoc = ttc > 0 ? ttc : ht;
 
-          // 1. Quantité × prix unitaire = montant de la ligne
           if (Array.isArray(f.lignes) && f.lignes.length > 0) {
             f.lignes.forEach((l, li) => {
               const q = parseMontant(l?.quantite);
@@ -1853,7 +1847,6 @@ Format JSON exact attendu :
             }
           }
 
-          // 2. Somme des lignes = total
           if (Array.isArray(f.lignes) && f.lignes.length > 0) {
             const montants = f.lignes.map(l => parseMontant(l?.montant)).filter(v => v !== null);
             if (montants.length > 0 && totalDoc > 0) {
@@ -1870,7 +1863,6 @@ Format JSON exact attendu :
             }
           }
 
-          // 3. Doublon (même numéro ou même montant + même date déjà enregistré)
           const numClean = String(f.numero || '').trim().toUpperCase();
           const estDoublonNum = Boolean(numClean && bonRecuNumVus.has(numClean));
           const mdKey = (totalDoc > 0 && f.date) ? `${Math.round(totalDoc)}|${f.date}` : '';
@@ -1907,9 +1899,7 @@ Format JSON exact attendu :
           return { ...f, typeDoc, ht, tva, ttc, details, perte, perteDetail, niveau };
         }
 
-        // -----------------------------------------------------------------
-        // CONTRÔLES COMPLETS : FACTURE (inchangés)
-        // -----------------------------------------------------------------
+        // FACTURE (contrôles complets inchangés)
         const fKey = normFournisseur(f.client);
         const pKey = normTexte(f.produit);
         const dt = parseDateLocale(f.date);
@@ -2161,7 +2151,6 @@ Format JSON exact attendu :
       }
       bandeauVide.style.display = 'none';
 
-      // Si un document texte n'a pas de mot-clé permettant de détecter son type -> demander à l'utilisateur
       if (factures.some(f => f.typeDoc === 'INCONNU')) {
         window.ocrFactures = factures.map((f, i) => ({
           ...f,
@@ -2191,6 +2180,12 @@ Format JSON exact attendu :
     function afficherResultats(erreurs = []) {
       window.nomEntreprise = (document.getElementById('entreprise').value || '').trim();
       const total = window.resultats.length;
+
+      const bandeauVide = document.getElementById('bandeau-vide');
+      if (bandeauVide && total > 0) {
+        bandeauVide.style.display = 'none';
+      }
+
       const datesValides = window.resultats.map(f => f.date).filter(Boolean).sort();
       window.periodeTexte = datesValides.length >= 1
         ? `Période : du ${isoVersFR(datesValides[0])} au ${isoVersFR(datesValides[datesValides.length - 1])}`
@@ -2261,7 +2256,6 @@ Format JSON exact attendu :
         return;
       }
 
-      // Regroupement par type : FACTURE -> BON -> RECU
       const ordonnes = grouperParType(window.resultats);
       const sections = [
         { type: 'FACTURE', titre: '🧾 FACTURES' },
@@ -2667,6 +2661,8 @@ Donne en 4 points courts :
     }
 
     // Initialisation au chargement
+    const bvInit = document.getElementById('bandeau-vide');
+    if (bvInit) bvInit.style.display = 'none';
     majAffichageQuota();
     restaurerAuditEnCours();
   </script>
