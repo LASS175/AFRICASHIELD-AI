@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#064e3b" />
-  <title>AFRICASHIELD AI — ShieldAudit PRO (Côte d'Ivoire)</title>
+  <meta name="theme-color" content="#0B3D2E" />
+  <link rel="manifest" href="manifest.json" />
+  <title>ComptEyes</title>
 
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
@@ -16,6 +17,8 @@
       --bg: #050b14;
       --surface: rgba(13, 21, 36, 0.88);
       --surface-2: rgba(23, 33, 52, 0.94);
+      --brand-green: #0B3D2E;
+      --brand-orange: #F97316;
       --border: rgba(52, 211, 153, 0.28);
       --border-soft: rgba(255, 255, 255, 0.08);
       --text: #f9fafb;
@@ -32,9 +35,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.20) 0%, transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.16) 0%, transparent 38%),
-        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.08) 0%, transparent 45%);
+        radial-gradient(circle at 12% 18%, rgba(11, 61, 46, 0.38) 0%, transparent 44%),
+        radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.07) 0%, transparent 45%);
       color: var(--text);
       line-height: 1.45;
       padding-bottom: 60px;
@@ -44,19 +47,29 @@
     .container { max-width: 1200px; margin: 0 auto; padding: 0 12px; }
 
     header {
-      background: linear-gradient(135deg, rgba(6, 95, 70, 0.95), rgba(2, 44, 34, 0.95));
-      border-bottom: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 14px 0;
+      background: var(--brand-green);
+      border-bottom: 2px solid rgba(249, 115, 22, 0.45);
+      padding: 15px 0;
       margin-bottom: 14px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
     }
     .header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand h1 { font-size: 1.18rem; display: flex; align-items: center; gap: 8px; user-select: none; cursor: pointer; flex-wrap: wrap; }
-    .brand p { color: #a7f3d0; font-size: 0.76rem; margin-top: 2px; }
+    .brand h1 {
+      font-size: 1.32rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+      cursor: pointer;
+      flex-wrap: wrap;
+      letter-spacing: 0.2px;
+    }
+    .brand p { color: #e2e8f0; font-size: 0.78rem; margin-top: 2px; font-weight: 500; }
 
     .badge-pro {
-      background: linear-gradient(135deg, #fbbf24, #d97706);
-      color: #291502; font-size: 0.68rem; font-weight: 900;
+      background: var(--brand-orange);
+      color: #ffffff; font-size: 0.68rem; font-weight: 900;
       padding: 3px 8px; border-radius: 999px; display: none;
     }
 
@@ -75,8 +88,8 @@
     }
 
     .quota-bar {
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.45);
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 14px;
@@ -87,7 +100,7 @@
       gap: 10px;
       font-size: 0.85rem;
       font-weight: 700;
-      color: #fde68a;
+      color: #fed7aa;
     }
     .quota-bar.unlocked {
       background: rgba(16, 185, 129, 0.14);
@@ -112,20 +125,21 @@
       background: var(--surface-2); border: 1px solid rgba(255,255,255,0.14); color: var(--text);
       padding: 10px 12px; border-radius: 9px; font-size: 0.88rem; outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
+    input:focus, select:focus, textarea:focus { border-color: var(--brand-orange); }
     textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.8rem; }
 
     button, .btn-wa, .btn-file {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #022c22; font-weight: 800; border: none;
+      background: var(--brand-green);
+      color: #ffffff; font-weight: 800; border: 1px solid rgba(52, 211, 153, 0.35);
       padding: 9px 13px; border-radius: 9px; cursor: pointer; font-size: 0.83rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       text-decoration: none;
     }
-    button:hover, .btn-file:hover, .btn-wa:hover { opacity: 0.94; }
+    button:hover, .btn-file:hover, .btn-wa:hover { opacity: 0.92; }
     button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.16); font-weight: 600; }
-    button.gold { background: linear-gradient(135deg, #fbbf24, #d97706); color: #291502; }
-    button.cam-btn { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; }
+    button.accent { background: var(--brand-orange); color: #ffffff; border: none; font-weight: 800; }
+    button.gold { background: var(--brand-orange); color: #ffffff; border: none; }
+    button.cam-btn { background: var(--brand-green); color: #ffffff; border: 1px solid rgba(52, 211, 153, 0.45); }
     button.btn-clear {
       background: rgba(239, 68, 68, 0.28);
       color: #fecaca;
@@ -133,24 +147,24 @@
       font-weight: 800;
     }
     button.btn-clear:hover { background: rgba(239, 68, 68, 0.44); }
-    .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; }
+    .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; border: none; }
 
     .filtre-btn.active {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #022c22;
+      background: var(--brand-green);
+      color: #ffffff;
       border-color: #34d399;
       font-weight: 800;
     }
 
     .activity-bar {
-      background: rgba(16, 185, 129, 0.08);
+      background: rgba(11, 61, 46, 0.35);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px;
       margin-bottom: 12px;
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .activity-label { font-weight: 800; font-size: 0.86rem; color: #6ee7b7; }
+    .activity-label { font-weight: 800; font-size: 0.86rem; color: #ffffff; }
     .activity-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
     .activity-btn {
       background: var(--surface-2); color: var(--muted);
@@ -158,9 +172,9 @@
       padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
     }
     .activity-btn.active {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #022c22; border-color: #34d399;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+      background: var(--brand-green);
+      color: #ffffff; border-color: #34d399;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
     }
 
     .ocr-progress {
@@ -178,7 +192,7 @@
     }
     .modal-box {
       width: 100%; max-width: 480px;
-      background: #0d1524; border: 1px solid rgba(245, 158, 11, 0.5);
+      background: #0d1524; border: 1px solid rgba(249, 115, 22, 0.5);
       border-radius: 16px; padding: 18px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.6);
       max-height: 85vh; overflow-y: auto;
@@ -205,7 +219,7 @@
     .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 
     .banner-warn {
-      background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fde68a;
+      background: rgba(249, 115, 22, 0.16); border: 1px solid var(--brand-orange); color: #fed7aa;
       border-radius: 10px; padding: 11px 13px; margin-bottom: 12px; font-weight: 700; font-size: 0.84rem;
     }
 
@@ -232,9 +246,9 @@
     }
     thead th {
       position: sticky; top: 0; z-index: 10;
-      background: #132035; color: #f3f4f6;
+      background: var(--brand-green); color: #ffffff;
       font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
-      padding: 10px 6px; border-bottom: 2px solid #059669;
+      padding: 10px 6px; border-bottom: 2px solid var(--brand-orange);
       text-align: left; overflow-wrap: break-word;
     }
     tbody td {
@@ -243,10 +257,10 @@
       overflow-wrap: anywhere; word-break: break-word;
     }
     tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
-    tbody tr:hover { background: rgba(16, 185, 129, 0.08); }
+    tbody tr:hover { background: rgba(11, 61, 46, 0.25); }
     tbody tr.group-row td {
-      background: rgba(16, 185, 129, 0.14);
-      color: #6ee7b7;
+      background: rgba(11, 61, 46, 0.55);
+      color: #ffffff;
       font-weight: 800;
       font-size: 0.76rem;
       text-transform: uppercase;
@@ -258,21 +272,21 @@
       width: 100%; padding: 6px 8px; font-size: 0.8rem; border-radius: 6px;
       background: #0d1a2e; border: 1px solid rgba(255,255,255,0.16); color: #f9fafb;
     }
-    .ocr-input.uncertain { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+    .ocr-input.uncertain { border-color: var(--brand-orange); background: rgba(249, 115, 22, 0.14); }
 
     .pill {
       padding: 3px 8px; border-radius: 6px; font-size: 0.66rem; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center;
     }
     .pill-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid #10b981; }
-    .pill-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid #f59e0b; }
+    .pill-warn { background: rgba(249, 115, 22, 0.18); color: #fb923c; border: 1px solid var(--brand-orange); }
     .pill-crit { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid #ef4444; }
     .pill-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #0284c7; }
 
     .diag-item { margin-bottom: 5px; line-height: 1.35; }
     .diag-item:last-child { margin-bottom: 0; }
     .diag-crit { color: #fca5a5; }
-    .diag-vig { color: #fde68a; }
+    .diag-vig { color: #fdba74; }
     .diag-info { color: #bae6fd; }
     .diag-ok { color: #94a3b8; }
 
@@ -312,11 +326,11 @@
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <h1 id="titre-secret" onclick="clicSecretDev()" title="ShieldAudit PRO">
-          🛡️ AFRICASHIELD AI — ShieldAudit PRO
+        <h1 id="titre-secret" onclick="clicSecretDev()" title="ComptEyes">
+          C👁️mptEyes
           <span id="badge-pro" class="badge-pro">⭐ PRO</span>
         </h1>
-        <p>Audit de factures • Côte d'Ivoire (DGI / NCC / FNE) • Vision Gemini</p>
+        <p>L'œil sur vos comptes</p>
       </div>
       <div class="row">
         <button type="button" class="secondary" onclick="ouvrirConfigGemini()">⚙️ Config IA</button>
@@ -330,7 +344,7 @@
     <!-- COMPTEUR GRATUIT / VERSION COMPLÈTE -->
     <div id="quota-bar" class="quota-bar">
       <span id="quota-texte">🎁 Factures gratuites restantes : 10 / 10</span>
-      <button type="button" id="btn-ouvrir-activation" class="gold" onclick="ouvrirModalePaiement()">🔓 Activer version complète</button>
+      <button type="button" id="btn-ouvrir-activation" class="accent" onclick="ouvrirModalePaiement()">🔓 Activer version complète</button>
     </div>
 
     <!-- MESSAGE DE CONFIRMATION D'AJOUT -->
@@ -377,12 +391,12 @@
 
       <textarea id="excel-paste-text" rows="6" placeholder="Collez vos documents ici : tableau Excel, CSV (; , |), message WhatsApp, factures / bons de livraison / reçus séparés par --- ou un paragraphe par document..."></textarea>
       <div class="row" style="margin-top:10px;">
-        <button id="btn-audit-paste" type="button" class="gold" onclick="lancerAudit()">🔍 Lancer l'audit texte / Excel</button>
+        <button id="btn-audit-paste" type="button" class="accent" onclick="lancerAudit()">🔍 Lancer l'audit texte / Excel</button>
         <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
         <button type="button" class="secondary" onclick="ouvrirConfigGemini()">⚙️ Config IA</button>
         <button type="button" class="secondary" onclick="copierBilanRapide()">📋 Copier bilan</button>
         <button id="btn-wa-global" type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
-        <button id="btn-pdf-global" type="button" class="gold" onclick="exporterPDF()">🖨️ Export PDF</button>
+        <button id="btn-pdf-global" type="button" onclick="exporterPDF()">🖨️ Export PDF</button>
         <button id="btn-csv-global" type="button" class="secondary" onclick="exporterCSV()">⬇️ Export CSV / Excel</button>
       </div>
     </section>
@@ -394,14 +408,14 @@
     <section id="panneau-ocr-relecture" class="card" style="display:none;border-color:rgba(56,189,248,0.5);">
       <div class="card-title">
         <span>👁️ Relecture obligatoire avant audit</span>
-        <button type="button" onclick="validerOcrEtAuditer()">✅ C'est correct, lancer l'audit</button>
+        <button type="button" class="accent" onclick="validerOcrEtAuditer()">✅ C'est correct, lancer l'audit</button>
       </div>
       <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
         Vérifiez et corrigez si besoin chaque champ extrait ainsi que le <strong>type de document</strong> détecté. Les champs encadrés en orange sont vides, absents, illisibles ou à choisir manuellement — rien n'a été inventé.
       </p>
       <div id="ocr-liste-factures"></div>
       <div class="row" style="margin-top:12px;justify-content:center;">
-        <button type="button" onclick="validerOcrEtAuditer()" style="width:100%;padding:12px 16px;font-size:0.92rem;">✅ C'est correct, lancer l'audit</button>
+        <button type="button" class="accent" onclick="validerOcrEtAuditer()" style="width:100%;padding:12px 16px;font-size:0.92rem;">✅ C'est correct, lancer l'audit</button>
       </div>
     </section>
 
@@ -419,7 +433,7 @@
       </div>
       <div class="kpi">
         <div class="label">À vérifier</div>
-        <div class="value" id="kpi-vig" style="color:var(--gold);">0</div>
+        <div class="value" id="kpi-vig" style="color:var(--brand-orange);">0</div>
         <div class="sub">Vigilances</div>
       </div>
       <div class="kpi">
@@ -437,12 +451,12 @@
     <!-- 4. EN-TÊTE DU RAPPORT, GEMINI & AVERTISSEMENT -->
     <div id="rapport-header" class="card" style="display:none;border-color:rgba(16,185,129,0.45);"></div>
 
-    <section id="panneau-gemini" class="card" style="display:none;border-color:rgba(245,158,11,0.5);">
+    <section id="panneau-gemini" class="card" style="display:none;border-color:rgba(249,115,22,0.5);">
       <div class="card-title">
         <span>✨ Synthèse & Recommandations IA (Gemini)</span>
         <button type="button" class="secondary" onclick="document.getElementById('panneau-gemini').style.display='none'">✖</button>
       </div>
-      <div id="gemini-contenu" style="font-size:0.84rem;line-height:1.5;color:#fde68a;white-space:pre-wrap;"></div>
+      <div id="gemini-contenu" style="font-size:0.84rem;line-height:1.5;color:#fed7aa;white-space:pre-wrap;"></div>
     </section>
 
     <div id="bandeau-prix" class="banner-warn" style="display:none;">
@@ -453,7 +467,7 @@
     <section class="card">
       <div class="card-title">
         <span>📑 Rapport détaillé d'audit</span>
-        <span id="certificat-badge" class="pill pill-info">SHIELD-00000000</span>
+        <span id="certificat-badge" class="pill pill-info">CE-00000000</span>
       </div>
 
       <div class="row" style="margin-bottom:10px;justify-content:space-between;">
@@ -495,9 +509,9 @@
     <section id="panneau-details" class="card" style="display:none;"></section>
 
     <footer>
-      AFRICASHIELD AI — ShieldAudit PRO • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
+      👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version doublon-27-12</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v2</small>
     </footer>
   </main>
 
@@ -509,24 +523,24 @@
     </div>
     <div class="cam-hint">Aligne le document dans le cadre vert • Évite les reflets et reste stable</div>
     <div class="cam-actions">
-      <button type="button" onclick="capturerPhotoCamera()" style="padding:12px 22px;font-size:0.95rem;">⭕ Capturer & Lire</button>
+      <button type="button" class="accent" onclick="capturerPhotoCamera()" style="padding:12px 22px;font-size:0.95rem;">⭕ Capturer & Lire</button>
       <button type="button" class="secondary" onclick="fermerCamera()">✖ Fermer</button>
     </div>
   </div>
 
   <!-- MODALE PAIEMENT / CODE D'ACTIVATION -->
   <div id="modal-paiement" class="modal-overlay">
-    <div class="modal-box" style="border-color:#f59e0b;">
+    <div class="modal-box" style="border-color:#F97316;">
       <div class="row" style="justify-content:space-between;margin-bottom:8px;">
-        <h3 style="color:#fde68a;">🔒 Version complète AfricaShield</h3>
+        <h3 style="color:#fed7aa;">🔒 Version complète ComptEyes</h3>
         <button type="button" class="secondary" onclick="document.getElementById('modal-paiement').style.display='none'">✖</button>
       </div>
       <p style="font-size:0.86rem;color:#f3f4f6;line-height:1.5;margin-bottom:12px;">
-        Version complète AfricaShield : <strong>5 000 FCFA, paiement unique.</strong><br/>
+        Version complète ComptEyes : <strong>5 000 FCFA, paiement unique.</strong><br/>
         Payez par <strong>Wave / Orange Money au +225 01 52 83 01 83</strong>.<br/>
         Envoyez la capture du paiement sur WhatsApp pour recevoir votre code d'activation.
       </p>
-      <a class="btn-wa" style="width:100%;margin-bottom:12px;padding:10px 14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20pour%20AfricaShield%2C%20voici%20ma%20capture.">
+      <a class="btn-wa" style="width:100%;margin-bottom:12px;padding:10px 14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20pour%20ComptEyes%2C%20voici%20ma%20capture.">
         💬 Envoyer sur WhatsApp
       </a>
       <label for="input-code-activation" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Code d'activation</label>
@@ -534,7 +548,7 @@
       <div id="activation-msg" style="font-size:0.8rem;margin-bottom:10px;display:none;"></div>
       <div class="row" style="justify-content:flex-end;">
         <button type="button" class="secondary" onclick="document.getElementById('modal-paiement').style.display='none'">Fermer</button>
-        <button type="button" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
+        <button type="button" class="accent" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
       </div>
     </div>
   </div>
@@ -551,7 +565,7 @@
         <button type="button" onclick="genererCodeClient()">⚡ Générer le code</button>
         <button type="button" class="secondary" onclick="desactiverProLocal()">🔄 Remettre mode gratuit</button>
       </div>
-      <input type="text" id="dev-code-genere" readonly placeholder="Le code apparaîtra ici..." style="width:100%;font-weight:800;color:#fde68a;margin-bottom:10px;" />
+      <input type="text" id="dev-code-genere" readonly placeholder="Le code apparaîtra ici..." style="width:100%;font-weight:800;color:#fed7aa;margin-bottom:10px;" />
       <div class="row" style="justify-content:space-between;">
         <button type="button" class="btn-wa" onclick="copierCodeGenere()">📋 Copier le code</button>
         <button type="button" class="secondary" onclick="document.getElementById('modal-dev').style.display='none'">Fermer</button>
@@ -561,8 +575,8 @@
 
   <!-- MODALE CONFIGURATION IA GEMINI -->
   <div id="modal-gemini" class="modal-overlay">
-    <div class="modal-box" style="border-color:#f59e0b;">
-      <h3 style="color:#fde68a;margin-bottom:8px;">⚙️ Configuration IA Gemini</h3>
+    <div class="modal-box" style="border-color:#F97316;">
+      <h3 style="color:#fed7aa;margin-bottom:8px;">⚙️ Configuration IA Gemini</h3>
       <p style="font-size:0.78rem;color:#cbd5e1;margin-bottom:10px;">
         <strong>Option 1 (Recommandé pour tes utilisateurs) :</strong> colle l'URL de ta fonction Supabase.<br/>
         <strong>Option 2 (Test local uniquement) :</strong> colle ta clé API Gemini (stockée uniquement sur ce téléphone).
@@ -573,7 +587,7 @@
       <input type="password" id="cfg-gemini-key" placeholder="AIza... ou AQ..." style="width:100%;margin-bottom:12px;" />
       <div class="row" style="justify-content:flex-end;">
         <button type="button" class="secondary" onclick="document.getElementById('modal-gemini').style.display='none'">Annuler</button>
-        <button type="button" class="gold" onclick="sauvegarderConfigGemini()">💾 Enregistrer</button>
+        <button type="button" class="accent" onclick="sauvegarderConfigGemini()">💾 Enregistrer</button>
       </div>
     </div>
   </div>
@@ -611,7 +625,7 @@
     window.facturesBrutes = [];
     window.ocrFactures = [];
     window.sourceRapport = 'tableau';
-    window.certificat = 'SHIELD-00000000';
+    window.certificat = 'CE-00000000';
     window.colonnesPrixPresentes = true;
     window.periodeTexte = '';
     window.nomEntreprise = '';
@@ -762,7 +776,7 @@
 
       if (estVersionComplete()) {
         bar.classList.add('unlocked');
-        txt.textContent = '✅ Version complète AfricaShield débloquée — Audits illimités';
+        txt.textContent = '✅ Version complète ComptEyes débloquée — Audits illimités';
         btn.style.display = 'none';
         if (badge) badge.style.display = 'inline-block';
       } else {
@@ -1364,7 +1378,7 @@ Format JSON exact attendu :
         const typeActuel = f.typeDoc || 'INCONNU';
 
         const alerteType = typeActuel === 'INCONNU'
-          ? `<div style="background:rgba(245,158,11,0.22);border:1px solid #f59e0b;color:#fde68a;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.78rem;">
+          ? `<div style="background:rgba(249,115,22,0.22);border:1px solid #F97316;color:#fed7aa;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.78rem;">
                ❓ <strong>Type de document non détecté :</strong> veuillez sélectionner manuellement <strong>Facture</strong>, <strong>Bon de livraison</strong> ou <strong>Reçu</strong> avant de lancer l'audit.
              </div>`
           : '';
@@ -1384,7 +1398,7 @@ Format JSON exact attendu :
               : '');
 
         const alerteHtTvaTtc = (typeActuel === 'FACTURE' && f.ecartHtTvaTtc)
-          ? `<div style="background:rgba(245,158,11,0.18);border:1px solid #f59e0b;color:#fde68a;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.78rem;">
+          ? `<div style="background:rgba(249,115,22,0.18);border:1px solid #F97316;color:#fed7aa;border-radius:8px;padding:8px 10px;margin-bottom:8px;font-size:0.78rem;">
                ⚠️ <strong>Écart HT + TVA ≠ TTC :</strong> ${fmt(f.ht)} + ${fmt(f.tva)} = <strong>${fmt(f.ht + f.tva)}</strong> ≠ TTC écrit = <strong>${fmt(f.ttc)}</strong>
              </div>`
           : '';
@@ -1907,7 +1921,7 @@ Format JSON exact attendu :
           return { ...f, typeDoc, ht, tva, ttc, details, perte, perteDetail, niveau };
         }
 
-        // FACTURE (contrôles complets inchangés)
+        // FACTURE
         const fKey = normFournisseur(f.client);
         const pKey = normTexte(f.produit);
         const dt = parseDateLocale(f.date);
@@ -2217,7 +2231,7 @@ Format JSON exact attendu :
       let h = 0;
       const brut = JSON.stringify(window.resultats);
       for (let i = 0; i < brut.length; i++) h = (h * 31 + brut.charCodeAt(i)) >>> 0;
-      window.certificat = 'SHIELD-' + h.toString(16).toUpperCase().padStart(8, '0');
+      window.certificat = 'CE-' + h.toString(16).toUpperCase().padStart(8, '0');
       document.getElementById('certificat-badge').textContent = window.certificat;
 
       const aDesLignesPrix = window.resultats.some(f =>
@@ -2240,8 +2254,9 @@ Format JSON exact attendu :
       const rh = document.getElementById('rapport-header');
       rh.style.display = total || erreurs.length ? 'block' : 'none';
       rh.innerHTML =
-        (window.nomEntreprise ? `<div style="font-size:1.05rem;font-weight:800;color:#6ee7b7;margin-bottom:4px;">🏢 ${escapeHTML(window.nomEntreprise)}</div>` : '') +
-        `<div style="font-size:0.9rem;font-weight:700;">${escapeHTML(window.periodeTexte)} • Mode : <span style="color:#fde68a;">${labelActivite()}</span></div>` +
+        `<div style="font-size:0.98rem;font-weight:800;color:#ffffff;margin-bottom:4px;">👁️ ComptEyes</div>` +
+        (window.nomEntreprise ? `<div style="font-size:1.0rem;font-weight:800;color:#6ee7b7;margin-bottom:4px;">🏢 ${escapeHTML(window.nomEntreprise)}</div>` : '') +
+        `<div style="font-size:0.9rem;font-weight:700;">${escapeHTML(window.periodeTexte)} • Mode : <span style="color:#fdba74;">${labelActivite()}</span></div>` +
         `<div style="font-size:0.84rem;color:#7dd3fc;margin-top:4px;"><strong>${nbFactures} Facture(s) • ${nbBons} Bon(s) de livraison • ${nbRecus} Reçu(s)</strong></div>` +
         `<div style="font-size:0.84rem;color:#e2e8f0;margin-top:4px;"><strong>${conf} conforme(s), ${vig} à vérifier, ${crit} critique(s)</strong>${info ? `, ${info} info(s)` : ''}</div>` +
         `<div style="font-size:0.78rem;color:#7dd3fc;margin-top:3px;">Source : ${labelSource()}</div>` +
@@ -2268,7 +2283,7 @@ Format JSON exact attendu :
       } else {
         const pct = Math.round((sansCritique / total) * 100);
         scoreEl.textContent = `${pct} %`;
-        scoreEl.style.color = pct >= 80 ? 'var(--emerald)' : (pct >= 50 ? 'var(--gold)' : 'var(--danger)');
+        scoreEl.style.color = pct >= 80 ? 'var(--emerald)' : (pct >= 50 ? 'var(--brand-orange)' : 'var(--danger)');
         document.getElementById('kpi-conf').textContent = `${sansCritique} / ${total} sans critique`;
       }
 
@@ -2423,7 +2438,7 @@ Format JSON exact attendu :
       const nbFact = window.resultats.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === 'FACTURE').length;
       const nbBon = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'BON').length;
       const nbRecu = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'RECU').length;
-      const texte = `ShieldAudit PRO (${window.certificat})\n${window.periodeTexte}\n${nbFact} Facture(s) • ${nbBon} Bon(s) • ${nbRecu} Reçu(s)\n${conf} conformes, ${vig} à vérifier, ${crit} critiques\nVolume : ${fmt(vol)} | Perte estimée : ${fmt(perte)}`;
+      const texte = `👁️ ComptEyes (${window.certificat})\n${window.periodeTexte}\n${nbFact} Facture(s) • ${nbBon} Bon(s) • ${nbRecu} Reçu(s)\n${conf} conformes, ${vig} à vérifier, ${crit} critiques\nVolume : ${fmt(vol)} | Perte estimée : ${fmt(perte)}`;
       navigator.clipboard?.writeText(texte);
       alert('Bilan copié dans le presse-papiers !');
     }
@@ -2440,7 +2455,7 @@ Format JSON exact attendu :
       });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + lignes.map(r => r.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'rapport-shieldaudit.csv';
+      a.download = 'rapport-compteyes.csv';
       a.click();
     }
 
@@ -2456,7 +2471,7 @@ Format JSON exact attendu :
           y += dy;
         });
       };
-      doc.setFontSize(15); doc.text("RAPPORT D'AUDIT - ShieldAudit PRO", 105, y, { align: 'center' }); y += 8;
+      doc.setFontSize(15); doc.text("RAPPORT D'AUDIT - ComptEyes", 105, y, { align: 'center' }); y += 8;
       doc.setFontSize(10);
       if (window.nomEntreprise) write(`Entreprise : ${window.nomEntreprise}`);
       write(`${window.periodeTexte} | Mode : ${labelActivite()}`);
@@ -2473,7 +2488,7 @@ Format JSON exact attendu :
         if (f.details.length) f.details.forEach(d => write(`  - ${d.titre}`)); else write('  - Conforme');
         y += 2;
       });
-      doc.save('rapport-shieldaudit.pdf');
+      doc.save('rapport-compteyes.pdf');
     }
 
     function partagerWhatsApp() {
@@ -2525,7 +2540,7 @@ Format JSON exact attendu :
       });
 
       const msg = [
-        '🛡️ *ShieldAudit PRO*',
+        '👁️ *ComptEyes*',
         window.nomEntreprise ? `🏢 *${window.nomEntreprise}*` : '',
         `📅 ${window.periodeTexte}`,
         `📂 ${nbFact} Facture(s) • ${nbBon} Bon(s) • ${nbRecu} Reçu(s)`,
@@ -2564,7 +2579,7 @@ Format JSON exact attendu :
       scoreEl.textContent = 'Non calculable';
       scoreEl.style.color = 'var(--muted)';
       document.getElementById('kpi-conf').textContent = 'Aucune facture lue';
-      document.getElementById('certificat-badge').textContent = 'SHIELD-00000000';
+      document.getElementById('certificat-badge').textContent = 'CE-00000000';
       window.facturesBrutes = []; window.resultats = []; window.ocrFactures = []; window.periodeTexte = '';
       window.sourceRapport = 'tableau';
       window.colonnesPrixPresentes = true;
@@ -2688,6 +2703,13 @@ Donne en 4 points courts :
     if (bvInit) bvInit.style.display = 'none';
     majAffichageQuota();
     restaurerAuditEnCours();
+
+    // Enregistrement du Service Worker PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
