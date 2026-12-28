@@ -171,11 +171,6 @@
       border-radius: 10px;
       padding: 12px 14px;
     }
-    .btn-orange-money {
-      background: linear-gradient(135deg, #F97316, #ea580c);
-      color: #ffffff;
-      border: none;
-    }
     .pay-feedback {
       margin-top: 8px;
       padding: 9px 10px;
@@ -606,7 +601,7 @@
     <footer>
       👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v7</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v8</small>
     </footer>
   </main>
 
@@ -623,7 +618,7 @@
     </div>
   </div>
 
-  <!-- MODALE PAIEMENT WAVE / ORANGE MONEY / CODE D'ACTIVATION -->
+  <!-- MODALE PAIEMENT WAVE / CODE D'ACTIVATION -->
   <div id="modal-paiement" class="modal-overlay">
     <div class="modal-box" style="border-color:#F97316; max-width:440px; width:100%;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
@@ -632,7 +627,7 @@
       </div>
 
       <div class="pay-box">
-        <div><strong>1. Effectuez le paiement unique de 5 000 FCFA par Wave ou Orange Money au numéro ci-dessous</strong></div>
+        <div><strong>1. Effectuez le paiement unique de 5 000 FCFA par Wave au numéro ci-dessous</strong></div>
         <div class="pay-amount">Montant exact : 5 000 FCFA</div>
         <div class="pay-number-row">
           <span class="pay-number">+225 01 52 83 01 83</span>
@@ -641,20 +636,19 @@
 
         <div class="pay-btn-group">
           <button type="button" class="btn-wave btn-pay-big" onclick="payerAvecWave()">💙 Payer avec Wave</button>
-          <button type="button" class="btn-orange-money btn-pay-big" onclick="payerAvecOrangeMoney()">🟠 Payer avec Orange Money</button>
         </div>
 
         <div id="pay-feedback" class="pay-feedback"></div>
         <div id="pay-wave-open-wrap" style="display:none;margin-top:8px;">
           <a href="wave://" class="btn-wave btn-pay-big" style="text-align:center;">📲 Ouvrir l'application Wave</a>
         </div>
-        <div class="pay-security-note">🔒 Ne saisissez jamais votre code secret Wave ou Orange Money dans ComptEyes.</div>
+        <div class="pay-security-note">🔒 Ne saisissez jamais votre code secret Wave dans ComptEyes.</div>
       </div>
 
       <p style="font-size:0.82rem;color:#e2e8f0;margin-bottom:8px;">
         <strong>2. Envoyez la capture du paiement sur WhatsApp</strong> pour recevoir votre code d'activation personnel :
       </p>
-      <a id="btn-wa-paiement" class="btn-wa btn-pay-big" style="margin-bottom:14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20pour%20la%20version%20compl%C3%A8te%20de%20ComptEyes.%20Voici%20ma%20capture%20de%20paiement%2C%20merci%20de%20m%27envoyer%20mon%20code%20d%27activation.">
+      <a id="btn-wa-paiement" class="btn-wa btn-pay-big" style="margin-bottom:14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20par%20Wave%20pour%20la%20version%20compl%C3%A8te%20de%20ComptEyes.%20Voici%20ma%20capture%20de%20paiement%2C%20merci%20de%20m%27envoyer%20mon%20code%20d%27activation.">
         💬 Envoyer ma capture sur WhatsApp
       </a>
 
@@ -790,13 +784,6 @@
           afficherToastAjout('✅ Numéro copié');
         });
       }
-    }
-
-    function payerAvecOrangeMoney() {
-      copierTexteSilencieux(NUMERO_PAIEMENT).finally(() => {
-        afficherFeedbackPaiement('Numéro copié : ouvrez Orange Money et envoyez 5 000 FCFA à ce numéro', false);
-        afficherToastAjout('✅ Numéro copié');
-      });
     }
 
     // Détection automatique du type de document
