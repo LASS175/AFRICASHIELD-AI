@@ -118,6 +118,35 @@
       color: #6ee7b7;
     }
 
+    .pay-box {
+      background: rgba(29, 161, 242, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      font-size: 0.84rem;
+      color: #e0f2fe;
+      line-height: 1.5;
+    }
+    .pay-number-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      background: rgba(5, 11, 20, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .pay-number {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.4px;
+    }
+
     .toast-ok {
       background: rgba(16, 185, 129, 0.22);
       border: 1px solid #10b981;
@@ -138,14 +167,14 @@
     input:focus, select:focus, textarea:focus { border-color: var(--brand-orange); }
     textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.8rem; }
 
-    button, .btn-wa, .btn-file {
+    button, .btn-wa, .btn-wave, .btn-file {
       background: var(--brand-green);
       color: #ffffff; font-weight: 800; border: 1px solid rgba(52, 211, 153, 0.35);
       padding: 9px 13px; border-radius: 9px; cursor: pointer; font-size: 0.83rem;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       text-decoration: none;
     }
-    button:hover, .btn-file:hover, .btn-wa:hover { opacity: 0.92; }
+    button:hover, .btn-file:hover, .btn-wa:hover, .btn-wave:hover { opacity: 0.92; }
     button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.16); font-weight: 600; }
     button.accent { background: var(--brand-orange); color: #ffffff; border: none; font-weight: 800; }
     button.gold { background: var(--brand-orange); color: #ffffff; border: none; }
@@ -161,6 +190,7 @@
       opacity: 1;
     }
     .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; border: none; }
+    .btn-wave { background: linear-gradient(135deg, #1da1f2, #0284c7); color: #ffffff; border: none; }
 
     .filtre-btn.active {
       background: var(--brand-green);
@@ -528,7 +558,7 @@
     <footer>
       👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v5</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v6</small>
     </footer>
   </main>
 
@@ -545,22 +575,31 @@
     </div>
   </div>
 
-  <!-- MODALE PAIEMENT / CODE D'ACTIVATION -->
+  <!-- MODALE PAIEMENT WAVE / ORANGE MONEY / CODE D'ACTIVATION -->
   <div id="modal-paiement" class="modal-overlay">
     <div class="modal-box" style="border-color:#F97316;">
-      <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
         <h3 style="color:#fed7aa;">🔒 Version complète ComptEyes</h3>
         <button type="button" class="secondary" onclick="document.getElementById('modal-paiement').style.display='none'">✖</button>
       </div>
-      <p style="font-size:0.86rem;color:#f3f4f6;line-height:1.5;margin-bottom:12px;">
-        Version complète ComptEyes : <strong>5 000 FCFA, paiement unique.</strong><br/>
-        Payez par <strong>Wave / Orange Money au +225 01 52 83 01 83</strong>.<br/>
-        Envoyez la capture du paiement sur WhatsApp pour recevoir votre code d'activation.
+
+      <div class="pay-box">
+        <div><strong>1. Effectuez le paiement unique de 5 000 FCFA</strong></div>
+        <div>Par <strong>Wave</strong> ou <strong>Orange Money</strong> au numéro ci-dessous :</div>
+        <div class="pay-number-row">
+          <span class="pay-number">+225 01 52 83 01 83</span>
+          <button type="button" class="btn-wave" style="padding:6px 10px;font-size:0.78rem;" onclick="copierNumeroPaiement()">📋 Copier</button>
+        </div>
+      </div>
+
+      <p style="font-size:0.82rem;color:#e2e8f0;margin-bottom:8px;">
+        <strong>2. Envoyez la capture du paiement sur WhatsApp</strong> pour recevoir votre code d'activation personnel :
       </p>
-      <a class="btn-wa" style="width:100%;margin-bottom:12px;padding:10px 14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20pour%20ComptEyes%2C%20voici%20ma%20capture.">
-        💬 Envoyer sur WhatsApp
+      <a class="btn-wa" style="width:100%;margin-bottom:14px;padding:10px 14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20par%20Wave%20%2F%20Orange%20Money%20pour%20ComptEyes%2C%20voici%20ma%20capture.">
+        💬 Envoyer ma capture sur WhatsApp
       </a>
-      <label for="input-code-activation" style="display:block;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Code d'activation</label>
+
+      <label for="input-code-activation" style="display:block;font-size:0.8rem;color:#cbd5e1;margin-bottom:4px;"><strong>3. Entrez votre code d'activation</strong></label>
       <input type="text" id="input-code-activation" placeholder="Ex : AS-XXXXXX" style="width:100%;margin-bottom:10px;text-transform:uppercase;" />
       <div id="activation-msg" style="font-size:0.8rem;margin-bottom:10px;display:none;"></div>
       <div class="row" style="justify-content:flex-end;">
@@ -630,6 +669,7 @@
     const QUOTA_COUNT_KEY = 'as_total_factures_auditees';
     const PRO_STORAGE_KEY = 'africashield_pro_actif';
     const LICENCE_KEY = 'as_licence_complete';
+    const NUMERO_PAIEMENT = '+225 01 52 83 01 83';
 
     const GEMINI_URL_DEFAULT = '';
     const GEMINI_MODELS_FALLBACK = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
@@ -652,6 +692,14 @@
     const JOURS_FERIES_CI = new Set(['01-01', '05-01', '08-07', '08-15', '11-01', '12-25']);
     const fmt = n => Math.round(n || 0).toLocaleString('fr-FR') + ' FCFA';
     const fmtPdf = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+
+    function copierNumeroPaiement() {
+      navigator.clipboard?.writeText(NUMERO_PAIEMENT).then(() => {
+        afficherToastAjout(`Numéro copié : ${NUMERO_PAIEMENT}`);
+      }).catch(() => {
+        alert(`Numéro Wave / Orange Money : ${NUMERO_PAIEMENT}`);
+      });
+    }
 
     // Détection automatique du type de document
     function detecterTypeDocument(texte) {
@@ -1847,7 +1895,6 @@ Format JSON exact attendu :
       const bonRecuNumVus = new Set();
       const bonRecuMontantDateVus = new Set();
 
-      // Extraction & calcul automatique du prix unitaire pour chaque ligne (et doc sans lignes)
       const estNomProduitValide = (nom) => {
         const k = normTexte(nom);
         if (!k || k.length < 2) return false;
@@ -1915,7 +1962,6 @@ Format JSON exact attendu :
         }
       });
 
-      // Comparaison des prix unitaires (intra-document et inter-documents, écart > 2 %)
       const alertesPrixParDoc = new Map();
       const groupesPrix = new Map();
       lignesAuditables.forEach(item => {
