@@ -146,6 +146,54 @@
       color: #7dd3fc;
       letter-spacing: 0.4px;
     }
+    .pay-amount {
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: #fed7aa;
+      background: rgba(249, 115, 22, 0.18);
+      border: 1px solid rgba(249, 115, 22, 0.5);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+      margin: 8px 0;
+    }
+    .pay-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-pay-big {
+      width: 100%;
+      min-height: 48px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .btn-orange-money {
+      background: linear-gradient(135deg, #F97316, #ea580c);
+      color: #ffffff;
+      border: none;
+    }
+    .pay-feedback {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid #10b981;
+      color: #d1fae5;
+      display: none;
+      line-height: 1.45;
+    }
+    .pay-security-note {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 8px;
+      text-align: center;
+    }
 
     .toast-ok {
       background: rgba(16, 185, 129, 0.22);
@@ -558,7 +606,7 @@
     <footer>
       👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v6</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v7</small>
     </footer>
   </main>
 
@@ -577,34 +625,45 @@
 
   <!-- MODALE PAIEMENT WAVE / ORANGE MONEY / CODE D'ACTIVATION -->
   <div id="modal-paiement" class="modal-overlay">
-    <div class="modal-box" style="border-color:#F97316;">
+    <div class="modal-box" style="border-color:#F97316; max-width:440px; width:100%;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#fed7aa;">🔒 Version complète ComptEyes</h3>
+        <h3 style="color:#fed7aa;font-size:1.05rem;">🔒 Version complète ComptEyes</h3>
         <button type="button" class="secondary" onclick="document.getElementById('modal-paiement').style.display='none'">✖</button>
       </div>
 
       <div class="pay-box">
-        <div><strong>1. Effectuez le paiement unique de 5 000 FCFA</strong></div>
-        <div>Par <strong>Wave</strong> ou <strong>Orange Money</strong> au numéro ci-dessous :</div>
+        <div><strong>1. Effectuez le paiement unique de 5 000 FCFA par Wave ou Orange Money au numéro ci-dessous</strong></div>
+        <div class="pay-amount">Montant exact : 5 000 FCFA</div>
         <div class="pay-number-row">
           <span class="pay-number">+225 01 52 83 01 83</span>
-          <button type="button" class="btn-wave" style="padding:6px 10px;font-size:0.78rem;" onclick="copierNumeroPaiement()">📋 Copier</button>
+          <button type="button" class="btn-wave" style="min-height:48px;padding:8px 14px;font-size:0.84rem;" onclick="copierNumeroPaiement()">📋 Copier</button>
         </div>
+
+        <div class="pay-btn-group">
+          <button type="button" class="btn-wave btn-pay-big" onclick="payerAvecWave()">💙 Payer avec Wave</button>
+          <button type="button" class="btn-orange-money btn-pay-big" onclick="payerAvecOrangeMoney()">🟠 Payer avec Orange Money</button>
+        </div>
+
+        <div id="pay-feedback" class="pay-feedback"></div>
+        <div id="pay-wave-open-wrap" style="display:none;margin-top:8px;">
+          <a href="wave://" class="btn-wave btn-pay-big" style="text-align:center;">📲 Ouvrir l'application Wave</a>
+        </div>
+        <div class="pay-security-note">🔒 Ne saisissez jamais votre code secret Wave ou Orange Money dans ComptEyes.</div>
       </div>
 
       <p style="font-size:0.82rem;color:#e2e8f0;margin-bottom:8px;">
         <strong>2. Envoyez la capture du paiement sur WhatsApp</strong> pour recevoir votre code d'activation personnel :
       </p>
-      <a class="btn-wa" style="width:100%;margin-bottom:14px;padding:10px 14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20par%20Wave%20%2F%20Orange%20Money%20pour%20ComptEyes%2C%20voici%20ma%20capture.">
+      <a id="btn-wa-paiement" class="btn-wa btn-pay-big" style="margin-bottom:14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20pour%20la%20version%20compl%C3%A8te%20de%20ComptEyes.%20Voici%20ma%20capture%20de%20paiement%2C%20merci%20de%20m%27envoyer%20mon%20code%20d%27activation.">
         💬 Envoyer ma capture sur WhatsApp
       </a>
 
       <label for="input-code-activation" style="display:block;font-size:0.8rem;color:#cbd5e1;margin-bottom:4px;"><strong>3. Entrez votre code d'activation</strong></label>
-      <input type="text" id="input-code-activation" placeholder="Ex : AS-XXXXXX" style="width:100%;margin-bottom:10px;text-transform:uppercase;" />
+      <input type="text" id="input-code-activation" placeholder="EX : AS-XXXXXXX" style="width:100%;min-height:48px;margin-bottom:10px;text-transform:uppercase;" />
       <div id="activation-msg" style="font-size:0.8rem;margin-bottom:10px;display:none;"></div>
       <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" onclick="document.getElementById('modal-paiement').style.display='none'">Fermer</button>
-        <button type="button" class="accent" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
+        <button type="button" class="secondary" style="min-height:48px;padding:10px 16px;" onclick="document.getElementById('modal-paiement').style.display='none'">Fermer</button>
+        <button type="button" class="accent" style="min-height:48px;padding:10px 18px;" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
       </div>
     </div>
   </div>
@@ -670,6 +729,8 @@
     const PRO_STORAGE_KEY = 'africashield_pro_actif';
     const LICENCE_KEY = 'as_licence_complete';
     const NUMERO_PAIEMENT = '+225 01 52 83 01 83';
+    // Lien de paiement Wave Business intégré
+    const LIEN_PAIEMENT_WAVE = 'https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/';
 
     const GEMINI_URL_DEFAULT = '';
     const GEMINI_MODELS_FALLBACK = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
@@ -693,11 +754,48 @@
     const fmt = n => Math.round(n || 0).toLocaleString('fr-FR') + ' FCFA';
     const fmtPdf = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
 
+    function afficherFeedbackPaiement(message, proposerOuvrirWave = false) {
+      const fb = document.getElementById('pay-feedback');
+      const openWrap = document.getElementById('pay-wave-open-wrap');
+      if (fb) {
+        fb.textContent = message;
+        fb.style.display = 'block';
+      }
+      if (openWrap) {
+        openWrap.style.display = proposerOuvrirWave ? 'block' : 'none';
+      }
+    }
+
+    function copierTexteSilencieux(texte) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(texte).catch(() => {});
+      }
+      return Promise.resolve();
+    }
+
     function copierNumeroPaiement() {
-      navigator.clipboard?.writeText(NUMERO_PAIEMENT).then(() => {
-        afficherToastAjout(`Numéro copié : ${NUMERO_PAIEMENT}`);
-      }).catch(() => {
-        alert(`Numéro Wave / Orange Money : ${NUMERO_PAIEMENT}`);
+      copierTexteSilencieux(NUMERO_PAIEMENT).finally(() => {
+        afficherFeedbackPaiement('✅ Numéro copié', false);
+        afficherToastAjout(`✅ Numéro copié : ${NUMERO_PAIEMENT}`);
+      });
+    }
+
+    function payerAvecWave() {
+      if (LIEN_PAIEMENT_WAVE && /^https:\/\/pay\.wave\.com\//i.test(LIEN_PAIEMENT_WAVE.trim())) {
+        window.open(LIEN_PAIEMENT_WAVE.trim(), '_blank', 'noopener,noreferrer');
+        afficherFeedbackPaiement('Ouverture du paiement Wave (5 000 FCFA)...', false);
+      } else {
+        copierTexteSilencieux(NUMERO_PAIEMENT).finally(() => {
+          afficherFeedbackPaiement('Numéro copié : ouvrez Wave, collez le numéro et envoyez 5 000 FCFA', true);
+          afficherToastAjout('✅ Numéro copié');
+        });
+      }
+    }
+
+    function payerAvecOrangeMoney() {
+      copierTexteSilencieux(NUMERO_PAIEMENT).finally(() => {
+        afficherFeedbackPaiement('Numéro copié : ouvrez Orange Money et envoyez 5 000 FCFA à ce numéro', false);
+        afficherToastAjout('✅ Numéro copié');
       });
     }
 
@@ -866,6 +964,10 @@
     function ouvrirModalePaiement() {
       const msg = document.getElementById('activation-msg');
       if (msg) { msg.style.display = 'none'; msg.textContent = ''; }
+      const fb = document.getElementById('pay-feedback');
+      if (fb) { fb.style.display = 'none'; fb.textContent = ''; }
+      const ow = document.getElementById('pay-wave-open-wrap');
+      if (ow) { ow.style.display = 'none'; }
       document.getElementById('input-code-activation').value = '';
       document.getElementById('modal-paiement').style.display = 'flex';
     }
@@ -900,7 +1002,7 @@
     function afficherToastAjout(texte = "Facture ajoutée à l'audit") {
       const toast = document.getElementById('toast-ajout');
       if (!toast) return;
-      toast.textContent = `✅ ${texte}`;
+      toast.textContent = texte.startsWith('✅') ? texte : `✅ ${texte}`;
       toast.style.display = 'block';
       clearTimeout(window._toastTimer);
       window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 4500);
