@@ -40,7 +40,7 @@
         radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.07) 0%, transparent 45%);
       color: var(--text);
       line-height: 1.45;
-      padding-bottom: 60px;
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 24px));
       min-height: 100vh;
     }
 
@@ -59,7 +59,7 @@
       color: #ffffff;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 2px;
       user-select: none;
       cursor: pointer;
       flex-wrap: wrap;
@@ -67,10 +67,20 @@
     }
     .brand p { color: #e2e8f0; font-size: 0.78rem; margin-top: 2px; font-weight: 500; }
 
+    .logo-eye {
+      display: inline-block;
+      width: 1.22em;
+      height: 1.22em;
+      vertical-align: -0.2em;
+      margin: 0 -0.05em;
+      filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.45));
+    }
+
     .badge-pro {
       background: var(--brand-orange);
       color: #ffffff; font-size: 0.68rem; font-weight: 900;
       padding: 3px 8px; border-radius: 999px; display: none;
+      margin-left: 6px;
     }
 
     .card {
@@ -141,12 +151,15 @@
     button.gold { background: var(--brand-orange); color: #ffffff; border: none; }
     button.cam-btn { background: var(--brand-green); color: #ffffff; border: 1px solid rgba(52, 211, 153, 0.45); }
     button.btn-clear {
-      background: rgba(239, 68, 68, 0.28);
-      color: #fecaca;
-      border: 1px solid rgba(248, 113, 113, 0.75);
+      background: var(--brand-orange);
+      color: #ffffff;
+      border: none;
       font-weight: 800;
     }
-    button.btn-clear:hover { background: rgba(239, 68, 68, 0.44); }
+    button.btn-clear:hover {
+      background: #ea580c;
+      opacity: 1;
+    }
     .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; border: none; }
 
     .filtre-btn.active {
@@ -327,7 +340,11 @@
     <div class="container header-inner">
       <div class="brand">
         <h1 id="titre-secret" onclick="clicSecretDev()" title="ComptEyes">
-          C👁️mptEyes
+          C<svg class="logo-eye" viewBox="0 0 24 24" fill="none" aria-label="o">
+            <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z" stroke="#F97316" stroke-width="2.4" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="3.6" fill="#F97316"/>
+            <circle cx="13.2" cy="10.8" r="1.1" fill="#ffffff"/>
+          </svg>mptEyes
           <span id="badge-pro" class="badge-pro">⭐ PRO</span>
         </h1>
         <p>L'œil sur vos comptes</p>
@@ -442,7 +459,7 @@
         <div class="sub" id="kpi-info-sub">0 info(s) / avoir(s)</div>
       </div>
       <div class="kpi" style="border-color:rgba(16,185,129,0.5);">
-        <div class="label">Score (sans critique)</div>
+        <div class="label">Score de conformité</div>
         <div class="value" id="kpi-score" style="color:var(--muted);">Non calculable</div>
         <div class="sub" id="kpi-conf">Aucune facture lue</div>
       </div>
@@ -511,7 +528,7 @@
     <footer>
       👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v2</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v3</small>
     </footer>
   </main>
 
@@ -1788,6 +1805,55 @@ Format JSON exact attendu :
       const bonRecuNumVus = new Set();
       const bonRecuMontantDateVus = new Set();
 
+      // Recensement des prix unitaires par produit (intra-document et inter-documents)
+      const prixUnitaireParProduit = new Map();
+      const enregistrerPrixProduit = (nomProd, pu) => {
+        const key = normTexte(nomProd);
+        const val = parseMontant(pu);
+        if (!key || key.length < 2 || val === null || val <= 0) return;
+        if (/^\d+articles?$/.test(key)) return;
+        if (!prixUnitaireParProduit.has(key)) {
+          prixUnitaireParProduit.set(key, { label: String(nomProd).trim(), prix: new Set() });
+        }
+        prixUnitaireParProduit.get(key).prix.add(Math.round(val));
+      };
+
+      factures.forEach((f) => {
+        if (Array.isArray(f.lignes) && f.lignes.length > 0) {
+          f.lignes.forEach(l => enregistrerPrixProduit(l?.designation, l?.prix_unitaire));
+        }
+        if (f.produit && f.prixUnitaire !== null && f.prixUnitaire > 0) {
+          enregistrerPrixProduit(f.produit, f.prixUnitaire);
+        }
+      });
+
+      const verifierPrixDifferentsProduit = (f, ajouter) => {
+        const produitsDoc = new Set();
+        if (Array.isArray(f.lignes) && f.lignes.length > 0) {
+          f.lignes.forEach(l => {
+            const k = normTexte(l?.designation);
+            if (k && parseMontant(l?.prix_unitaire) > 0) produitsDoc.add(k);
+          });
+        }
+        if (f.produit && f.prixUnitaire !== null && f.prixUnitaire > 0) {
+          const k = normTexte(f.produit);
+          if (k) produitsDoc.add(k);
+        }
+
+        produitsDoc.forEach(key => {
+          const entry = prixUnitaireParProduit.get(key);
+          if (entry && entry.prix.size > 1) {
+            const listePrix = [...entry.prix].sort((a, b) => a - b).map(p => fmt(p)).join(', ');
+            ajouter(
+              'vigilance',
+              `Prix unitaire différent pour le même produit (${entry.label} : ${listePrix})`,
+              `Écart de prix unitaire détecté pour "${entry.label}" : ${listePrix}.`,
+              0
+            );
+          }
+        });
+      };
+
       factures.forEach((f, idx) => {
         f.client = nettoyerNomFournisseur(f.client);
         const fKey = normFournisseur(f.client), pKey = normTexte(f.produit);
@@ -1898,6 +1964,8 @@ Format JSON exact attendu :
 
           if (numClean) bonRecuNumVus.add(numClean);
           if (mdKey) bonRecuMontantDateVus.add(mdKey);
+
+          verifierPrixDifferentsProduit(f, ajouter);
 
           let perte = 0;
           const morceaux = [];
@@ -2124,6 +2192,8 @@ Format JSON exact attendu :
           if (JOURS_FERIES_CI.has(f.date.slice(5, 10))) ajouter('vigilance', 'Facture un jour férié', `Jour férié légal en Côte d'Ivoire (${isoVersFR(f.date)}).`, 0);
         }
 
+        verifierPrixDifferentsProduit(f, ajouter);
+
         let perte = 0;
         const morceaux = [];
         const pDoublon = details.filter(d => d.typePerte === 'doublon').reduce((s, d) => s + d.perte, 0);
@@ -2245,7 +2315,6 @@ Format JSON exact attendu :
       const vig  = window.resultats.filter(f => f.niveau === 'vigilance').length;
       const info = window.resultats.filter(f => f.niveau === 'info').length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
-      const sansCritique = total - crit;
 
       const nbFactures = window.resultats.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === 'FACTURE').length;
       const nbBons = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'BON').length;
@@ -2281,10 +2350,10 @@ Format JSON exact attendu :
         scoreEl.style.color = 'var(--muted)';
         document.getElementById('kpi-conf').textContent = 'Aucune facture lue';
       } else {
-        const pct = Math.round((sansCritique / total) * 100);
-        scoreEl.textContent = `${pct} %`;
-        scoreEl.style.color = pct >= 80 ? 'var(--emerald)' : (pct >= 50 ? 'var(--brand-orange)' : 'var(--danger)');
-        document.getElementById('kpi-conf').textContent = `${sansCritique} / ${total} sans critique`;
+        const score = Math.max(0, 100 - (crit * 25) - (vig * 5));
+        scoreEl.textContent = `${score} %`;
+        scoreEl.style.color = score >= 80 ? 'var(--emerald)' : (score >= 50 ? 'var(--brand-orange)' : 'var(--danger)');
+        document.getElementById('kpi-conf').textContent = `${crit} critique(s) (-${crit * 25}) • ${vig} vigilance(s) (-${vig * 5})`;
       }
 
       const tbody = document.getElementById('audit-tbody');
