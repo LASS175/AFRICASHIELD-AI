@@ -1851,13 +1851,21 @@ Format JSON exact attendu :
             const montants = f.lignes.map(l => parseMontant(l?.montant)).filter(v => v !== null);
             if (montants.length > 0 && totalDoc > 0) {
               const sommeL = montants.reduce((s, v) => s + v, 0);
-              if (Math.abs(sommeL - totalDoc) > 1) {
+              const ecartTotal = totalDoc - sommeL;
+              if (ecartTotal > 1) {
                 ajouter(
                   'critique',
-                  `Somme des lignes différente du total (${fmt(sommeL)} ≠ ${fmt(totalDoc)})`,
-                  `Écart de ${fmt(Math.abs(sommeL - totalDoc))}.`,
-                  Math.abs(sommeL - totalDoc),
+                  `Total supérieur à la somme des lignes (${fmt(totalDoc)} > ${fmt(sommeL)})`,
+                  `Écart défavorable de ${fmt(ecartTotal)}.`,
+                  ecartTotal,
                   'ecart_lignes'
+                );
+              } else if (ecartTotal < -1) {
+                ajouter(
+                  'vigilance',
+                  `Total inférieur à la somme des lignes : écart favorable à l'acheteur, à confirmer avec le fournisseur`,
+                  `Total ${fmt(totalDoc)} < Somme des lignes ${fmt(sommeL)} (écart favorable de ${fmt(Math.abs(ecartTotal))}).`,
+                  0
                 );
               }
             }
@@ -1937,8 +1945,23 @@ Format JSON exact attendu :
         }
 
         if (f.ecartLignesHT && f.sommeLignes !== null) {
-          const diffLignes = Math.abs(f.sommeLignes - ht);
-          ajouter('critique', `Somme des lignes différente du total HT (${fmt(f.sommeLignes)} ≠ ${fmt(ht)})`, `Écart de ${fmt(diffLignes)}.`, diffLignes, 'ecart_lignes');
+          const ecartLignes = ht - f.sommeLignes;
+          if (ecartLignes > 1) {
+            ajouter(
+              'critique',
+              `Total supérieur à la somme des lignes (${fmt(ht)} > ${fmt(f.sommeLignes)})`,
+              `Écart HT défavorable de ${fmt(ecartLignes)}.`,
+              ecartLignes,
+              'ecart_lignes'
+            );
+          } else if (ecartLignes < -1) {
+            ajouter(
+              'vigilance',
+              `Total inférieur à la somme des lignes : écart favorable à l'acheteur, à confirmer avec le fournisseur`,
+              `HT ${fmt(ht)} < Somme des lignes ${fmt(f.sommeLignes)} (écart favorable de ${fmt(Math.abs(ecartLignes))}).`,
+              0
+            );
+          }
         }
 
         let ecartQteHT = 0;
