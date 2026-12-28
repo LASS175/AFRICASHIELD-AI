@@ -528,7 +528,7 @@
     <footer>
       👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v4</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v5</small>
     </footer>
   </main>
 
@@ -2426,10 +2426,19 @@ Format JSON exact attendu :
       const afficherBandeauPrix = total > 0 && window.sourceRapport === 'tableau' && !window.colonnesPrixPresentes && !aDesLignesPrix;
       document.getElementById('bandeau-prix').style.display = afficherBandeauPrix ? 'block' : 'none';
 
-      const crit = window.resultats.filter(f => f.niveau === 'critique').length;
-      const vig  = window.resultats.filter(f => f.niveau === 'vigilance' || (f.details && f.details.some(d => d.typePerte === 'vigilance_pu'))).length;
-      const info = window.resultats.filter(f => f.niveau === 'info').length;
-      const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
+      // Comptage par DOCUMENT (pour l'en-tête du rapport et la carte Conformes)
+      const critDocs = window.resultats.filter(f => f.niveau === 'critique').length;
+      const vigDocs  = window.resultats.filter(f => f.niveau === 'vigilance').length;
+      const infoDocs = window.resultats.filter(f => f.niveau === 'info').length;
+      const confDocs = window.resultats.filter(f => f.niveau === 'conforme').length;
+
+      // Comptage par ALERTE (pour les cartes Critiques / À vérifier, le score et le détail complet)
+      const critAlertes = window.resultats.reduce((sum, f) =>
+        sum + (Array.isArray(f.details) ? f.details.filter(d => d.niveau === 'critique').length : 0), 0);
+      const vigAlertes = window.resultats.reduce((sum, f) =>
+        sum + (Array.isArray(f.details) ? f.details.filter(d => d.niveau === 'vigilance').length : 0), 0);
+      const totalAlertes = window.resultats.reduce((sum, f) =>
+        sum + (Array.isArray(f.details) ? f.details.length : 0), 0);
 
       const nbFactures = window.resultats.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === 'FACTURE').length;
       const nbBons = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'BON').length;
@@ -2442,7 +2451,7 @@ Format JSON exact attendu :
         (window.nomEntreprise ? `<div style="font-size:1.0rem;font-weight:800;color:#6ee7b7;margin-bottom:4px;">🏢 ${escapeHTML(window.nomEntreprise)}</div>` : '') +
         `<div style="font-size:0.9rem;font-weight:700;">${escapeHTML(window.periodeTexte)} • Mode : <span style="color:#fdba74;">${labelActivite()}</span></div>` +
         `<div style="font-size:0.84rem;color:#7dd3fc;margin-top:4px;"><strong>${nbFactures} Facture(s) • ${nbBons} Bon(s) de livraison • ${nbRecus} Reçu(s)</strong></div>` +
-        `<div style="font-size:0.84rem;color:#e2e8f0;margin-top:4px;"><strong>${conf} conforme(s), ${vig} à vérifier, ${crit} critique(s)</strong>${info ? `, ${info} info(s)` : ''}</div>` +
+        `<div style="font-size:0.84rem;color:#e2e8f0;margin-top:4px;"><strong>${confDocs} conforme(s), ${vigDocs} à vérifier, ${critDocs} critique(s)</strong>${infoDocs ? `, ${infoDocs} info(s)` : ''}</div>` +
         `<div style="font-size:0.78rem;color:#7dd3fc;margin-top:3px;">Source : ${labelSource()}</div>` +
         (erreurs.length ? `<div style="color:#fca5a5;font-size:0.78rem;margin-top:6px;">${erreurs.map(escapeHTML).join('<br>')}</div>` : '');
 
@@ -2453,11 +2462,11 @@ Format JSON exact attendu :
 
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)} (HT ${fmt(totalHT)} | TVA ${fmt(totalTVA)})`;
-      document.getElementById('kpi-crit').textContent = crit;
+      document.getElementById('kpi-crit').textContent = critAlertes;
       document.getElementById('kpi-perte').textContent = `Perte estimée : ${fmt(perte)}`;
-      document.getElementById('kpi-vig').textContent = vig;
-      document.getElementById('kpi-info').textContent = conf;
-      document.getElementById('kpi-info-sub').textContent = `${info} info(s) / avoir(s)`;
+      document.getElementById('kpi-vig').textContent = vigAlertes;
+      document.getElementById('kpi-info').textContent = confDocs;
+      document.getElementById('kpi-info-sub').textContent = `${infoDocs} info(s) / avoir(s)`;
 
       const scoreEl = document.getElementById('kpi-score');
       if (!total) {
@@ -2465,10 +2474,10 @@ Format JSON exact attendu :
         scoreEl.style.color = 'var(--muted)';
         document.getElementById('kpi-conf').textContent = 'Aucune facture lue';
       } else {
-        const score = Math.max(0, 100 - (crit * 25) - (vig * 5));
+        const score = Math.max(0, 100 - (critAlertes * 25) - (vigAlertes * 5));
         scoreEl.textContent = `${score} %`;
         scoreEl.style.color = score >= 80 ? 'var(--emerald)' : (score >= 50 ? 'var(--brand-orange)' : 'var(--danger)');
-        document.getElementById('kpi-conf').textContent = `${crit} critique(s) (-${crit * 25}) • ${vig} vigilance(s) (-${vig * 5})`;
+        document.getElementById('kpi-conf').textContent = `${critAlertes} critique(s) (-${critAlertes * 25}) • ${vigAlertes} vigilance(s) (-${vigAlertes * 5})`;
       }
 
       const tbody = document.getElementById('audit-tbody');
@@ -2508,7 +2517,7 @@ Format JSON exact attendu :
             ? `<div style="font-size:0.68rem;color:#94a3b8;">${escapeHTML([f.adresse, f.contact].filter(Boolean).join(' • '))}</div>` : '';
           const nccTexte = sec.type === 'FACTURE' ? `NCC : ${escapeHTML(f.ncc || 'Absent')}` : escapeHTML(labelTypeDoc(sec.type));
 
-          const aVigilance = f.details && f.details.some(d => d.typePerte === 'vigilance_pu');
+          const aVigilance = f.details && f.details.some(d => d.niveau === 'vigilance');
           htmlRows += `<tr class="data-row" data-statut="${escapeHTML(f.niveau)}" data-has-vig="${aVigilance ? '1' : '0'}" data-search="${escapeHTML(normTexte(`${f.client} ${f.adresse || ''} ${f.contact || ''} ${f.numero} ${f.ncc} ${f.fne} ${f.produit} ${f.typeDoc}`))}">
             <td>${escapeHTML(isoVersFR(f.date) || f.dateRaw || '—')}</td>
             <td><strong>${escapeHTML(f.client || 'MANQUANT')}</strong>${adrTel}<div style="font-size:0.7rem;color:var(--muted);">${nccTexte}</div></td>
@@ -2530,7 +2539,7 @@ Format JSON exact attendu :
       const alertes = ordonnes.filter(f => f.details.length);
       if (alertes.length) {
         pd.style.display = 'block';
-        pd.innerHTML = `<div class="card-title"><span>📋 Détail complet des alertes (${alertes.length} ligne(s))</span></div>` +
+        pd.innerHTML = `<div class="card-title"><span>📋 Détail complet des alertes (${totalAlertes} ligne(s))</span></div>` +
           alertes.map(f => `<div class="detail-card">
             <strong>[${escapeHTML(labelTypeDoc((f.typeDoc || 'FACTURE').toUpperCase()))}] ${escapeHTML(f.numero || 'Sans N°')} | ${escapeHTML(isoVersFR(f.date) || '—')} | ${escapeHTML(f.client || 'Fournisseur manquant')}</strong>
             <div style="font-size:0.78rem;color:#cbd5e1;margin:4px 0;">HT : ${fmt(f.ht)} | TVA : ${fmt(f.tva)} | TTC : ${fmt(f.ttc)}</div>
@@ -2620,7 +2629,7 @@ Format JSON exact attendu :
       const vol = window.resultats.reduce((s, f) => s + f.ttc, 0);
       const perte = window.resultats.reduce((s, f) => s + f.perte, 0);
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
-      const vig = window.resultats.filter(f => f.niveau === 'vigilance' || (f.details && f.details.some(d => d.typePerte === 'vigilance_pu'))).length;
+      const vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
       const nbFact = window.resultats.filter(f => (f.typeDoc || 'FACTURE').toUpperCase() === 'FACTURE').length;
       const nbBon = window.resultats.filter(f => (f.typeDoc || '').toUpperCase() === 'BON').length;
@@ -2684,7 +2693,7 @@ Format JSON exact attendu :
       const vol = window.resultats.reduce((s, f) => s + f.ttc, 0);
       const perte = window.resultats.reduce((s, f) => s + f.perte, 0);
       const crit = window.resultats.filter(f => f.niveau === 'critique').length;
-      const vig = window.resultats.filter(f => f.niveau === 'vigilance' || (f.details && f.details.some(d => d.typePerte === 'vigilance_pu'))).length;
+      const vig = window.resultats.filter(f => f.niveau === 'vigilance').length;
       const conf = window.resultats.filter(f => f.niveau === 'conforme').length;
 
       const ordonnes = grouperParType(window.resultats);
