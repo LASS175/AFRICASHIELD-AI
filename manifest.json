@@ -1,15 +1,23 @@
 {
-  "name": "AFRICASHIELD AI — Audit Financier",
-  "short_name": "AFRICASHIELD",
-  "description": "Votre Argent. Votre Intelligence. Votre Protection.",
-  "start_url": "/AFRICASHIELD-AI/",
-  "scope": "/AFRICASHIELD-AI/",
+  "name": "ComptEyes",
+  "short_name": "ComptEyes",
+  "description": "L'œil sur vos comptes — Calcul automatique et audit de factures, reçus et devis",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1120",
-  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
+  "background_color": "#050b14",
+  "theme_color": "#0B3D2E",
+  "lang": "fr",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23064e3b'/%3E%3Cpath d='M256 72L96 144v112c0 103.5 68.3 200.3 160 224 91.7-23.7 160-120.5 160-224V144L256 72z' fill='%2310b981'/%3E%3Cpath d='M232 316l-56-56 24-24 32 32 80-80 24 24-104 104z' fill='%23ffffff'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230B3D2E'/%3E%3Cpath d='M26 96S54 50 96 50s70 46 70 46-28 46-70 46-70-46-70-46Z' fill='none' stroke='%23F97316' stroke-width='12' stroke-linejoin='round'/%3E%3Ccircle cx='96' cy='96' r='22' fill='%23F97316'/%3E%3Ccircle cx='104' cy='88' r='7' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230B3D2E'/%3E%3Cpath d='M70 256S144 134 256 134s186 122 186 122-74 122-186 122S70 256 70 256Z' fill='none' stroke='%23F97316' stroke-width='30' stroke-linejoin='round'/%3E%3Ccircle cx='256' cy='256' r='58' fill='%23F97316'/%3E%3Ccircle cx='278' cy='234' r='18' fill='%23ffffff'/%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
