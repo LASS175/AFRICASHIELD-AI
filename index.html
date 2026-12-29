@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0B3D2E" />
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="./manifest.json" />
   <title>ComptEyes</title>
 
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -47,7 +47,6 @@
 
     .container { max-width: 1200px; margin: 0 auto; padding: 0 12px; }
 
-    /* BANDEAU NOUVELLE VERSION DISPONIBLE */
     .update-banner {
       display: none;
       background: linear-gradient(90deg, #0B3D2E, #065f46);
@@ -80,7 +79,6 @@
       align-items: center;
       gap: 2px;
       user-select: none;
-      cursor: pointer;
       flex-wrap: wrap;
       letter-spacing: 0.2px;
     }
@@ -137,7 +135,6 @@
       color: #6ee7b7;
     }
 
-    /* BANDEAU TOTAL GÉNÉRAL DIRECT EN GRAS */
     .grand-total-banner {
       background: linear-gradient(135deg, #0B3D2E, #065f46);
       border: 2px solid #F97316;
@@ -313,6 +310,7 @@
       font-size: 0.84rem; color: #bae6fd; display: none;
     }
 
+    /* TOUTES LES FENÊTRES SUPERPOSÉES SONT STRICTEMENT MASQUÉES PAR DÉFAUT */
     .cam-modal, .modal-overlay {
       position: fixed; inset: 0; z-index: 9999;
       background: rgba(2, 6, 15, 0.96);
@@ -340,7 +338,6 @@
     .cam-hint { color: #a7f3d0; font-size: 0.8rem; text-align: center; margin: 10px 0; font-weight: 600; }
     .cam-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
-    /* TABLEAU DE SCORE : 4 CARTES DOCUMENTS + 2 CARTES PLEINE LARGEUR ÉQUILIBRÉES */
     .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
     @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
     .kpi-full-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
@@ -360,7 +357,6 @@
       border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.82rem; display: none;
     }
 
-    /* TABLEAU GRAND ÉCRAN (>= 768px) */
     .table-scroll-box {
       width: 100%;
       max-height: 58vh;
@@ -391,17 +387,7 @@
     }
     tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
     tbody tr:hover { background: rgba(11, 61, 46, 0.25); }
-    tbody tr.group-row td {
-      background: rgba(11, 61, 46, 0.55);
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 0.76rem;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      padding: 7px 10px;
-    }
 
-    /* CARTES TÉLÉPHONE (< 768px) : AUCUN DÉFILEMENT HORIZONTAL */
     .cards-mobile-list {
       display: none;
       flex-direction: column;
@@ -444,10 +430,7 @@
       line-height: 1.25;
       overflow-wrap: anywhere;
     }
-    .doc-card-vendor.muted {
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .doc-card-vendor.muted { color: var(--muted); font-weight: 600; }
     .doc-card-date {
       font-size: 0.8rem;
       color: var(--muted);
@@ -505,17 +488,8 @@
       padding-top: 10px;
       border-top: 1px dashed rgba(255, 255, 255, 0.16);
     }
-    .doc-card-total-label {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-    .doc-card-total-val {
-      font-size: 1.32rem;
-      font-weight: 900;
-      color: #ffffff;
-    }
+    .doc-card-total-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .doc-card-total-val { font-size: 1.32rem; font-weight: 900; color: #ffffff; }
     .doc-card-perte {
       margin-top: 8px;
       background: rgba(239, 68, 68, 0.16);
@@ -526,11 +500,7 @@
       font-size: 0.82rem;
       font-weight: 800;
     }
-    .doc-card-diags {
-      margin-top: 8px;
-      font-size: 0.78rem;
-      line-height: 1.4;
-    }
+    .doc-card-diags { margin-top: 8px; font-size: 0.78rem; line-height: 1.4; }
 
     .ocr-input {
       width: 100%; padding: 6px 8px; font-size: 0.8rem; border-radius: 6px;
@@ -551,7 +521,6 @@
     .diag-item:last-child { margin-bottom: 0; }
     .diag-crit { color: #fca5a5; }
     .diag-vig { color: #fdba74; }
-    .diag-info { color: #bae6fd; }
     .diag-ok { color: #94a3b8; }
 
     .detail-card {
@@ -581,20 +550,30 @@
 
     footer { text-align: center; color: var(--muted); font-size: 0.76rem; margin-top: 24px; line-height: 1.7; }
     .dev-credit { color: #6ee7b7; font-weight: 700; }
+    .privacy-link {
+      color: #94a3b8;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 2px 6px;
+      font-size: 0.74rem;
+      font-weight: 500;
+    }
+    .privacy-link:hover { color: #e2e8f0; }
   </style>
 </head>
 <body>
 
-  <!-- BANDEAU NOUVELLE VERSION DISPONIBLE -->
   <div id="update-banner" class="update-banner">
-    <span>🆕 Nouvelle version disponible (compteyes-v13)</span>
+    <span>🆕 Nouvelle version disponible (compteyes-v15)</span>
     <button type="button" class="accent" style="padding:5px 12px;font-size:0.78rem;" onclick="appliquerMiseAJour()">Mettre à jour</button>
   </div>
 
   <header>
     <div class="container header-inner">
       <div class="brand">
-        <h1 id="titre-secret" onclick="clicSecretDev()" title="ComptEyes">
+        <h1 title="ComptEyes">
           C<svg class="logo-eye" viewBox="0 0 24 24" fill="none" aria-label="o">
             <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z" stroke="#F97316" stroke-width="2.4" stroke-linejoin="round"/>
             <circle cx="12" cy="12" r="3.6" fill="#F97316"/>
@@ -605,7 +584,6 @@
         <p>L'œil sur vos comptes</p>
       </div>
       <div class="row">
-        <button type="button" class="secondary" onclick="ouvrirConfigGemini()">⚙️ Config IA</button>
         <button type="button" class="btn-clear" onclick="window.nouvelAudit()" title="Effacer l'audit en cours et repartir de zéro">🔄 Nouvel audit</button>
       </div>
     </div>
@@ -613,16 +591,13 @@
 
   <main class="container">
 
-    <!-- COMPTEUR GRATUIT / VERSION COMPLÈTE -->
     <div id="quota-bar" class="quota-bar">
       <span id="quota-texte">🎁 Factures gratuites restantes : 10 / 10</span>
       <button type="button" id="btn-ouvrir-activation" class="accent" onclick="ouvrirModalePaiement()">🔓 Activer version complète</button>
     </div>
 
-    <!-- MESSAGE DE CONFIRMATION D'AJOUT -->
     <div id="toast-ajout" class="toast-ok">✅ Document ajouté à l'audit</div>
 
-    <!-- 1. PARAMÈTRES & IMPORTATION -->
     <section class="card">
       <div class="card-title">
         <span>⚙️ Paramètres & Importation</span>
@@ -646,7 +621,6 @@
         </div>
       </div>
 
-      <!-- BOUTONS SÉPARÉS : GALERIE PHOTOS vs DOCUMENTS -->
       <div class="row" style="margin-bottom:12px;">
         <button type="button" class="btn-file" style="flex:1;min-width:180px;" onclick="document.getElementById('photo-file').click()">
           🖼️ Choisir des photos (Galerie)
@@ -665,7 +639,6 @@
       <div class="row" style="margin-top:10px;">
         <button id="btn-audit-paste" type="button" class="accent" onclick="lancerAudit()">🔍 Lancer l'audit texte / Excel</button>
         <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
-        <button type="button" class="secondary" onclick="ouvrirConfigGemini()">⚙️ Config IA</button>
         <button type="button" class="secondary" onclick="copierBilanRapide()">📋 Copier bilan</button>
         <button id="btn-wa-global" type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
         <button id="btn-pdf-global" type="button" class="btn-pdf-global" onclick="exporterPDF()">🖨️ Export PDF</button>
@@ -673,10 +646,8 @@
       </div>
     </section>
 
-    <!-- MESSAGE CLAIR SI AUCUN DOCUMENT DÉTECTÉ -->
     <div id="bandeau-vide" class="banner-empty"></div>
 
-    <!-- 2. RELECTURE OBLIGATOIRE AVANT AUDIT -->
     <section id="panneau-ocr-relecture" class="card" style="display:none;border-color:rgba(56,189,248,0.5);">
       <div class="card-title">
         <span>👁️ Relecture obligatoire avant audit</span>
@@ -691,7 +662,6 @@
       </div>
     </section>
 
-    <!-- BANDEAU TOTAL GÉNÉRAL DIRECT EN GRAS -->
     <div id="grand-total-banner" class="grand-total-banner">
       <div>
         <div class="grand-total-label">🧮 Total général (factures / reçus / devis)</div>
@@ -700,7 +670,6 @@
       <div id="grand-total-value" class="grand-total-value">0 FCFA</div>
     </div>
 
-    <!-- 3. TABLEAU DE SCORE : 4 CARTES DOCUMENTS -->
     <div id="kpi-section" class="kpi-grid">
       <div class="kpi">
         <div class="label">Documents Audités</div>
@@ -724,7 +693,6 @@
       </div>
     </div>
 
-    <!-- 3b. CARTES PLEINE LARGEUR : PERTES ESTIMÉES & SCORE DE CONFORMITÉ -->
     <div class="kpi-full-grid">
       <div class="kpi" id="kpi-card-perte" style="border-color:rgba(16,185,129,0.4);">
         <div class="label">💸 Pertes estimées</div>
@@ -738,7 +706,6 @@
       </div>
     </div>
 
-    <!-- 4. EN-TÊTE DU RAPPORT, GEMINI & AVERTISSEMENT -->
     <div id="rapport-header" class="card" style="display:none;border-color:rgba(16,185,129,0.45);"></div>
 
     <section id="panneau-gemini" class="card" style="display:none;border-color:rgba(249,115,22,0.5);">
@@ -753,7 +720,6 @@
       ⚠️ Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier
     </div>
 
-    <!-- 5. RAPPORT DÉTAILLÉ D'AUDIT + FILTRES + CARTES MOBILE / TABLEAU DESKTOP -->
     <section class="card">
       <div class="card-title">
         <span>📑 Rapport détaillé d'audit</span>
@@ -771,12 +737,10 @@
         </div>
       </div>
 
-      <!-- AFFICHAGE CARTES POUR TÉLÉPHONE (< 768px) -->
       <div id="audit-cards-mobile" class="cards-mobile-list">
         <div style="text-align:center;color:var(--muted);padding:18px;font-size:0.85rem;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l'audit.</div>
       </div>
 
-      <!-- AFFICHAGE TABLEAU CLASSIQUE POUR ORDINATEUR / TABLETTE (>= 768px) -->
       <div class="table-scroll-box">
         <table>
           <thead>
@@ -803,9 +767,10 @@
     <section id="panneau-details" class="card" style="display:none;"></section>
 
     <footer>
-      👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
+      👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI)<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v13</small>
+      <button type="button" class="privacy-link" onclick="ouvrirConfidentialite()">Confidentialité</button> •
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v15</small>
     </footer>
   </main>
 
@@ -822,17 +787,17 @@
     </div>
   </div>
 
-  <!-- MODALE PAIEMENT WAVE / CODE D'ACTIVATION -->
+  <!-- MODALE PAIEMENT WAVE / ACTIVATION -->
   <div id="modal-paiement" class="modal-overlay">
     <div class="modal-box" style="border-color:#F97316; max-width:440px; width:100%;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
         <h3 style="color:#fed7aa;font-size:1.05rem;">🔒 Version complète ComptEyes</h3>
-        <button type="button" class="secondary" onclick="document.getElementById('modal-paiement').style.display='none'">✖</button>
+        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
       </div>
 
       <div class="pay-box">
-        <div><strong>1. Effectuez le paiement unique de 5 000 FCFA par Wave au numéro ci-dessous</strong></div>
-        <div class="pay-amount">Montant exact : 5 000 FCFA</div>
+        <div><strong>1. Effectuez le paiement trimestriel de 5 000 FCFA / trimestre (90 jours) par Wave au numéro ci-dessous</strong></div>
+        <div class="pay-amount">Abonnement : 5 000 FCFA / trimestre</div>
         <div class="pay-number-row">
           <span class="pay-number">+225 01 52 83 01 83</span>
           <button type="button" class="btn-wave" style="min-height:48px;padding:8px 14px;font-size:0.84rem;" onclick="copierNumeroPaiement()">📋 Copier</button>
@@ -852,55 +817,16 @@
       <p style="font-size:0.82rem;color:#e2e8f0;margin-bottom:8px;">
         <strong>2. Envoyez la capture du paiement sur WhatsApp</strong> pour recevoir votre code d'activation personnel :
       </p>
-      <a id="btn-wa-paiement" class="btn-wa btn-pay-big" style="margin-bottom:14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20par%20Wave%20pour%20la%20version%20compl%C3%A8te%20de%20ComptEyes.%20Voici%20ma%20capture%20de%20paiement%2C%20merci%20de%20m%27envoyer%20mon%20code%20d%27activation.">
+      <a id="btn-wa-paiement" class="btn-wa btn-pay-big" style="margin-bottom:14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20par%20Wave%20pour%20un%20abonnement%20trimestriel%20(90%20jours)%20%C3%A0%20ComptEyes.%20Voici%20ma%20capture%20de%20paiement%2C%20merci%20de%20m%27envoyer%20mon%20code%20d%27activation.">
         💬 Envoyer ma capture sur WhatsApp
       </a>
 
-      <label for="input-code-activation" style="display:block;font-size:0.8rem;color:#cbd5e1;margin-bottom:4px;"><strong>3. Entrez votre code d'activation</strong></label>
-      <input type="text" id="input-code-activation" placeholder="EX : AS-XXXXXXX" style="width:100%;min-height:48px;margin-bottom:10px;text-transform:uppercase;" />
+      <label for="input-code-activation" style="display:block;font-size:0.8rem;color:#cbd5e1;margin-bottom:4px;"><strong>3. Entrer mon code d'activation</strong></label>
+      <input type="text" id="input-code-activation" placeholder="EX : CE-XXXXXX" style="width:100%;min-height:48px;margin-bottom:10px;text-transform:uppercase;" />
       <div id="activation-msg" style="font-size:0.8rem;margin-bottom:10px;display:none;"></div>
       <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" style="min-height:48px;padding:10px 16px;" onclick="document.getElementById('modal-paiement').style.display='none'">Fermer</button>
-        <button type="button" class="accent" style="min-height:48px;padding:10px 18px;" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE SECRÈTE DÉVELOPPEUR (TRIPLE CLIC SUR LE TITRE) -->
-  <div id="modal-dev" class="modal-overlay">
-    <div class="modal-box" style="border-color:#10b981;">
-      <h3 style="color:#6ee7b7;margin-bottom:6px;">🛠️ Générateur de Code (Développeur)</h3>
-      <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
-        Génère un code d'activation à donner à l'utilisateur après paiement des <strong>5 000 FCFA</strong> :
-      </p>
-      <input type="text" id="dev-nom-client" placeholder="Nom ou n° du client (ex: KONE)" style="width:100%;margin-bottom:8px;" />
-      <div class="row" style="margin-bottom:10px;">
-        <button type="button" onclick="genererCodeClient()">⚡ Générer le code</button>
-        <button type="button" class="secondary" onclick="desactiverProLocal()">🔄 Remettre mode gratuit</button>
-      </div>
-      <input type="text" id="dev-code-genere" readonly placeholder="Le code apparaîtra ici..." style="width:100%;font-weight:800;color:#fed7aa;margin-bottom:10px;" />
-      <div class="row" style="justify-content:space-between;">
-        <button type="button" class="btn-wa" onclick="copierCodeGenere()">📋 Copier le code</button>
-        <button type="button" class="secondary" onclick="document.getElementById('modal-dev').style.display='none'">Fermer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALE CONFIGURATION IA GEMINI -->
-  <div id="modal-gemini" class="modal-overlay">
-    <div class="modal-box" style="border-color:#F97316;">
-      <h3 style="color:#fed7aa;margin-bottom:8px;">⚙️ Configuration IA Gemini</h3>
-      <p style="font-size:0.78rem;color:#cbd5e1;margin-bottom:10px;">
-        <strong>Option 1 (Recommandé pour tes utilisateurs) :</strong> colle l'URL de ta fonction Supabase.<br/>
-        <strong>Option 2 (Test local uniquement) :</strong> colle ta clé API Gemini (stockée uniquement sur ce téléphone).
-      </p>
-      <label style="font-size:0.75rem;color:var(--muted);">URL Supabase Edge Function</label>
-      <input type="text" id="cfg-gemini-url" placeholder="https://xxxx.supabase.co/functions/v1/gemini-audit" style="width:100%;margin-bottom:10px;" />
-      <label style="font-size:0.75rem;color:var(--muted);">Ou Clé API Gemini (locale)</label>
-      <input type="password" id="cfg-gemini-key" placeholder="AIza... ou AQ..." style="width:100%;margin-bottom:12px;" />
-      <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" onclick="document.getElementById('modal-gemini').style.display='none'">Annuler</button>
-        <button type="button" class="accent" onclick="sauvegarderConfigGemini()">💾 Enregistrer</button>
+        <button type="button" class="secondary" style="min-height:48px;padding:10px 16px;" onclick="fermerToutesModales()">Fermer</button>
+        <button type="button" id="btn-valider-code" class="accent" style="min-height:48px;padding:10px 18px;" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
       </div>
     </div>
   </div>
@@ -910,31 +836,55 @@
     <div class="modal-box" style="border-color:#38bdf8;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
         <h3 style="color:#7dd3fc;">📜 Historique des 10 derniers audits</h3>
-        <button type="button" class="secondary" onclick="document.getElementById('modal-historique').style.display='none'">✖</button>
+        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
       </div>
       <div id="liste-historique"></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+        <button type="button" class="secondary" onclick="effacerHistorique()">🗑️ Effacer mon historique</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE CONFIDENTIALITÉ -->
+  <div id="modal-confidentialite" class="modal-overlay">
+    <div class="modal-box" style="border-color:#10b981;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="color:#6ee7b7;">🛡️ Confidentialité</h3>
+        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
+      </div>
+      <div style="font-size:0.84rem;color:#e2e8f0;line-height:1.6;">
+        <p style="margin-bottom:10px;">Les documents scannés ou importés servent uniquement à réaliser l'audit demandé. Ils ne sont ni revendus ni partagés à des tiers.</p>
+        <p style="margin-bottom:10px;"><strong>Stockage réel :</strong> les résultats de vos audits, votre nom d'entreprise optionnel et vos 10 derniers audits sont enregistrés localement sur votre appareil (stockage du navigateur). Lors d'une analyse d'image ou d'une synthèse IA, le contenu est transmis de façon sécurisée au serveur de traitement pour effectuer la lecture.</p>
+        <p>Vous pouvez effacer vos données locales à tout moment via <strong>« Nouvel audit »</strong> ou le bouton <strong>« Effacer mon historique »</strong> dans la fenêtre Historique.</p>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="accent" onclick="fermerToutesModales()">Fermer</button>
+      </div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. VARIABLES, LICENCE, WAVE, TYPES DE DOCUMENTS & UTILITAIRES
+    // 1. ENDPOINTS SERVEUR SUPABASE (AUCUNE CLÉ API NI FORMULE SECRÈTE ICI)
     // =========================================================================
+    // Remplace ces deux URL par celles de tes Edge Functions Supabase déployées.
+    const SUPABASE_GEMINI_URL = '';
+    const SUPABASE_VALIDATE_CODE_URL = '';
+
     const HIST_KEY = 'compteyes_historique_audits';
-    const AUDIT_EN_COURS_KEY = 'as_audit_en_cours';
+    const AUDIT_EN_COURS_KEY = 'compteyes_audit_en_cours';
     const QUOTA_GRATUIT_MAX = 10;
-    const QUOTA_COUNT_KEY = 'as_total_factures_auditees';
+    const QUOTA_COUNT_KEY = 'compteyes_total_factures_auditees';
     const PRO_STORAGE_KEY = 'compteyes_pro_actif';
-    const LICENCE_KEY = 'as_licence_complete';
+    const LICENCE_KEY = 'compteyes_licence_complete';
+    const LICENCE_EXP_KEY = 'compteyes_licence_expiration';
+    const DUREE_TRIMESTRE_JOURS = 90;
     const NUMERO_PAIEMENT = '+225 01 52 83 01 83';
     const LIEN_PAIEMENT_WAVE = 'https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/';
+    const REQUEST_TIMEOUT_MS = 20000;
 
-    const GEMINI_URL_DEFAULT = '';
-    const GEMINI_MODELS_FALLBACK = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-    const GEMINI_TIMEOUT_MS = 20000;
-
-    let clicsTitre = 0, timerClics = null;
     let swWaitingWorker = null;
+    let camStream = null;
 
     window.typeActivite = 'commerce';
     window.resultats = [];
@@ -948,12 +898,28 @@
     window.filtreStatutActif = 'tous';
     window.triPerteDesc = true;
 
-    const JOURS_FERIES_CI = new Set(['01-01', '05-01', '08-07', '08-15', '11-01', '12-25']);
     const fmt = n => Math.round(n || 0).toLocaleString('fr-FR') + ' FCFA';
     const fmtPdf = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
 
-    // 4 TYPES DE DOCUMENTS :
-    // RECU | FACTURE_SIMPLE | FACTURE_NORMALISEE | BON
+    // Gestion centralisée : une seule fenêtre superposée ouverte à la fois
+    function fermerToutesModales() {
+      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+      ['cam-modal', 'modal-paiement', 'modal-historique', 'modal-confidentialite'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+
+    function ouvrirModale(id) {
+      fermerToutesModales();
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'flex';
+    }
+
+    function ouvrirConfidentialite() {
+      ouvrirModale('modal-confidentialite');
+    }
+
     function normaliserTypeDoc(type) {
       const t = String(type || '').toUpperCase().trim();
       if (t === 'RECU' || t === 'TICKET') return 'RECU';
@@ -969,7 +935,6 @@
       const aNcc = /\b(NCC|NIF|C\.?C\.?)\b/.test(t) || Boolean(opts.ncc);
       const aFne = /\bFNE\b/.test(t) || Boolean(opts.fne);
       const aTva = /\bTVA\b/.test(t) || (opts.tva !== null && opts.tva !== undefined && opts.tva > 0);
-
       if (/BON\s+DE\s+LIVRAISON|\bPRO\s*FORMA\b|\bDEVIS\b/.test(t)) return 'BON';
       if (/\bRE[CÇ]U\b|\bRECEIPT\b|\bTICKET\b/.test(t)) return 'RECU';
       if (/\bFACTURE\s+NORMALIS[EÉ]E\b/.test(t) || (aNcc && aTva) || aFne) return 'FACTURE_NORMALISEE';
@@ -986,20 +951,6 @@
       return 'Inconnu (à choisir)';
     }
 
-    function ordreTypeDoc(type) {
-      const t = normaliserTypeDoc(type);
-      if (t === 'RECU') return 0;
-      if (t === 'FACTURE_SIMPLE') return 1;
-      if (t === 'FACTURE_NORMALISEE') return 2;
-      if (t === 'BON') return 3;
-      return 4;
-    }
-
-    function grouperParType(liste) {
-      return [...liste].sort((a, b) => ordreTypeDoc(a.typeDoc) - ordreTypeDoc(b.typeDoc));
-    }
-
-    // Changement manuel du type de document après analyse -> recalcul immédiat
     window.changerTypeDocumentRapport = function(idx, nouveauType) {
       if (!window.facturesBrutes[idx]) return;
       window.facturesBrutes[idx].typeDoc = normaliserTypeDoc(nouveauType);
@@ -1009,7 +960,6 @@
       afficherToastAjout(`Type mis à jour : ${labelTypeDoc(nouveauType)}`);
     };
 
-    // Saisie manuelle de la date après analyse -> recalcul immédiat
     window.changerDateDocumentRapport = function(idx, val) {
       if (!window.facturesBrutes[idx]) return;
       const iso = parseDateISO(val);
@@ -1020,7 +970,6 @@
       sauvegarderAuditEnCours();
     };
 
-    // Calculatrice automatique : Qté × PU si le montant de ligne est manquant
     function calculSommeLignes(f) {
       if (!Array.isArray(f.lignes) || !f.lignes.length) return null;
       let somme = 0;
@@ -1042,7 +991,6 @@
       return aUneValeur ? Math.round(somme) : null;
     }
 
-    // Calcul du total réel d'un document (facture, reçu ou devis)
     function getTotalDocument(f) {
       const sommeLignes = calculSommeLignes(f);
       const ttc = parseMontant(f.ttc);
@@ -1082,7 +1030,7 @@
     function payerAvecWave() {
       if (LIEN_PAIEMENT_WAVE && /^https:\/\/pay\.wave\.com\//i.test(LIEN_PAIEMENT_WAVE.trim())) {
         window.open(LIEN_PAIEMENT_WAVE.trim(), '_blank', 'noopener,noreferrer');
-        afficherFeedbackPaiement('Ouverture du paiement Wave (5 000 FCFA)...', false);
+        afficherFeedbackPaiement('Ouverture du paiement Wave (5 000 FCFA / trimestre)...', false);
       } else {
         copierTexteSilencieux(NUMERO_PAIEMENT).finally(() => {
           afficherFeedbackPaiement('Numéro copié : ouvrez Wave, collez le numéro et envoyez 5 000 FCFA', true);
@@ -1093,49 +1041,17 @@
 
     const champEntreprise = document.getElementById('entreprise');
     if (champEntreprise) {
-      champEntreprise.value = localStorage.getItem('as_entreprise') || '';
+      champEntreprise.value = localStorage.getItem('compteyes_entreprise') || '';
       champEntreprise.addEventListener('input', () => {
-        localStorage.setItem('as_entreprise', champEntreprise.value.trim());
+        localStorage.setItem('compteyes_entreprise', champEntreprise.value.trim());
       });
     }
 
-    function clicSecretDev() {
-      clicsTitre++;
-      clearTimeout(timerClics);
-      timerClics = setTimeout(() => { clicsTitre = 0; }, 900);
-      if (clicsTitre >= 3) {
-        clicsTitre = 0;
-        document.getElementById('modal-dev').style.display = 'flex';
-      }
-    }
-
-    function calculClePro(seed) {
-      const s = String(seed || 'CLIENT').trim().toUpperCase() + '-AS5000-CI';
-      let h = 5381;
-      for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
-      return 'AS-' + h.toString(36).toUpperCase().padStart(6, '0').slice(0, 6);
-    }
-
-    function genererCodeClient() {
-      const client = document.getElementById('dev-nom-client').value.trim() || 'PRO' + Math.floor(100 + Math.random() * 900);
-      const code = calculClePro(client);
-      const liste = JSON.parse(localStorage.getItem('as_codes_valides') || '[]');
-      if (!liste.includes(code)) { liste.push(code); localStorage.setItem('as_codes_valides', JSON.stringify(liste)); }
-      document.getElementById('dev-code-genere').value = code;
-    }
-
-    function copierCodeGenere() {
-      const val = document.getElementById('dev-code-genere').value;
-      if (!val) return alert("Générez d'abord un code.");
-      navigator.clipboard?.writeText(val);
-      alert(`Code copié : ${val}`);
-    }
-
-    function desactiverProLocal() {
-      localStorage.removeItem(PRO_STORAGE_KEY);
-      localStorage.removeItem(LICENCE_KEY);
-      majAffichageQuota();
-      alert('Mode gratuit réactivé.');
+    function getDateExpirationLicence() {
+      const raw = localStorage.getItem(LICENCE_EXP_KEY);
+      if (!raw) return null;
+      const ms = parseInt(raw, 10);
+      return Number.isNaN(ms) ? null : ms;
     }
 
     function sauvegarderAuditEnCours() {
@@ -1149,18 +1065,15 @@
           nomEntreprise: (document.getElementById('entreprise')?.value || '').trim()
         };
         localStorage.setItem(AUDIT_EN_COURS_KEY, JSON.stringify(etat));
-      } catch (e) {
-        console.warn('Sauvegarde locale impossible :', e);
-      }
+      } catch (e) {}
     }
 
-    // Restaure ET ré-analyse les documents déjà audités avec les nouvelles règles
     function restaurerAuditEnCours() {
       try {
         const raw = localStorage.getItem(AUDIT_EN_COURS_KEY);
         if (!raw) return;
         const etat = JSON.parse(raw);
-        if (!etat || !Array.isArray(etat.facturesBrutes) && !Array.isArray(etat.resultats)) return;
+        if (!etat || (!Array.isArray(etat.facturesBrutes) && !Array.isArray(etat.resultats))) return;
         const brutes = (Array.isArray(etat.facturesBrutes) && etat.facturesBrutes.length)
           ? etat.facturesBrutes
           : (Array.isArray(etat.resultats) ? etat.resultats : []);
@@ -1179,13 +1092,20 @@
         const bv = document.getElementById('bandeau-vide');
         if (bv) bv.style.display = 'none';
         afficherResultats([]);
-      } catch (e) {
-        console.warn('Restauration locale impossible :', e);
-      }
+      } catch (e) {}
     }
 
     function estVersionComplete() {
-      return localStorage.getItem(LICENCE_KEY) === 'true' || localStorage.getItem(PRO_STORAGE_KEY) === 'OUI';
+      const actif = localStorage.getItem(LICENCE_KEY) === 'true' || localStorage.getItem(PRO_STORAGE_KEY) === 'OUI';
+      if (!actif) return false;
+      const exp = getDateExpirationLicence();
+      if (!exp || Date.now() > exp) {
+        localStorage.removeItem(PRO_STORAGE_KEY);
+        localStorage.removeItem(LICENCE_KEY);
+        localStorage.removeItem(LICENCE_EXP_KEY);
+        return false;
+      }
+      return true;
     }
 
     function getTotalFacturesAuditees() {
@@ -1210,8 +1130,12 @@
       if (!bar || !txt || !btn) return;
 
       if (estVersionComplete()) {
+        const exp = getDateExpirationLicence();
+        const dateExpStr = exp ? new Date(exp).toLocaleDateString('fr-FR') : '';
         bar.classList.add('unlocked');
-        txt.textContent = '✅ Version complète ComptEyes débloquée — Audits illimités';
+        txt.textContent = dateExpStr
+          ? `✅ Abonnement trimestriel actif — Valide jusqu'au ${dateExpStr}`
+          : '✅ Abonnement ComptEyes actif — Audits illimités';
         btn.style.display = 'none';
         if (badge) badge.style.display = 'inline-block';
       } else {
@@ -1240,32 +1164,62 @@
       if (fb) { fb.style.display = 'none'; fb.textContent = ''; }
       const ow = document.getElementById('pay-wave-open-wrap');
       if (ow) { ow.style.display = 'none'; }
-      document.getElementById('input-code-activation').value = '';
-      document.getElementById('modal-paiement').style.display = 'flex';
+      const inp = document.getElementById('input-code-activation');
+      if (inp) inp.value = '';
+      ouvrirModale('modal-paiement');
     }
 
-    function debloquerVersionComplete() {
+    // Validation STRICTEMENT côté serveur (Supabase) — aucune formule secrète dans le JS public
+    async function debloquerVersionComplete() {
       const saisi = (document.getElementById('input-code-activation').value || '').trim().toUpperCase();
       const msg = document.getElementById('activation-msg');
-      const liste = JSON.parse(localStorage.getItem('as_codes_valides') || '[]');
+      const btn = document.getElementById('btn-valider-code');
       if (!saisi) {
         msg.style.display = 'block';
         msg.style.color = '#fca5a5';
         msg.textContent = "Veuillez entrer votre code d'activation.";
         return;
       }
-      if (/^AS-[A-Z0-9]{6}$/.test(saisi) || saisi === 'AS-5000-VIP' || liste.includes(saisi)) {
-        localStorage.setItem(PRO_STORAGE_KEY, 'OUI');
-        localStorage.setItem(LICENCE_KEY, 'true');
-        majAffichageQuota();
+      if (!SUPABASE_VALIDATE_CODE_URL) {
         msg.style.display = 'block';
-        msg.style.color = '#6ee7b7';
-        msg.textContent = '✅ Version complète débloquée définitivement !';
-        setTimeout(() => { document.getElementById('modal-paiement').style.display = 'none'; }, 900);
-      } else {
-        msg.style.display = 'block';
+        msg.style.color = '#fed7aa';
+        msg.textContent = "La validation serveur des codes est en cours de configuration. Contactez le support sur WhatsApp.";
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.display = 'block';
+      msg.style.color = '#7dd3fc';
+      msg.textContent = '⏳ Vérification du code auprès du serveur...';
+
+      try {
+        const res = await fetchAvecTimeout(SUPABASE_VALIDATE_CODE_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: saisi })
+        });
+        const data = await res.json();
+        if (res.ok && data && data.valid === true) {
+          const expMs = data.expiresAt
+            ? new Date(data.expiresAt).getTime()
+            : (Date.now() + DUREE_TRIMESTRE_JOURS * 86400000);
+          const dateExpStr = new Date(expMs).toLocaleDateString('fr-FR');
+          localStorage.setItem(PRO_STORAGE_KEY, 'OUI');
+          localStorage.setItem(LICENCE_KEY, 'true');
+          localStorage.setItem(LICENCE_EXP_KEY, String(expMs));
+          majAffichageQuota();
+          msg.style.color = '#6ee7b7';
+          msg.textContent = `✅ Abonnement trimestriel activé jusqu'au ${dateExpStr} !`;
+          setTimeout(() => { fermerToutesModales(); }, 1100);
+        } else {
+          msg.style.color = '#fca5a5';
+          msg.textContent = (data && data.message) ? data.message : '❌ Code invalide ou déjà utilisé.';
+        }
+      } catch (err) {
         msg.style.color = '#fca5a5';
-        msg.textContent = '❌ Code invalide. Vérifiez le code reçu après paiement des 5 000 FCFA.';
+        msg.textContent = '❌ Impossible de vérifier le code pour le moment. Vérifiez votre connexion.';
+      } finally {
+        btn.disabled = false;
       }
     }
 
@@ -1282,20 +1236,6 @@
       window.typeActivite = (mode === 'bureau') ? 'bureau' : 'commerce';
       document.getElementById('btn-act-commerce').classList.toggle('active', window.typeActivite === 'commerce');
       document.getElementById('btn-act-bureau').classList.toggle('active', window.typeActivite === 'bureau');
-    }
-
-    function labelActivite() {
-      return window.typeActivite === 'bureau' ? 'Activité de bureau' : 'Commerce 7j/7';
-    }
-
-    function labelSource() {
-      if (window.sourceRapport === 'image_validee' || window.sourceRapport === 'image_relue') {
-        return "Analyse réalisée via Gemini Vision, valeurs relues et validées par l'utilisateur";
-      }
-      if (window.sourceRapport === 'mixte') {
-        return "Audit cumulé (Gemini Vision validé + Tableau / fichier)";
-      }
-      return "Analyse réalisée à partir d'un tableau / fichier / texte";
     }
 
     function escapeHTML(str) {
@@ -1350,16 +1290,13 @@
     function parseMontant(v) {
       if (v === null || v === undefined || v === '' || String(v).toLowerCase() === 'null' || String(v).toLowerCase().includes('illisible')) return null;
       if (typeof v === 'number' && !Number.isNaN(v)) return v;
-
       let s = String(v)
         .replace(/[\u00a0\u202f\u2009]/g, ' ')
         .replace(/f\s*cfa|xof|cfa|\bf\b|\bfr\b|\bfrancs?\b|%/gi, '')
         .trim();
-
       if (!s) return null;
       const mK = s.match(/^(-?\d+(?:[.,]\d+)?)\s*k$/i);
       if (mK) return parseFloat(mK[1].replace(',', '.')) * 1000;
-
       const neg = s.startsWith('-') ? -1 : 1;
       s = s.replace(/^[+-]/, '').replace(/\s+/g, '');
       if (/^\d{1,3}(\.\d{3})+$/.test(s)) return neg * parseFloat(s.replace(/\./g, ''));
@@ -1407,19 +1344,6 @@
       if (!iso) return '';
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
       return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
-    }
-
-    function parseDateLocale(iso) {
-      if (!iso) return null;
-      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-      return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
-    }
-
-    function mediane(arr) {
-      if (!arr.length) return 0;
-      const s = [...arr].sort((a, b) => a - b);
-      const mid = Math.floor(s.length / 2);
-      return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
     }
 
     function nettoyerLigneSale(ligne) {
@@ -1487,12 +1411,10 @@
       });
     }
 
-    let camStream = null;
     async function ouvrirCamera() {
       if (!verifierQuotaAvantAudit(1)) return;
-      const modal = document.getElementById('cam-modal');
+      ouvrirModale('cam-modal');
       const video = document.getElementById('cam-video');
-      modal.style.display = 'flex';
       try {
         camStream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 }, focusMode: { ideal: 'continuous' } },
@@ -1509,8 +1431,7 @@
     }
 
     function fermerCamera() {
-      if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-      document.getElementById('cam-modal').style.display = 'none';
+      fermerToutesModales();
     }
 
     function capturerPhotoCamera() {
@@ -1527,7 +1448,7 @@
     }
 
     // =========================================================================
-    // 3. COMPRESSION D'IMAGE & VISION GEMINI
+    // 3. APPELS SERVEUR SUPABASE UNIQUEMENT (CLÉ GEMINI GARDÉE EN SECRET SERVEUR)
     // =========================================================================
     function compresserImageVersBase64(file, maxWidth = 1280, quality = 0.82) {
       return new Promise((resolve) => {
@@ -1566,11 +1487,11 @@
       try { return JSON.parse(clean); } catch {
         const m = clean.match(/\{[\s\S]*\}/);
         if (m) return JSON.parse(m[0]);
-        throw new Error("Réponse JSON invalide renvoyée par Gemini.");
+        throw new Error("Réponse JSON invalide renvoyée par le serveur.");
       }
     }
 
-    async function fetchAvecTimeout(url, options, timeoutMs = GEMINI_TIMEOUT_MS) {
+    async function fetchAvecTimeout(url, options, timeoutMs = REQUEST_TIMEOUT_MS) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try { return await fetch(url, { ...options, signal: controller.signal }); } finally { clearTimeout(timer); }
@@ -1623,8 +1544,6 @@
       const titreDoc = cleanStr(j.titre_document);
       const typeBrut = cleanStr(j.type_document);
       const typeDoc = detecterTypeDocument(`${titreDoc} ${typeBrut}`, { ncc, fne, tva });
-
-      // Si aucun total écrit sur le reçu/devis, total = somme des lignes
       const totalFinal = ttcBrut !== null ? ttcBrut : (montantManuscrit !== null ? montantManuscrit : sommeLignes);
 
       return {
@@ -1661,12 +1580,9 @@
       };
     }
 
-    async function analyserImageAvecGemini(file, progEl = null) {
-      const edgeUrl = (localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT).trim();
-      const apiKey = (localStorage.getItem('as_gemini_key') || '').trim();
-      if (!edgeUrl && !apiKey) {
-        ouvrirConfigGemini();
-        throw new Error("Configurez votre URL Supabase ou votre clé API Gemini dans Config IA.");
+    async function analyserImageAvecGemini(file) {
+      if (!SUPABASE_GEMINI_URL) {
+        throw new Error("Service d'analyse d'image non configuré sur le serveur.");
       }
 
       const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1280, 0.82);
@@ -1716,46 +1632,14 @@ Format JSON exact attendu :
   ]
 }`;
 
-      let texteReponse = '';
-      if (edgeUrl) {
-        const res = await fetchAvecTimeout(edgeUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt, imageBase64, mimeType })
-        });
-        const data = await res.json();
-        if (!res.ok || data.error) throw new Error(data.error || `Erreur serveur (${res.status})`);
-        texteReponse = data.texte || '';
-      } else {
-        let derniereErreur = '';
-        for (const modele of GEMINI_MODELS_FALLBACK) {
-          if (progEl) progEl.textContent = `✨ Analyse via ${modele} (max 20 s) : ${file.name}...`;
-          try {
-            const res = await fetchAvecTimeout(
-              `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${encodeURIComponent(apiKey)}`,
-              {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: imageBase64 } }] }],
-                  generationConfig: { responseMimeType: 'application/json', temperature: 0 }
-                })
-              }
-            );
-            const data = await res.json();
-            if (res.ok && !data.error) {
-              const t = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-              if (t) { texteReponse = t; break; }
-            }
-            derniereErreur = data?.error?.message || `Erreur API Gemini (${res.status})`;
-          } catch (err) {
-            derniereErreur = err.name === 'AbortError' ? `Délai dépassé (> 20 s) sur ${modele}` : err.message;
-          }
-        }
-        if (!texteReponse) throw new Error(derniereErreur || "Tous les modèles Gemini sont temporairement indisponibles.");
-      }
-
-      const parsed = extraireJsonDepuisReponse(texteReponse);
+      const res = await fetchAvecTimeout(SUPABASE_GEMINI_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, imageBase64, mimeType })
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || `Erreur serveur (${res.status})`);
+      const parsed = extraireJsonDepuisReponse(data.texte || '');
       const arr = Array.isArray(parsed.factures) ? parsed.factures : [parsed];
       return arr.map(j => normaliserObjetFactureGemini(j, file.name));
     }
@@ -1768,13 +1652,13 @@ Format JSON exact attendu :
 
       for (let i = 0; i < files.length; i++) {
         const f = files[i];
-        prog.textContent = `✨ Compression & analyse Gemini Vision (${i + 1}/${files.length}) : ${f.name}...`;
+        prog.textContent = `✨ Analyse sécurisée (${i + 1}/${files.length}) : ${f.name}...`;
         try {
-          const liste = await analyserImageAvecGemini(f, prog);
+          const liste = await analyserImageAvecGemini(f);
           window.ocrFactures.push(...liste);
         } catch (err) {
           prog.style.display = 'none';
-          alert(`Erreur Gemini Vision sur ${f.name} : ${err.message}`);
+          alert(`Erreur d'analyse sur ${f.name} : ${err.message}`);
           return;
         }
       }
@@ -1849,7 +1733,7 @@ Format JSON exact attendu :
               <div><label style="font-size:0.7rem;color:var(--muted);">Montant HT (FCFA)</label><input class="ocr-input ${f.ht===null?'uncertain':''}" placeholder="Absent" value="${f.ht!==null?f.ht:''}" onchange="majOcr(${idx},'ht',parseMontant(this.value))" /></div>
               <div><label style="font-size:0.7rem;color:var(--muted);">TVA (FCFA)</label><input class="ocr-input ${f.tva===null?'uncertain':''}" placeholder="Absente" value="${f.tva!==null?f.tva:''}" onchange="majOcr(${idx},'tva',parseMontant(this.value))" /></div>
             ` : ''}
-            <div><label style="font-size:0.7rem;color:var(--muted);font-weight:800;color:#fed7aa;">${estNorm ? 'TOTAL TTC (FCFA)' : 'TOTAL CALCULÉ (FCFA)'}</label><input class="ocr-input ${totalAffiche===''?'uncertain':''}" style="font-weight:900;font-size:0.95rem;" placeholder="Auto (somme des lignes)" value="${totalAffiche}" onchange="majOcr(${idx},'ttc',parseMontant(this.value))" /></div>
+            <div><label style="font-size:0.7rem;color:#fed7aa;font-weight:800;">${estNorm ? 'TOTAL TTC (FCFA)' : 'TOTAL CALCULÉ (FCFA)'}</label><input class="ocr-input ${totalAffiche===''?'uncertain':''}" style="font-weight:900;font-size:0.95rem;" placeholder="Auto (somme des lignes)" value="${totalAffiche}" onchange="majOcr(${idx},'ttc',parseMontant(this.value))" /></div>
           </div>
           ${lignesHTML}
         </div>`;
@@ -2100,9 +1984,6 @@ Format JSON exact attendu :
     // 5. MOTEUR D'AUDIT ADAPTÉ PAR TYPE DE DOCUMENT
     // =========================================================================
     function analyser(factures) {
-      const aujourdhui = new Date();
-      aujourdhui.setHours(0, 0, 0, 0);
-
       const fneVus = new Map();
       const fourNumVus = new Map();
       const recuDoublonVus = new Set();
@@ -2324,7 +2205,7 @@ Format JSON exact attendu :
     }
 
     // =========================================================================
-    // 6. AFFICHAGE : BANDEAU TOTAL GÉNÉRAL + 4 CARTES DOCS + PERTES & SCORE
+    // 6. AFFICHAGE & ACTIONS
     // =========================================================================
     function lancerAudit() {
       const texte = document.getElementById('excel-paste-text').value;
@@ -2384,7 +2265,6 @@ Format JSON exact attendu :
       const volume = window.resultats.reduce((s, f) => s + (f.ttc !== null && f.ttc > 0 ? f.ttc : 0), 0);
       const perte  = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
 
-      // Mise à jour du bandeau TOTAL GÉNÉRAL DIRECT EN GRAS
       const gtBanner = document.getElementById('grand-total-banner');
       const gtValue = document.getElementById('grand-total-value');
       const gtSub = document.getElementById('grand-total-sub');
@@ -2398,20 +2278,15 @@ Format JSON exact attendu :
         }
       }
 
-      // LES 4 CARTES COMPTENT DES DOCUMENTS (critDocs + vigDocs + confDocs === total)
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)}`;
-
       document.getElementById('kpi-crit').textContent = critDocs;
       document.getElementById('kpi-crit-sub').textContent = `${critAlertes} alerte${critAlertes > 1 ? 's' : ''} critique${critAlertes > 1 ? 's' : ''}`;
-
       document.getElementById('kpi-vig').textContent = vigDocs;
       document.getElementById('kpi-vig-sub').textContent = `${vigAlertes} alerte${vigAlertes > 1 ? 's' : ''} de vigilance`;
-
       document.getElementById('kpi-info').textContent = confDocs;
       document.getElementById('kpi-info-sub').textContent = `0 info(s) / avoir(s)`;
 
-      // CARTE PLEINE LARGEUR : PERTES ESTIMÉES
       const perteCardEl = document.getElementById('kpi-card-perte');
       const perteValEl = document.getElementById('kpi-perte-val');
       const perteSubEl = document.getElementById('kpi-perte-sub');
@@ -2422,7 +2297,6 @@ Format JSON exact attendu :
         perteSubEl.textContent = `${perteAlertes} alerte${perteAlertes > 1 ? 's' : ''} concernée${perteAlertes > 1 ? 's' : ''}`;
       }
 
-      // CARTE PLEINE LARGEUR : SCORE DE CONFORMITÉ
       const scoreEl = document.getElementById('kpi-score');
       if (!total) {
         scoreEl.textContent = 'Non calculable';
@@ -2457,7 +2331,6 @@ Format JSON exact attendu :
 
       const ordonnes = window.resultats;
 
-      // RENDU CARTES MOBILE (< 768px)
       cardsZone.innerHTML = ordonnes.map((f, idx) => {
         const estNorm = f.typeDoc === 'FACTURE_NORMALISEE';
         const badgeCls = f.niveau === 'critique' ? 'pill-crit' : f.niveau === 'vigilance' ? 'pill-warn' : 'pill-ok';
@@ -2497,7 +2370,6 @@ Format JSON exact attendu :
               <option value="BON" ${f.typeDoc === 'BON' ? 'selected' : ''}>Bon / Pro forma</option>
             </select>
           </div>
-
           <div class="${vendeurCls}">${vendeurTxt}</div>
           <div class="doc-card-date">
             ${f.date
@@ -2505,7 +2377,6 @@ Format JSON exact attendu :
               : `<span>Date non indiquée</span> <input type="text" placeholder="JJ/MM/AAAA" style="padding:3px 6px;font-size:0.72rem;width:96px;" onchange="changerDateDocumentRapport(${f.origIndex}, this.value)" />`
             }
           </div>
-
           ${estNorm ? `
             <div class="doc-card-amounts-3">
               <div><div class="lbl">HT</div><div class="val">${f.ht !== null ? fmt(f.ht) : '—'}</div></div>
@@ -2513,24 +2384,20 @@ Format JSON exact attendu :
               <div><div class="lbl">TTC</div><div class="val"><strong>${totalDisplay}</strong></div></div>
             </div>
           ` : ''}
-
           <div class="doc-card-articles-bar">
             <span style="font-size:0.8rem;color:#cbd5e1;">${nbArticles} article(s)</span>
             ${nbArticles > 0 ? `<button type="button" id="btn-articles-${idx}" class="secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="toggleArticlesCard(${idx})">▼ Voir les articles</button>` : ''}
           </div>
           <div id="card-articles-${idx}" class="doc-card-articles-box">${articlesHTML}</div>
-
           <div class="doc-card-total-row">
             <span class="doc-card-total-label">${estNorm ? 'TOTAL TTC' : 'TOTAL'}</span>
             <span class="doc-card-total-val"><strong>${totalDisplay}</strong></span>
           </div>
-
           ${f.perte > 0 ? `<div class="doc-card-perte">💸 Perte estimée : ${fmt(f.perte)}</div>` : ''}
           ${diagsHTML}
         </div>`;
       }).join('');
 
-      // RENDU TABLEAU GRAND ÉCRAN (>= 768px)
       tbody.innerHTML = ordonnes.map(f => {
         const estNorm = f.typeDoc === 'FACTURE_NORMALISEE';
         const pill = f.niveau === 'critique' ? '<span class="pill pill-crit">CRITIQUE</span>'
@@ -2566,9 +2433,7 @@ Format JSON exact attendu :
       }).join('');
 
       appliquerFiltresTableau();
-
-      const pd = document.getElementById('panneau-details');
-      pd.style.display = 'none';
+      document.getElementById('panneau-details').style.display = 'none';
     }
 
     function setFiltreStatut(statut, btn) {
@@ -2625,7 +2490,14 @@ Format JSON exact attendu :
             <button type="button" class="secondary" onclick="rechargerHistorique(${i})">📂 Ouvrir</button>
           </div>`).join('')
         : '<p style="color:var(--muted);font-size:0.84rem;">Aucun audit sauvegardé pour le moment.</p>';
-      document.getElementById('modal-historique').style.display = 'flex';
+      ouvrirModale('modal-historique');
+    }
+
+    function effacerHistorique() {
+      if (!confirm("Effacer définitivement l'historique des 10 derniers audits sur cet appareil ?")) return;
+      localStorage.removeItem(HIST_KEY);
+      ouvrirHistorique();
+      afficherToastAjout('Historique effacé');
     }
 
     window.rechargerHistorique = function(idx) {
@@ -2634,7 +2506,7 @@ Format JSON exact attendu :
       if (!item) return;
       window.facturesBrutes = item.resultats;
       window.resultats = analyser(window.facturesBrutes);
-      document.getElementById('modal-historique').style.display = 'none';
+      fermerToutesModales();
       afficherResultats([]);
       sauvegarderAuditEnCours();
     };
@@ -2747,50 +2619,26 @@ Format JSON exact attendu :
       sauvegarderAuditEnCours();
     };
 
-    // =========================================================================
-    // 7. CONFIGURATION IA GEMINI & MISE À JOUR SERVICE WORKER
-    // =========================================================================
-    function ouvrirConfigGemini() {
-      document.getElementById('cfg-gemini-url').value = localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT;
-      document.getElementById('cfg-gemini-key').value = localStorage.getItem('as_gemini_key') || '';
-      document.getElementById('modal-gemini').style.display = 'flex';
-    }
-
-    function sauvegarderConfigGemini() {
-      localStorage.setItem('as_gemini_url', document.getElementById('cfg-gemini-url').value.trim());
-      localStorage.setItem('as_gemini_key', document.getElementById('cfg-gemini-key').value.trim());
-      document.getElementById('modal-gemini').style.display = 'none';
-      alert('Configuration Gemini enregistrée en local.');
-    }
-
     async function lancerAnalyseGemini() {
       if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      const edgeUrl = (localStorage.getItem('as_gemini_url') || GEMINI_URL_DEFAULT).trim();
-      const apiKey = (localStorage.getItem('as_gemini_key') || '').trim();
-      if (!edgeUrl && !apiKey) return ouvrirConfigGemini();
+      if (!SUPABASE_GEMINI_URL) {
+        return alert("L'analyse IA serveur est en cours de configuration.");
+      }
 
       const panneau = document.getElementById('panneau-gemini');
       const zone = document.getElementById('gemini-contenu');
       panneau.style.display = 'block';
-      zone.textContent = "⏳ Analyse intelligente en cours avec Gemini...";
+      zone.textContent = "⏳ Analyse intelligente en cours...";
 
       const prompt = `Analyse ce rapport d'audit ComptEyes en français en 4 points courts : ${JSON.stringify(window.resultats)}`;
       try {
-        let texte = '';
-        if (edgeUrl) {
-          const res = await fetchAvecTimeout(edgeUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt }) });
-          const data = await res.json();
-          texte = data.texte || data.error || 'Aucune réponse reçue.';
-        } else {
-          for (const modele of GEMINI_MODELS_FALLBACK) {
-            const res = await fetchAvecTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-              method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-            });
-            const data = await res.json();
-            if (res.ok && !data.error) { texte = data?.candidates?.[0]?.content?.parts?.[0]?.text || ''; if (texte) break; }
-          }
-        }
-        zone.textContent = texte || 'Erreur API Gemini.';
+        const res = await fetchAvecTimeout(SUPABASE_GEMINI_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await res.json();
+        zone.textContent = data.texte || data.error || 'Aucune réponse reçue.';
       } catch (err) {
         zone.textContent = '❌ Erreur : ' + err.message;
       }
@@ -2803,7 +2651,8 @@ Format JSON exact attendu :
       window.location.reload();
     };
 
-    // Initialisation
+    // Initialisation stricte : aucune fenêtre ouverte au démarrage
+    fermerToutesModales();
     majAffichageQuota();
     restaurerAuditEnCours();
 
