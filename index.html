@@ -584,7 +584,7 @@
 
   <!-- BANDEAU NOUVELLE VERSION DISPONIBLE -->
   <div id="update-banner" class="update-banner">
-    <span>🆕 Nouvelle version disponible (compteyes-v10)</span>
+    <span>🆕 Nouvelle version disponible (compteyes-v11)</span>
     <button type="button" class="accent" style="padding:5px 12px;font-size:0.78rem;" onclick="appliquerMiseAJour()">Mettre à jour</button>
   </div>
 
@@ -665,7 +665,7 @@
         <button type="button" class="secondary" onclick="ouvrirConfigGemini()">⚙️ Config IA</button>
         <button type="button" class="secondary" onclick="copierBilanRapide()">📋 Copier bilan</button>
         <button id="btn-wa-global" type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
-        <button id="btn-pdf-global" type="button" onclick="exporterPDF()">🖨️ Export PDF</button>
+        <button id="btn-pdf-global" type="button" class="btn-pdf-global" onclick="exporterPDF()">🖨️ Export PDF</button>
         <button id="btn-csv-global" type="button" class="secondary" onclick="exporterCSV()">⬇️ Export CSV / Excel</button>
       </div>
     </section>
@@ -793,7 +793,7 @@
     <footer>
       👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v10</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v11</small>
     </footer>
   </main>
 
@@ -2103,6 +2103,16 @@ Format JSON exact attendu :
         return true;
       };
 
+      const cleProduitNorm = (nom) => {
+        const s = String(nom || '')
+          .toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/\b\d+(?:[.,]\d+)?\b/g, ' ')
+          .replace(/\b(kgs?|kilos?|kilogrammes?|grammes?|g|litres?|l|ml|tonnes?|t|sacs?|cartons?|ctn|boites?|bte|bouteilles?|btl|paquets?|pkt|bidons?|pieces?|pcs|unites?|u|metres?|m|de|du|d|la|le|les)\b/g, ' ')
+          .replace(/[^a-z]/g, '');
+        return s.endsWith('s') && s.length > 3 ? s.slice(0, -1) : s;
+      };
+
       const alertesPrixParDoc = new Map();
       const groupesPrix = new Map();
 
@@ -2119,7 +2129,7 @@ Format JSON exact attendu :
             const nomBrut = String(l?.designation || '').trim();
             if (!estNomProduitValide(nomBrut)) return;
             const unite = extraireUnite(nomBrut, `${l?.unite || ''} ${l?.quantite ?? ''}`);
-            const key = `prod:${normTexte(nomBrut)}`;
+            const key = `prod:${cleProduitNorm(nomBrut) || normTexte(nomBrut)}`;
             if (!groupesPrix.has(key)) groupesPrix.set(key, []);
             groupesPrix.get(key).push({ docIdx, nom: nomBrut, unite, qte: qte || 1, pu });
           });
@@ -2130,7 +2140,7 @@ Format JSON exact attendu :
           const nomBrut = String(f.produit || '').trim();
           if (!estNomProduitValide(nomBrut)) return;
           const unite = extraireUnite(nomBrut);
-          const key = `prod:${normTexte(nomBrut)}`;
+          const key = `prod:${cleProduitNorm(nomBrut) || normTexte(nomBrut)}`;
           if (!groupesPrix.has(key)) groupesPrix.set(key, []);
           groupesPrix.get(key).push({ docIdx, nom: nomBrut, unite, qte: qte || 1, pu });
         }
