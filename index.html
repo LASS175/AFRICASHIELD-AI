@@ -591,7 +591,7 @@
   <main class="container">
 
     <div id="quota-bar" class="quota-bar">
-      <span id="quota-texte">🎁 Factures gratuites restantes : 10 / 10</span>
+      <span id="quota-texte">🎁 Analyses restantes cette année : 5000 / 5000</span>
       <button type="button" id="btn-ouvrir-activation" class="accent" onclick="ouvrirModalePaiement()">🔓 Activer version complète</button>
     </div>
 
@@ -868,8 +868,9 @@
 
     const HIST_KEY = 'compteyes_historique_audits';
     const AUDIT_EN_COURS_KEY = 'compteyes_audit_en_cours';
-    const QUOTA_GRATUIT_MAX = 10;
+    const QUOTA_GRATUIT_MAX = 5000;
     const QUOTA_COUNT_KEY = 'compteyes_total_factures_auditees';
+    const QUOTA_YEAR_KEY = 'compteyes_quota_annee';
     const PRO_STORAGE_KEY = 'compteyes_pro_actif';
     const LICENCE_KEY = 'compteyes_licence_complete';
     const LICENCE_EXP_KEY = 'compteyes_licence_expiration';
@@ -1103,6 +1104,13 @@
     }
 
     function getTotalFacturesAuditees() {
+      const anneeActuelle = String(new Date().getFullYear());
+      const anneeStockee = localStorage.getItem(QUOTA_YEAR_KEY);
+      if (anneeStockee !== anneeActuelle) {
+        localStorage.setItem(QUOTA_YEAR_KEY, anneeActuelle);
+        localStorage.setItem(QUOTA_COUNT_KEY, '0');
+        return 0;
+      }
       return Math.max(0, parseInt(localStorage.getItem(QUOTA_COUNT_KEY) || '0', 10) || 0);
     }
 
@@ -1112,6 +1120,8 @@
 
     function ajouterAuQuota(nb) {
       if (estVersionComplete() || nb <= 0) return;
+      const anneeActuelle = String(new Date().getFullYear());
+      localStorage.setItem(QUOTA_YEAR_KEY, anneeActuelle);
       localStorage.setItem(QUOTA_COUNT_KEY, String(getTotalFacturesAuditees() + nb));
       majAffichageQuota();
     }
@@ -1135,7 +1145,7 @@
       } else {
         const restant = getFacturesGratuitesRestantes();
         bar.classList.remove('unlocked');
-        txt.textContent = `🎁 Factures gratuites restantes : ${restant} / ${QUOTA_GRATUIT_MAX}`;
+        txt.textContent = `🎁 Analyses restantes (${new Date().getFullYear()}) : ${restant} / ${QUOTA_GRATUIT_MAX}`;
         btn.style.display = 'inline-flex';
         if (badge) badge.style.display = 'none';
       }
@@ -1796,51 +1806,46 @@ Format JSON exact attendu :
     };
 
     function validerOcrEtAuditer() {
-      try {
-        if (!window.ocrFactures || !window.ocrFactures.length) return alert("Aucun document analysé à ajouter.");
-        if (!verifierQuotaAvantAudit(window.ocrFactures.length)) return;
+      if (!window.ocrFactures || !window.ocrFactures.length) return alert("Aucun document analysé à ajouter.");
+      if (!verifierQuotaAvantAudit(window.ocrFactures.length)) return;
 
-        const normalisees = window.ocrFactures.map(f => {
-          const clone = { ...f };
-          clone.typeDoc = normaliserTypeDoc(clone.typeDoc);
-          clone.client = nettoyerNomFournisseur(clone.client);
-          clone.sommeLignes = calculSommeLignes(clone);
-          const tot = getTotalDocument(clone);
-          if (clone.typeDoc === 'FACTURE_NORMALISEE') {
-            clone.ht = (clone.ht !== null && clone.ht !== undefined) ? clone.ht : (tot !== null && clone.tva !== null ? tot - clone.tva : tot);
-            clone.tva = (clone.tva !== null && clone.tva !== undefined) ? clone.tva : null;
-            clone.ttc = tot;
-          } else {
-            clone.ttc = tot;
-            clone.ht = null;
-            clone.tva = null;
-          }
-          recalculerVerifOcr(clone);
-          return clone;
-        });
+      const normalisees = window.ocrFactures.map(f => {
+        const clone = { ...f };
+        clone.typeDoc = normaliserTypeDoc(clone.typeDoc);
+        clone.client = nettoyerNomFournisseur(clone.client);
+        clone.sommeLignes = calculSommeLignes(clone);
+        const tot = getTotalDocument(clone);
+        if (clone.typeDoc === 'FACTURE_NORMALISEE') {
+          clone.ht = (clone.ht !== null && clone.ht !== undefined) ? clone.ht : (tot !== null && clone.tva !== null ? tot - clone.tva : tot);
+          clone.tva = (clone.tva !== null && clone.tva !== undefined) ? clone.tva : null;
+          clone.ttc = tot;
+        } else {
+          clone.ttc = tot;
+          clone.ht = null;
+          clone.tva = null;
+        }
+        recalculerVerifOcr(clone);
+        return clone;
+      });
 
-        const dejaTableau = window.facturesBrutes.some(f => !f.estImage);
-        window.sourceRapport = dejaTableau ? 'mixte' : (normalisees.some(f => f.estImage) ? 'image_validee' : 'tableau');
-        window.colonnesPrixPresentes = window.colonnesPrixPresentes || normalisees.some(f => (f.quantite !== null && f.prixUnitaire !== null) || (Array.isArray(f.lignes) && f.lignes.length > 0));
+      const dejaTableau = window.facturesBrutes.some(f => !f.estImage);
+      window.sourceRapport = dejaTableau ? 'mixte' : (normalisees.some(f => f.estImage) ? 'image_validee' : 'tableau');
+      window.colonnesPrixPresentes = window.colonnesPrixPresentes || normalisees.some(f => (f.quantite !== null && f.prixUnitaire !== null) || (Array.isArray(f.lignes) && f.lignes.length > 0));
 
-        window.facturesBrutes = [...window.facturesBrutes, ...normalisees];
-        window.resultats = analyser(window.facturesBrutes);
-        ajouterAuQuota(normalisees.length);
+      window.facturesBrutes = [...window.facturesBrutes, ...normalisees];
+      window.resultats = analyser(window.facturesBrutes);
+      ajouterAuQuota(normalisees.length);
 
-        document.getElementById('panneau-ocr-relecture').style.display = 'none';
-        document.getElementById('bandeau-vide').style.display = 'none';
-        window.ocrFactures = [];
-        afficherResultats([]);
-        sauvegarderAuditEnCours();
-        sauvegarderAuditHistorique();
-        afficherToastAjout(normalisees.length > 1 ? `${normalisees.length} documents ajoutés à l'audit` : "Document ajouté à l'audit");
+      document.getElementById('panneau-ocr-relecture').style.display = 'none';
+      document.getElementById('bandeau-vide').style.display = 'none';
+      window.ocrFactures = [];
+      afficherResultats([]);
+      sauvegarderAuditEnCours();
+      sauvegarderAuditHistorique();
+      afficherToastAjout(normalisees.length > 1 ? `${normalisees.length} documents ajoutés à l'audit` : "Document ajouté à l'audit");
 
-        const gtEl = document.getElementById('grand-total-banner');
-        if (gtEl && gtEl.style.display !== 'none') gtEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } catch (err) {
-        alert("Erreur lors de la validation : " + (err && err.message ? err.message : err));
-        console.error(err);
-      }
+      const gtEl = document.getElementById('grand-total-banner');
+      if (gtEl && gtEl.style.display !== 'none') gtEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function parseBlocTexteLibre(bloc) {
