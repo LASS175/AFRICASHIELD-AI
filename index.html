@@ -880,7 +880,7 @@
     const DUREE_TRIMESTRE_JOURS = 90;
     const NUMERO_PAIEMENT = '+225 01 52 83 01 83';
     const LIEN_PAIEMENT_WAVE = 'https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/';
-    const REQUEST_TIMEOUT_MS = 20000;
+    const REQUEST_TIMEOUT_MS = 30000;
 
     let swWaitingWorker = null;
     let camStream = null;
@@ -1449,7 +1449,7 @@
     // =========================================================================
     // 3. APPELS SERVEUR SUPABASE UNIQUEMENT (CLÉ GEMINI GARDÉE EN SECRET SERVEUR)
     // =========================================================================
-    function compresserImageVersBase64(file, maxWidth = 1280, quality = 0.82) {
+    function compresserImageVersBase64(file, maxWidth = 1600, quality = 0.8) {
       return new Promise((resolve) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
@@ -1493,7 +1493,28 @@
     async function fetchAvecTimeout(url, options, timeoutMs = REQUEST_TIMEOUT_MS) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try { return await fetch(url, { ...options, signal: controller.signal }); } finally { clearTimeout(timer); }
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchAvecRetry(url, options, timeoutMs = REQUEST_TIMEOUT_MS, maxRetries = 1) {
+      let derniereErreur = null;
+      for (let tentative = 0; tentative <= maxRetries; tentative++) {
+        try {
+          return await fetchAvecTimeout(url, options, timeoutMs);
+        } catch (err) {
+          derniereErreur = err;
+          console.error(`[ComptEyes] Échec réseau (tentative ${tentative + 1}/${maxRetries + 1}) vers ${url}:`, err);
+          if (err && err.name === 'AbortError') break;
+          if (tentative < maxRetries) {
+            await new Promise(r => setTimeout(r, 1200));
+          }
+        }
+      }
+      throw derniereErreur;
     }
 
     function normaliserObjetFactureGemini(j, nomFichier) {
@@ -1581,10 +1602,10 @@
 
     async function analyserImageAvecGemini(file) {
       if (!SUPABASE_GEMINI_URL) {
-        throw new Error("Service d'analyse d'image non configuré sur le serveur.");
+        throw new Error("URL du serveur d'analyse d'image non configurée.");
       }
 
-      const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1280, 0.82);
+      const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1600, 0.8);
 
       const prompt = `Tu es un expert en lecture de documents commerciaux en Côte d'Ivoire.
 Analyse cette image et réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ni après, pas de balises markdown).
@@ -1631,13 +1652,46 @@ Format JSON exact attendu :
   ]
 }`;
 
-      const res = await fetchAvecTimeout(SUPABASE_GEMINI_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, imageBase64, mimeType })
-      });
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error || `Erreur serveur (${res.status})`);
+      let res;
+      try {
+        res = await fetchAvecRetry(
+          SUPABASE_GEMINI_URL,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt, imageBase64, mimeType })
+          },
+          REQUEST_TIMEOUT_MS,
+          1
+        );
+      } catch (err) {
+        console.error('[ComptEyes] Erreur détaillée analyse image:', {
+          url: SUPABASE_GEMINI_URL,
+          name: err?.name,
+          message: err?.message,
+          tailleBase64Octets: imageBase64.length
+        });
+        if (err && err.name === 'AbortError') {
+          throw new Error('Connexion lente, réessayez.');
+        }
+        throw new Error(
+          `Impossible de joindre le serveur d'analyse (vérifiez la connexion, l'URL Supabase ou le CORS). Détail : ${err?.message || 'inconnu'}`
+        );
+      }
+
+      let data = {};
+      try {
+        data = await res.json();
+      } catch (jsonErr) {
+        console.error('[ComptEyes] Réponse serveur non-JSON:', res.status, jsonErr);
+        throw new Error(`Réponse invalide du serveur (HTTP ${res.status}).`);
+      }
+
+      if (!res.ok || data.error) {
+        console.error('[ComptEyes] Erreur HTTP/serveur:', res.status, data);
+        throw new Error(data.error || `Erreur serveur (HTTP ${res.status})`);
+      }
+
       const parsed = extraireJsonDepuisReponse(data.texte || '');
       const arr = Array.isArray(parsed.factures) ? parsed.factures : [parsed];
       return arr.map(j => normaliserObjetFactureGemini(j, file.name));
