@@ -587,7 +587,7 @@
 <body>
 
   <div id="update-banner" class="update-banner">
-    <span>🆕 Nouvelle version disponible (compteyes-v18)</span>
+    <span>🆕 Nouvelle version disponible (compteyes-v19)</span>
     <button type="button" class="accent" style="padding:5px 12px;font-size:0.78rem;" onclick="appliquerMiseAJour()">Mettre à jour</button>
   </div>
 
@@ -656,7 +656,7 @@
 
       <div id="ocr-progress" class="ocr-progress"></div>
 
-      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos documents ou calculs ici : tableau Excel, CSV (; , |), reçus, factures, calculs libres (ex: 20'000 x 7, √144 + 5^2, 12² + 3³, 150 000 + 18%)..."></textarea>
+      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos documents ou calculs ici : tableau Excel, CSV (; , |), reçus, factures, calculs libres (ex: 4000 x 2, 3000 + 500, √144 + 5^2, 12² + 3³)..."></textarea>
       <div class="row" style="margin-top:10px;">
         <button id="btn-audit-paste" type="button" class="accent" onclick="lancerAudit()">🔍 Lancer l'audit texte / Excel</button>
         <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
@@ -793,7 +793,7 @@
       👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (ComptEyes)<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
       <button type="button" class="privacy-link" onclick="ouvrirConfidentialite()">Confidentialité</button> •
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v18</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v19</small>
     </footer>
   </main>
 
@@ -1203,11 +1203,18 @@
         let somme = 0;
         let aVal = false;
         lignes.forEach((l, li) => {
-          const q = parseMontant(l?.quantite);
-          const pu = parseMontant(l?.prix_unitaire);
-          const mEcrit = parseMontant(l?.montant);
+          let q = parseMontant(l?.quantite);
+          let pu = parseMontant(l?.prix_unitaire);
+          let mEcrit = parseMontant(l?.montant);
           let mCalc = null;
+
+          // 1) Cas où QTÉ et PU sont présents : le petit nombre = QTÉ, le grand = PU
           if (q !== null && pu !== null && q > 0 && pu > 0) {
+            if (q > pu) {
+              const tmp = q; q = pu; pu = tmp;
+              l.quantite = q;
+              l.prix_unitaire = pu;
+            }
             mCalc = Math.round(q * pu);
             if (mEcrit !== null && Math.abs(mCalc - mEcrit) > 1) {
               ecartsLignes.push({
@@ -1218,9 +1225,32 @@
               });
             }
           } else if (mEcrit !== null) {
+            // 2) Cas où seul le montant écrit est présent
             mCalc = Math.round(mEcrit);
+          } else if (l?.designation) {
+            // 3) Cas où QTÉ, PU et ÉCRIT sont vides (ex: "3000 + 500", "4000 x 2", "√144 + 5^2")
+            const desig = String(l.designation).trim();
+            const mMult = desig.match(/^(\d[\d\s.,'’]*)\s*[x×*]\s*(\d[\d\s.,'’]*)$/i);
+            if (mMult) {
+              const a = parseMontant(mMult[1]);
+              const b = parseMontant(mMult[2]);
+              if (a !== null && b !== null) {
+                q = Math.min(a, b);
+                pu = Math.max(a, b);
+                l.quantite = q;
+                l.prix_unitaire = pu;
+                mCalc = Math.round(q * pu);
+              }
+            } else if (/[+\-*×x÷/()%^²³√]|sqrt|racine/i.test(desig)) {
+              const evalDesig = evaluerExpressionMath(desig);
+              if (evalDesig !== null) {
+                mCalc = Math.round(evalDesig);
+              }
+            }
           }
+
           if (mCalc !== null) {
+            l.montant = l.montant !== null && l.montant !== undefined && l.montant !== '' ? l.montant : mCalc;
             somme += mCalc;
             aVal = true;
           }
@@ -1996,7 +2026,7 @@ TON RÔLE EST UNIQUEMENT DE LIRE ET D'EXTRAIRE LES CHAMPS TELS QU'ÉCRITS. NE FA
 Réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ni après, pas de balises markdown).
 
 Règles strictes :
-1. Si c'est une feuille de calculs manuscrits (ex: 20'000 x 7, √144, 5^2, 12²), extrais chaque calcul dans "lignes" avec quantite (1er nombre si multiplication simple, sinon null), prix_unitaire (2e nombre si multiplication simple, sinon null), designation (l'expression exacte ex: "√144 + 5^2" ou "20'000 × 7"), montant (résultat si écrit, sinon null).
+1. Si c'est une feuille de calculs manuscrits (ex: 4000 x 2, 3000 + 500, √144, 5^2, 12²), extrais chaque calcul dans "lignes" avec quantite (petit nombre si multiplication simple, sinon null), prix_unitaire (grand nombre si multiplication simple, sinon null), designation (l'expression exacte ex: "3000 + 500", "√144 + 5^2" ou "4000 × 2"), montant (résultat si écrit, sinon null).
 2. Si un champ est absent ou illisible, mets null. N'invente jamais rien.
 3. Extrais chaque article dans "lignes" avec nom, quantité, prix unitaire et total de ligne écrit.
 4. "sous_total_ht" : sous-total HT écrit sur le document (ne le mets JAMAIS dans "lignes").
@@ -2291,18 +2321,20 @@ Format JSON exact attendu :
           return;
         }
 
-        // 7a. Calcul pur multiplication sans nom d'article (ex: 20'000 x 7 ou 220.000 x 2 = 440 000)
+        // 7a. Calcul pur multiplication sans nom d'article (ex: 4000 x 2 -> QTÉ 2, PU 4000)
         const mCalcPur = norm.match(/^(\d[\d\s.,'’]*)\s*[x×*]\s*(\d[\d\s.,'’]*)\s*(?:=\s*(\d[\d\s.,'’]*))?$/i);
         if (mCalcPur) {
           const a = parseMontant(mCalcPur[1]);
           const b = parseMontant(mCalcPur[2]);
           const m = mCalcPur[3] ? parseMontant(mCalcPur[3]) : null;
           if (a !== null && b !== null) {
+            const qte = Math.min(a, b);
+            const pu = Math.max(a, b);
             lignes.push({
               designation: `${mCalcPur[1].trim()} × ${mCalcPur[2].trim()}`,
               unite: '',
-              quantite: a,
-              prix_unitaire: b,
+              quantite: qte,
+              prix_unitaire: pu,
               montant: m
             });
             return;
@@ -2623,7 +2655,7 @@ Format JSON exact attendu :
 
       if (!factures.length) {
         bandeauVide.style.display = 'block';
-        bandeauVide.innerHTML = `<strong>Aucun document ou calcul détecté.</strong> Collez un reçu, une facture, un calcul (ex: <code>20'000 x 7</code>, <code>√144 + 5^2</code>), un tableau Excel/CSV ou utilisez la caméra.`;
+        bandeauVide.innerHTML = `<strong>Aucun document ou calcul détecté.</strong> Collez un reçu, une facture, un calcul (ex: <code>4000 x 2</code>, <code>3000 + 500</code>, <code>√144 + 5^2</code>), un tableau Excel/CSV ou utilisez la caméra.`;
         return;
       }
       bandeauVide.style.display = 'none';
@@ -3022,8 +3054,9 @@ Format JSON exact attendu :
     window.chargerExempleTest = function () {
       const exemple = `Cahier 3 x 2 000 = 6 000 / Stylo 2 x 1 500 = 3 000 / Sous-total 9 000 / Remise -1 000 / Transport +500 / TOTAL A PAYER 8 500
 
+4000 x 2
+3000 + 500
 20'000 x 7
-3 000 x 7
 220.000 x 2
 
 √144
