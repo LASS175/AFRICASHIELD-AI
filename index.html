@@ -340,11 +340,14 @@
     .cam-hint { color: #a7f3d0; font-size: 0.8rem; text-align: center; margin: 10px 0; font-weight: 600; }
     .cam-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
-    @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(5, 1fr); } }
+    /* TABLEAU DE SCORE : 4 CARTES DOCUMENTS + 2 CARTES PLEINE LARGEUR ÉQUILIBRÉES */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+    @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-full-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 680px) { .kpi-full-grid { grid-template-columns: 1fr 1fr; } }
     .kpi { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 13px; }
     .kpi .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; }
-    .kpi .value { font-size: 1.15rem; font-weight: 800; margin-top: 3px; }
+    .kpi .value { font-size: 1.25rem; font-weight: 800; margin-top: 3px; }
     .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 
     .banner-warn {
@@ -584,7 +587,7 @@
 
   <!-- BANDEAU NOUVELLE VERSION DISPONIBLE -->
   <div id="update-banner" class="update-banner">
-    <span>🆕 Nouvelle version disponible (compteyes-v11)</span>
+    <span>🆕 Nouvelle version disponible (compteyes-v12)</span>
     <button type="button" class="accent" style="padding:5px 12px;font-size:0.78rem;" onclick="appliquerMiseAJour()">Mettre à jour</button>
   </div>
 
@@ -697,7 +700,7 @@
       <div id="grand-total-value" class="grand-total-value">0 FCFA</div>
     </div>
 
-    <!-- 3. TABLEAU DE SCORE -->
+    <!-- 3. TABLEAU DE SCORE : 4 CARTES DOCUMENTS -->
     <div id="kpi-section" class="kpi-grid">
       <div class="kpi">
         <div class="label">Documents Audités</div>
@@ -707,21 +710,30 @@
       <div class="kpi">
         <div class="label">Critiques</div>
         <div class="value" id="kpi-crit" style="color:var(--danger);">0</div>
-        <div class="sub" id="kpi-perte">Perte estimée : 0 FCFA</div>
+        <div class="sub" id="kpi-crit-sub">0 alerte critique</div>
       </div>
       <div class="kpi">
         <div class="label">À vérifier</div>
         <div class="value" id="kpi-vig" style="color:var(--brand-orange);">0</div>
-        <div class="sub">Vigilances</div>
+        <div class="sub" id="kpi-vig-sub">0 alerte de vigilance</div>
       </div>
       <div class="kpi">
         <div class="label">Conformes</div>
         <div class="value" id="kpi-info" style="color:var(--emerald);">0</div>
         <div class="sub" id="kpi-info-sub">0 info(s) / avoir(s)</div>
       </div>
+    </div>
+
+    <!-- 3b. CARTES PLEINE LARGEUR : PERTES ESTIMÉES & SCORE DE CONFORMITÉ -->
+    <div class="kpi-full-grid">
+      <div class="kpi" id="kpi-card-perte" style="border-color:rgba(16,185,129,0.4);">
+        <div class="label">💸 Pertes estimées</div>
+        <div class="value" id="kpi-perte-val" style="color:var(--emerald);font-size:1.35rem;">0 FCFA</div>
+        <div class="sub" id="kpi-perte-sub">0 alerte concernée</div>
+      </div>
       <div class="kpi" style="border-color:rgba(16,185,129,0.5);">
         <div class="label">Score de conformité</div>
-        <div class="value" id="kpi-score" style="color:var(--muted);">Non calculable</div>
+        <div class="value" id="kpi-score" style="color:var(--muted);font-size:1.35rem;">Non calculable</div>
         <div class="sub" id="kpi-conf">Aucun document lu</div>
       </div>
     </div>
@@ -793,7 +805,7 @@
     <footer>
       👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (DGI) • Analyse d'images via Gemini Vision<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v11</small>
+      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v12</small>
     </footer>
   </main>
 
@@ -2312,7 +2324,7 @@ Format JSON exact attendu :
     }
 
     // =========================================================================
-    // 6. AFFICHAGE : BANDEAU TOTAL GÉNÉRAL + CARTES MOBILE + TABLEAU DESKTOP
+    // 6. AFFICHAGE : BANDEAU TOTAL GÉNÉRAL + 4 CARTES DOCS + PERTES & SCORE
     // =========================================================================
     function lancerAudit() {
       const texte = document.getElementById('excel-paste-text').value;
@@ -2362,11 +2374,12 @@ Format JSON exact attendu :
       window.certificat = 'CE-' + h.toString(16).toUpperCase().padStart(8, '0');
       document.getElementById('certificat-badge').textContent = window.certificat;
 
-      const critAlertes = window.resultats.reduce((s, f) => s + f.details.filter(d => d.niveau === 'critique').length, 0);
-      const vigAlertes  = window.resultats.reduce((s, f) => s + f.details.filter(d => d.niveau === 'vigilance').length, 0);
-      const confDocs    = window.resultats.filter(f => f.niveau === 'conforme').length;
-      const critDocs    = window.resultats.filter(f => f.niveau === 'critique').length;
-      const vigDocs     = window.resultats.filter(f => f.niveau === 'vigilance').length;
+      const critAlertes  = window.resultats.reduce((s, f) => s + f.details.filter(d => d.niveau === 'critique').length, 0);
+      const vigAlertes   = window.resultats.reduce((s, f) => s + f.details.filter(d => d.niveau === 'vigilance').length, 0);
+      const perteAlertes = window.resultats.reduce((s, f) => s + f.details.filter(d => d.perte > 0).length, 0);
+      const confDocs     = window.resultats.filter(f => f.niveau === 'conforme').length;
+      const critDocs     = window.resultats.filter(f => f.niveau === 'critique').length;
+      const vigDocs      = window.resultats.filter(f => f.niveau === 'vigilance').length;
 
       const volume = window.resultats.reduce((s, f) => s + (f.ttc !== null && f.ttc > 0 ? f.ttc : 0), 0);
       const perte  = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
@@ -2385,14 +2398,31 @@ Format JSON exact attendu :
         }
       }
 
+      // LES 4 CARTES COMPTENT DES DOCUMENTS (critDocs + vigDocs + confDocs === total)
       document.getElementById('kpi-total').textContent = total;
       document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)}`;
-      document.getElementById('kpi-crit').textContent = critAlertes;
-      document.getElementById('kpi-perte').textContent = `Perte estimée : ${fmt(perte)}`;
-      document.getElementById('kpi-vig').textContent = vigAlertes;
+
+      document.getElementById('kpi-crit').textContent = critDocs;
+      document.getElementById('kpi-crit-sub').textContent = `${critAlertes} alerte${critAlertes > 1 ? 's' : ''} critique${critAlertes > 1 ? 's' : ''}`;
+
+      document.getElementById('kpi-vig').textContent = vigDocs;
+      document.getElementById('kpi-vig-sub').textContent = `${vigAlertes} alerte${vigAlertes > 1 ? 's' : ''} de vigilance`;
+
       document.getElementById('kpi-info').textContent = confDocs;
       document.getElementById('kpi-info-sub').textContent = `0 info(s) / avoir(s)`;
 
+      // CARTE PLEINE LARGEUR : PERTES ESTIMÉES
+      const perteCardEl = document.getElementById('kpi-card-perte');
+      const perteValEl = document.getElementById('kpi-perte-val');
+      const perteSubEl = document.getElementById('kpi-perte-sub');
+      if (perteValEl && perteSubEl && perteCardEl) {
+        perteValEl.textContent = fmt(perte);
+        perteValEl.style.color = perte > 0 ? 'var(--danger)' : 'var(--emerald)';
+        perteCardEl.style.borderColor = perte > 0 ? 'rgba(239, 68, 68, 0.5)' : 'rgba(16, 185, 129, 0.45)';
+        perteSubEl.textContent = `${perteAlertes} alerte${perteAlertes > 1 ? 's' : ''} concernée${perteAlertes > 1 ? 's' : ''}`;
+      }
+
+      // CARTE PLEINE LARGEUR : SCORE DE CONFORMITÉ
       const scoreEl = document.getElementById('kpi-score');
       if (!total) {
         scoreEl.textContent = 'Non calculable';
@@ -2411,7 +2441,7 @@ Format JSON exact attendu :
         rh.innerHTML =
           `<div style="font-size:0.96rem;font-weight:800;color:#fff;margin-bottom:4px;">👁️ ComptEyes</div>` +
           (window.nomEntreprise ? `<div style="font-size:0.98rem;font-weight:800;color:#6ee7b7;margin-bottom:4px;">🏢 ${escapeHTML(window.nomEntreprise)}</div>` : '') +
-          `<div style="font-size:0.86rem;font-weight:700;">${escapeHTML(window.periodeTexte)} • Volume : <span style="color:#7dd3fc;"><strong>${fmt(volume)}</strong></span> • Pertes estimées : <span style="color:#fca5a5;">${fmt(perte)}</span></div>` +
+          `<div style="font-size:0.86rem;font-weight:700;">${escapeHTML(window.periodeTexte)} • Volume : <span style="color:#7dd3fc;"><strong>${fmt(volume)}</strong></span> • Pertes estimées : <span style="color:${perte > 0 ? '#fca5a5' : '#6ee7b7'};">${fmt(perte)}</span></div>` +
           `<div style="font-size:0.82rem;color:#e2e8f0;margin-top:4px;"><strong>${confDocs} conforme(s), ${vigDocs} à vérifier, ${critDocs} critique(s)</strong></div>`;
       }
 
@@ -2678,8 +2708,16 @@ Format JSON exact attendu :
       document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l\'audit.</td></tr>';
       ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
       document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
-      document.getElementById('kpi-perte').textContent = 'Perte estimée : 0 FCFA';
+      document.getElementById('kpi-crit-sub').textContent = '0 alerte critique';
+      document.getElementById('kpi-vig-sub').textContent = '0 alerte de vigilance';
+      document.getElementById('kpi-info-sub').textContent = '0 info(s) / avoir(s)';
+      document.getElementById('kpi-perte-val').textContent = '0 FCFA';
+      document.getElementById('kpi-perte-val').style.color = 'var(--emerald)';
+      document.getElementById('kpi-card-perte').style.borderColor = 'rgba(16, 185, 129, 0.4)';
+      document.getElementById('kpi-perte-sub').textContent = '0 alerte concernée';
       document.getElementById('kpi-score').textContent = 'Non calculable';
+      document.getElementById('kpi-score').style.color = 'var(--muted)';
+      document.getElementById('kpi-conf').textContent = 'Aucun document lu';
       window.facturesBrutes = []; window.resultats = []; window.ocrFactures = [];
     };
 
