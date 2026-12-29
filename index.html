@@ -1796,46 +1796,51 @@ Format JSON exact attendu :
     };
 
     function validerOcrEtAuditer() {
-      if (!window.ocrFactures || !window.ocrFactures.length) return alert("Aucun document analysé à ajouter.");
-      if (!verifierQuotaAvantAudit(window.ocrFactures.length)) return;
+      try {
+        if (!window.ocrFactures || !window.ocrFactures.length) return alert("Aucun document analysé à ajouter.");
+        if (!verifierQuotaAvantAudit(window.ocrFactures.length)) return;
 
-      const normalisees = window.ocrFactures.map(f => {
-        const clone = { ...f };
-        clone.typeDoc = normaliserTypeDoc(clone.typeDoc);
-        clone.client = nettoyerNomFournisseur(clone.client);
-        clone.sommeLignes = calculSommeLignes(clone);
-        const tot = getTotalDocument(clone);
-        if (clone.typeDoc === 'FACTURE_NORMALISEE') {
-          clone.ht = (clone.ht !== null && clone.ht !== undefined) ? clone.ht : (tot !== null && clone.tva !== null ? tot - clone.tva : tot);
-          clone.tva = (clone.tva !== null && clone.tva !== undefined) ? clone.tva : null;
-          clone.ttc = tot;
-        } else {
-          clone.ttc = tot;
-          clone.ht = null;
-          clone.tva = null;
-        }
-        recalculerVerifOcr(clone);
-        return clone;
-      });
+        const normalisees = window.ocrFactures.map(f => {
+          const clone = { ...f };
+          clone.typeDoc = normaliserTypeDoc(clone.typeDoc);
+          clone.client = nettoyerNomFournisseur(clone.client);
+          clone.sommeLignes = calculSommeLignes(clone);
+          const tot = getTotalDocument(clone);
+          if (clone.typeDoc === 'FACTURE_NORMALISEE') {
+            clone.ht = (clone.ht !== null && clone.ht !== undefined) ? clone.ht : (tot !== null && clone.tva !== null ? tot - clone.tva : tot);
+            clone.tva = (clone.tva !== null && clone.tva !== undefined) ? clone.tva : null;
+            clone.ttc = tot;
+          } else {
+            clone.ttc = tot;
+            clone.ht = null;
+            clone.tva = null;
+          }
+          recalculerVerifOcr(clone);
+          return clone;
+        });
 
-      const dejaTableau = window.facturesBrutes.some(f => !f.estImage);
-      window.sourceRapport = dejaTableau ? 'mixte' : (normalisees.some(f => f.estImage) ? 'image_validee' : 'tableau');
-      window.colonnesPrixPresentes = window.colonnesPrixPresentes || normalisees.some(f => (f.quantite !== null && f.prixUnitaire !== null) || (Array.isArray(f.lignes) && f.lignes.length > 0));
+        const dejaTableau = window.facturesBrutes.some(f => !f.estImage);
+        window.sourceRapport = dejaTableau ? 'mixte' : (normalisees.some(f => f.estImage) ? 'image_validee' : 'tableau');
+        window.colonnesPrixPresentes = window.colonnesPrixPresentes || normalisees.some(f => (f.quantite !== null && f.prixUnitaire !== null) || (Array.isArray(f.lignes) && f.lignes.length > 0));
 
-      window.facturesBrutes = [...window.facturesBrutes, ...normalisees];
-      window.resultats = analyser(window.facturesBrutes);
-      ajouterAuQuota(normalisees.length);
+        window.facturesBrutes = [...window.facturesBrutes, ...normalisees];
+        window.resultats = analyser(window.facturesBrutes);
+        ajouterAuQuota(normalisees.length);
 
-      document.getElementById('panneau-ocr-relecture').style.display = 'none';
-      document.getElementById('bandeau-vide').style.display = 'none';
-      window.ocrFactures = [];
-      afficherResultats([]);
-      sauvegarderAuditEnCours();
-      sauvegarderAuditHistorique();
-      afficherToastAjout(normalisees.length > 1 ? `${normalisees.length} documents ajoutés à l'audit` : "Document ajouté à l'audit");
+        document.getElementById('panneau-ocr-relecture').style.display = 'none';
+        document.getElementById('bandeau-vide').style.display = 'none';
+        window.ocrFactures = [];
+        afficherResultats([]);
+        sauvegarderAuditEnCours();
+        sauvegarderAuditHistorique();
+        afficherToastAjout(normalisees.length > 1 ? `${normalisees.length} documents ajoutés à l'audit` : "Document ajouté à l'audit");
 
-      const gtEl = document.getElementById('grand-total-banner');
-      if (gtEl && gtEl.style.display !== 'none') gtEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const gtEl = document.getElementById('grand-total-banner');
+        if (gtEl && gtEl.style.display !== 'none') gtEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (err) {
+        alert("Erreur lors de la validation : " + (err && err.message ? err.message : err));
+        console.error(err);
+      }
     }
 
     function parseBlocTexteLibre(bloc) {
