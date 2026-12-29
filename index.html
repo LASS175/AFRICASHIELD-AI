@@ -591,8 +591,8 @@
   <main class="container">
 
     <div id="quota-bar" class="quota-bar">
-      <span id="quota-texte">🎁 Analyses restantes cette année : 5000 / 5000</span>
-      <button type="button" id="btn-ouvrir-activation" class="accent" onclick="ouvrirModalePaiement()">🔓 Activer version complète</button>
+      <span id="quota-texte">🎁 Essais gratuits restants : 20 / 20</span>
+      <button type="button" id="btn-ouvrir-activation" class="accent" onclick="ouvrirModalePaiement()">🔓 Passer en version Pro</button>
     </div>
 
     <div id="toast-ajout" class="toast-ok">✅ Document ajouté à l'audit</div>
@@ -786,17 +786,21 @@
     </div>
   </div>
 
-  <!-- MODALE PAIEMENT WAVE / ACTIVATION -->
+  <!-- MODALE PAIEMENT WAVE / ACTIVATION PRO -->
   <div id="modal-paiement" class="modal-overlay">
     <div class="modal-box" style="border-color:#F97316; max-width:440px; width:100%;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#fed7aa;font-size:1.05rem;">🔒 Version complète ComptEyes</h3>
+        <h3 style="color:#fed7aa;font-size:1.05rem;">🔒 Version Pro ComptEyes</h3>
         <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
       </div>
 
+      <p style="font-size:0.86rem;color:#fed7aa;font-weight:700;margin-bottom:10px;line-height:1.45;">
+        Vos 20 essais gratuits sont terminés. Passez à la version Pro pour 5000 FCFA par an, analyses illimitées.
+      </p>
+
       <div class="pay-box">
-        <div><strong>1. Effectuez le paiement trimestriel de 5 000 FCFA / trimestre (90 jours) par Wave au numéro ci-dessous</strong></div>
-        <div class="pay-amount">Abonnement : 5 000 FCFA / trimestre</div>
+        <div><strong>1. Effectuez le paiement annuel de 5 000 FCFA / an (365 jours) par Wave au numéro ci-dessous</strong></div>
+        <div class="pay-amount">Abonnement Pro : 5 000 FCFA / an</div>
         <div class="pay-number-row">
           <span class="pay-number">+225 01 52 83 01 83</span>
           <button type="button" class="btn-wave" style="min-height:48px;padding:8px 14px;font-size:0.84rem;" onclick="copierNumeroPaiement()">📋 Copier</button>
@@ -816,7 +820,7 @@
       <p style="font-size:0.82rem;color:#e2e8f0;margin-bottom:8px;">
         <strong>2. Envoyez la capture du paiement sur WhatsApp</strong> pour recevoir votre code d'activation personnel :
       </p>
-      <a id="btn-wa-paiement" class="btn-wa btn-pay-big" style="margin-bottom:14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20par%20Wave%20pour%20un%20abonnement%20trimestriel%20(90%20jours)%20%C3%A0%20ComptEyes.%20Voici%20ma%20capture%20de%20paiement%2C%20merci%20de%20m%27envoyer%20mon%20code%20d%27activation.">
+      <a id="btn-wa-paiement" class="btn-wa btn-pay-big" style="margin-bottom:14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20par%20Wave%20pour%20un%20abonnement%20annuel%20(1%20an)%20%C3%A0%20ComptEyes.%20Voici%20ma%20capture%20de%20paiement%2C%20merci%20de%20m%27envoyer%20mon%20code%20d%27activation.">
         💬 Envoyer ma capture sur WhatsApp
       </a>
 
@@ -868,13 +872,12 @@
 
     const HIST_KEY = 'compteyes_historique_audits';
     const AUDIT_EN_COURS_KEY = 'compteyes_audit_en_cours';
-    const QUOTA_GRATUIT_MAX = 5000;
+    const QUOTA_GRATUIT_MAX = 20;
     const QUOTA_COUNT_KEY = 'compteyes_total_factures_auditees';
-    const QUOTA_YEAR_KEY = 'compteyes_quota_annee';
     const PRO_STORAGE_KEY = 'compteyes_pro_actif';
     const LICENCE_KEY = 'compteyes_licence_complete';
     const LICENCE_EXP_KEY = 'compteyes_licence_expiration';
-    const DUREE_TRIMESTRE_JOURS = 90;
+    const DUREE_PRO_JOURS = 365;
     const NUMERO_PAIEMENT = '+225 01 52 83 01 83';
     const LIEN_PAIEMENT_WAVE = 'https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/';
     const REQUEST_TIMEOUT_MS = 20000;
@@ -1025,7 +1028,7 @@
     function payerAvecWave() {
       if (LIEN_PAIEMENT_WAVE && /^https:\/\/pay\.wave\.com\//i.test(LIEN_PAIEMENT_WAVE.trim())) {
         window.open(LIEN_PAIEMENT_WAVE.trim(), '_blank', 'noopener,noreferrer');
-        afficherFeedbackPaiement('Ouverture du paiement Wave (5 000 FCFA / trimestre)...', false);
+        afficherFeedbackPaiement('Ouverture du paiement Wave (5 000 FCFA / an)...', false);
       } else {
         copierTexteSilencieux(NUMERO_PAIEMENT).finally(() => {
           afficherFeedbackPaiement('Numéro copié : ouvrez Wave, collez le numéro et envoyez 5 000 FCFA', true);
@@ -1104,13 +1107,6 @@
     }
 
     function getTotalFacturesAuditees() {
-      const anneeActuelle = String(new Date().getFullYear());
-      const anneeStockee = localStorage.getItem(QUOTA_YEAR_KEY);
-      if (anneeStockee !== anneeActuelle) {
-        localStorage.setItem(QUOTA_YEAR_KEY, anneeActuelle);
-        localStorage.setItem(QUOTA_COUNT_KEY, '0');
-        return 0;
-      }
       return Math.max(0, parseInt(localStorage.getItem(QUOTA_COUNT_KEY) || '0', 10) || 0);
     }
 
@@ -1120,8 +1116,6 @@
 
     function ajouterAuQuota(nb) {
       if (estVersionComplete() || nb <= 0) return;
-      const anneeActuelle = String(new Date().getFullYear());
-      localStorage.setItem(QUOTA_YEAR_KEY, anneeActuelle);
       localStorage.setItem(QUOTA_COUNT_KEY, String(getTotalFacturesAuditees() + nb));
       majAffichageQuota();
     }
@@ -1138,14 +1132,14 @@
         const dateExpStr = exp ? new Date(exp).toLocaleDateString('fr-FR') : '';
         bar.classList.add('unlocked');
         txt.textContent = dateExpStr
-          ? `✅ Abonnement trimestriel actif — Valide jusqu'au ${dateExpStr}`
-          : '✅ Abonnement ComptEyes actif — Audits illimités';
+          ? `✅ Version Pro active jusqu'au ${dateExpStr}`
+          : '✅ Version Pro active — Analyses illimitées';
         btn.style.display = 'none';
         if (badge) badge.style.display = 'inline-block';
       } else {
         const restant = getFacturesGratuitesRestantes();
         bar.classList.remove('unlocked');
-        txt.textContent = `🎁 Analyses restantes (${new Date().getFullYear()}) : ${restant} / ${QUOTA_GRATUIT_MAX}`;
+        txt.textContent = `🎁 Essais gratuits restants : ${restant} / ${QUOTA_GRATUIT_MAX}`;
         btn.style.display = 'inline-flex';
         if (badge) badge.style.display = 'none';
       }
@@ -1205,14 +1199,14 @@
         if (res.ok && data && data.valid === true) {
           const expMs = data.expiresAt
             ? new Date(data.expiresAt).getTime()
-            : (Date.now() + DUREE_TRIMESTRE_JOURS * 86400000);
+            : (Date.now() + DUREE_PRO_JOURS * 86400000);
           const dateExpStr = new Date(expMs).toLocaleDateString('fr-FR');
           localStorage.setItem(PRO_STORAGE_KEY, 'OUI');
           localStorage.setItem(LICENCE_KEY, 'true');
           localStorage.setItem(LICENCE_EXP_KEY, String(expMs));
           majAffichageQuota();
           msg.style.color = '#6ee7b7';
-          msg.textContent = `✅ Abonnement trimestriel activé jusqu'au ${dateExpStr} !`;
+          msg.textContent = `✅ Version Pro activée jusqu'au ${dateExpStr} !`;
           setTimeout(() => { fermerToutesModales(); }, 1100);
         } else {
           msg.style.color = '#fca5a5';
@@ -1447,7 +1441,7 @@
       }, 'image/jpeg', 0.92);
     }
 
-    function compresserImageVersBase64(file, maxWidth = 1600, quality = 0.8) {
+    function compresserImageVersBase64(file, maxWidth = 1600, quality = 0.92) {
       return new Promise((resolve) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
@@ -1455,6 +1449,16 @@
           URL.revokeObjectURL(url);
           let w = img.naturalWidth || img.width;
           let h = img.naturalHeight || img.height;
+          if (!w || !h) {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const res = String(reader.result || '');
+              const idx = res.indexOf(',');
+              resolve({ base64: idx >= 0 ? res.slice(idx + 1) : res, mimeType: 'image/jpeg' });
+            };
+            reader.readAsDataURL(file);
+            return;
+          }
           if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
           const canvas = document.createElement('canvas');
           canvas.width = w; canvas.height = h;
@@ -1603,7 +1607,7 @@
         throw new Error("URL du serveur d'analyse d'image non configurée.");
       }
 
-      const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1600, 0.8);
+      const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1600, 0.92);
 
       const prompt = `Tu es un expert en lecture de documents commerciaux en Côte d'Ivoire.
 Analyse cette image et réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ni après, pas de balises markdown).
