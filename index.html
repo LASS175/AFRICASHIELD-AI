@@ -989,15 +989,22 @@
       return aUneValeur ? Math.round(somme) : null;
     }
 
-    function getTotalDocument(f) {
+    function calculTotalNetAttendu(f) {
       const sommeLignes = calculSommeLignes(f);
+      if (sommeLignes === null) return null;
+      const remise = Math.abs(parseMontant(f.remise) || 0);
+      const frais = Math.abs(parseMontant(f.frais) || 0);
+      return Math.round(sommeLignes + frais - remise);
+    }
+
+    function getTotalDocument(f) {
+      const netAttendu = calculTotalNetAttendu(f);
       const ttc = parseMontant(f.ttc);
       const ht = parseMontant(f.ht);
       const tva = parseMontant(f.tva);
-      if (sommeLignes !== null && sommeLignes > 0 && (ttc === null || ttc <= 0)) return sommeLignes;
       if (ttc !== null && ttc > 0) return Math.round(ttc);
+      if (netAttendu !== null && netAttendu > 0) return netAttendu;
       if (ht !== null && tva !== null && (ht + tva) > 0) return Math.round(ht + tva);
-      if (sommeLignes !== null && sommeLignes > 0) return sommeLignes;
       if (ht !== null && ht > 0) return Math.round(ht);
       if (ttc !== null && ttc < 0) return Math.round(ttc);
       if (ht !== null && ht < 0) return Math.round(ht);
@@ -1548,7 +1555,10 @@
       const ht = parseMontant(j.montant_ht);
       const tva = parseMontant(j.tva);
       const ttcBrut = parseMontant(j.montant_ttc);
-      const remise = parseMontant(j.remise);
+      const remiseBrute = parseMontant(j.remise);
+      const remise = remiseBrute !== null ? Math.abs(remiseBrute) : null;
+      const fraisBrut = parseMontant(j.frais);
+      const frais = fraisBrut !== null ? Math.abs(fraisBrut) : null;
       const montantImprime = parseMontant(j.montant_imprime);
       const montantManuscrit = parseMontant(j.montant_manuscrit);
       const estRature = Boolean(j.rature_detectee) || (montantImprime !== null && montantManuscrit !== null && Math.abs(montantManuscrit - montantImprime) > 0);
@@ -1566,7 +1576,8 @@
       const titreDoc = cleanStr(j.titre_document);
       const typeBrut = cleanStr(j.type_document);
       const typeDoc = detecterTypeDocument(`${titreDoc} ${typeBrut}`, { ncc, fne, tva });
-      const totalFinal = ttcBrut !== null ? ttcBrut : (montantManuscrit !== null ? montantManuscrit : sommeLignes);
+      const totalCalcule = sommeLignes !== null ? Math.round(sommeLignes + (frais || 0) - (remise || 0)) : null;
+      const totalFinal = ttcBrut !== null ? ttcBrut : (montantManuscrit !== null ? montantManuscrit : totalCalcule);
 
       return {
         estImage: true,
@@ -1586,6 +1597,7 @@
         quantite: lignesPropres.length === 1 ? lignesPropres[0].quantite : null,
         prixUnitaire: lignesPropres.length === 1 ? lignesPropres[0].prix_unitaire : null,
         remise,
+        frais,
         ht,
         tva,
         tvaMentionnee: tva !== null && tva > 0,
@@ -1616,10 +1628,15 @@ Règles strictes :
 1. Ignore tout ce qui n'est pas un document commercial (barre téléphone, heure, batterie, arrière-plan).
 2. S'il y a PLUSIEURS documents distincts, mets chacun dans "factures".
 3. Si un champ est absent, flou, coupé ou illisible, mets strictement null. N'invente jamais rien.
-4. Pour un reçu manuscrit ou ticket de caisse sans HT/TVA/NIF, mets "type_document": "RECU", "montant_ht": null, "tva": null, "ncc": null.
-5. Si un total est barré, raturé ou réécrit à la main, mets "rature_detectee": true, "montant_imprime" et "montant_manuscrit".
-6. Les montants doivent être des nombres purs en FCFA (sans espace ni devise).
-7. Types possibles : "RECU", "FACTURE_SIMPLE", "FACTURE_NORMALISEE", "BON".
+4. "x" signifie quantité multipliée par prix unitaire (ex: "Cahier 3 x 2 000 = 6 000"). Mets chaque article dans "lignes".
+5. "Sous-total" n'est JAMAIS le total final et ne doit JAMAIS être mis dans "lignes".
+6. Les montants avec "-" ou les mots Remise, Rabais, Réduction, Avoir vont dans "remise" (nombre positif).
+7. Les montants avec "+" ou les mots Transport, Livraison, Frais vont dans "frais" (nombre positif).
+8. "TOTAL A PAYER", "Net à payer" ou "Total" écrit sur le document va dans "montant_ttc".
+9. Pour un reçu manuscrit ou ticket de caisse sans HT/TVA/NIF, mets "type_document": "RECU", "montant_ht": null, "tva": null, "ncc": null.
+10. Si un total est barré, raturé ou réécrit à la main, mets "rature_detectee": true, "montant_imprime" et "montant_manuscrit".
+11. Les montants doivent être des nombres purs en FCFA (sans espace ni devise).
+12. Types possibles : "RECU", "FACTURE_SIMPLE", "FACTURE_NORMALISEE", "BON".
 
 Format JSON exact attendu :
 {
@@ -1634,6 +1651,7 @@ Format JSON exact attendu :
       "numero_facture": string | null,
       "date": "JJ/MM/AAAA" | null,
       "remise": number | null,
+      "frais": number | null,
       "montant_ht": number | null,
       "tva": number | null,
       "montant_ttc": number | null,
@@ -1761,7 +1779,8 @@ Format JSON exact attendu :
              </table>`
           : '';
 
-        const totalAffiche = f.ttc !== null ? f.ttc : (f.sommeLignes !== null ? f.sommeLignes : '');
+        const totalNet = calculTotalNetAttendu(f);
+        const totalAffiche = f.ttc !== null ? f.ttc : (totalNet !== null ? totalNet : '');
 
         return `<div class="detail-card" style="margin-bottom:10px;">
           <div class="row" style="justify-content:space-between;margin-bottom:8px;">
@@ -1788,7 +1807,7 @@ Format JSON exact attendu :
               <div><label style="font-size:0.7rem;color:var(--muted);">Montant HT (FCFA)</label><input class="ocr-input ${f.ht===null?'uncertain':''}" placeholder="Absent" value="${f.ht!==null?f.ht:''}" onchange="majOcr(${idx},'ht',parseMontant(this.value))" /></div>
               <div><label style="font-size:0.7rem;color:var(--muted);">TVA (FCFA)</label><input class="ocr-input ${f.tva===null?'uncertain':''}" placeholder="Absente" value="${f.tva!==null?f.tva:''}" onchange="majOcr(${idx},'tva',parseMontant(this.value))" /></div>
             ` : ''}
-            <div><label style="font-size:0.7rem;color:#fed7aa;font-weight:800;">${estNorm ? 'TOTAL TTC (FCFA)' : 'TOTAL CALCULÉ (FCFA)'}</label><input class="ocr-input ${totalAffiche===''?'uncertain':''}" style="font-weight:900;font-size:0.95rem;" placeholder="Auto (somme des lignes)" value="${totalAffiche}" onchange="majOcr(${idx},'ttc',parseMontant(this.value))" /></div>
+            <div><label style="font-size:0.7rem;color:#fed7aa;font-weight:800;">${estNorm ? 'TOTAL TTC (FCFA)' : 'TOTAL CALCULÉ (FCFA)'}</label><input class="ocr-input ${totalAffiche===''?'uncertain':''}" style="font-weight:900;font-size:0.95rem;" placeholder="Auto (lignes + frais - remise)" value="${totalAffiche}" onchange="majOcr(${idx},'ttc',parseMontant(this.value))" /></div>
           </div>
           ${lignesHTML}
         </div>`;
@@ -1878,38 +1897,94 @@ Format JSON exact attendu :
       client = nettoyerNomFournisseur(client);
 
       const lignes = [];
-      let ml;
-      const reLigneProduitColon = /(?:^|[\n;|]|-\s*)([^:\n;|=]{2,60}?)\s*:\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?\s*=\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?/gi;
-      while ((ml = reLigneProduitColon.exec(clean)) !== null) {
-        const desig = ml[1].trim();
-        if (!/^(total|sous[\s\-]?total|tva|ht|ttc|net|remise|date|fact|facture|ncc|nif|fne)/i.test(desig)) {
-          lignes.push({
-            designation: desig,
-            unite: extraireUnite(desig),
-            quantite: parseMontant(ml[2]),
-            prix_unitaire: parseMontant(ml[3]),
-            montant: parseMontant(ml[4])
-          });
+      let totalRemise = 0;
+      let totalFrais = 0;
+      let totalEcritDoc = null;
+
+      premieresLignes.forEach(ligne => {
+        const norm = ligne.trim();
+        if (!norm) return;
+
+        // Ignorer strictement "Sous-total"
+        if (/^sous[\s\-]?total\b/i.test(norm)) return;
+
+        // TOTAL A PAYER / Net à payer / Total (jamais Sous-total)
+        const mTotal = norm.match(/^(?:total\s*[aà]\s*payer|net\s*[aà]\s*payer|mont(?:ant)?\s*ttc|total\s*ttc|\bttc\b|(?<!sous[\s\-]?)\btotal\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)\s*$/i);
+        if (mTotal) {
+          const val = parseMontant(mTotal[1]);
+          if (val !== null) totalEcritDoc = val;
+          return;
         }
-      }
+
+        // Remise / Rabais / Réduction / Avoir (ou signe "-")
+        const mRemise = norm.match(/^(?:remise|rabais|r[eé]duction|avoir)\s*[:.\-=]?\s*([+-]?\s*[\d.,\s]+k?\s*(?:fcfa|xof|f)?)\s*$/i);
+        if (mRemise) {
+          const val = parseMontant(mRemise[1]);
+          if (val !== null) totalRemise += Math.abs(val);
+          return;
+        }
+
+        // Transport / Livraison / Frais (ou signe "+")
+        const mFrais = norm.match(/^(?:transport|livraison|frais)\s*[:.\-=]?\s*([+-]?\s*[\d.,\s]+k?\s*(?:fcfa|xof|f)?)\s*$/i);
+        if (mFrais) {
+          const val = parseMontant(mFrais[1]);
+          if (val !== null) totalFrais += Math.abs(val);
+          return;
+        }
+
+        // Ligne article avec "x" / "×" / "*" (avec ou sans ":")
+        const mArt = norm.match(/^(?:[-*•]\s*)?(.+?)\s*(?::\s*|\s+)(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?\s*(?:=\s*(\d[\d\s.,]*)\s*(?:fcfa|xof|f\b)?)?$/i);
+        if (mArt) {
+          const desig = mArt[1].trim().replace(/[:\-]+$/, '').trim();
+          if (!/^(sous[\s\-]?total|total|tva|ht|ttc|net|remise|rabais|r[eé]duction|avoir|transport|livraison|frais|date|fact|facture|ncc|nif|fne)/i.test(desig)) {
+            const q = parseMontant(mArt[2]);
+            const pu = parseMontant(mArt[3]);
+            const m = mArt[4] ? parseMontant(mArt[4]) : (q !== null && pu !== null ? Math.round(q * pu) : null);
+            lignes.push({
+              designation: desig,
+              unite: extraireUnite(desig),
+              quantite: q,
+              prix_unitaire: pu,
+              montant: m
+            });
+            return;
+          }
+        }
+
+        // Ligne générique commençant par "-" ou "+" avec montant
+        const mSigne = norm.match(/^(.+?)\s*[:=]?\s*([+-])\s*([\d.,\s]+k?)\s*(?:fcfa|xof|f\b)?$/i);
+        if (mSigne) {
+          const lib = mSigne[1].trim();
+          const val = parseMontant(mSigne[3]);
+          if (val !== null && !/^(date|fact|ncc|nif|fne)/i.test(lib)) {
+            if (mSigne[2] === '-') totalRemise += Math.abs(val);
+            else totalFrais += Math.abs(val);
+          }
+        }
+      });
 
       const ht = parseMontant(find(/(?:total\s*ht|mont(?:ant)?\s*ht|\bht\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i));
       const tauxTvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(\d+(?:[.,]\d+)?)\s*%/i);
       const tvaTauxAnnonce = tauxTvaStr ? parseFloat(tauxTvaStr.replace(',', '.')) : null;
       const tvaStr = find(/(?:mont(?:ant)?\s*tva|\btva\b)\s*(?:\d+(?:[.,]\d+)?\s*%)?\s*[:.\-=]\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
       const tva = parseMontant(tvaStr);
-      const ttcStr = find(/(?:total\s*[aà]\s*payer|net\s*[aà]\s*payer|mont(?:ant)?\s*ttc|total\s*ttc|\bttc\b|\btotal\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
-      let ttc = parseMontant(ttcStr);
+
+      let ttc = totalEcritDoc;
+      if (ttc === null) {
+        const ttcStr = find(/(?:total\s*[aà]\s*payer|net\s*[aà]\s*payer|mont(?:ant)?\s*ttc|total\s*ttc|\bttc\b|(?<!sous[\s\-]?)\btotal\b)\s*[:.\-=]?\s*(-?[\d.,\s]+k?\s*(?:fcfa|xof|f)?)/i);
+        ttc = parseMontant(ttcStr);
+      }
 
       const typeDoc = detecterTypeDocument(clean, { ncc, fne, tva });
       const sommeLignes = lignes.length ? lignes.reduce((s, l) => s + (l.montant || 0), 0) : null;
+      const totalCalcule = sommeLignes !== null ? Math.round(sommeLignes + totalFrais - totalRemise) : null;
 
-      if (ttc === null && ht === null && sommeLignes === null) {
+      if (ttc === null && ht === null && totalCalcule === null) {
         const mF = clean.match(/(-?\d[\d\s.,]*k?)\s*(?:fcfa|xof|f\b)/i);
         if (mF) ttc = parseMontant(mF[1]);
       }
 
-      if (ttc === null && ht === null && sommeLignes === null) return null;
+      if (ttc === null && ht === null && totalCalcule === null) return null;
 
       return {
         estImage: false,
@@ -1921,10 +1996,12 @@ Format JSON exact attendu :
         produit: lignes.length === 1 ? lignes[0].designation : (lignes.length > 1 ? `${lignes.length} articles` : ''),
         quantite: lignes.length === 1 ? lignes[0].quantite : null,
         prixUnitaire: lignes.length === 1 ? lignes[0].prix_unitaire : null,
+        remise: totalRemise > 0 ? totalRemise : null,
+        frais: totalFrais > 0 ? totalFrais : null,
         ht,
         tva,
         tvaTauxAnnonce,
-        ttc: ttc !== null ? ttc : (sommeLignes !== null ? sommeLignes : ht),
+        ttc: ttc !== null ? ttc : (totalCalcule !== null ? totalCalcule : ht),
         totalEcrit: ttc,
         lignes,
         sommeLignes,
@@ -2130,6 +2207,7 @@ Format JSON exact attendu :
         const estNormalisee = (typeDoc === 'FACTURE_NORMALISEE');
         const estRecu = (typeDoc === 'RECU');
         const sommeLignes = calculSommeLignes(f);
+        const totalNetCalcule = calculTotalNetAttendu(f);
         const totalDoc = getTotalDocument(f);
         const ht = parseMontant(f.ht);
         const tvaNum = parseMontant(f.tva);
@@ -2158,14 +2236,15 @@ Format JSON exact attendu :
           });
         }
 
+        // Comparaison du TOTAL écrit avec le calcul : lignes + frais - remises
         const totalEcrit = parseMontant(f.totalEcrit);
-        if (sommeLignes !== null && totalEcrit !== null && totalEcrit > 0 && !estNormalisee) {
-          const ecartTot = totalEcrit - sommeLignes;
+        if (totalNetCalcule !== null && totalEcrit !== null && totalEcrit > 0 && !estNormalisee) {
+          const ecartTot = totalEcrit - totalNetCalcule;
           if (Math.abs(ecartTot) > 1) {
             ajouter(
-              ecartTot > 0 ? 'critique' : 'vigilance',
-              ecartTot > 0 ? `Total écrit supérieur à la somme des lignes (${fmt(totalEcrit)} > ${fmt(sommeLignes)})` : `Total écrit inférieur à la somme des lignes (${fmt(totalEcrit)} < ${fmt(sommeLignes)})`,
-              `Écart de ${fmt(Math.abs(ecartTot))}.`,
+              'vigilance',
+              `Écart de calcul : Total écrit ${fmt(totalEcrit)} ≠ calculé ${fmt(totalNetCalcule)}`,
+              `Calcul attendu (lignes + frais - remises) : ${fmt(totalNetCalcule)} | Écrit sur le document : ${fmt(totalEcrit)} (écart : ${fmt(Math.abs(ecartTot))}).`,
               ecartTot > 0 ? ecartTot : 0,
               'ecart_lignes'
             );
@@ -2223,6 +2302,14 @@ Format JSON exact attendu :
             ajouter('critique', `Doublon certain (même fournisseur + N° ${f.numero})`, "Facture déjà présente.", Math.max(0, totalDoc || 0), 'doublon');
           } else if (fKey && numClean) {
             fourNumVus.set(`${fKey}|${numClean}`, i);
+          }
+        } else {
+          // Règle : un document sans vendeur et/ou sans date ne doit pas être Conforme à 100 %
+          const raisons = [];
+          if (!f.client || !String(f.client).trim()) raisons.push('vendeur manquant');
+          if (!f.date) raisons.push('date manquante');
+          if (raisons.length > 0) {
+            ajouter('vigilance', `Document incomplet : ${raisons.join(', ')}`, 'Vérifiez et complétez les informations manquantes.', 0);
           }
         }
 
