@@ -310,7 +310,6 @@
       font-size: 0.84rem; color: #bae6fd; display: none;
     }
 
-    /* TOUTES LES FENÊTRES SUPERPOSÉES SONT STRICTEMENT MASQUÉES PAR DÉFAUT */
     .cam-modal, .modal-overlay {
       position: fixed; inset: 0; z-index: 9999;
       background: rgba(2, 6, 15, 0.96);
@@ -864,9 +863,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. ENDPOINTS SERVEUR SUPABASE (AUCUNE CLÉ API NI FORMULE SECRÈTE ICI)
-    // =========================================================================
     const SUPABASE_GEMINI_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co/functions/v1/super-handler';
     const SUPABASE_VALIDATE_CODE_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co/functions/v1/clever-task';
 
@@ -900,7 +896,6 @@
     const fmt = n => Math.round(n || 0).toLocaleString('fr-FR') + ' FCFA';
     const fmtPdf = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
 
-    // Gestion centralisée : une seule fenêtre superposée ouverte à la fois
     function fermerToutesModales() {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
       ['cam-modal', 'modal-paiement', 'modal-historique', 'modal-confidentialite'].forEach(id => {
@@ -1168,7 +1163,6 @@
       ouvrirModale('modal-paiement');
     }
 
-    // Validation STRICTEMENT côté serveur (Supabase) — aucune formule secrète dans le JS public
     async function debloquerVersionComplete() {
       const saisi = (document.getElementById('input-code-activation').value || '').trim().toUpperCase();
       const msg = document.getElementById('activation-msg');
@@ -1354,9 +1348,6 @@
         .trim();
     }
 
-    // =========================================================================
-    // 2. FICHIERS UNIVERSELS, DRAG & DROP & CAMÉRA
-    // =========================================================================
     function gererFichiersUniversels(event) {
       const files = Array.from(event.target.files || []);
       if (files.length) traiterFichiersMixtes(files);
@@ -1446,9 +1437,6 @@
       }, 'image/jpeg', 0.92);
     }
 
-    // =========================================================================
-    // 3. APPELS SERVEUR SUPABASE UNIQUEMENT (CLÉ GEMINI GARDÉE EN SECRET SERVEUR)
-    // =========================================================================
     function compresserImageVersBase64(file, maxWidth = 1600, quality = 0.8) {
       return new Promise((resolve) => {
         const url = URL.createObjectURL(file);
@@ -1850,9 +1838,6 @@ Format JSON exact attendu :
       if (gtEl && gtEl.style.display !== 'none') gtEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    // =========================================================================
-    // 4. PARSEUR UNIVERSEL (EXCEL, CSV, WHATSAPP, REÇUS, FACTURES, DEVIS)
-    // =========================================================================
     function parseBlocTexteLibre(bloc) {
       const clean = nettoyerLigneSale(bloc).replace(/\r/g, '');
       if (!clean) return null;
@@ -2033,9 +2018,6 @@ Format JSON exact attendu :
       return { factures: facturesLibres, erreurs: [], hasPrixCols };
     }
 
-    // =========================================================================
-    // 5. MOTEUR D'AUDIT ADAPTÉ PAR TYPE DE DOCUMENT
-    // =========================================================================
     function analyser(factures) {
       const fneVus = new Map();
       const fourNumVus = new Map();
@@ -2257,9 +2239,6 @@ Format JSON exact attendu :
       });
     }
 
-    // =========================================================================
-    // 6. AFFICHAGE & ACTIONS
-    // =========================================================================
     function lancerAudit() {
       const texte = document.getElementById('excel-paste-text').value;
       const bandeauVide = document.getElementById('bandeau-vide');
@@ -2704,7 +2683,6 @@ Format JSON exact attendu :
       window.location.reload();
     };
 
-    // Initialisation stricte : aucune fenêtre ouverte au démarrage
     fermerToutesModales();
     majAffichageQuota();
     restaurerAuditEnCours();
