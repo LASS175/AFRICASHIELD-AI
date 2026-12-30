@@ -15,99 +15,89 @@
       --danger: #ef4444; --border: rgba(255, 255, 255, 0.12); --header-offset: 92px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45; padding-top: var(--header-offset); }
-    .container { max-width: 1240px; margin: 0 auto; padding: 0 10px; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45;
+      padding-top: var(--header-offset);
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 10px; }
     #update-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #0f766e; color: #fff; font-size: 0.82rem; font-weight: 700; }
-    header { background: rgba(17, 24, 39, 0.97); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(56, 189, 248, 0.25); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); padding: 12px 0; min-height: 74px; position: fixed; top: 0; left: 0; right: 0; z-index: 60; }
-    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    .brand { flex: 1 1 220px; min-width: 0; }
-    .brand h1 { font-size: 1.28rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+    header {
+      background: rgba(17, 24, 39, 0.98); backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      padding: 10px 0; position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .brand h1 { font-size: 1.2rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
     .logo-eye { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
-    .badge-pro { display: none; flex-shrink: 0; white-space: nowrap; font-size: 0.68rem; background: rgba(249, 115, 22, 0.2); color: #fed7aa; border: 1px solid var(--brand-orange); padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
-    .brand p { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .badge-pro { display: none; font-size: 0.68rem; background: rgba(249, 115, 22, 0.2); color: #fed7aa; border: 1px solid var(--brand-orange); padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+    .brand p { font-size: 0.72rem; color: var(--muted); }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+    .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     button, select, input, textarea { font-family: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; }
     button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
     button.accent { background: var(--emerald); color: #052e16; border-color: transparent; }
     button.secondary { background: var(--surface-2); color: var(--text); }
-    button.btn-clear { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: rgba(239, 68, 68, 0.45); padding: 7px 11px; font-size: 0.78rem; }
-    button.btn-file { background: rgba(56, 189, 248, 0.16); color: #bae6fd; border-color: rgba(56, 189, 248, 0.45); }
+    button.btn-clear { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: rgba(239, 68, 68, 0.45); padding: 7px 10px; font-size: 0.78rem; }
+    button.btn-file { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border-color: rgba(56, 189, 248, 0.5); }
     button.cam-btn { background: rgba(249, 115, 22, 0.2); color: #fed7aa; border-color: rgba(249, 115, 22, 0.55); }
-    .btn-wa, a.btn-wa { background: #16a34a; color: #fff; border: none; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-    .btn-wave, a.btn-wave { background: #0284c7; color: #fff; border: none; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-wa { background: #16a34a; color: #fff; border: none; }
+    .btn-wave { background: #0284c7; color: #fff; border: none; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-pdf-global { background: #7c3aed; color: #fff; border: none; }
-    .quota-bar { margin: 14px 0 12px; padding: 10px 14px; border-radius: 10px; background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.45); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.86rem; font-weight: 700; }
+    .quota-bar { margin: 12px 0; padding: 10px 14px; border-radius: 10px; background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.45); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.85rem; font-weight: 700; }
     .quota-bar.unlocked { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.5); }
     .toast-ok { display: none; margin: 10px 0; padding: 10px 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.2); border: 1px solid var(--emerald); color: #a7f3d0; font-size: 0.85rem; font-weight: 700; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 800; margin-bottom: 12px; }
-    .activity-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .activity-label { font-size: 0.82rem; color: var(--muted); }
-    .activity-toggle { display: inline-flex; gap: 6px; }
-    .activity-btn.active { background: var(--brand-orange); color: #fff; border-color: transparent; }
+    .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 800; margin-bottom: 10px; }
     textarea { width: 100%; resize: vertical; }
     .ocr-progress { display: none; margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; font-size: 0.84rem; }
     .banner-empty { display: none; margin: 10px 0; padding: 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; font-size: 0.84rem; }
-    .grand-total-banner { display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 14px; border-radius: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.18)); border: 1px solid rgba(16, 185, 129, 0.6); }
+    .grand-total-banner { display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.16)); border: 1px solid rgba(16, 185, 129, 0.6); }
     .grand-total-label { font-size: 0.95rem; font-weight: 800; color: #ecfdf5; }
-    .grand-total-value { font-size: 1.35rem; color: #a7f3d0; text-align: right; font-variant-numeric: tabular-nums; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
-    .kpi-full-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .grand-total-value { font-size: 1.35rem; font-weight: 900; color: #a7f3d0; font-variant-numeric: tabular-nums; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .kpi .label { font-size: 0.76rem; color: var(--muted); }
-    .kpi .value { font-size: 1.3rem; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums; }
+    .kpi .label { font-size: 0.75rem; color: var(--muted); }
+    .kpi .value { font-size: 1.25rem; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums; }
     .kpi .sub { font-size: 0.74rem; color: var(--muted); }
-    .filtre-btn.active { background: var(--sky); color: #082f49; border-color: transparent; }
+    @media (max-width: 768px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .pill-info { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
     .pill-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .pill-warn { background: rgba(249, 115, 22, 0.22); color: #fed7aa; }
     .pill-crit { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-    .table-scroll-box { overflow: auto; max-height: min(74vh, 720px); border: 1px solid var(--border); border-radius: 10px; background: rgba(15, 23, 42, 0.45); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
-    th, td { padding: 12px 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    th { text-align: left; color: var(--muted); font-size: 0.78rem; position: sticky; top: 0; background: var(--surface); z-index: 2; }
-    .montant-col { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.06rem; white-space: nowrap; }
-    .total-sticky-row td { position: sticky; bottom: 0; background: #0f2922; border-top: 2px solid var(--emerald); color: #ecfdf5; font-weight: 900; font-size: 1.12rem; z-index: 3; padding: 13px 12px; }
-    .meta-source { font-size: 0.72rem; color: #7dd3fc; margin-top: 3px; }
-    .ecart-box { font-size: 0.78rem; color: #fca5a5; margin-top: 4px; }
+    .doc-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .doc-ecart-banner { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.5); color: #fecaca; font-size: 0.84rem; font-weight: 700; }
+    .doc-recap { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: #cbd5e1; background: rgba(15, 23, 42, 0.65); padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .line-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border-radius: 8px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 6px; }
+    .line-left { flex: 1 1 auto; min-width: 0; }
+    .line-desig { font-weight: 700; font-size: 0.9rem; word-break: break-word; }
+    .line-meta { font-size: 0.75rem; color: var(--muted); }
+    .line-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .line-amount { font-weight: 900; font-size: 0.98rem; font-variant-numeric: tabular-nums; text-align: right; }
+    .btn-edit { min-width: 38px; min-height: 38px; padding: 6px; border-radius: 8px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; }
     .detail-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .doute-box { background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(249, 115, 22, 0.65); border-radius: 8px; padding: 10px; margin: 6px 0; font-size: 0.8rem; color: #fed7aa; }
-    .doute-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .ocr-input { width: 100%; padding: 6px 8px; font-size: 0.8rem; margin-top: 3px; }
-    .ocr-input.missing { border-color: rgba(249, 115, 22, 0.85); background: rgba(249, 115, 22, 0.12); }
-    .btn-edit-ligne { min-width: 40px; min-height: 40px; padding: 6px 9px; border-radius: 8px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; }
-    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 24px 0 36px; line-height: 1.5; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74); z-index: 80; align-items: center; justify-content: center; padding: calc(var(--header-offset) + 8px) 12px 12px; overflow-y: auto; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-width: 680px; width: 100%; max-height: calc(90vh - var(--header-offset)); overflow-y: auto; }
     .cam-modal { display: none; position: fixed; inset: 0; background: #000; z-index: 90; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
-    .cam-wrap { position: relative; width: 100%; max-width: 540px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px; }
+    .cam-wrap { position: relative; width: 100%; max-width: 520px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px; }
     .cam-video { width: 100%; height: 100%; object-fit: cover; }
     .cam-guide { position: absolute; inset: 10%; border: 2px solid var(--emerald); border-radius: 10px; pointer-events: none; }
-    .cam-hint { color: #e2e8f0; font-size: 0.82rem; text-align: center; }
-    .cam-actions { display: flex; gap: 10px; }
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 80; align-items: center; justify-content: center; padding: calc(var(--header-offset) + 8px) 14px 14px; overflow-y: auto; }
-    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-width: 660px; width: 100%; max-height: calc(90vh - var(--header-offset)); overflow-y: auto; }
-    .pay-box { background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    .pay-amount { font-size: 1.15rem; font-weight: 800; color: #6ee7b7; margin: 8px 0; text-align: center; }
-    .pay-number-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
-    .pay-number { font-family: ui-monospace, monospace; font-weight: 800; font-size: 0.95rem; }
-    .btn-pay-big { width: 100%; min-height: 48px; }
     #calc-screen { display: none; }
-    .calc-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .calc-display-card { background: #060b14; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 14px; padding: 18px 20px; margin-bottom: 12px; }
-    .calc-expr-live { font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 800; color: #e2e8f0; text-align: right; word-break: break-all; font-variant-numeric: tabular-nums; min-height: 3.1rem; }
-    .calc-result-live { font-size: clamp(2.4rem, 7vw, 3.9rem); font-weight: 900; color: #34d399; text-align: right; font-variant-numeric: tabular-nums; margin-top: 6px; line-height: 1.1; }
-    .calc-result-live.error { color: #f87171; }
-    .calc-tape-box { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
-    .calc-tape-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-    .calc-tape-list { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .calc-tape-item { width: 100%; justify-content: space-between; text-align: left; background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px 12px; font-size: 0.96rem; font-variant-numeric: tabular-nums; }
+    .calc-display-card { background: #060b14; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .calc-expr-live { font-size: clamp(1.7rem, 5vw, 2.7rem); font-weight: 800; color: #e2e8f0; text-align: right; min-height: 2.9rem; }
+    .calc-result-live { font-size: clamp(2.2rem, 7vw, 3.6rem); font-weight: 900; color: #34d399; text-align: right; }
+    .calc-tape-list { max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .calc-tape-item { width: 100%; justify-content: space-between; background: rgba(30, 41, 59, 0.75); padding: 9px 12px; }
     .calc-keypad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    .calc-key { min-height: 62px; font-size: 1.35rem; font-weight: 800; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
-    .calc-key.op { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.45); }
-    .calc-key.clear { background: rgba(239, 68, 68, 0.2); color: #fecaca; border-color: rgba(239, 68, 68, 0.5); }
-    .calc-key.eq { background: var(--emerald); color: #052e16; border-color: transparent; grid-column: span 2; font-size: 1.55rem; }
-    .calc-status-msg { display: none; margin-bottom: 10px; padding: 10px 12px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(249, 115, 22, 0.55); color: #fed7aa; }
+    .calc-key { min-height: 60px; font-size: 1.3rem; font-weight: 800; border-radius: 12px; }
+    .calc-key.op { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .calc-key.clear { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
+    .calc-key.eq { background: var(--emerald); color: #052e16; grid-column: span 2; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 24px 0 36px; }
   </style>
 </head>
 <body>
@@ -118,13 +108,13 @@
     </div>
     <div class="container header-inner">
       <div class="brand">
-        <h1 id="brand-logo-title" onclick="compterClicLogoAdmin()">
+        <h1 onclick="compterClicLogoAdmin()">
           C<svg class="logo-eye" viewBox="0 0 24 24" fill="none"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z" stroke="#F97316" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#F97316"/><circle cx="13.2" cy="10.8" r="1.1" fill="#ffffff"/></svg>mptEyes
           <span id="badge-pro" class="badge-pro">⭐ PRO</span>
         </h1>
         <p>L'œil sur vos comptes</p>
       </div>
-      <div class="row header-actions">
+      <div class="header-actions">
         <button type="button" class="secondary" onclick="ouvrirHistorique()">📜 Historique</button>
         <button type="button" class="cam-btn" onclick="ouvrirCalculatrice()">🧮 Calculatrice</button>
         <button type="button" class="btn-clear" onclick="window.nouvelAudit()">🔄 Nouvel audit</button>
@@ -133,19 +123,18 @@
   </header>
 
   <main class="container">
-    <section id="calc-screen" class="card" aria-label="Calculatrice">
-      <div class="calc-header-bar">
+    <!-- CALCULATRICE (inchangée dans sa logique) -->
+    <section id="calc-screen" class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
         <button type="button" class="secondary" onclick="fermerCalculatrice()">← Retour audit</button>
-        <div class="row">
-          <button type="button" class="cam-btn" onclick="ouvrirCameraCalculatrice()">📸 Caméra calcul</button>
-        </div>
+        <button type="button" class="cam-btn" onclick="ouvrirCameraCalculatrice()">📸 Caméra calcul</button>
       </div>
-      <div id="calc-status" class="calc-status-msg"></div>
+      <div id="calc-status" class="banner-empty"></div>
       <div class="calc-display-card">
         <div id="calc-expr" class="calc-expr-live">0</div>
         <div id="calc-result" class="calc-result-live">0</div>
-        <div class="calc-tape-box">
-          <div class="calc-tape-head">
+        <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:8px;">
+          <div class="row" style="justify-content:space-between;font-size:0.8rem;color:var(--muted);">
             <span>Ruban d'opérations</span>
             <button type="button" class="btn-clear" onclick="effacerRubanCalculatrice()">🗑️ Effacer</button>
           </div>
@@ -180,977 +169,734 @@
         <span id="quota-texte">🎁 Essais gratuits restants : 20 / 20</span>
         <button type="button" id="btn-ouvrir-activation" class="accent" onclick="ouvrirModalePaiement()">🔓 Passer en version Pro</button>
       </div>
-      <div id="toast-ajout" class="toast-ok">✅ Document ajouté à l'audit</div>
+      <div id="toast-ajout" class="toast-ok">✅ Rapport validé</div>
 
       <section class="card">
         <div class="card-title">
-          <span>⚙️ Paramètres, Création & Importation</span>
+          <span>⚙️ Saisie, Création & Importation</span>
           <div class="row">
-            <button type="button" class="secondary" onclick="ouvrirCreateurDocument()">➕ Créer document</button>
-            <button type="button" class="secondary" onclick="chargerExempleTest()">🧪 Jeu de test</button>
-            <button type="button" class="cam-btn" onclick="ouvrirCamera()">📸 Caméra (photo nette)</button>
+            <button type="button" class="secondary" onclick="ouvrirCreateurDocument()">➕ Créer</button>
+            <button type="button" class="btn-file" onclick="document.getElementById('doc-file').click()">📁 Importer</button>
+            <button type="button" class="btn-file" onclick="document.getElementById('photo-file').click()">🖼️ Photo</button>
+            <button type="button" class="cam-btn" onclick="ouvrirCamera()">📸 Caméra</button>
           </div>
         </div>
 
-        <div style="margin-bottom:12px;">
-          <input type="text" id="entreprise" placeholder="Nom de l'entreprise (optionnel)" style="width:100%;" />
-        </div>
-
-        <div class="activity-bar">
-          <span class="activity-label">Type d'activité</span>
-          <div class="activity-toggle">
-            <button type="button" id="btn-act-commerce" class="activity-btn active" onclick="setTypeActivite('commerce')">Commerce 7j/7</button>
-            <button type="button" id="btn-act-bureau" class="activity-btn" onclick="setTypeActivite('bureau')">Activité de bureau</button>
-          </div>
-        </div>
-
-        <div class="row" style="margin-bottom:12px;">
-          <button type="button" class="btn-file" style="flex:1;min-width:180px;" onclick="document.getElementById('photo-file').click()">🖼️ Choisir des photos (Audit)</button>
-          <button type="button" class="secondary" style="flex:1;min-width:180px;" onclick="document.getElementById('doc-file').click()">📁 Importer (.xlsx, .xls, .csv, .pdf)</button>
-        </div>
-
+        <input type="text" id="entreprise" placeholder="Nom de l'entreprise (optionnel)" style="width:100%;margin-bottom:10px;" />
         <input type="file" id="photo-file" accept="image/*" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
-        <input type="file" id="doc-file" accept=".xlsx,.xls,.csv,.pdf,.txt,.docx" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
+        <input type="file" id="doc-file" accept=".xlsx,.xls,.csv,.pdf,.txt" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
 
         <div id="ocr-progress" class="ocr-progress"></div>
+        <textarea id="excel-paste-text" rows="5" placeholder="Collez un tableau CSV (séparateur ;), une facture ou une liste manuscrite (ex: 1000 / 2000 / Total 3000)..."></textarea>
 
-        <textarea id="excel-paste-text" rows="5" placeholder="Collez vos documents, lignes ou listes sans signe (ex: 3060 puis 500, 4 x 2500 = 10000, 22:2 = 11, AVOIR -5000)..."></textarea>
         <div class="row" style="margin-top:10px;">
-          <button id="btn-audit-paste" type="button" class="accent" onclick="lancerAudit()">🔍 Aperçu & Lancer l'audit</button>
-          <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
-          <button type="button" class="secondary" onclick="copierBilanRapide()">📋 Copier bilan</button>
-          <button type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
-          <button type="button" class="btn-pdf-global" onclick="exporterPDF()">🖨️ Export PDF</button>
-          <button type="button" class="secondary" onclick="exporterCSV()">⬇️ Export CSV</button>
+          <button type="button" class="accent" onclick="lancerAudit()">🔍 Préparer l'aperçu</button>
+          <button type="button" class="secondary" onclick="chargerExempleTest()">🧪 Jeu de test</button>
+          <button type="button" class="secondary export-gate" disabled onclick="lancerAnalyseGemini()">✨ Analyse IA</button>
+          <button type="button" class="btn-wa export-gate" disabled onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
+          <button type="button" class="btn-pdf-global export-gate" disabled onclick="exporterPDF()">🖨️ Export PDF</button>
+          <button type="button" class="secondary export-gate" disabled onclick="exporterCSV()">⬇️ Export CSV</button>
         </div>
       </section>
 
       <div id="bandeau-vide" class="banner-empty"></div>
 
-      <section id="panneau-apercu-import" class="card" style="display:none;border-color:rgba(16,185,129,0.55);">
+      <!-- APERÇU AVANT VALIDATION (affiché en premier) -->
+      <section id="panneau-apercu" class="card" style="display:none;border-color:rgba(16,185,129,0.6);">
         <div class="card-title">
-          <span>📋 Aperçu avant enregistrement (validez pour enregistrer)</span>
-          <span id="apercu-meta" class="pill pill-info"></span>
+          <span>📋 Aperçu avant validation</span>
+          <span id="apercu-badge" class="pill pill-info"></span>
         </div>
-        <div id="apercu-liste" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
-        <div class="row" style="justify-content:flex-end;">
-          <button type="button" class="secondary" onclick="annulerApercuImport()">Annuler</button>
-          <button type="button" class="accent" onclick="validerEtEnregistrerApercu()">✅ Valider et enregistrer dans l'audit</button>
-        </div>
-      </section>
-
-      <section id="panneau-ocr-relecture" class="card" style="display:none;border-color:rgba(56,189,248,0.5);">
-        <div class="card-title"><span>👁️ Relecture obligatoire avant audit</span></div>
-        <div id="ocr-liste-factures"></div>
-        <div class="row" style="margin-top:12px;">
-          <button type="button" class="accent" onclick="validerOcrEtAuditer()" style="width:100%;">✅ C'est correct, lancer l'audit</button>
+        <div id="apercu-contenu"></div>
+        <div class="row" style="justify-content:flex-end;margin-top:12px;">
+          <button type="button" class="secondary" onclick="annulerApercu()">Annuler</button>
+          <button type="button" class="accent" onclick="validerApercu()">✅ Valider le rapport</button>
         </div>
       </section>
 
-      <div id="grand-total-banner" class="grand-total-banner">
-        <div>
-          <div class="grand-total-label">🧮 Total général recalculé (hors devis / BL sans prix)</div>
-          <div id="grand-total-sub" style="font-size:0.78rem;color:#d1fae5;margin-top:2px;">0 document</div>
+      <!-- RAPPORT VALIDÉ (un seul jeu de compteurs) -->
+      <section id="panneau-rapport" class="card" style="display:none;">
+        <div id="grand-total-banner" class="grand-total-banner" style="display:flex;">
+          <div>
+            <div id="grand-total-label" class="grand-total-label">Total général recalculé</div>
+            <div id="grand-total-sub" style="font-size:0.78rem;color:#d1fae5;"></div>
+          </div>
+          <div id="grand-total-value" class="grand-total-value">0 FCFA</div>
         </div>
-        <div id="grand-total-value" class="grand-total-value">0 FCFA</div>
-      </div>
 
-      <div class="kpi-grid">
-        <div class="kpi"><div class="label">Documents Audités</div><div class="value" id="kpi-total" style="color:var(--sky);">0</div><div class="sub" id="kpi-volume">Volume : 0 FCFA</div></div>
-        <div class="kpi"><div class="label">Critiques</div><div class="value" id="kpi-crit" style="color:var(--danger);">0</div><div class="sub" id="kpi-crit-sub">Écarts réels</div></div>
-        <div class="kpi"><div class="label">À vérifier</div><div class="value" id="kpi-vig" style="color:var(--brand-orange);">0</div><div class="sub" id="kpi-vig-sub">Doutes</div></div>
-        <div class="kpi"><div class="label">Conformes</div><div class="value" id="kpi-info" style="color:var(--emerald);">0</div><div class="sub">OK</div></div>
-      </div>
-
-      <div class="kpi-full-grid">
-        <div class="kpi"><div class="label">💸 Écarts / Pertes estimées</div><div class="value" id="kpi-perte-val" style="color:var(--emerald);">0 FCFA</div><div class="sub">Total recalculé vs écrit</div></div>
-        <div class="kpi"><div class="label">Score de conformité</div><div class="value" id="kpi-score" style="color:var(--muted);">Non calculable</div><div class="sub">Baissé seulement pour vrais doutes/écarts</div></div>
-      </div>
-
-      <section id="panneau-gemini" class="card" style="display:none;border-color:rgba(249,115,22,0.5);">
-        <div class="card-title"><span>✨ Synthèse IA (Gemini)</span><button type="button" class="secondary" onclick="document.getElementById('panneau-gemini').style.display='none'">✖</button></div>
-        <div id="gemini-contenu" style="font-size:0.84rem;white-space:pre-wrap;color:#fed7aa;"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-title">
-          <span>📑 Rapport détaillé d'audit</span>
-          <span id="certificat-badge" class="pill pill-info">CE-00000000</span>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="label">Documents</div><div class="value" id="kpi-docs" style="color:var(--sky);">0</div><div class="sub" id="kpi-volume">Volume : 0 FCFA</div></div>
+          <div class="kpi"><div class="label">Écarts / Doutes</div><div class="value" id="kpi-ecarts" style="color:var(--danger);">0</div><div class="sub" id="kpi-perte">Écart total : 0 FCFA</div></div>
+          <div class="kpi"><div class="label">Conformes</div><div class="value" id="kpi-ok" style="color:var(--emerald);">0</div><div class="sub">Calculs vérifiés</div></div>
+          <div class="kpi"><div class="label">Score</div><div class="value" id="kpi-score">—</div><div class="sub" id="kpi-score-sub">Baissé sur écarts/doutes</div></div>
         </div>
-        <div class="row" style="margin-bottom:12px;">
-          <input type="text" id="filtre-recherche" placeholder="🔎 Filtrer..." oninput="appliquerFiltresTableau()" style="flex:1;min-width:180px;" />
-          <button type="button" class="secondary filtre-btn active" onclick="setFiltreStatut('tous', this)">Toutes</button>
-          <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('critique', this)">🔴 Critiques</button>
-          <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('vigilance', this)">🟠 À vérifier</button>
-          <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('conforme', this)">🟢 Conformes</button>
-        </div>
-        <div class="table-scroll-box">
-          <table>
-            <thead>
-              <tr>
-                <th style="width:18%;">Document & Provenance</th>
-                <th style="width:38%;">Ligne / Désignation</th>
-                <th style="width:20%;text-align:right;">Montant / Écart</th>
-                <th style="width:8%;text-align:center;">Édit</th>
-                <th style="width:16%;">Statut</th>
-              </tr>
-            </thead>
-            <tbody id="audit-tbody">
-              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Importez un fichier (.xlsx, .xls, .csv, .pdf), créez un document ou lancez l'audit.</td></tr>
-            </tbody>
-          </table>
-        </div>
+
+        <div id="rapport-liste"></div>
       </section>
     </div>
 
     <footer><strong>ComptEyes</strong> — L'œil sur vos comptes • Conçu par Lanciné Doumbia</footer>
   </main>
 
-  <!-- Modale choix feuilles XLSX -->
+  <!-- Modales -->
   <div id="modal-feuilles-xlsx" class="modal-overlay">
-    <div class="modal-box" style="border-color:#38bdf8;max-width:460px;">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#7dd3fc;">📊 Choisir les feuilles à importer</h3>
-        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
-      </div>
+    <div class="modal-box" style="max-width:440px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3>📊 Choisir la feuille Excel</h3><button type="button" class="secondary" onclick="fermerModales()">✖</button></div>
       <div id="liste-feuilles-xlsx" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
       <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" onclick="importerToutesFeuillesXlsx()">Importer toutes</button>
-        <button type="button" class="accent" onclick="importerFeuillesSelectionneesXlsx()">Importer la sélection</button>
+        <button type="button" class="secondary" onclick="importerToutesFeuillesXlsx()">Toutes</button>
+        <button type="button" class="accent" onclick="importerFeuillesSelectionneesXlsx()">Importer</button>
       </div>
     </div>
   </div>
 
-  <!-- Modale création document -->
   <div id="modal-creer-doc" class="modal-overlay">
-    <div class="modal-box" style="border-color:#10b981;max-width:520px;">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#6ee7b7;">➕ Créer un document</h3>
-        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
-      </div>
+    <div class="modal-box" style="max-width:520px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3>➕ Créer un document</h3><button type="button" class="secondary" onclick="fermerModales()">✖</button></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <div>
-          <label style="font-size:0.74rem;color:var(--muted);">Type de document</label>
-          <select id="new-doc-type" style="width:100%;margin-top:4px;">
-            <option value="FACTURE_SIMPLE">Facture</option>
-            <option value="DEVIS">Devis (pas une dette)</option>
-            <option value="PROFORMA">Proforma</option>
-            <option value="BON_COMMANDE">Bon de commande</option>
-            <option value="BON_LIVRAISON">Bon de livraison (qtés seules)</option>
-            <option value="RECU">Reçu</option>
-            <option value="TICKET">Ticket</option>
-            <option value="AVOIR">Avoir (négatif)</option>
-            <option value="LISTE">Liste manuscrite</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:0.74rem;color:var(--muted);">Tiers / Client / Fournisseur</label>
-          <input type="text" id="new-doc-client" placeholder="Ex : ETS Koné" style="width:100%;margin-top:4px;" />
-        </div>
+        <select id="new-doc-type">
+          <option value="FACTURE">Facture</option>
+          <option value="DEVIS">Devis (hors dette)</option>
+          <option value="PROFORMA">Proforma</option>
+          <option value="BON_COMMANDE">Bon de commande</option>
+          <option value="BON_LIVRAISON">Bon de livraison</option>
+          <option value="RECU">Reçu</option>
+          <option value="TICKET">Ticket</option>
+          <option value="AVOIR">Avoir (négatif)</option>
+          <option value="LISTE">Liste manuscrite</option>
+        </select>
+        <input type="text" id="new-doc-nom" placeholder="Nom / Référence" />
       </div>
-      <div style="margin-bottom:10px;">
-        <label style="font-size:0.74rem;color:var(--muted);">Lignes (1 par ligne : Désignation | Qté | Prix unitaire)</label>
-        <textarea id="new-doc-lignes" rows="5" placeholder="Ciment | 10 | 4500&#10;Fer 12 | 5 | 6000&#10;Livraison | 2"></textarea>
-      </div>
-      <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" onclick="fermerToutesModales()">Annuler</button>
-        <button type="button" class="accent" onclick="ajouterDocumentCree()">Prévisualiser dans l'aperçu</button>
+      <textarea id="new-doc-lignes" rows="5" placeholder="Désignation | Qté | PU HT | TVA%&#10;Article A | 2 | 5000 | 18&#10;Article B | 1 | 10000 | 18"></textarea>
+      <div class="row" style="justify-content:flex-end;margin-top:10px;">
+        <button type="button" class="secondary" onclick="fermerModales()">Annuler</button>
+        <button type="button" class="accent" onclick="ajouterDocumentCree()">Mettre en aperçu</button>
       </div>
     </div>
   </div>
 
-  <!-- Caméra -->
-  <div id="cam-modal" class="cam-modal">
-    <div class="cam-wrap">
-      <video id="cam-video" class="cam-video" autoplay playsinline muted></video>
-      <div class="cam-guide"></div>
-    </div>
-    <div id="cam-hint-txt" class="cam-hint">Alignez le document dans le cadre vert</div>
-    <div class="cam-actions">
-      <button type="button" class="accent" onclick="capturerPhotoCamera()" style="padding:12px 22px;">⭕ Capturer</button>
-      <button type="button" class="secondary" onclick="fermerCamera()">✖ Fermer</button>
-    </div>
-  </div>
-
-  <!-- Édition ligne -->
   <div id="modal-edit-ligne" class="modal-overlay">
-    <div class="modal-box" style="border-color:#38bdf8;max-width:420px;">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#7dd3fc;">✏️ Corriger la ligne</h3>
-        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
+    <div class="modal-box" style="max-width:440px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3>✏️ Corriger la ligne</h3><button type="button" class="secondary" onclick="fermerModales()">✖</button></div>
+      <input type="text" id="edit-desig" placeholder="Désignation" style="width:100%;margin-bottom:8px;" />
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+        <input type="number" step="any" id="edit-qte" placeholder="Qté" />
+        <input type="number" step="any" id="edit-pu" placeholder="PU HT" />
+        <input type="number" step="any" id="edit-tva" placeholder="TVA %" />
       </div>
-      <div style="margin-bottom:10px;"><label style="font-size:0.75rem;color:var(--muted);">Désignation</label><input type="text" id="edit-ligne-desig" style="width:100%;margin-top:4px;" /></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <div><label style="font-size:0.75rem;color:var(--muted);">Quantité</label><input type="number" step="any" id="edit-ligne-qte" style="width:100%;margin-top:4px;" /></div>
-        <div><label style="font-size:0.75rem;color:var(--muted);">Prix unitaire</label><input type="number" step="any" id="edit-ligne-pu" style="width:100%;margin-top:4px;" /></div>
-      </div>
-      <div style="margin-bottom:10px;"><label style="font-size:0.75rem;color:var(--muted);">Montant direct</label><input type="number" step="any" id="edit-ligne-montant" style="width:100%;margin-top:4px;" /></div>
       <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" onclick="fermerToutesModales()">Annuler</button>
-        <button type="button" class="accent" onclick="sauvegarderEditLigne()">✅ Enregistrer</button>
+        <button type="button" class="secondary" onclick="fermerModales()">Annuler</button>
+        <button type="button" class="accent" onclick="sauvegarderEditLigne()">Enregistrer</button>
       </div>
     </div>
   </div>
 
-  <!-- Paiement Pro (inchangé) -->
-  <div id="modal-paiement" class="modal-overlay">
-    <div class="modal-box" style="border-color:#F97316;max-width:440px;">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3 style="color:#fed7aa;">🔒 Version Pro</h3><button type="button" class="secondary" onclick="fermerToutesModales()">✖</button></div>
-      <p style="font-size:0.86rem;color:#fed7aa;margin-bottom:10px;">Vos 20 essais gratuits sont terminés. Version Pro : 5 000 FCFA / an.</p>
-      <div class="pay-box">
-        <div class="pay-amount">5 000 FCFA / an</div>
-        <div class="pay-number-row"><span class="pay-number">+225 01 52 83 01 83</span><button type="button" class="btn-wave" onclick="copierNumeroPaiement()">📋 Copier</button></div>
-        <button type="button" class="btn-wave btn-pay-big" onclick="payerAvecWave()">💙 Payer avec Wave</button>
-        <div id="pay-feedback" style="display:none;margin-top:8px;color:#6ee7b7;font-size:0.8rem;"></div>
-      </div>
-      <input type="text" id="input-code-activation" placeholder="EX : CE-XXXXXX" style="width:100%;min-height:46px;margin-bottom:10px;text-transform:uppercase;" />
-      <div id="activation-msg" style="display:none;font-size:0.8rem;margin-bottom:10px;"></div>
-      <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" onclick="fermerToutesModales()">Fermer</button>
-        <button type="button" id="btn-valider-code" class="accent" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Historique (inchangé) -->
   <div id="modal-historique" class="modal-overlay">
-    <div class="modal-box" style="border-color:#38bdf8;">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3 style="color:#7dd3fc;">📜 Historique des 10 derniers audits</h3><button type="button" class="secondary" onclick="fermerToutesModales()">✖</button></div>
+    <div class="modal-box">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3>📜 Historique</h3><button type="button" class="secondary" onclick="fermerModales()">✖</button></div>
       <div id="liste-historique"></div>
-      <div class="row" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="secondary" onclick="effacerHistorique()">🗑️ Effacer</button></div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="btn-clear" onclick="effacerToutHistorique()">🗑️ Tout effacer</button></div>
     </div>
+  </div>
+
+  <div id="modal-paiement" class="modal-overlay">
+    <div class="modal-box" style="max-width:430px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3>🔒 Version Pro</h3><button type="button" class="secondary" onclick="fermerModales()">✖</button></div>
+      <p style="font-size:0.85rem;color:#fed7aa;margin-bottom:10px;">20 essais gratuits utilisés. Pro : 5 000 FCFA / an.</p>
+      <div class="detail-card" style="margin-bottom:10px;">
+        <div style="font-weight:800;color:#6ee7b7;margin-bottom:6px;">+225 01 52 83 01 83</div>
+        <div class="row"><button type="button" class="btn-wave" onclick="copierNumeroPaiement()">📋 Copier</button><a class="btn-wave" href="https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/" target="_blank" rel="noopener noreferrer">💙 Wave</a></div>
+      </div>
+      <input type="text" id="input-code-activation" placeholder="Code CE-XXXXXX" style="width:100%;margin-bottom:8px;text-transform:uppercase;" />
+      <div id="activation-msg" style="font-size:0.82rem;margin-bottom:8px;"></div>
+      <div class="row" style="justify-content:flex-end;"><button type="button" class="accent" onclick="debloquerVersionComplete()">🔓 Débloquer</button></div>
+    </div>
+  </div>
+
+  <div id="cam-modal" class="cam-modal">
+    <div class="cam-wrap"><video id="cam-video" class="cam-video" autoplay playsinline muted></video><div class="cam-guide"></div></div>
+    <div class="row"><button type="button" class="accent" onclick="capturerPhotoCamera()">⭕ Capturer</button><button type="button" class="secondary" onclick="fermerModales()">✖ Fermer</button></div>
   </div>
 
   <script>
     const SUPABASE_GEMINI_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co/functions/v1/super-handler';
     const SUPABASE_VALIDATE_CODE_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co/functions/v1/clever-task';
     const HIST_KEY = 'compteyes_historique_audits';
-    const AUDIT_EN_COURS_KEY = 'compteyes_audit_en_cours';
-    const CALC_RUBAN_KEY = 'compteyes_calc_ruban';
     const QUOTA_GRATUIT_MAX = 20;
     const QUOTA_COUNT_KEY = 'compteyes_total_factures_auditees';
     const PRO_STORAGE_KEY = 'compteyes_pro_actif';
     const LICENCE_KEY = 'compteyes_licence_complete';
     const LICENCE_EXP_KEY = 'compteyes_licence_expiration';
     const LOCAL_CODES_KEY = 'compteyes_codes_generes_locaux';
-    const DUREE_PRO_JOURS = 365;
-    const NUMERO_PAIEMENT = '+225 01 52 83 01 83';
-    const LIEN_PAIEMENT_WAVE = 'https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/';
-    const REQUEST_TIMEOUT_MS = 22000;
+    const CALC_RUBAN_KEY = 'compteyes_calc_ruban';
 
     let swWaitingWorker = null, camStream = null, camMode = 'audit', editCtx = null;
-    let pendingWorkbook = null, pendingXlsxName = '', pendingApercuDocs = [];
+    let pendingWorkbook = null, pendingXlsxName = '', pendingDocs = [], validatedDocs = [];
     let calcExpr = '', calcRuban = [];
 
-    window.typeActivite = 'commerce';
-    window.resultats = [];
-    window.facturesBrutes = [];
-    window.ocrFactures = [];
-    window.certificat = 'CE-00000000';
-    window.filtreStatutActif = 'tous';
-
+    const fmtSp = n => Math.round(Number(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     const fmt = n => `${Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} FCFA`;
-    const fmtNum = n => Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
-    const escapeHTML = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const safeGet = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } };
-    const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-    const safeRem = k => { try { localStorage.removeItem(k); } catch {} };
-    const safeJson = (r, d) => { try { return JSON.parse(r); } catch { return d; } };
+    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const getS = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } };
+    const setS = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+    const jsonS = (r, d) => { try { return JSON.parse(r); } catch { return d; } };
 
-    function synchroniserEspaceHeader() {
-      const hdr = document.querySelector('header');
-      if (hdr) document.documentElement.style.setProperty('--header-offset', `${Math.ceil(hdr.getBoundingClientRect().height) + 12}px`);
+    const DOC_NAMES = {
+      FACTURE: 'Facture', DEVIS: 'Devis', PROFORMA: 'Proforma', BON_COMMANDE: 'Bon de commande',
+      BON_LIVRAISON: 'Bon de livraison', RECU: 'Reçu', TICKET: 'Ticket', AVOIR: 'Avoir', LISTE: 'Liste manuscrite'
+    };
+    const labelType = t => DOC_NAMES[t] || 'Liste manuscrite';
+
+    function syncHeader() {
+      const h = document.querySelector('header');
+      if (h) document.documentElement.style.setProperty('--header-offset', `${Math.ceil(h.getBoundingClientRect().height) + 10}px`);
     }
-    function fermerToutesModales() {
+    function fermerModales() {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-      document.querySelectorAll('.modal-overlay, .cam-modal').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.modal-overlay, .cam-modal').forEach(e => e.style.display = 'none');
     }
-    function ouvrirModale(id) { fermerToutesModales(); const el = document.getElementById(id); if (el) el.style.display = 'flex'; }
-    function afficherToastAjout(msg) {
-      const t = document.getElementById('toast-ajout'); if (!t) return;
-      t.textContent = msg.startsWith('✅') ? msg : `✅ ${msg}`; t.style.display = 'block';
-      clearTimeout(window._tt); window._tt = setTimeout(() => { t.style.display = 'none'; }, 4200);
-    }
+    function ouvrirModale(id) { fermerModales(); const e = document.getElementById(id); if (e) e.style.display = 'flex'; }
 
-    /* ==================== PARSE MONTANT & MATH ==================== */
-    function parseMontant(v) {
+    function parseNum(v) {
       if (v === null || v === undefined || v === '') return null;
       if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-      let s = String(v).replace(/[\u00a0\u202f\u2009'’`]/g, ' ').replace(/f\s*cfa|xof|cfa|\bfrancs?\b/gi, '').trim();
+      let s = String(v).replace(/[\u00a0\u202f]/g, ' ').replace(/f\s*cfa|xof|cfa|%/gi, '').trim();
       if (!s) return null;
-      const neg = s.startsWith('-') || s.startsWith('(') ? -1 : 1;
-      s = s.replace(/[()]/g, '').replace(/^[+-]/, '').replace(/\s+/g, '');
-      if (/^\d{1,3}(\s\d{3})+$/.test(s)) return neg * parseFloat(s.replace(/\s/g, ''));
-      if (/^\d{1,3}(\.\d{3})+$/.test(s)) return neg * parseFloat(s.replace(/\./g, ''));
-      if (/^\d{1,3}(,\d{3})+$/.test(s)) return neg * parseFloat(s.replace(/,/g, ''));
-      if (/^\d{1,3}(\.\d{3})+,\d+$/.test(s)) return neg * parseFloat(s.replace(/\./g, '').replace(',', '.'));
-      if (/^\d{1,3}(,\d{3})+\.\d+$/.test(s)) return neg * parseFloat(s.replace(/,/g, '').replace(',', '.'));
-      s = s.replace(',', '.');
+      const neg = s.startsWith('-') ? -1 : 1;
+      s = s.replace(/^[+-]/, '').replace(/\s+/g, '').replace(',', '.');
       return /^-?\d+(\.\d+)?$/.test(s) ? neg * parseFloat(s) : null;
     }
 
-    function evaluerExpressionMath(exprRaw) {
-      if (!exprRaw) return null;
-      let s = String(exprRaw)
-        .replace(/(\d[\d\s.,]*)\s*:\s*(?=\d)/g, '$1 / ')
-        .replace(/[\u00a0\u202f\u2009]/g, ' ')
-        .replace(/f\s*cfa|xof|cfa/gi, '')
-        .replace(/[×xX*]/g, '*').replace(/[÷]/g, '/').replace(/[−–—]/g, '-').trim();
-      const eqIdx = s.indexOf('=');
-      if (eqIdx >= 0) s = s.slice(0, eqIdx).trim();
-      s = s.replace(/(\d)\s+(?=\d{3}\b)/g, '$1').replace(/,/g, '.');
-      if (!/^[0-9+\-*/().\s]+$/.test(s) || !/\d/.test(s)) return null;
-      try {
-        const val = Function(`"use strict"; return (${s});`)();
-        return Number.isFinite(val) ? val : null;
-      } catch { return null; }
-    }
-
-    /* ==================== TYPES DE DOCUMENTS ==================== */
-    const DOC_LABELS = {
-      FACTURE_SIMPLE: 'Facture', FACTURE_NORMALISEE: 'Facture normalisée', DEVIS: 'Devis',
-      PROFORMA: 'Proforma', BON_COMMANDE: 'Bon de commande', BON_LIVRAISON: 'Bon de livraison',
-      RECU: 'Reçu', TICKET: 'Ticket', AVOIR: 'Avoir', LISTE: 'Liste manuscrite', RELEVE: 'Document'
-    };
-    function labelTypeDoc(t) { return DOC_LABELS[String(t || '').toUpperCase()] || 'Facture'; }
-    function detecterTypeDocTexte(txt) {
+    function detectType(txt) {
       const u = String(txt || '').toUpperCase();
       if (/AVOIR/.test(u)) return 'AVOIR';
       if (/DEVIS/.test(u)) return 'DEVIS';
-      if (/PRO\s*FORMA|PROFORMA/.test(u)) return 'PROFORMA';
-      if (/BON\s+DE\s+COMMANDE|BC\b/.test(u)) return 'BON_COMMANDE';
-      if (/BON\s+DE\s+LIVRAISON|BL\b/.test(u)) return 'BON_LIVRAISON';
+      if (/PROFORMA|PRO\s*FORMA/.test(u)) return 'PROFORMA';
+      if (/BON\s+DE\s+COMMANDE/.test(u)) return 'BON_COMMANDE';
+      if (/BON\s+DE\s+LIVRAISON/.test(u)) return 'BON_LIVRAISON';
       if (/TICKET/.test(u)) return 'TICKET';
       if (/RE[CÇ]U/.test(u)) return 'RECU';
-      if (/NORMALIS[EÉ]E|FNE/.test(u)) return 'FACTURE_NORMALISEE';
-      if (/FACTURE/.test(u)) return 'FACTURE_SIMPLE';
+      if (/FACTURE/.test(u)) return 'FACTURE';
       return 'LISTE';
     }
 
-    /* ==================== CALCULS AUTHENTIQUES ==================== */
-    function recalculerDocument(doc) {
-      const typeDoc = String(doc.typeDoc || 'FACTURE_SIMPLE').toUpperCase();
-      const isDevis = typeDoc === 'DEVIS' || typeDoc === 'PROFORMA';
-      const isBLSansPrix = typeDoc === 'BON_LIVRAISON' && (doc.lignes || []).every(l => parseMontant(l.prix_unitaire) === null && parseMontant(l.montant) === null);
-      const isAvoir = typeDoc === 'AVOIR';
-
+    /* ==================== PRIORITÉ 1 : RECALCUL AUTHENTIQUE ==================== */
+    function calculerDoc(doc) {
+      const type = doc.type || 'LISTE';
+      const isDevis = type === 'DEVIS' || type === 'PROFORMA';
+      const isAvoir = type === 'AVOIR';
       const lignes = Array.isArray(doc.lignes) ? doc.lignes : [];
-      let sommeCalculee = 0;
-      let aValeur = false;
-      const ecartsLignes = [];
-      const detailsLignes = lignes.map((l, i) => {
-        const desig = String(l.designation || `Ligne ${i + 1}`);
-        let q = parseMontant(l.quantite);
-        let pu = parseMontant(l.prix_unitaire);
-        let mEcrit = parseMontant(l.montant);
-        let val = 0;
-        let formule = desig;
+      let htTotal = 0, tvaTotal = 0, ttcTotal = 0, hasPrice = false, unknownLines = 0;
 
-        if (isBLSansPrix) {
-          val = 0;
-          formule = `${desig} (Qté : ${q ?? 0} — sans prix)`;
-        } else if (q !== null && pu !== null) {
-          val = q * pu;
-          formule = `${desig} : ${fmtNum(q)} × ${fmtNum(pu)} = ${fmtNum(val)}`;
-          aValeur = true;
-          if (mEcrit !== null && Math.abs(mEcrit - val) > 0.01) {
-            ecartsLignes.push({ ligne: i + 1, desig, ecrit: mEcrit, calcule: val, ecart: mEcrit - val });
-          }
-        } else if (desig.includes('=') || /[+\-×x÷:/]/.test(desig)) {
-          const ev = evaluerExpressionMath(desig);
-          if (ev !== null) {
-            val = ev;
-            aValeur = true;
-            const eqParts = desig.split('=');
-            if (eqParts.length > 1) {
-              const droite = parseMontant(eqParts[1]);
-              if (droite !== null && Math.abs(droite - ev) > 0.01) {
-                ecartsLignes.push({ ligne: i + 1, desig, ecrit: droite, calcule: ev, ecart: droite - ev });
-              }
-            }
-            formule = `${desig} = ${fmtNum(val)}`;
-          } else if (mEcrit !== null) {
-            val = mEcrit; aValeur = true;
-          }
-        } else if (mEcrit !== null) {
-          val = mEcrit; aValeur = true; formule = `${desig} : ${fmtNum(val)}`;
-        } else if (q !== null) {
-          val = q; aValeur = true; formule = `${desig} : ${fmtNum(val)}`;
+      const calcLines = lignes.map((l, idx) => {
+        const desig = String(l.designation || '').trim();
+        const q = parseNum(l.quantite);
+        const pu = parseNum(l.prixUnitaire);
+        const tvaPct = parseNum(l.tvaPct) ?? 0;
+        const direct = parseNum(l.montantDirect);
+
+        if (q !== null && pu !== null) {
+          hasPrice = true;
+          let ht = q * pu;
+          let tva = ht * (tvaPct / 100);
+          let ttc = ht + tva;
+          if (isAvoir) { ht = -Math.abs(ht); tva = -Math.abs(tva); ttc = -Math.abs(ttc); }
+          htTotal += ht; tvaTotal += tva; ttcTotal += ttc;
+          return { designation: desig || `Ligne ${idx + 1}`, qte: q, pu, tvaPct, ht, tva, ttc, status: 'ok' };
         }
-
-        if (isAvoir && val > 0) val = -val;
-        sommeCalculee += val;
-        return { desig, val, formule };
+        if (direct !== null) {
+          hasPrice = true;
+          let ht = direct;
+          let tva = ht * (tvaPct / 100);
+          let ttc = ht + tva;
+          if (isAvoir) { ht = -Math.abs(ht); tva = -Math.abs(tva); ttc = -Math.abs(ttc); }
+          htTotal += ht; tvaTotal += tva; ttcTotal += ttc;
+          return { designation: desig, qte: q, pu: null, tvaPct, ht, tva, ttc, status: 'ok' };
+        }
+        if (type === 'BON_LIVRAISON' && q !== null) {
+          return { designation: desig || `Article ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'bl_qty' };
+        }
+        unknownLines += 1;
+        return { designation: desig || `Ligne ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' };
       });
 
-      const totalCalcule = isBLSansPrix ? 0 : (aValeur ? sommeCalculee : (parseMontant(doc.totalEcrit) ?? 0));
-      let totalEcrit = parseMontant(doc.totalEcrit);
+      const isBLSansPrix = type === 'BON_LIVRAISON' && !hasPrice;
+      let totalEcrit = parseNum(doc.totalEcrit);
       if (isAvoir && totalEcrit !== null && totalEcrit > 0) totalEcrit = -totalEcrit;
 
       let ecart = 0;
-      let perte = 0;
-      if (!isDevis && !isBLSansPrix && totalEcrit !== null && aValeur) {
-        ecart = totalEcrit - totalCalcule;
-        if (Math.abs(ecart) > 0.01) perte = Math.abs(ecart);
-      }
-      if (ecartsLignes.length > 0 && perte === 0) {
-        perte = ecartsLignes.reduce((s, e) => s + Math.abs(e.ecart), 0);
+      if (!isDevis && !isBLSansPrix && totalEcrit !== null && hasPrice) {
+        ecart = totalEcrit - ttcTotal;
       }
 
-      const compteDansDette = !isDevis && !isBLSansPrix;
-      const niveau = (perte > 0.01 || ecartsLignes.length > 0) ? 'critique' : 'conforme';
-      return { totalCalcule, totalEcrit, ecart, perte, isDevis, isBLSansPrix, compteDansDette, ecartsLignes, detailsLignes, niveau };
+      const compteDansVolume = !isDevis && !isBLSansPrix;
+      const hasEcart = Math.abs(ecart) > 0.01;
+      const hasProblem = hasEcart || unknownLines > 0;
+
+      return {
+        lignes: calcLines, htTotal, tvaTotal, ttcTotal, totalEcrit, ecart,
+        hasEcart, unknownLines, hasProblem, isDevis, isBLSansPrix, compteDansVolume,
+        date: doc.date || new Date().toLocaleDateString('fr-FR')
+      };
     }
 
-    /* ==================== APERÇU AVANT ENREGISTREMENT ==================== */
-    function ouvrirApercuImport(docs, metaLabel = '') {
-      if (!docs || !docs.length) return;
-      pendingApercuDocs = docs.map(d => ({ ...d, calc: recalculerDocument(d) }));
-      const zone = document.getElementById('apercu-liste');
-      const meta = document.getElementById('apercu-meta');
-      if (meta) meta.textContent = metaLabel || `${pendingApercuDocs.length} document(s)`;
-      zone.innerHTML = pendingApercuDocs.map((d, i) => {
-        const c = d.calc;
-        const ecartTxt = c.ecart && Math.abs(c.ecart) > 0.01
-          ? `<div class="ecart-box">⚠️ Total écrit : ${fmt(c.totalEcrit)} | Recalculé : ${fmt(c.totalCalcule)} | Écart : ${fmt(c.ecart)}</div>`
-          : '';
-        const blTxt = c.isBLSansPrix ? '<span class="pill pill-info">Quantités seules (0 FCFA)</span>' : '';
-        const devisTxt = c.isDevis ? '<span class="pill pill-info">Devis (hors dette)</span>' : '';
-        return `<div class="detail-card">
-          <div class="row" style="justify-content:space-between;">
-            <strong>#${i + 1} ${escapeHTML(labelTypeDoc(d.typeDoc))} — ${escapeHTML(d.client || 'Sans nom')}</strong>
-            <span class="pill pill-info">${escapeHTML(d.source || 'Saisie')}</span>
+    function calculerScoreGlobal(items) {
+      if (!items.length) return null;
+      let score = 100;
+      items.forEach(it => {
+        if (it.calc.hasEcart) score -= 25;
+        score -= it.calc.unknownLines * 20;
+      });
+      return Math.max(0, score);
+    }
+
+    /* ==================== APERÇU AVANT VALIDATION ==================== */
+    function setExportsEnabled(enabled) {
+      document.querySelectorAll('.export-gate').forEach(b => b.disabled = !enabled);
+    }
+
+    function afficherApercu(docs, label) {
+      pendingDocs = docs.filter(d => (d.lignes && d.lignes.length) || parseNum(d.totalEcrit) !== null);
+      if (!pendingDocs.length) return;
+      document.getElementById('apercu-badge').textContent = label || `${pendingDocs.length} doc(s)`;
+      document.getElementById('apercu-contenu').innerHTML = pendingDocs.map((d, i) => {
+        const c = calculerDoc(d);
+        return `<div class="doc-card">
+          <div class="doc-head"><strong>#${i + 1} ${esc(labelType(d.type))} — ${esc(d.nom || '')}</strong><span class="pill pill-info">${esc(d.source || 'Saisie')}</span></div>
+          <div class="doc-recap">
+            <span>HT : <strong>${fmt(c.htTotal)}</strong></span>
+            <span>TVA : <strong>${fmt(c.tvaTotal)}</strong></span>
+            <span>TTC recalculé : <strong>${fmt(c.ttcTotal)}</strong></span>
+            ${c.totalEcrit !== null ? `<span>Écrit : <strong>${fmt(c.totalEcrit)}</strong></span>` : ''}
+            ${c.hasEcart ? `<span style="color:#fca5a5;">Écart : <strong>${fmt(c.ecart)}</strong></span>` : ''}
           </div>
-          <div style="margin-top:6px;">${blTxt} ${devisTxt} <strong>Total recalculé : ${fmt(c.totalCalcule)}</strong></div>
-          ${ecartTxt}
-          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">${c.detailsLignes.map(x => escapeHTML(x.formule)).join(' • ')}</div>
+          ${c.lignes.map(l => `<div class="line-card"><div class="line-left"><div class="line-desig">${esc(l.designation)}</div><div class="line-meta">${l.status === 'unknown' ? '⚠️ Ligne non comprise' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-amount">${c.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div></div>`).join('')}
         </div>`;
       }).join('');
-      document.getElementById('panneau-apercu-import').style.display = 'block';
-      document.getElementById('panneau-apercu-import').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-    function annulerApercuImport() { pendingApercuDocs = []; document.getElementById('panneau-apercu-import').style.display = 'none'; }
-    function validerEtEnregistrerApercu() {
-      if (!pendingApercuDocs.length) return;
-      if (!verifierQuotaAvantAudit(pendingApercuDocs.length)) return;
-      const propres = pendingApercuDocs.map(({ calc, ...rest }) => rest);
-      window.facturesBrutes = [...window.facturesBrutes, ...propres];
-      ajouterAuQuota(propres.length);
-      pendingApercuDocs = [];
-      document.getElementById('panneau-apercu-import').style.display = 'none';
-      actualiserAudit();
-      sauvegarderAuditHistorique();
-      afficherToastAjout(`${propres.length} document(s) enregistré(s)`);
+      const ap = document.getElementById('panneau-apercu');
+      ap.style.display = 'block';
+      ap.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    /* ==================== IMPORT XLSX / XLS / CSV / PDF ==================== */
-    function gererFichiersUniversels(event) {
-      const files = Array.from(event.target.files || []);
-      event.target.value = '';
-      if (!files.length) return;
-      const imgs = files.filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
-      const docs = files.filter(f => !imgs.includes(f));
-      if (imgs.length) traiterListeImagesGemini(imgs);
-      if (docs.length) importerDocumentFichier(docs[0]);
+    function annulerApercu() { pendingDocs = []; document.getElementById('panneau-apercu').style.display = 'none'; }
+
+    function validerApercu() {
+      if (!pendingDocs.length) return;
+      if (!verifierQuota(pendingDocs.length)) return;
+      validatedDocs = [...validatedDocs, ...pendingDocs.map(d => ({ ...d, date: d.date || new Date().toLocaleDateString('fr-FR') }))];
+      ajouterQuota(pendingDocs.length);
+      pendingDocs = [];
+      document.getElementById('panneau-apercu').style.display = 'none';
+      rendreRapport();
+      sauvegarderHistorique();
+      setExportsEnabled(true);
+      const t = document.getElementById('toast-ajout');
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3500);
     }
 
-    function defusionnerCellules(ws) {
-      const merges = ws['!merges'] || [];
-      for (const m of merges) {
-        const refStart = XLSX.utils.encode_cell({ r: m.s.r, c: m.s.c });
-        const val = ws[refStart]?.v;
-        if (val === undefined) continue;
-        for (let r = m.s.r; r <= m.e.r; r++) {
-          for (let c = m.s.c; c <= m.e.c; c++) {
-            const addr = XLSX.utils.encode_cell({ r, c });
-            if (!ws[addr]) ws[addr] = { t: typeof val === 'number' ? 'n' : 's', v: val };
-          }
-        }
+    /* ==================== RENDU RAPPORT (PRIORITÉ 5) ==================== */
+    function rendreRapport() {
+      const panel = document.getElementById('panneau-rapport');
+      if (!validatedDocs.length) {
+        panel.style.display = 'none';
+        setExportsEnabled(false);
+        return;
       }
+      panel.style.display = 'block';
+      const items = validatedDocs.map((d, di) => ({ doc: d, di, calc: calculerDoc(d) }));
+      const volume = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
+      const ecartTotal = items.reduce((s, x) => s + Math.abs(x.calc.ecart), 0);
+      const nbProblemes = items.filter(x => x.calc.hasProblem).length;
+      const nbOk = items.length - nbProblemes;
+      const score = calculerScoreGlobal(items);
+
+      document.getElementById('grand-total-label').textContent = `Total général recalculé (${items.length} doc.)`;
+      document.getElementById('grand-total-value').textContent = fmt(volume);
+      document.getElementById('grand-total-sub').textContent = ecartTotal > 0 ? `Écart cumulé détecté : ${fmt(ecartTotal)}` : 'Aucun écart de total';
+
+      document.getElementById('kpi-docs').textContent = items.length;
+      document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)}`;
+      document.getElementById('kpi-ecarts').textContent = nbProblemes;
+      document.getElementById('kpi-perte').textContent = `Écart : ${fmt(ecartTotal)}`;
+      document.getElementById('kpi-ok').textContent = nbOk;
+      document.getElementById('kpi-score').textContent = score !== null ? `${score} %` : '—';
+      document.getElementById('kpi-score').style.color = score >= 80 ? 'var(--emerald)' : 'var(--danger)';
+
+      document.getElementById('rapport-liste').innerHTML = items.map(({ doc, di, calc }) => {
+        const badge = calc.hasProblem ? `<span class="pill pill-crit">${calc.hasEcart ? 'ÉCART' : 'À VÉRIFIER'}</span>` : '';
+        const ecartBox = calc.hasEcart ? `<div class="doc-ecart-banner">Total écrit : ${fmt(calc.totalEcrit)} • Recalculé : ${fmt(calc.ttcTotal)} • Écart : ${fmt(calc.ecart)}</div>` : '';
+        return `<div class="doc-card">
+          <div class="doc-head">
+            <div><strong>${esc(labelType(doc.type))}</strong> ${doc.nom ? `— ${esc(doc.nom)}` : ''} <span class="line-meta">(${esc(calc.date)})</span></div>
+            <div class="row">${badge}</div>
+          </div>
+          <div class="doc-recap">
+            <span>HT : <strong>${fmt(calc.htTotal)}</strong></span>
+            <span>TVA : <strong>${fmt(calc.tvaTotal)}</strong></span>
+            <span>TTC recalculé : <strong>${fmt(calc.ttcTotal)}</strong></span>
+            ${calc.isDevis ? '<span class="pill pill-info">Hors dette</span>' : ''}
+          </div>
+          ${ecartBox}
+          ${calc.lignes.map((l, li) => `<div class="line-card">
+            <div class="line-left">
+              <div class="line-desig">${esc(l.designation)}</div>
+              <div class="line-meta">${l.status === 'unknown' ? '⚠️ Non compris' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div>
+            </div>
+            <div class="line-right">
+              <div class="line-amount">${calc.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div>
+              <button type="button" class="btn-edit" onclick="ouvrirEditLigne(${di},${li})">✏️</button>
+            </div>
+          </div>`).join('')}
+        </div>`;
+      }).join('');
     }
 
-    function extraireFeuilleXlsx(wb, sheetName) {
-      const ws = wb.Sheets[sheetName];
-      if (!ws) return [];
-      defusionnerCellules(ws);
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+    /* ==================== PRIORITÉ 3 : IMPORT & COLLAGE TABLEAU ==================== */
+    function parseRowsToDoc(rows, source, defaultType = 'LISTE', nom = '') {
       const lignes = [];
       let totalEcrit = null;
-      let typeDoc = detecterTypeDocTexte(sheetName);
-
-      rows.forEach((row, rIdx) => {
-        const cells = row.map(c => String(c ?? '').trim());
-        const joined = cells.filter(Boolean).join(' ');
+      rows.forEach((cols, rIdx) => {
+        const clean = cols.map(c => String(c ?? '').trim());
+        const joined = clean.join(' ');
         if (!joined) return;
-        const tDetected = detecterTypeDocTexte(joined);
-        if (tDetected !== 'LISTE') typeDoc = tDetected;
-
-        if (/^\s*total(\s+(g[eé]n[eé]ral|ttc|ht|facture))?\s*$/i.test(cells[0] || '')) {
-          const num = cells.slice(1).map(parseMontant).find(n => n !== null);
-          if (num !== undefined) totalEcrit = num;
+        if (rIdx === 0 && /d[eé]signation|article|quantit|prix|tva|total/i.test(joined)) return;
+        if (/^total/i.test(clean[0])) {
+          const t = clean.slice(1).map(parseNum).find(n => n !== null);
+          if (t !== undefined) totalEcrit = t;
           return;
         }
-        // Ignore lignes d'en-tête classiques
-        if (rIdx === 0 && /designation|article|produit|qte|quantit|prix|montant/i.test(joined)) return;
-
-        const desig = cells[0] || `Ligne ${rIdx + 1}`;
-        const nums = cells.slice(1).map(parseMontant).filter(n => n !== null);
-        if (nums.length >= 2) {
-          lignes.push({ designation: desig, quantite: nums[0], prix_unitaire: nums[1], montant: nums[2] ?? (nums[0] * nums[1]) });
-        } else if (nums.length === 1) {
-          lignes.push({ designation: desig, montant: nums[0] });
+        const desig = clean[0] || '';
+        const q = parseNum(clean[1]);
+        const pu = parseNum(clean[2]);
+        const tvaPct = parseNum(clean[3]);
+        const colTot = parseNum(clean[4]);
+        if (colTot !== null && totalEcrit === null && !desig) { totalEcrit = colTot; return; }
+        if (q !== null || pu !== null || colTot !== null) {
+          lignes.push({ designation: desig || `Ligne ${rIdx + 1}`, quantite: q, prixUnitaire: pu, tvaPct, montantDirect: (q === null || pu === null) ? colTot : null });
+        } else {
+          const m = desig.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)(?:\s*(?:HT)?\s*TVA\s*(\d+(?:[.,]\d+)?)\s*%)?$/i);
+          if (m) {
+            lignes.push({ designation: m[1].trim(), quantite: parseNum(m[2]), prixUnitaire: parseNum(m[3]), tvaPct: parseNum(m[4]) });
+          } else {
+            const single = parseNum(desig);
+            if (single !== null) lignes.push({ designation: fmtSp(Math.abs(single)), montantDirect: single });
+            else lignes.push({ designation: desig });
+          }
         }
       });
-
-      if (!lignes.length && totalEcrit === null) return [];
-      return [{
-        typeDoc,
-        client: sheetName,
-        source: `XLSX • ${sheetName}`,
-        lignes,
-        totalEcrit,
-        provenance: lignes.map((_, i) => `${sheetName} • Ligne ${i + 1}`)
-      }];
+      return { type: defaultType, nom: nom || labelType(defaultType), source, lignes, totalEcrit };
     }
 
-    window.importerToutesFeuillesXlsx = function() {
-      if (!pendingWorkbook) return;
-      const docs = pendingWorkbook.SheetNames.flatMap(n => extraireFeuilleXlsx(pendingWorkbook, n));
-      fermerToutesModales();
-      if (!docs.length) return alert('Aucune donnée exploitable trouvée dans ce fichier Excel.');
-      ouvrirApercuImport(docs, `${pendingXlsxName} (${pendingWorkbook.SheetNames.length} feuilles)`);
-    };
+    function lancerAudit() {
+      const raw = (document.getElementById('excel-paste-text').value || '').trim();
+      const bv = document.getElementById('bandeau-vide');
+      if (!raw) { bv.style.display = 'block'; bv.textContent = 'Saisissez ou collez un document avant de lancer l’aperçu.'; return; }
+      bv.style.display = 'none';
 
-    window.importerFeuillesSelectionneesXlsx = function() {
-      if (!pendingWorkbook) return;
-      const checks = Array.from(document.querySelectorAll('#liste-feuilles-xlsx input[type="checkbox"]:checked')).map(c => c.value);
-      if (!checks.length) return alert('Sélectionnez au moins une feuille.');
-      const docs = checks.flatMap(n => extraireFeuilleXlsx(pendingWorkbook, n));
-      fermerToutesModales();
-      ouvrirApercuImport(docs, `${pendingXlsxName} (${checks.length} feuille(s))`);
-    };
+      // Détection tableau CSV séparateur ;
+      if (raw.includes(';')) {
+        const rows = raw.split(/\r?\n/).filter(Boolean).map(l => l.split(';'));
+        const doc = parseRowsToDoc(rows, 'Tableau CSV collé', 'FACTURE', 'Tableau importé');
+        if (!doc.lignes.length && doc.totalEcrit === null) { bv.style.display = 'block'; bv.textContent = 'Tableau CSV non reconnu.'; return; }
+        afficherApercu([doc], 'Tableau CSV');
+        return;
+      }
 
-    async function importerDocumentFichier(file) {
+      const blocs = raw.split(/\r?\n\s*\r?\n+/).filter(Boolean);
+      const docs = blocs.map((b, i) => {
+        const lines = b.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        let type = detectType(b);
+        let totalEcrit = null;
+        const lignes = [];
+        lines.forEach(line => {
+          const mTot = line.match(/^(?:total(?:\s+(?:ttc|écrit|ecrit))?|=)\s*[:=]?\s*(.+)$/i);
+          if (mTot) { totalEcrit = parseNum(mTot[1]); return; }
+          const mArt = line.match(/^(.*?)\s+(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)(?:\s*(?:HT)?\s*TVA\s*(\d+(?:[.,]\d+)?)\s*%)?$/i);
+          if (mArt) { lignes.push({ designation: mArt[1].trim(), quantite: parseNum(mArt[2]), prixUnitaire: parseNum(mArt[3]), tvaPct: parseNum(mArt[4]) }); return; }
+          const mNum = line.match(/^(.*?)\s+(-?\d[\d\s.,]*)\s*(?:fcfa|xof)?$/i);
+          if (mNum && mNum[1].trim()) { lignes.push({ designation: mNum[1].trim(), montantDirect: parseNum(mNum[2]) }); return; }
+          const solo = parseNum(line);
+          if (solo !== null) { lignes.push({ designation: fmtSp(Math.abs(solo)), montantDirect: solo }); return; }
+          if (/^facture$|^devis$|^reçu$|^ticket$|^avoir$/i.test(line)) return;
+          lignes.push({ designation: line });
+        });
+        return { type, nom: `${labelType(type)} ${i + 1}`, source: 'Texte', lignes, totalEcrit };
+      });
+      afficherApercu(docs, 'Aperçu texte');
+    }
+
+    function gererFichiersUniversels(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+      const imgs = files.filter(f => f.type.startsWith('image/'));
+      const docs = files.filter(f => !f.type.startsWith('image/'));
+      if (imgs.length) traiterPhotosAudit(imgs);
+      if (docs.length) importerFichier(docs[0]);
+    }
+
+    async function importerFichier(file) {
       const ext = (file.name.split('.').pop() || '').toLowerCase();
-      const prog = document.getElementById('ocr-progress');
       try {
         if (ext === 'xlsx' || ext === 'xls') {
-          const buf = await file.arrayBuffer();
-          const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellFormula: true });
-          if (!wb.SheetNames || !wb.SheetNames.length) return alert('Fichier Excel illisible ou vide.');
-          pendingWorkbook = wb;
-          pendingXlsxName = file.name;
+          const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellFormula: true });
+          if (!wb.SheetNames.length) return alert('Fichier Excel illisible.');
+          pendingWorkbook = wb; pendingXlsxName = file.name;
           if (wb.SheetNames.length > 1) {
-            document.getElementById('liste-feuilles-xlsx').innerHTML = wb.SheetNames.map(n =>
-              `<label style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--surface-2);border-radius:8px;"><input type="checkbox" value="${escapeHTML(n)}" checked /><span>${escapeHTML(n)}</span></label>`
-            ).join('');
-            ouvrirModale('modal-feuilles-xlsx');
-            return;
+            document.getElementById('liste-feuilles-xlsx').innerHTML = wb.SheetNames.map(n => `<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" value="${esc(n)}" checked />${esc(n)}</label>`).join('');
+            ouvrirModale('modal-feuilles-xlsx'); return;
           }
-          const docs = extraireFeuilleXlsx(wb, wb.SheetNames[0]);
-          if (!docs.length) return alert('Fichier Excel sans lignes exploitables.');
-          ouvrirApercuImport(docs, `${file.name} • ${wb.SheetNames[0]}`);
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+          afficherApercu([parseRowsToDoc(rows, `XLSX • ${wb.SheetNames[0]}`, 'FACTURE', file.name)], file.name);
           return;
         }
-
         if (ext === 'csv' || ext === 'txt') {
           const txt = new TextDecoder('utf-8').decode(await file.arrayBuffer());
-          const rows = txt.split(/\r?\n/).filter(r => r.trim());
-          const lignes = [];
-          rows.forEach((r, idx) => {
-            const cols = r.split(/[;,\t|]/).map(c => c.trim());
-            if (idx === 0 && /designation|article|produit|montant|prix/i.test(r)) return;
-            const nums = cols.slice(1).map(parseMontant).filter(n => n !== null);
-            if (nums.length >= 2) lignes.push({ designation: cols[0] || `Ligne ${idx + 1}`, quantite: nums[0], prix_unitaire: nums[1] });
-            else if (nums.length === 1) lignes.push({ designation: cols[0] || `Ligne ${idx + 1}`, montant: nums[0] });
-            else {
-              const single = parseMontant(cols[0]);
-              if (single !== null) lignes.push({ designation: `Ligne ${idx + 1}`, montant: single });
-            }
-          });
-          if (!lignes.length) return alert('CSV illisible ou vide.');
-          ouvrirApercuImport([{ typeDoc: detecterTypeDocTexte(txt), client: file.name, source: `CSV • ${file.name}`, lignes, totalEcrit: null }], file.name);
+          const rows = txt.split(/\r?\n/).filter(Boolean).map(l => l.split(/[;,\t]/));
+          afficherApercu([parseRowsToDoc(rows, `CSV • ${file.name}`, 'FACTURE', file.name)], file.name);
           return;
         }
-
         if (ext === 'pdf') {
-          prog.style.display = 'block';
-          prog.textContent = `📄 Lecture du PDF : ${file.name}...`;
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
           const docs = [];
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
-            const content = await page.getTextContent();
-            const txt = content.items.map(it => it.str).join(' ').trim();
-            if (txt.length > 25) {
-              const lignes = txt.split(/\s{2,}|\n/).map(s => s.trim()).filter(Boolean).map(seg => {
-                const m = seg.match(/^(.*?)\s+(-?\d[\d\s.,]*)\s*(?:fcfa|xof)?$/i);
-                return m ? { designation: m[1], montant: parseMontant(m[2]) } : { designation: seg };
-              }).filter(l => l.montant !== null || /[0-9]/.test(l.designation));
-              docs.push({ typeDoc: detecterTypeDocTexte(txt), client: `${file.name} (Page ${p})`, source: `PDF • Page ${p}`, lignes, totalEcrit: null });
-            } else {
-              // PDF scanné -> rendu image vers Gemini
-              const vp = page.getViewport({ scale: 1.5 });
-              const canvas = document.createElement('canvas'); canvas.width = vp.width; canvas.height = vp.height;
-              await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-              const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
-              const imgFile = new File([blob], `${file.name}-p${p}.jpg`, { type: 'image/jpeg' });
-              const extraits = await analyserImageAvecGemini(imgFile);
-              extraits.forEach(d => { d.source = `PDF scanné • Page ${p}`; docs.push(d); });
-            }
+            const c = await page.getTextContent();
+            const txt = c.items.map(it => it.str).join(' ');
+            const lines = txt.split(/\s{2,}|\n/).filter(Boolean).map(l => [l]);
+            docs.push(parseRowsToDoc(lines, `PDF Page ${p}`, detectType(txt), `${file.name} p.${p}`));
           }
-          prog.style.display = 'none';
-          if (!docs.length) return alert('PDF illisible ou vide.');
-          ouvrirApercuImport(docs, `${file.name} (${pdf.numPages} page(s))`);
+          afficherApercu(docs, file.name);
         }
-      } catch (err) {
-        prog.style.display = 'none';
-        alert(`Fichier illisible : ${err.message || 'format non supporté'}`);
-      }
+      } catch (err) { alert('Fichier illisible : ' + err.message); }
     }
 
-    /* ==================== CRÉATION DE DOCUMENT ==================== */
-    window.ouvrirCreateurDocument = function() { ouvrirModale('modal-creer-doc'); };
-    window.ajouterDocumentCree = function() {
-      const typeDoc = document.getElementById('new-doc-type').value;
-      const client = (document.getElementById('new-doc-client').value || '').trim() || labelTypeDoc(typeDoc);
-      const rawLines = (document.getElementById('new-doc-lignes').value || '').split(/\r?\n/).filter(Boolean);
-      const lignes = rawLines.map(r => {
-        const parts = r.split('|').map(x => x.trim());
-        if (parts.length >= 3) return { designation: parts[0], quantite: parseMontant(parts[1]), prix_unitaire: parseMontant(parts[2]) };
-        if (parts.length === 2) {
-          const n = parseMontant(parts[1]);
-          return typeDoc === 'BON_LIVRAISON' ? { designation: parts[0], quantite: n } : { designation: parts[0], montant: n };
-        }
-        return { designation: parts[0], montant: parseMontant(parts[0]) };
-      });
-      fermerToutesModales();
-      ouvrirApercuImport([{ typeDoc, client, source: 'Création manuelle', lignes, totalEcrit: null }], 'Nouveau document');
+    window.importerToutesFeuillesXlsx = function() {
+      const docs = pendingWorkbook.SheetNames.map(n => parseRowsToDoc(XLSX.utils.sheet_to_json(pendingWorkbook.Sheets[n], { header: 1, raw: true, defval: '' }), `XLSX • ${n}`, 'FACTURE', n));
+      fermerModales(); afficherApercu(docs, pendingXlsxName);
+    };
+    window.importerFeuillesSelectionneesXlsx = function() {
+      const sel = Array.from(document.querySelectorAll('#liste-feuilles-xlsx input:checked')).map(i => i.value);
+      if (!sel.length) return;
+      const docs = sel.map(n => parseRowsToDoc(XLSX.utils.sheet_to_json(pendingWorkbook.Sheets[n], { header: 1, raw: true, defval: '' }), `XLSX • ${n}`, 'FACTURE', n));
+      fermerModales(); afficherApercu(docs, pendingXlsxName);
     };
 
-    /* ==================== AUDIT TEXTE / LISTE SANS SIGNE ==================== */
-    function lancerAudit() {
-      const txt = (document.getElementById('excel-paste-text').value || '').trim();
-      const bv = document.getElementById('bandeau-vide');
-      if (!txt) { bv.style.display = 'block'; bv.textContent = 'Collez une liste, un calcul ou un document avant de lancer l’audit.'; return; }
-      bv.style.display = 'none';
+    window.ouvrirCreateurDocument = function() { ouvrirModale('modal-creer-doc'); };
+    window.ajouterDocumentCree = function() {
+      const type = document.getElementById('new-doc-type').value;
+      const nom = (document.getElementById('new-doc-nom').value || '').trim() || labelType(type);
+      const rows = (document.getElementById('new-doc-lignes').value || '').split(/\r?\n/).filter(Boolean).map(l => l.split('|'));
+      fermerModales();
+      afficherApercu([parseRowsToDoc(rows, 'Création', type, nom)], 'Nouveau document');
+    };
 
-      const blocs = txt.split(/\r?\n\s*\r?\n+/).filter(Boolean);
-      const docs = blocs.map((bloc, idx) => {
-        const lines = bloc.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-        let totalEcrit = null;
-        const lignes = [];
-        lines.forEach(line => {
-          const mTot = line.match(/^total(?:\s+(?:écrit|ecrit|ttc|général))?\s*[:=]\s*(.+)$/i);
-          if (mTot) { totalEcrit = parseMontant(mTot[1]); return; }
-          const mMult = line.match(/^(.*?)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)(?:\s*=\s*(.+))?$/i);
-          if (mMult) {
-            lignes.push({ designation: mMult[1].trim() || line, quantite: parseMontant(mMult[2]), prix_unitaire: parseMontant(mMult[3]), montant: mMult[4] ? parseMontant(mMult[4]) : null });
-            return;
-          }
-          const mNum = line.match(/^(.*?)\s+(-?\d[\d\s.,]*)\s*(?:fcfa|xof)?$/i);
-          if (mNum && mNum[1].trim()) { lignes.push({ designation: mNum[1].trim(), montant: parseMontant(mNum[2]) }); return; }
-          const seuls = parseMontant(line);
-          if (seuls !== null) { lignes.push({ designation: `Montant ${lignes.length + 1}`, montant: seuls }); return; }
-          lignes.push({ designation: line });
-        });
-        return { typeDoc: detecterTypeDocTexte(bloc), client: `Document ${idx + 1}`, source: 'Saisie texte', lignes, totalEcrit };
-      });
-      ouvrirApercuImport(docs, 'Aperçu saisie texte');
-    }
-
-    function actualiserAudit() {
-      window.resultats = window.facturesBrutes.map((f, idx) => ({ ...f, origIndex: idx, calc: recalculerDocument(f) }));
-      const totalDocs = window.resultats.length;
-      const detteDocs = window.resultats.filter(r => r.calc.compteDansDette);
-      const volume = detteDocs.reduce((s, r) => s + r.calc.totalCalcule, 0);
-      const perte = window.resultats.reduce((s, r) => s + r.calc.perte, 0);
-      const crit = window.resultats.filter(r => r.calc.niveau === 'critique').length;
-      const conf = window.resultats.filter(r => r.calc.niveau === 'conforme').length;
-
-      document.getElementById('grand-total-banner').style.display = totalDocs ? 'flex' : 'none';
-      document.getElementById('grand-total-value').textContent = fmt(volume);
-      document.getElementById('grand-total-sub').textContent = `${totalDocs} document(s) • ${detteDocs.length} compté(s) dans le total`;
-
-      document.getElementById('kpi-total').textContent = totalDocs;
-      document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)}`;
-      document.getElementById('kpi-crit').textContent = crit;
-      document.getElementById('kpi-vig').textContent = '0';
-      document.getElementById('kpi-info').textContent = conf;
-      document.getElementById('kpi-perte-val').textContent = fmt(perte);
-      document.getElementById('kpi-perte-val').style.color = perte > 0 ? 'var(--danger)' : 'var(--emerald)';
-
-      const scoreEl = document.getElementById('kpi-score');
-      if (!totalDocs) { scoreEl.textContent = 'Non calculable'; scoreEl.style.color = 'var(--muted)'; }
-      else {
-        const score = Math.max(0, 100 - crit * 20);
-        scoreEl.textContent = `${score} %`;
-        scoreEl.style.color = score >= 80 ? 'var(--emerald)' : 'var(--danger)';
-      }
-
-      const tbody = document.getElementById('audit-tbody');
-      if (!totalDocs) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Aucun document enregistré.</td></tr>'; return; }
-
-      const rows = [];
-      window.resultats.forEach(r => {
-        const c = r.calc;
-        const pill = c.niveau === 'critique' ? '<span class="pill pill-crit">ÉCART</span>' : '<span class="pill pill-ok">OK</span>';
-        const src = `<div class="meta-source">${escapeHTML(r.source || 'Saisie')}</div>`;
-        const ecartHtml = Math.abs(c.ecart) > 0.01 ? `<div class="ecart-box">Écrit : ${fmt(c.totalEcrit)} • Écart : ${fmt(c.ecart)}</div>` : '';
-        (c.detailsLignes || []).forEach((dl, li) => {
-          rows.push(`<tr class="data-row" data-statut="${c.niveau}">
-            <td>${li === 0 ? `<strong>${escapeHTML(labelTypeDoc(r.typeDoc))}</strong><br/><span style="font-size:0.78rem;color:var(--muted);">${escapeHTML(r.client || '')}</span>${src}` : ''}</td>
-            <td>${escapeHTML(dl.formule)}</td>
-            <td class="montant-col">${c.isBLSansPrix ? 'Qté seule' : fmt(dl.val)}${li === 0 ? ecartHtml : ''}</td>
-            <td style="text-align:center;"><button type="button" class="btn-edit-ligne" onclick="ouvrirEditLigne(${r.origIndex},${li})">✏️</button></td>
-            <td>${li === 0 ? pill : ''}</td>
-          </tr>`);
-        });
-      });
-      rows.push(`<tr class="total-sticky-row"><td colspan="2">TOTAL GÉNÉRAL RECALCULÉ</td><td class="montant-col">${fmt(volume)}</td><td colspan="2"></td></tr>`);
-      tbody.innerHTML = rows.join('');
-      safeSet(AUDIT_EN_COURS_KEY, JSON.stringify({ facturesBrutes: window.facturesBrutes }));
-    }
-
-    function setFiltreStatut(st, btn) {
-      window.filtreStatutActif = st;
-      document.querySelectorAll('.filtre-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      appliquerFiltresTableau();
-    }
-    function appliquerFiltresTableau() {
-      const q = (document.getElementById('filtre-recherche')?.value || '').toLowerCase().trim();
-      const st = window.filtreStatutActif;
-      document.querySelectorAll('#audit-tbody tr.data-row').forEach(tr => {
-        const okSt = st === 'tous' || tr.dataset.statut === st;
-        const okQ = !q || tr.textContent.toLowerCase().includes(q);
-        tr.style.display = (okSt && okQ) ? '' : 'none';
-      });
-    }
-
-    window.ouvrirEditLigne = function(docIdx, li) {
-      const doc = window.facturesBrutes[docIdx]; const l = doc?.lignes?.[li]; if (!l) return;
-      editCtx = { docIdx, li };
-      document.getElementById('edit-ligne-desig').value = l.designation || '';
-      document.getElementById('edit-ligne-qte').value = l.quantite ?? '';
-      document.getElementById('edit-ligne-pu').value = l.prix_unitaire ?? '';
-      document.getElementById('edit-ligne-montant').value = l.montant ?? '';
+    window.ouvrirEditLigne = function(di, li) {
+      const l = validatedDocs[di]?.lignes?.[li]; if (!l) return;
+      editCtx = { di, li };
+      document.getElementById('edit-desig').value = l.designation || '';
+      document.getElementById('edit-qte').value = l.quantite ?? '';
+      document.getElementById('edit-pu').value = l.prixUnitaire ?? '';
+      document.getElementById('edit-tva').value = l.tvaPct ?? '';
       ouvrirModale('modal-edit-ligne');
     };
     window.sauvegarderEditLigne = function() {
       if (!editCtx) return;
-      const l = window.facturesBrutes[editCtx.docIdx]?.lignes?.[editCtx.li]; if (!l) return;
-      l.designation = document.getElementById('edit-ligne-desig').value.trim();
-      l.quantite = parseMontant(document.getElementById('edit-ligne-qte').value);
-      l.prix_unitaire = parseMontant(document.getElementById('edit-ligne-pu').value);
-      l.montant = parseMontant(document.getElementById('edit-ligne-montant').value);
-      fermerToutesModales(); actualiserAudit(); sauvegarderAuditHistorique();
+      const l = validatedDocs[editCtx.di]?.lignes?.[editCtx.li]; if (!l) return;
+      l.designation = document.getElementById('edit-desig').value.trim();
+      l.quantite = parseNum(document.getElementById('edit-qte').value);
+      l.prixUnitaire = parseNum(document.getElementById('edit-pu').value);
+      l.tvaPct = parseNum(document.getElementById('edit-tva').value);
+      fermerModales(); rendreRapport(); sauvegarderHistorique();
     };
 
-    /* ==================== CALCULATRICE (CAMÉRA SEULE) ==================== */
-    function formaterCalc(v) {
-      if (!Number.isFinite(v)) return 'Erreur';
-      return Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+    /* ==================== PRIORITÉ 2 : HISTORIQUE ==================== */
+    function sauvegarderHistorique() {
+      if (!validatedDocs.length) return;
+      const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
+      const volume = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
+      const ecart = items.reduce((s, x) => s + Math.abs(x.calc.ecart), 0);
+      const score = calculerScoreGlobal(items);
+      const hist = jsonS(getS(HIST_KEY, '[]'), []);
+      const titre = items.length === 1 ? `${labelType(items[0].doc.type)} — ${items[0].doc.nom || ''}` : `${items.length} documents (${labelType(items[0].doc.type)})`;
+      hist.unshift({ date: new Date().toLocaleString('fr-FR'), titre, volume, ecart, score, docs: validatedDocs });
+      setS(HIST_KEY, JSON.stringify(hist.slice(0, 20)));
     }
-    function rendreCalc() {
-      document.getElementById('calc-expr').textContent = calcExpr || '0';
-      const ev = calcExpr ? evaluerExpressionMath(calcExpr) : 0;
-      const resEl = document.getElementById('calc-result');
-      if (ev === null) { resEl.textContent = 'Erreur'; resEl.classList.add('error'); }
-      else { resEl.textContent = formaterCalc(ev); resEl.classList.remove('error'); }
-      document.getElementById('calc-tape').innerHTML = calcRuban.map(it =>
-        `<button type="button" class="calc-tape-item" onclick="calcExpr='${escapeHTML(it.expr)}';rendreCalc();"><span>${escapeHTML(it.expr)}</span><strong>= ${escapeHTML(it.res)}</strong></button>`
-      ).join('');
+    function ouvrirHistorique() {
+      const hist = jsonS(getS(HIST_KEY, '[]'), []);
+      document.getElementById('liste-historique').innerHTML = hist.length
+        ? hist.map((h, i) => `<div class="detail-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div><strong>${esc(h.titre)}</strong><br/><span class="line-meta">${esc(h.date)} • Total : ${fmt(h.volume)}${h.ecart ? ` • Écart : ${fmt(h.ecart)}` : ''} • Score : ${h.score ?? '—'}%</span></div>
+            <div class="row"><button type="button" class="secondary" onclick="rechargerHistorique(${i})">📂 Rouvrir</button><button type="button" class="btn-clear" onclick="supprimerAuditHistorique(${i})">🗑️</button></div>
+          </div>`).join('')
+        : '<p class="line-meta">Aucun audit enregistré.</p>';
+      ouvrirModale('modal-historique');
     }
-    window.ouvrirCalculatrice = function() { fermerToutesModales(); document.getElementById('audit-screen').style.display = 'none'; document.getElementById('calc-screen').style.display = 'block'; rendreCalc(); synchroniserEspaceHeader(); };
-    window.fermerCalculatrice = function() { document.getElementById('calc-screen').style.display = 'none'; document.getElementById('audit-screen').style.display = 'block'; synchroniserEspaceHeader(); };
-    window.calcAppuyerTouche = function(t) { calcExpr = (calcExpr === '0' && /[0-9]/.test(t)) ? t : (calcExpr + t); rendreCalc(); };
-    window.calcEffacerDernier = function() { calcExpr = calcExpr.slice(0, -1); rendreCalc(); };
-    window.calcToutEffacer = function() { calcExpr = ''; rendreCalc(); };
-    window.calcValiderEgal = function() {
-      if (!calcExpr.trim()) return;
-      const ev = evaluerExpressionMath(calcExpr);
-      const res = ev === null ? 'Erreur' : formaterCalc(ev);
-      calcRuban.unshift({ expr: calcExpr, res });
-      safeSet(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40)));
-      rendreCalc();
+    window.rechargerHistorique = function(i) {
+      const hist = jsonS(getS(HIST_KEY, '[]'), []);
+      if (!hist[i] || !Array.isArray(hist[i].docs)) return;
+      validatedDocs = hist[i].docs;
+      fermerModales(); rendreRapport(); setExportsEnabled(true);
     };
-    window.effacerRubanCalculatrice = function() { calcRuban = []; safeRem(CALC_RUBAN_KEY); rendreCalc(); };
-
-    window.ouvrirCameraCalculatrice = function() {
-      camMode = 'calc'; ouvrirModale('cam-modal');
-      navigator.mediaDevices?.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-        .then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; })
-        .catch(() => { fermerCamera(); document.getElementById('calc-status').textContent = 'Caméra indisponible sur cet appareil.'; document.getElementById('calc-status').style.display = 'block'; });
+    window.supprimerAuditHistorique = function(i) {
+      const hist = jsonS(getS(HIST_KEY, '[]'), []);
+      hist.splice(i, 1); setS(HIST_KEY, JSON.stringify(hist)); ouvrirHistorique();
     };
+    function effacerToutHistorique() { setS(HIST_KEY, '[]'); ouvrirHistorique(); }
 
-    async function analyserPhotoCalculatrice(file) {
-      const st = document.getElementById('calc-status');
-      st.textContent = '⏳ Lecture de l’opération...'; st.style.display = 'block';
-      try {
-        const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1600, 0.92);
-        const prompt = 'Extrais uniquement l’opération mathématique écrite (ex: 22:2, 4 x 2500). ":" = division. JSON strict: {"operation":"..."}';
-        const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, imageBase64, mimeType }) });
+    /* ==================== PRIORITÉ 4 : EXPORTS PDF & CSV ==================== */
+    function exporterCSV() {
+      if (!validatedDocs.length) return;
+      const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
+      const rows = [['Type', 'Nom', 'Date', 'Désignation', 'Qté', 'PU HT', 'TVA %', 'HT', 'TVA', 'TTC recalculé', 'Total écrit', 'Écart']];
+      items.forEach(({ doc, calc }) => {
+        calc.lignes.forEach(l => rows.push([labelType(doc.type), doc.nom || '', calc.date, l.designation, l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0, l.ht, l.tva, l.ttc, calc.totalEcrit ?? '', calc.ecart]));
+      });
+      const vol = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
+      const ecart = items.reduce((s, x) => s + Math.abs(x.calc.ecart), 0);
+      rows.push([], ['RÉSUMÉ', '', '', '', '', '', '', '', '', vol, '', ecart]);
+      const csv = '\uFEFF' + rows.map(r => r.map(v => {
+        const s = String(v ?? '');
+        return /[;\n"]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      }).join(';')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'compteyes-audit.csv'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exporterPDF() {
+      if (!validatedDocs.length) return;
+      const docPdf = new window.jspdf.jsPDF();
+      let y = 16;
+      const write = t => { String(t).split('\n').forEach(line => { if (y > 275) { docPdf.addPage(); y = 16; } docPdf.text(line, 14, y); y += 6; }); };
+      const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
+      const vol = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
+      const ecart = items.reduce((s, x) => s + Math.abs(x.calc.ecart), 0);
+      const score = calculerScoreGlobal(items);
+      write('RAPPORT COMPT EYES');
+      write(`Score : ${score ?? '—'}% | Total recalculé : ${fmtSp(vol)} FCFA | Écart : ${fmtSp(ecart)} FCFA`);
+      items.forEach(({ doc, calc }) => {
+        write(`\n${calc.date} - ${labelType(doc.type)} ${doc.nom || ''}`);
+        calc.lignes.forEach(l => write(`  ${l.designation} : ${fmtSp(l.ttc)} FCFA (HT ${fmtSp(l.ht)}, TVA ${fmtSp(l.tva)})`));
+        write(`  HT ${fmtSp(calc.htTotal)} | TVA ${fmtSp(calc.tvaTotal)} | TTC recalculé ${fmtSp(calc.ttcTotal)}${calc.totalEcrit !== null ? ` | Écrit ${fmtSp(calc.totalEcrit)} | Écart ${fmtSp(calc.ecart)}` : ''}`);
+      });
+      docPdf.save('compteyes-audit.pdf');
+    }
+
+    function partagerWhatsApp() {
+      if (!validatedDocs.length) return;
+      const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
+      const vol = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
+      window.open('https://wa.me/?text=' + encodeURIComponent(`ComptEyes • ${items.length} doc(s) • Total recalculé : ${fmt(vol)} • Score : ${calculerScoreGlobal(items)}%`), '_blank', 'noopener,noreferrer');
+    }
+
+    async function lancerAnalyseGemini() {
+      if (!validatedDocs.length) return;
+      const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `Synthèse audit : ${JSON.stringify(validatedDocs)}` }) });
+      const d = await res.json();
+      alert(d.texte || 'Analyse terminée.');
+    }
+
+    /* ==================== PHOTO / CAMÉRA & CALCULATRICE ==================== */
+    async function traiterPhotosAudit(files) {
+      const prog = document.getElementById('ocr-progress'); prog.style.display = 'block';
+      const docs = [];
+      for (const f of files) {
+        prog.textContent = `Lecture photo : ${f.name}...`;
+        const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
+        const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'JSON strict {"type":"FACTURE","nom":"","totalEcrit":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null}]}', imageBase64: b64, mimeType: f.type || 'image/jpeg' }) });
         const data = await res.json();
-        const parsed = extraireJsonDepuisReponse(data.texte || '{}');
-        const op = String(parsed.operation || '').replace(/=.*$/, '').trim();
-        if (!op) { st.textContent = 'Aucune opération reconnue.'; return; }
-        calcExpr = op;
-        const ev = evaluerExpressionMath(op);
-        const resTxt = ev === null ? 'Erreur' : formaterCalc(ev);
-        calcRuban.unshift({ expr: op, res: resTxt });
-        safeSet(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40)));
-        st.style.display = 'none';
-        rendreCalc();
-      } catch (e) { st.textContent = 'Erreur caméra calcul : ' + e.message; }
+        const m = String(data.texte || '').match(/\{[\s\S]*\}/);
+        if (m) { const p = JSON.parse(m[0]); docs.push({ type: p.type || 'FACTURE', nom: p.nom || f.name, source: 'Photo', totalEcrit: p.totalEcrit, lignes: p.lignes || [] }); }
+      }
+      prog.style.display = 'none';
+      afficherApercu(docs, `${files.length} photo(s)`);
     }
 
-    /* ==================== AUDIT PHOTO / CAMERA ==================== */
-    async function ouvrirCamera() {
-      if (!verifierQuotaAvantAudit(1)) return;
-      camMode = 'audit'; ouvrirModale('cam-modal');
-      try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); document.getElementById('cam-video').srcObject = camStream; }
-      catch { fermerCamera(); document.getElementById('photo-file').click(); }
-    }
-    function fermerCamera() { fermerToutesModales(); }
+    function ouvrirCamera() { camMode = 'audit'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => { fermerModales(); document.getElementById('photo-file').click(); }); }
+    function ouvrirCameraCalculatrice() { camMode = 'calc'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => fermerModales()); }
     function capturerPhotoCamera() {
       const v = document.getElementById('cam-video'); if (!v.videoWidth) return;
       const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
-      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-      const mode = camMode; fermerCamera();
-      c.toBlob(b => { if (!b) return; const f = new File([b], `capture-${Date.now()}.jpg`, { type: 'image/jpeg' }); if (mode === 'calc') analyserPhotoCalculatrice(f); else traiterListeImagesGemini([f]); }, 'image/jpeg', 0.92);
+      c.getContext('2d').drawImage(v, 0, 0);
+      const mode = camMode; fermerModales();
+      c.toBlob(async b => {
+        if (!b) return;
+        const file = new File([b], 'capture.jpg', { type: 'image/jpeg' });
+        if (mode === 'calc') {
+          const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(file); });
+          const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'Opération mathématique seule (ex 22:2) en JSON {"op":""}', imageBase64: b64, mimeType: 'image/jpeg' }) });
+          const d = await res.json();
+          const m = String(d.texte || '').match(/\{[\s\S]*\}/);
+          if (m) { calcExpr = JSON.parse(m[0]).op || ''; calcValiderEgal(); }
+        } else traiterPhotosAudit([file]);
+      }, 'image/jpeg', 0.9);
     }
 
-    function compresserImageVersBase64(file, maxW = 1600, q = 0.92) {
-      return new Promise(resolve => {
-        const u = URL.createObjectURL(file), img = new Image();
-        img.onload = () => {
-          URL.revokeObjectURL(u);
-          let w = img.naturalWidth, h = img.naturalHeight;
-          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
-          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-          cv.getContext('2d').drawImage(img, 0, 0, w, h);
-          const d = cv.toDataURL('image/jpeg', q);
-          resolve({ base64: d.slice(d.indexOf(',') + 1), mimeType: 'image/jpeg' });
-        };
-        img.src = u;
-      });
+    function evalCalc(expr) {
+      const s = String(expr || '').replace(/(\d)\s*:\s*(\d)/g, '$1/$2').replace(/×/g, '*').replace(/÷/g, '/').replace(/,/g, '.');
+      if (!/^[0-9+\-*/().\s]+$/.test(s)) return null;
+      try { const v = Function(`"use strict";return(${s})`)(); return Number.isFinite(v) ? v : null; } catch { return null; }
     }
-    function extraireJsonDepuisReponse(txt) {
-      const s = String(txt || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-      try { return JSON.parse(s); } catch { const m = s.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : {}; }
+    function rendreCalc() {
+      document.getElementById('calc-expr').textContent = calcExpr || '0';
+      const v = calcExpr ? evalCalc(calcExpr) : 0;
+      document.getElementById('calc-result').textContent = v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+      document.getElementById('calc-tape').innerHTML = calcRuban.map(x => `<button type="button" class="calc-tape-item" onclick="calcExpr='${esc(x.expr)}';rendreCalc();"><span>${esc(x.expr)}</span><strong>= ${esc(x.res)}</strong></button>`).join('');
     }
-    async function analyserImageAvecGemini(file) {
-      const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file);
-      const prompt = 'Extrais en JSON strict {"factures":[{"type_document":"FACTURE_SIMPLE","fournisseur":null,"montant_ttc":null,"lignes":[{"designation":null,"quantite":null,"prix_unitaire":null,"montant":null}]}]}';
-      const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, imageBase64, mimeType }) });
-      const data = await res.json();
-      const parsed = extraireJsonDepuisReponse(data.texte || '{}');
-      const arr = Array.isArray(parsed.factures) ? parsed.factures : [parsed];
-      return arr.map(j => ({
-        typeDoc: detecterTypeDocTexte(j.type_document || ''),
-        client: j.fournisseur || file.name,
-        source: `Photo • ${file.name}`,
-        totalEcrit: parseMontant(j.montant_ttc),
-        lignes: (j.lignes || []).map(l => ({ designation: l.designation || 'Article', quantite: parseMontant(l.quantite), prix_unitaire: parseMontant(l.prix_unitaire), montant: parseMontant(l.montant) }))
-      }));
-    }
-    async function traiterListeImagesGemini(files) {
-      const prog = document.getElementById('ocr-progress'); prog.style.display = 'block';
-      const docs = [];
-      for (const f of files) { prog.textContent = `✨ Lecture photo : ${f.name}...`; docs.push(...(await analyserImageAvecGemini(f))); }
-      prog.style.display = 'none';
-      ouvrirApercuImport(docs, `${files.length} photo(s)`);
-    }
+    window.ouvrirCalculatrice = function() { fermerModales(); document.getElementById('audit-screen').style.display = 'none'; document.getElementById('calc-screen').style.display = 'block'; rendreCalc(); };
+    window.fermerCalculatrice = function() { document.getElementById('calc-screen').style.display = 'none'; document.getElementById('audit-screen').style.display = 'block'; };
+    window.calcAppuyerTouche = function(t) { calcExpr = (calcExpr === '0' && /[0-9]/.test(t)) ? t : calcExpr + t; rendreCalc(); };
+    window.calcEffacerDernier = function() { calcExpr = calcExpr.slice(0, -1); rendreCalc(); };
+    window.calcToutEffacer = function() { calcExpr = ''; rendreCalc(); };
+    window.calcValiderEgal = function() { const v = evalCalc(calcExpr); const res = v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 }); calcRuban.unshift({ expr: calcExpr, res }); setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40))); rendreCalc(); };
+    window.effacerRubanCalculatrice = function() { calcRuban = []; setS(CALC_RUBAN_KEY, '[]'); rendreCalc(); };
 
-    /* ==================== QUOTA, PRO, HISTORIQUE & EXPORTS ==================== */
-    function estVersionComplete() {
-      const ok = safeGet(LICENCE_KEY) === 'true' || safeGet(PRO_STORAGE_KEY) === 'OUI';
-      const exp = parseInt(safeGet(LICENCE_EXP_KEY, '0'), 10) || 0;
-      return ok && Date.now() <= exp;
-    }
-    function getQuotaUsed() { return Math.max(0, parseInt(safeGet(QUOTA_COUNT_KEY, '0'), 10) || 0); }
-    function ajouterAuQuota(n) { if (!estVersionComplete() && n > 0) { safeSet(QUOTA_COUNT_KEY, String(getQuotaUsed() + n)); majAffichageQuota(); } }
-    function verifierQuotaAvantAudit(n = 1) { if (estVersionComplete()) return true; if (getQuotaUsed() + n > QUOTA_GRATUIT_MAX) { ouvrirModalePaiement(); return false; } return true; }
-    function majAffichageQuota() {
+    /* ==================== QUOTA & PRO (inchangé) ==================== */
+    function estPro() { return (getS(LICENCE_KEY) === 'true' || getS(PRO_STORAGE_KEY) === 'OUI') && Date.now() <= (parseInt(getS(LICENCE_EXP_KEY, '0'), 10) || 0); }
+    function getQuotaUsed() { return Math.max(0, parseInt(getS(QUOTA_COUNT_KEY, '0'), 10) || 0); }
+    function ajouterQuota(n) { if (!estPro()) { setS(QUOTA_COUNT_KEY, String(getQuotaUsed() + n)); majQuota(); } }
+    function verifierQuota(n) { if (estPro()) return true; if (getQuotaUsed() + n > QUOTA_GRATUIT_MAX) { ouvrirModalePaiement(); return false; } return true; }
+    function majQuota() {
       const bar = document.getElementById('quota-bar'), txt = document.getElementById('quota-texte'), btn = document.getElementById('btn-ouvrir-activation'), badge = document.getElementById('badge-pro');
-      if (estVersionComplete()) { bar.classList.add('unlocked'); txt.textContent = '✅ Version Pro active — Analyses illimitées'; btn.style.display = 'none'; badge.style.display = 'inline-block'; }
+      if (estPro()) { bar.classList.add('unlocked'); txt.textContent = '✅ Version Pro active'; btn.style.display = 'none'; badge.style.display = 'inline-block'; }
       else { bar.classList.remove('unlocked'); txt.textContent = `🎁 Essais gratuits restants : ${Math.max(0, QUOTA_GRATUIT_MAX - getQuotaUsed())} / ${QUOTA_GRATUIT_MAX}`; btn.style.display = 'inline-flex'; badge.style.display = 'none'; }
     }
     function ouvrirModalePaiement() { ouvrirModale('modal-paiement'); }
-    function copierNumeroPaiement() { navigator.clipboard?.writeText(NUMERO_PAIEMENT); const fb = document.getElementById('pay-feedback'); fb.textContent = '✅ Numéro copié'; fb.style.display = 'block'; }
-    function payerAvecWave() { window.open(LIEN_PAIEMENT_WAVE, '_blank', 'noopener,noreferrer'); }
+    function copierNumeroPaiement() { navigator.clipboard?.writeText('+225 01 52 83 01 83'); }
     async function debloquerVersionComplete() {
       const code = (document.getElementById('input-code-activation').value || '').trim().toUpperCase();
-      const msg = document.getElementById('activation-msg'); msg.style.display = 'block';
-      const codesLoc = safeJson(safeGet(LOCAL_CODES_KEY, '[]'), []);
-      if (codesLoc.includes(code)) {
-        safeSet(PRO_STORAGE_KEY, 'OUI'); safeSet(LICENCE_KEY, 'true'); safeSet(LICENCE_EXP_KEY, String(Date.now() + DUREE_PRO_JOURS * 86400000));
-        majAffichageQuota(); msg.style.color = '#6ee7b7'; msg.textContent = '✅ Version Pro activée !'; return;
-      }
-      try {
-        const res = await fetch(SUPABASE_VALIDATE_CODE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
-        const d = await res.json();
-        if (res.ok && d.valid) { safeSet(PRO_STORAGE_KEY, 'OUI'); safeSet(LICENCE_KEY, 'true'); safeSet(LICENCE_EXP_KEY, String(Date.now() + DUREE_PRO_JOURS * 86400000)); majAffichageQuota(); msg.style.color = '#6ee7b7'; msg.textContent = '✅ Version Pro activée !'; }
-        else { msg.style.color = '#fca5a5'; msg.textContent = d.message || 'Code invalide.'; }
-      } catch { msg.style.color = '#fca5a5'; msg.textContent = 'Erreur de vérification.'; }
+      const msg = document.getElementById('activation-msg');
+      const loc = jsonS(getS(LOCAL_CODES_KEY, '[]'), []);
+      if (loc.includes(code)) { setS(PRO_STORAGE_KEY, 'OUI'); setS(LICENCE_KEY, 'true'); setS(LICENCE_EXP_KEY, String(Date.now() + 365 * 86400000)); majQuota(); msg.textContent = '✅ Activé'; return; }
+      const res = await fetch(SUPABASE_VALIDATE_CODE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+      const d = await res.json();
+      if (d.valid) { setS(PRO_STORAGE_KEY, 'OUI'); setS(LICENCE_KEY, 'true'); setS(LICENCE_EXP_KEY, String(Date.now() + 365 * 86400000)); majQuota(); msg.textContent = '✅ Activé'; }
+      else msg.textContent = d.message || 'Code invalide';
     }
-    window.compterClicLogoAdmin = function() {
-      window._ac = (window._ac || 0) + 1;
-      clearTimeout(window._at); window._at = setTimeout(() => window._ac = 0, 2000);
-      if (window._ac >= 7) { window._ac = 0; const c = `CE-${Math.random().toString(36).slice(2, 8).toUpperCase()}`; const arr = safeJson(safeGet(LOCAL_CODES_KEY, '[]'), []); arr.unshift(c); safeSet(LOCAL_CODES_KEY, JSON.stringify(arr.slice(0, 50))); alert(`Code Pro généré : ${c}`); }
-    };
+    window.compterClicLogoAdmin = function() { window._ac = (window._ac || 0) + 1; if (window._ac >= 7) { window._ac = 0; const c = 'CE-' + Math.random().toString(36).slice(2, 8).toUpperCase(); const arr = jsonS(getS(LOCAL_CODES_KEY, '[]'), []); arr.unshift(c); setS(LOCAL_CODES_KEY, JSON.stringify(arr.slice(0, 50))); alert('Code : ' + c); } };
 
-    function sauvegarderAuditHistorique() {
-      if (!window.facturesBrutes.length) return;
-      const hist = safeJson(safeGet(HIST_KEY, '[]'), []);
-      hist.unshift({ date: new Date().toLocaleString('fr-FR'), entreprise: document.getElementById('entreprise').value || 'Audit', total: window.facturesBrutes.length, facturesBrutes: window.facturesBrutes });
-      safeSet(HIST_KEY, JSON.stringify(hist.slice(0, 10)));
-    }
-    function ouvrirHistorique() {
-      const hist = safeJson(safeGet(HIST_KEY, '[]'), []);
-      document.getElementById('liste-historique').innerHTML = hist.length ? hist.map((h, i) => `<div class="detail-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><strong>${escapeHTML(h.entreprise)}</strong> • ${h.total} doc(s)<br/><span style="font-size:0.75rem;color:var(--muted);">${escapeHTML(h.date)}</span></div><button type="button" class="secondary" onclick="rechargerHistorique(${i})">📂 Rouvrir</button></div>`).join('') : '<p style="color:var(--muted);">Aucun historique.</p>';
-      ouvrirModale('modal-historique');
-    }
-    window.rechargerHistorique = function(i) { const hist = safeJson(safeGet(HIST_KEY, '[]'), []); if (!hist[i]) return; window.facturesBrutes = hist[i].facturesBrutes || []; fermerToutesModales(); actualiserAudit(); };
-    function effacerHistorique() { safeRem(HIST_KEY); ouvrirHistorique(); }
-
-    function copierBilanRapide() { const vol = window.resultats.filter(r => r.calc.compteDansDette).reduce((s, r) => s + r.calc.totalCalcule, 0); navigator.clipboard?.writeText(`ComptEyes • ${window.resultats.length} doc(s) • Total : ${fmt(vol)}`); afficherToastAjout('Bilan copié'); }
-    function partagerWhatsApp() { const vol = window.resultats.filter(r => r.calc.compteDansDette).reduce((s, r) => s + r.calc.totalCalcule, 0); window.open('https://wa.me/?text=' + encodeURIComponent(`ComptEyes • ${window.resultats.length} doc(s) • Total : ${fmt(vol)}`), '_blank', 'noopener,noreferrer'); }
-    function exporterCSV() {
-      const rows = [['Type', 'Client', 'Source', 'Total recalculé', 'Total écrit', 'Écart']];
-      window.resultats.forEach(r => rows.push([labelTypeDoc(r.typeDoc), r.client, r.source || '', r.calc.totalCalcule, r.calc.totalEcrit ?? '', r.calc.ecart]));
-      const url = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(x => x.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
-      const a = document.createElement('a'); a.href = url; a.download = 'rapport-compteyes.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-    function exporterPDF() {
-      const doc = new window.jspdf.jsPDF(); let y = 16;
-      doc.text('RAPPORT COMPT EYES', 14, y); y += 8;
-      window.resultats.forEach(r => { doc.text(`${labelTypeDoc(r.typeDoc)} - ${r.client} : ${fmt(r.calc.totalCalcule)}`, 14, y); y += 6; });
-      doc.save('rapport-compteyes.pdf');
-    }
-    async function lancerAnalyseGemini() {
-      const p = document.getElementById('panneau-gemini'), z = document.getElementById('gemini-contenu'); p.style.display = 'block'; z.textContent = '⏳ Analyse...';
-      const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `Synthèse courte de cet audit : ${JSON.stringify(window.resultats.map(r => ({ type: r.typeDoc, total: r.calc.totalCalcule, ecart: r.calc.ecart })))}` }) });
-      const d = await res.json(); z.textContent = d.texte || d.error || 'OK';
-    }
-    window.nouvelAudit = function() { safeRem(AUDIT_EN_COURS_KEY); window.facturesBrutes = []; actualiserAudit(); };
+    window.nouvelAudit = function() { validatedDocs = []; pendingDocs = []; document.getElementById('panneau-apercu').style.display = 'none'; document.getElementById('excel-paste-text').value = ''; rendreRapport(); };
     window.chargerExempleTest = function() {
-      ouvrirApercuImport([
-        { typeDoc: 'FACTURE_SIMPLE', client: 'Facture Test', source: 'Test', lignes: [{ designation: 'Article A', quantite: 2, prix_unitaire: 5000 }], totalEcrit: 12000 },
-        { typeDoc: 'DEVIS', client: 'Devis Test', source: 'Test', lignes: [{ designation: 'Option', quantite: 1, prix_unitaire: 50000 }], totalEcrit: 50000 },
-        { typeDoc: 'BON_LIVRAISON', client: 'BL Test', source: 'Test', lignes: [{ designation: 'Sacs', quantite: 12 }], totalEcrit: null },
-        { typeDoc: 'AVOIR', client: 'Avoir Test', source: 'Test', lignes: [{ designation: 'Retour', montant: 3000 }], totalEcrit: -3000 }
-      ], 'Jeu de test complet');
+      afficherApercu([{
+        type: 'FACTURE', nom: 'Test TVA', source: 'Test', totalEcrit: 25000,
+        lignes: [
+          { designation: 'Article A', quantite: 2, prixUnitaire: 5000, tvaPct: 18 },
+          { designation: 'Article B', quantite: 1, prixUnitaire: 10000, tvaPct: 18 }
+        ]
+      }], 'Test facture TVA');
     };
     window.appliquerMiseAJour = function() { if (swWaitingWorker) swWaitingWorker.postMessage({ type: 'SKIP_WAITING' }); location.reload(); };
 
-    calcRuban = safeJson(safeGet(CALC_RUBAN_KEY, '[]'), []);
-    majAffichageQuota();
-    synchroniserEspaceHeader();
-    const saved = safeJson(safeGet(AUDIT_EN_COURS_KEY, 'null'), null);
-    if (saved?.facturesBrutes?.length) { window.facturesBrutes = saved.facturesBrutes; actualiserAudit(); }
+    calcRuban = jsonS(getS(CALC_RUBAN_KEY, '[]'), []);
+    majQuota(); syncHeader(); setExportsEnabled(false);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').then(reg => {
+        if (reg.waiting) { swWaitingWorker = reg.waiting; document.getElementById('update-banner').style.display = 'flex'; }
+      }).catch(() => {});
+    }
   </script>
 </body>
 </html>
