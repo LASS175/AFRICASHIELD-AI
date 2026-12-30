@@ -20,6 +20,7 @@
       --emerald: #10b981;
       --danger: #ef4444;
       --border: rgba(255, 255, 255, 0.12);
+      --header-offset: 78px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -28,6 +29,7 @@
       color: var(--text);
       min-height: 100vh;
       line-height: 1.45;
+      padding-top: var(--header-offset);
     }
     .container { max-width: 1120px; margin: 0 auto; padding: 0 14px; }
     #update-banner {
@@ -35,35 +37,41 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
+      padding: 8px 14px;
       background: #0f766e;
       color: #fff;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
     }
     header {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 0;
-      position: sticky;
+      background: rgba(17, 24, 39, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      padding: 8px 0;
+      position: fixed;
       top: 0;
-      z-index: 30;
+      left: 0;
+      right: 0;
+      z-index: 60;
     }
-    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .brand h1 { font-size: 1.35rem; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; }
-    .logo-eye { width: 22px; height: 22px; display: inline-block; vertical-align: middle; }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
+    .brand { min-width: 0; }
+    .brand h1 { font-size: 1.25rem; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; white-space: nowrap; }
+    .logo-eye { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .badge-pro {
       display: none;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       background: rgba(249, 115, 22, 0.2);
       color: #fed7aa;
       border: 1px solid var(--brand-orange);
-      padding: 2px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
-      margin-left: 6px;
+      margin-left: 5px;
     }
-    .brand p { font-size: 0.78rem; color: var(--muted); }
+    .brand p { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-actions { flex-shrink: 0; gap: 6px; }
     button, select, input, textarea {
       font-family: inherit;
       color: var(--text);
@@ -76,14 +84,14 @@
     button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     button.accent { background: var(--emerald); color: #052e16; border-color: transparent; }
     button.secondary { background: var(--surface-2); color: var(--text); }
-    button.btn-clear { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: rgba(239, 68, 68, 0.45); }
+    button.btn-clear { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: rgba(239, 68, 68, 0.45); padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; }
     button.btn-file { background: rgba(56, 189, 248, 0.16); color: #bae6fd; border-color: rgba(56, 189, 248, 0.45); }
     button.cam-btn { background: rgba(249, 115, 22, 0.2); color: #fed7aa; border-color: rgba(249, 115, 22, 0.55); }
     .btn-wa, a.btn-wa { background: #16a34a; color: #fff; border: none; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-wave, a.btn-wave { background: #0284c7; color: #fff; border: none; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-pdf-global { background: #7c3aed; color: #fff; border: none; }
     .quota-bar {
-      margin: 14px 0 10px;
+      margin: 12px 0 10px;
       padding: 10px 14px;
       border-radius: 10px;
       background: rgba(249, 115, 22, 0.14);
@@ -157,6 +165,10 @@
     th { text-align: left; color: var(--muted); font-size: 0.74rem; }
     .cards-mobile-list { display: none; }
     @media (max-width: 768px) {
+      header { padding: 6px 0; }
+      .brand h1 { font-size: 1.08rem; }
+      .brand p { font-size: 0.66rem; }
+      button.btn-clear { padding: 5px 8px; font-size: 0.72rem; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kpi-full-grid { grid-template-columns: 1fr; }
       .table-scroll-box { display: none; }
@@ -194,8 +206,8 @@
     .cam-guide { position: absolute; inset: 10%; border: 2px solid var(--emerald); border-radius: 10px; pointer-events: none; }
     .cam-hint { color: #e2e8f0; font-size: 0.82rem; text-align: center; }
     .cam-actions { display: flex; gap: 10px; }
-    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 80; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
-    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 80; align-items: center; justify-content: center; padding: calc(var(--header-offset) + 8px) 14px 14px; overflow-y: auto; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-width: 640px; width: 100%; max-height: calc(90vh - var(--header-offset)); overflow-y: auto; }
     .pay-box { background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
     .pay-amount { font-size: 1.15rem; font-weight: 800; color: #6ee7b7; margin: 8px 0; text-align: center; }
     .pay-number-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
@@ -207,12 +219,11 @@
   </style>
 </head>
 <body>
-  <div id="update-banner">
-    <span>Une nouvelle version de ComptEyes est disponible.</span>
-    <button type="button" class="accent" onclick="appliquerMiseAJour()">Mettre à jour</button>
-  </div>
-
   <header>
+    <div id="update-banner">
+      <span>Une nouvelle version de ComptEyes est disponible.</span>
+      <button type="button" class="accent" onclick="appliquerMiseAJour()">Mettre à jour</button>
+    </div>
     <div class="container header-inner">
       <div class="brand">
         <h1 id="brand-logo-title" title="ComptEyes" onclick="compterClicLogoAdmin()">
@@ -225,7 +236,8 @@
         </h1>
         <p>L'œil sur vos comptes</p>
       </div>
-      <div class="row">
+      <div class="row header-actions">
+        <button type="button" class="secondary" style="padding:6px 10px;font-size:0.78rem;white-space:nowrap;" onclick="ouvrirHistorique()" title="Historique des audits">📜 Historique</button>
         <button type="button" class="btn-clear" onclick="window.nouvelAudit()" title="Effacer l'audit en cours et repartir de zéro">🔄 Nouvel audit</button>
       </div>
     </div>
@@ -411,7 +423,7 @@
     <section id="panneau-details" class="card" style="display:none;"></section>
 
     <footer>
-      👁️ ComptEyes — L'œil sur vos comptes • Côte d'Ivoire (ComptEyes)<br />
+      L'œil sur vos comptes • Côte d'Ivoire<br />
       <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
       <button type="button" class="privacy-link" onclick="ouvrirConfidentialite()">Confidentialité</button> •
       <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v19</small>
@@ -476,7 +488,7 @@
   <div id="modal-paiement" class="modal-overlay">
     <div class="modal-box" style="border-color:#F97316; max-width:440px; width:100%;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#fed7aa;font-size:1.05rem;">🔒 Version Pro ComptEyes</h3>
+        <h3 style="color:#fed7aa;font-size:1.05rem;">🔒 Version Pro</h3>
         <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
       </div>
 
@@ -500,7 +512,7 @@
         <div id="pay-wave-open-wrap" style="display:none;margin-top:8px;">
           <a href="wave://" class="btn-wave btn-pay-big" style="text-align:center;">📲 Ouvrir l'application Wave</a>
         </div>
-        <div class="pay-security-note">🔒 Ne saisissez jamais votre code secret Wave dans ComptEyes.</div>
+        <div class="pay-security-note">🔒 Ne saisissez jamais votre code secret Wave dans l'application.</div>
       </div>
 
       <p style="font-size:0.82rem;color:#e2e8f0;margin-bottom:8px;">
@@ -520,7 +532,7 @@
     </div>
   </div>
 
-  <!-- MODALE SECRÈTE GÉNÉRATEUR DE CODE (7 CLICS SUR COMPTEYES) -->
+  <!-- MODALE SECRÈTE GÉNÉRATEUR DE CODE (7 CLICS SUR LE LOGO) -->
   <div id="modal-admin-code" class="modal-overlay">
     <div class="modal-box" style="border-color:#10b981; max-width:420px; width:100%;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
@@ -608,6 +620,13 @@
     const fmt = n => Math.round(n || 0).toLocaleString('fr-FR') + ' FCFA';
     const fmtNum = n => Math.round(n || 0).toLocaleString('fr-FR');
     const fmtPdf = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+
+    function synchroniserEspaceHeader() {
+      const hdr = document.querySelector('header');
+      if (!hdr) return;
+      const h = Math.ceil(hdr.getBoundingClientRect().height) + 8;
+      document.documentElement.style.setProperty('--header-offset', `${h}px`);
+    }
 
     function fermerToutesModales() {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
@@ -2566,7 +2585,6 @@ Format JSON exact attendu :
       rh.style.display = total ? 'block' : 'none';
       if (total) {
         rh.innerHTML =
-          `<div style="font-size:0.96rem;font-weight:800;color:#fff;margin-bottom:4px;">👁️ ComptEyes</div>` +
           (window.nomEntreprise ? `<div style="font-size:0.98rem;font-weight:800;color:#6ee7b7;margin-bottom:4px;">🏢 ${escapeHTML(window.nomEntreprise)}</div>` : '') +
           `<div style="font-size:0.86rem;font-weight:700;">${escapeHTML(window.periodeTexte)} • Corrigé : <span style="color:#7dd3fc;"><strong>${fmt(volume)}</strong></span> • Pertes estimées : <span style="color:${perte > 0 ? '#fca5a5' : '#6ee7b7'};">${fmt(perte)}</span></div>` +
           `<div style="font-size:0.82rem;color:#e2e8f0;margin-top:4px;"><strong>${confDocs} conforme(s), ${vigDocs} à vérifier, ${critDocs} critique(s)</strong></div>`;
@@ -2917,6 +2935,8 @@ Format JSON exact attendu :
     fermerToutesModales();
     majAffichageQuota();
     restaurerAuditEnCours();
+    synchroniserEspaceHeader();
+    window.addEventListener('resize', synchroniserEspaceHeader);
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -2924,6 +2944,7 @@ Format JSON exact attendu :
           if (reg.waiting) {
             swWaitingWorker = reg.waiting;
             document.getElementById('update-banner').style.display = 'flex';
+            synchroniserEspaceHeader();
           }
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
@@ -2932,6 +2953,7 @@ Format JSON exact attendu :
               if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
                 swWaitingWorker = newWorker;
                 document.getElementById('update-banner').style.display = 'flex';
+                synchroniserEspaceHeader();
               }
             });
           });
