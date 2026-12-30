@@ -20,7 +20,7 @@
       --emerald: #10b981;
       --danger: #ef4444;
       --border: rgba(255, 255, 255, 0.12);
-      --header-offset: 78px;
+      --header-offset: 92px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -44,34 +44,67 @@
       font-weight: 700;
     }
     header {
-      background: rgba(17, 24, 39, 0.96);
+      background: rgba(17, 24, 39, 0.97);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid rgba(56, 189, 248, 0.25);
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      padding: 8px 0;
+      padding: 12px 0;
+      min-height: 74px;
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 60;
     }
-    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; }
-    .brand { min-width: 0; }
-    .brand h1 { font-size: 1.25rem; display: inline-flex; align-items: center; gap: 2px; cursor: pointer; white-space: nowrap; }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .brand h1 {
+      font-size: 1.28rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-wrap: nowrap;
+    }
     .logo-eye { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
     .badge-pro {
       display: none;
+      flex-shrink: 0;
+      white-space: nowrap;
       font-size: 0.68rem;
       background: rgba(249, 115, 22, 0.2);
       color: #fed7aa;
       border: 1px solid var(--brand-orange);
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
-      margin-left: 5px;
+      margin-left: 6px;
     }
-    .brand p { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .header-actions { flex-shrink: 0; gap: 6px; }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
     button, select, input, textarea {
       font-family: inherit;
       color: var(--text);
@@ -84,14 +117,14 @@
     button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     button.accent { background: var(--emerald); color: #052e16; border-color: transparent; }
     button.secondary { background: var(--surface-2); color: var(--text); }
-    button.btn-clear { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: rgba(239, 68, 68, 0.45); padding: 6px 10px; font-size: 0.78rem; white-space: nowrap; }
+    button.btn-clear { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: rgba(239, 68, 68, 0.45); padding: 7px 11px; font-size: 0.78rem; white-space: nowrap; }
     button.btn-file { background: rgba(56, 189, 248, 0.16); color: #bae6fd; border-color: rgba(56, 189, 248, 0.45); }
     button.cam-btn { background: rgba(249, 115, 22, 0.2); color: #fed7aa; border-color: rgba(249, 115, 22, 0.55); }
     .btn-wa, a.btn-wa { background: #16a34a; color: #fff; border: none; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-wave, a.btn-wave { background: #0284c7; color: #fff; border: none; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-pdf-global { background: #7c3aed; color: #fff; border: none; }
     .quota-bar {
-      margin: 12px 0 10px;
+      margin: 14px 0 12px;
       padding: 10px 14px;
       border-radius: 10px;
       background: rgba(249, 115, 22, 0.14);
@@ -165,10 +198,14 @@
     th { text-align: left; color: var(--muted); font-size: 0.74rem; }
     .cards-mobile-list { display: none; }
     @media (max-width: 768px) {
-      header { padding: 6px 0; }
-      .brand h1 { font-size: 1.08rem; }
-      .brand p { font-size: 0.66rem; }
-      button.btn-clear { padding: 5px 8px; font-size: 0.72rem; }
+      header { padding: 10px 0; min-height: 68px; }
+      .header-inner { gap: 8px; }
+      .brand { flex: 1 1 100%; }
+      .brand h1 { font-size: 1.12rem; }
+      .brand p { font-size: 0.68rem; }
+      .header-actions { width: 100%; gap: 8px; }
+      .header-actions > button { flex: 1 1 140px; }
+      button.btn-clear { padding: 7px 10px; font-size: 0.75rem; }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .kpi-full-grid { grid-template-columns: 1fr; }
       .table-scroll-box { display: none; }
@@ -198,8 +235,9 @@
     .mini-lines-table { width: 100%; margin-top: 8px; font-size: 0.75rem; }
     .ocr-input { width: 100%; padding: 6px 8px; font-size: 0.8rem; margin-top: 3px; }
     .limits-box { margin-bottom: 12px; }
-    footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 24px 0 36px; }
-    .privacy-link { background: none; border: none; color: var(--sky); padding: 0; font-size: 0.78rem; text-decoration: underline; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 24px 0 36px; line-height: 1.5; }
+    .footer-brand { font-weight: 800; color: var(--text); font-size: 0.95rem; }
+    .footer-tagline { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
     .cam-modal { display: none; position: fixed; inset: 0; background: #000; z-index: 90; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
     .cam-wrap { position: relative; width: 100%; max-width: 540px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px; }
     .cam-video { width: 100%; height: 100%; object-fit: cover; }
@@ -237,7 +275,7 @@
         <p>L'œil sur vos comptes</p>
       </div>
       <div class="row header-actions">
-        <button type="button" class="secondary" style="padding:6px 10px;font-size:0.78rem;white-space:nowrap;" onclick="ouvrirHistorique()" title="Historique des audits">📜 Historique</button>
+        <button type="button" class="secondary" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap;" onclick="ouvrirHistorique()" title="Historique des audits">📜 Historique</button>
         <button type="button" class="btn-clear" onclick="window.nouvelAudit()" title="Effacer l'audit en cours et repartir de zéro">🔄 Nouvel audit</button>
       </div>
     </div>
@@ -423,10 +461,8 @@
     <section id="panneau-details" class="card" style="display:none;"></section>
 
     <footer>
-      L'œil sur vos comptes • Côte d'Ivoire<br />
-      <span class="dev-credit">Conçu par Lanciné Doumbia</span><br />
-      <button type="button" class="privacy-link" onclick="ouvrirConfidentialite()">Confidentialité</button> •
-      <small style="font-size:0.68rem;color:#64748b;">Version compteyes-v19</small>
+      <div class="footer-brand">ComptEyes</div>
+      <div class="footer-tagline">L'œil sur vos comptes</div>
     </footer>
   </main>
 
@@ -564,24 +600,6 @@
     </div>
   </div>
 
-  <!-- MODALE CONFIDENTIALITÉ -->
-  <div id="modal-confidentialite" class="modal-overlay">
-    <div class="modal-box" style="border-color:#10b981;">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#6ee7b7;">🛡️ Confidentialité</h3>
-        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
-      </div>
-      <div style="font-size:0.84rem;color:#e2e8f0;line-height:1.6;">
-        <p style="margin-bottom:10px;">Les documents scannés ou importés servent uniquement à réaliser l'audit demandé. Ils ne sont ni revendus ni partagés à des tiers.</p>
-        <p style="margin-bottom:10px;"><strong>Stockage réel :</strong> les résultats de vos audits, votre nom d'entreprise optionnel et vos 10 derniers audits sont enregistrés localement sur votre appareil (stockage du navigateur). Lors d'une analyse d'image ou d'une synthèse IA, le contenu est transmis de façon sécurisée au serveur de traitement pour effectuer la lecture.</p>
-        <p>Vous pouvez effacer vos données locales à tout moment via <strong>« Nouvel audit »</strong> ou le bouton <strong>« Effacer mon historique »</strong> dans la fenêtre Historique.</p>
-      </div>
-      <div class="row" style="justify-content:flex-end;margin-top:14px;">
-        <button type="button" class="accent" onclick="fermerToutesModales()">Fermer</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     const SUPABASE_GEMINI_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co/functions/v1/super-handler';
     const SUPABASE_VALIDATE_CODE_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co/functions/v1/clever-task';
@@ -624,13 +642,13 @@
     function synchroniserEspaceHeader() {
       const hdr = document.querySelector('header');
       if (!hdr) return;
-      const h = Math.ceil(hdr.getBoundingClientRect().height) + 8;
+      const h = Math.ceil(hdr.getBoundingClientRect().height) + 12;
       document.documentElement.style.setProperty('--header-offset', `${h}px`);
     }
 
     function fermerToutesModales() {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-      ['cam-modal', 'modal-edit-ligne', 'modal-paiement', 'modal-historique', 'modal-confidentialite', 'modal-admin-code'].forEach(id => {
+      ['cam-modal', 'modal-edit-ligne', 'modal-paiement', 'modal-historique', 'modal-admin-code'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
       });
@@ -641,8 +659,6 @@
       const el = document.getElementById(id);
       if (el) el.style.display = 'flex';
     }
-
-    function ouvrirConfidentialite() { ouvrirModale('modal-confidentialite'); }
 
     function getCodesLocaux() {
       try {
@@ -734,10 +750,6 @@
       sauvegarderAuditEnCours();
     };
 
-    /* =====================================================================
-       ÉVALUATEUR ARITHMÉTIQUE SÉCURISÉ UNIVERSEL
-       Gère +, -, *, /, ^, **, ², ³, √, sqrt(), racine(), (), %, espaces, '
-       ===================================================================== */
     function evaluerExpressionMath(exprRaw) {
       if (!exprRaw) return null;
       let s = String(exprRaw)
@@ -846,9 +858,6 @@
       return Math.round(result * 100) / 100;
     }
 
-    /* =====================================================================
-       MOTEUR DE CALCUL UNIQUE, SANS SIGNE + DOUBLE VÉRIFICATION
-       ===================================================================== */
     function calculerValeurLigne(l, li) {
       if (l?.ignoree) {
         return {
@@ -1127,9 +1136,6 @@
     function calculTotalNetAttendu(f) { return recalculerDocument(f).totalCalcule; }
     function getTotalDocument(f) { return recalculerDocument(f).totalCalcule; }
 
-    /* =====================================================================
-       ACTIONS INTERACTIVES : RÉSOUDRE DOUTE / COMPTER / IGNORER / ÉDITER
-       ===================================================================== */
     window.resoudreDouteLigne = function(docIdx, lineIdx, choix, a, b) {
       const f = window.facturesBrutes[docIdx];
       if (!f || !f.lignes || !f.lignes[lineIdx]) return;
@@ -1370,6 +1376,7 @@
         btn.style.display = 'inline-flex';
         if (badge) badge.style.display = 'none';
       }
+      synchroniserEspaceHeader();
     }
 
     function verifierQuotaAvantAudit(nbNouvellesFactures = 1) {
