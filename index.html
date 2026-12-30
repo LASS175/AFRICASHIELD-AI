@@ -447,7 +447,7 @@
     function parseFreeLine(line) {
       const raw = String(line || '').trim();
       if (!raw) return { kind: 'empty' };
-      const norm = stripAccents(raw);
+      const norm = stripAccents(raw).replace(/\s+/g, ' ').trim();
 
       if (/^(facture|devis|proforma|bon de commande|bon de livraison|recu|ticket|avoir|liste manuscrite)$/i.test(norm)) return { kind: 'empty' };
       if (/^(sous[-\s]?total|total\s+ht|total\s+ttc|net\s+a\s+payer)\b/i.test(norm)) {
@@ -470,14 +470,18 @@
       if (mFee) { const s = mFee[1].trim(); return s.includes('%') ? { kind: 'fee_rate', label: raw, rate: parseNum(s) } : { kind: 'fee_amount', label: raw, amount: parseNum(s) }; }
       const mDisc = norm.match(/^(?:remise|rabais|escompte)\s*[:=\-]?\s*(.+)$/i);
       if (mDisc) { const s = mDisc[1].trim(); return s.includes('%') ? { kind: 'discount_rate', label: raw, rate: parseNum(s) } : { kind: 'discount_amount', label: raw, amount: parseNum(s) }; }
-      const mKv = norm.match(/^(.*?)\s*[-–|]\s*qte?\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*[-–|]\s*pu?\s*[:=]?\s*(\d+(?:[.,]\d+)?)(?:\s*[-–|]\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
+
+      const mColonAmt = norm.match(/^(.+?)\s*:\s*(-?\d[\d\s.,]*)\s*(?:f|fcfa|xof)?$/i);
+      if (mColonAmt && !/[x×*]\s*\d/i.test(mColonAmt[2])) {
+        const amt = parseNum(mColonAmt[2]);
+        if (amt !== null) return { kind: 'item', designation: mColonAmt[1].trim(), montantDirect: amt };
+      }
+      const mKv = norm.match(/^(.*?)\s*[-–|]\s*qte?\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*[-–|]\s*pu?\s*[:=]?\s*(\d+(?:[.,]\d+)?)(?:\s*[-–|,]\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
       if (mKv) return { kind: 'item', designation: (mKv[1] || raw).trim(), quantite: parseNum(mKv[2]), prixUnitaire: parseNum(mKv[3]), tvaPct: parseNum(mKv[4]) };
-      const mQtyFirst = norm.match(/^(\d+(?:[.,]\d+)?)\s*[x×*]\s*(.+?)\s+(?:a|@)\s*(\d[\d\s.,]*)(?:\s*,?\s*(?:ht|ttc))?(?:\s*,?\s*tva\s*(\d+(?:[.,]\d+)?)\s*%)?$/i);
+      const mQtyFirst = norm.match(/^(\d+(?:[.,]\d+)?)\s*(?:[x×*]\s*)?(.+?)\s+(?:a|@)\s*(\d[\d\s.,]*)(?:\s*(?:f|fcfa|xof))?(?:\s*[,;-]?\s*(?:ht|ttc))?(?:\s*[,;-]?\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
       if (mQtyFirst) return { kind: 'item', designation: mQtyFirst[2].trim(), quantite: parseNum(mQtyFirst[1]), prixUnitaire: parseNum(mQtyFirst[3]), tvaPct: parseNum(mQtyFirst[4]) };
-      const mArt = norm.match(/^(.*?)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,]*)(?:\s*,?\s*(?:ht|ttc))?(?:\s*,?\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%)?$/i);
+      const mArt = norm.match(/^(.*?)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,]*)(?:\s*(?:f|fcfa|xof))?(?:\s*[,;-]?\s*(?:ht|ttc))?(?:\s*[,;-]?\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
       if (mArt) return { kind: 'item', designation: (mArt[1] || '').replace(/[:\-]+$/, '').trim() || raw, quantite: parseNum(mArt[2]), prixUnitaire: parseNum(mArt[3]), tvaPct: parseNum(mArt[4]) };
-      const mColonAmt = norm.match(/^(\d+\s*[a-zA-Z].*?)\s*:\s*(-?\d[\d\s.,]*)\s*(?:f|fcfa|xof)?$/i);
-      if (mColonAmt) { const amt = parseNum(mColonAmt[2]); if (amt !== null) return { kind: 'item', designation: mColonAmt[1].trim(), montantDirect: amt }; }
       const mLabelAmt = norm.match(/^([a-zA-Z][a-zA-Z0-9\s.'’/-]*?)\s+(-?\d[\d\s.,]*)\s*(?:f|fcfa|xof)?$/i);
       if (mLabelAmt) { const amt = parseNum(mLabelAmt[2]); if (amt !== null) return { kind: 'item', designation: mLabelAmt[1].trim(), montantDirect: amt }; }
       const solo = parseNum(norm);
@@ -852,18 +856,35 @@
       for (const f of files) {
         prog.textContent = `Lecture photo : ${f.name}...`;
         const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
-        const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'JSON strict {"type":"LISTE","nom":"","totalEcrit":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null}]}', imageBase64: b64, mimeType: f.type || 'image/jpeg' }) });
+        const res = await fetch(SUPABASE_GEMINI_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: 'Lis la photo. Règle stricte : NE JAMAIS fusionner les lignes ni mettre le total écrit dans lignes. JSON strict {"type":"LISTE","nom":"","totalEcrit":null,"paidAmount":null,"dueEcrit":null,"docTvaRate":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null}]}',
+            imageBase64: b64,
+            mimeType: f.type || 'image/jpeg'
+          })
+        });
         const data = await res.json(), m = String(data.texte || '').match(/\{[\s\S]*\}/);
-        if (m) {
-          const p = JSON.parse(m[0]);
-          const lignes = (p.lignes || []).map(l => {
-            const d = parseFreeLine(l.designation || '');
-            if (d.kind === 'total') { p.totalEcrit = p.totalEcrit ?? d.value; return null; }
-            if (d.kind === 'tva_rate') { p.docTvaRate = d.rate; return null; }
-            return l;
-          }).filter(Boolean);
-          docs.push({ type: p.type || 'LISTE', nom: p.nom || f.name, source: 'Photo', totalEcrit: p.totalEcrit, docTvaRate: p.docTvaRate, lignes });
-        }
+        if (!m) continue;
+        const p = JSON.parse(m[0]);
+        let totalEcrit = parseNum(p.totalEcrit);
+        let paidAmount = parseNum(p.paidAmount);
+        let dueEcrit = parseNum(p.dueEcrit);
+        let docTvaRate = parseNum(p.docTvaRate);
+        const lignes = (Array.isArray(p.lignes) ? p.lignes : []).map(l => {
+          const desig = String(l.designation || '').trim();
+          const d = parseFreeLine(desig);
+          if (d.kind === 'empty' || d.kind === 'summary') return null;
+          if (d.kind === 'total') { totalEcrit = totalEcrit ?? d.value; return null; }
+          if (d.kind === 'paid') { paidAmount = (paidAmount || 0) + d.value; return null; }
+          if (d.kind === 'due') { dueEcrit = dueEcrit ?? d.value; return null; }
+          if (d.kind === 'tva_rate') { docTvaRate = docTvaRate ?? d.rate; return null; }
+          return l;
+        }).filter(Boolean);
+        const hasStructuredInvoice = docTvaRate !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null);
+        const type = p.type === 'FACTURE' && !hasStructuredInvoice ? 'LISTE' : (p.type || 'LISTE');
+        docs.push({ type, nom: p.nom || f.name, source: 'Photo', totalEcrit, paidAmount, dueEcrit, docTvaRate, lignes });
       }
       prog.style.display = 'none'; afficherApercu(docs, `${files.length} photo(s)`);
     }
@@ -872,24 +893,14 @@
     function ouvrirCameraCalculatrice() { camMode = 'calc'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => fermerModales()); }
 
     function nettoyerOperationCalc(op) {
-      return String(op || '')
-        .replace(/=\s*$/, '')
-        .replace(/×/g, '*')
-        .replace(/÷/g, '/')
-        .replace(/\s+/g, ' ')
-        .trim();
+      return String(op || '').replace(/=\s*$/, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, ' ').trim();
     }
-
     function appliquerOperationsCameraCalc(ops) {
-      const propres = (Array.isArray(ops) ? ops : [])
-        .map(nettoyerOperationCalc)
-        .filter(Boolean);
+      const propres = (Array.isArray(ops) ? ops : []).map(nettoyerOperationCalc).filter(Boolean);
       if (!propres.length) return;
-      propres.forEach((expr) => {
+      propres.forEach(expr => {
         const v = evalCalc(expr);
-        const res = v === null
-          ? 'Erreur'
-          : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+        const res = v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 });
         calcRuban.unshift({ expr, res });
       });
       calcExpr = propres[0];
@@ -921,14 +932,8 @@
           const m = txt.match(/\{[\s\S]*\}/);
           if (m) {
             const parsed = JSON.parse(m[0]);
-            if (Array.isArray(parsed.operations) && parsed.operations.length) {
-              appliquerOperationsCameraCalc(parsed.operations);
-              return;
-            }
-            if (parsed.op) {
-              appliquerOperationsCameraCalc(String(parsed.op).split(/\r?\n/).filter(Boolean));
-              return;
-            }
+            if (Array.isArray(parsed.operations) && parsed.operations.length) { appliquerOperationsCameraCalc(parsed.operations); return; }
+            if (parsed.op) { appliquerOperationsCameraCalc(String(parsed.op).split(/\r?\n/).filter(Boolean)); return; }
           }
           const lignesBrutes = txt.split(/\r?\n/).filter(Boolean);
           if (lignesBrutes.length) appliquerOperationsCameraCalc(lignesBrutes);
