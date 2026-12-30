@@ -304,7 +304,7 @@
     .diag-crit { background: rgba(239, 68, 68, 0.14); color: #fecaca; }
     .diag-vig { background: rgba(249, 115, 22, 0.14); color: #fed7aa; }
     .diag-ok { color: #6ee7b7; font-size: 0.8rem; font-weight: 700; }
-    .doute-box { background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.5); border-radius: 8px; padding: 10px; margin: 6px 0; font-size: 0.8rem; }
+    .doute-box { background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(249, 115, 22, 0.65); border-radius: 8px; padding: 10px; margin: 6px 0; font-size: 0.8rem; color: #fed7aa; }
     .doute-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .mini-lines-table { width: 100%; margin-top: 8px; font-size: 0.78rem; }
     .ocr-input { width: 100%; padding: 6px 8px; font-size: 0.8rem; margin-top: 3px; }
@@ -401,7 +401,7 @@
 
       <div id="ocr-progress" class="ocr-progress"></div>
 
-      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos documents ou calculs ici : tableau Excel, CSV (; , |), reçus, factures, montants empilés sans signe (ex: 3060 puis 500 sur la ligne suivante, 4000 x 2, 3060 + 500)..."></textarea>
+      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos documents ou calculs ici : tableau Excel, CSV (; , |), reçus, factures, montants empilés sans signe (ex: 3060 puis 500 sur la ligne suivante, 4 x 2500 = 10000, 10000 / 4 = 2500, 245 + 9364 = 9609)..."></textarea>
       <div class="row" style="margin-top:10px;">
         <button id="btn-audit-paste" type="button" class="accent" onclick="lancerAudit()">🔍 Lancer l'audit texte / Excel</button>
         <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
@@ -929,6 +929,43 @@
       return Math.round(result * 100) / 100;
     }
 
+    function analyserLigneEgalite(texte) {
+      const s = String(texte || '').trim();
+      const idxEq = s.indexOf('=');
+      if (idxEq < 0) return null;
+      const gaucheRaw = s.slice(0, idxEq).trim();
+      const droiteRaw = s.slice(idxEq + 1).trim();
+      if (!gaucheRaw || !droiteRaw) return null;
+
+      const droiteVal = evaluerExpressionMath(droiteRaw) ?? parseMontant(droiteRaw);
+      if (droiteVal === null || !Number.isFinite(droiteVal)) return null;
+      const montantEcrit = Math.round(droiteVal);
+
+      const gaucheCalcRaw = evaluerExpressionMath(gaucheRaw);
+      const gaucheCalc = gaucheCalcRaw !== null ? Math.round(gaucheCalcRaw) : null;
+
+      if (gaucheCalc !== null && Math.abs(gaucheCalc - montantEcrit) > 0) {
+        return {
+          hasEqual: true,
+          mismatch: true,
+          gaucheRaw,
+          droiteRaw,
+          gaucheCalc,
+          montantEcrit,
+          question: `Le calcul donne ${gaucheCalc}, mais c'est écrit ${montantEcrit}. Lequel je garde ?`
+        };
+      }
+
+      return {
+        hasEqual: true,
+        mismatch: false,
+        gaucheRaw,
+        droiteRaw,
+        gaucheCalc: gaucheCalc !== null ? gaucheCalc : montantEcrit,
+        montantEcrit
+      };
+    }
+
     function calculerValeurLigne(l, li) {
       if (l?.ignoree) {
         return {
@@ -948,10 +985,44 @@
         };
       }
 
+      const desig = String(l?.designation || '').trim();
+
+      // Nouvelle règle : signe "=" -> un seul montant dans le total (celui après "=")
+      const eqInfo = (l?.egaliteMismatch || (desig && desig.includes('='))) ? analyserLigneEgalite(desig) : null;
+      if (eqInfo && eqInfo.hasEqual) {
+        if (eqInfo.mismatch && !l?.egaliteResolu) {
+          l.egaliteMismatch = true;
+          l.egaliteGaucheCalc = eqInfo.gaucheCalc;
+          l.egaliteMontantEcrit = eqInfo.montantEcrit;
+          l.egaliteQuestion = eqInfo.question;
+          return {
+            val: 0,
+            comptee: false,
+            egaliteMismatch: true,
+            gaucheCalc: eqInfo.gaucheCalc,
+            montantEcrit: eqInfo.montantEcrit,
+            question: eqInfo.question,
+            modeLabel: 'égalité à confirmer',
+            resume: `Ligne ${li + 1} : ${desig} (${eqInfo.question})`
+          };
+        }
+
+        const choixVal = (l?.egaliteChoix === 'gauche' && eqInfo.gaucheCalc !== null)
+          ? eqInfo.gaucheCalc
+          : eqInfo.montantEcrit;
+        l.egaliteMismatch = false;
+        l.montant = choixVal;
+        return {
+          val: choixVal,
+          comptee: true,
+          modeLabel: 'montant après =',
+          resume: `Ligne ${li + 1} : ${desig} → ${fmtNum(choixVal)}`
+        };
+      }
+
       let q = parseMontant(l?.quantite);
       let pu = parseMontant(l?.prix_unitaire);
       let mEcrit = parseMontant(l?.montant);
-      const desig = String(l?.designation || '').trim();
 
       if (q !== null && pu !== null && q > 0 && pu > 0) {
         if (q > pu) {
@@ -1040,6 +1111,7 @@
       const detailsCalculLignes = [];
       const valeursPourVerif = [];
       let aCasDouteux = false;
+      let aEgaliteMismatch = false;
 
       if (lignes.length > 0) {
         let somme = 0;
@@ -1048,6 +1120,7 @@
           const info = calculerValeurLigne(l, li);
           detailsCalculLignes.push(info);
           if (info.douteuse) aCasDouteux = true;
+          if (info.egaliteMismatch) aEgaliteMismatch = true;
 
           if (info.comptee) {
             if (info.q !== undefined && info.pu !== undefined && info.mEcrit !== null && Math.abs(info.val - info.mEcrit) > 1) {
@@ -1103,6 +1176,7 @@
           detailsCalculLignes,
           doubleVerifOk,
           aCasDouteux,
+          aEgaliteMismatch,
           formuleTexte: detailsCalculLignes.map(d => d.resume).join(' | ')
         };
       }
@@ -1175,6 +1249,7 @@
         detailsCalculLignes,
         doubleVerifOk,
         aCasDouteux,
+        aEgaliteMismatch,
         formuleTexte: detailsCalculLignes.map(d => d.resume).join(' | ')
       };
     }
@@ -1182,6 +1257,22 @@
     function calculSommeLignes(f) { return recalculerDocument(f).totalArticles; }
     function calculTotalNetAttendu(f) { return recalculerDocument(f).totalCalcule; }
     function getTotalDocument(f) { return recalculerDocument(f).totalCalcule; }
+
+    window.resoudreEgaliteLigne = function(docIdx, lineIdx, choix, gaucheCalc, montantEcrit) {
+      const f = window.facturesBrutes[docIdx];
+      if (!f || !f.lignes || !f.lignes[lineIdx]) return;
+      const l = f.lignes[lineIdx];
+      const choisi = choix === 'gauche' ? gaucheCalc : montantEcrit;
+      l.egaliteMismatch = false;
+      l.egaliteResolu = true;
+      l.egaliteChoix = choix;
+      l.montant = choisi;
+      l.ignoree = false;
+      window.resultats = analyser(window.facturesBrutes);
+      afficherResultats([]);
+      sauvegarderAuditEnCours();
+      afficherToastAjout(`✅ Montant gardé : ${fmt(choisi)}`);
+    };
 
     window.resoudreDouteLigne = function(docIdx, lineIdx, choix, a, b) {
       const f = window.facturesBrutes[docIdx];
@@ -1258,6 +1349,9 @@
       const op = document.getElementById('edit-ligne-op').value;
       l.designation = document.getElementById('edit-ligne-desig').value.trim();
       l.douteuse = false;
+      l.egaliteMismatch = false;
+      l.egaliteResolu = false;
+      l.egaliteChoix = null;
       if (op === 'ignorer') {
         l.ignoree = true;
         l.raisonIgnore = 'ignorée par l’utilisateur';
@@ -1888,7 +1982,7 @@ TON RÔLE EST UNIQUEMENT DE LIRE ET D'EXTRAIRE LES CHAMPS TELS QU'ÉCRITS. NE FA
 Réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ni après, pas de balises markdown).
 
 Règles strictes :
-1. Si c'est une feuille de calculs manuscrits (ex: 4000 x 2, 3060 + 500, ou des montants empilés sans signe comme 3060 puis 500), extrais CHAQUE ligne dans "lignes".
+1. Si c'est une feuille de calculs manuscrits (ex: 4 x 2500 = 10000, 10000 / 4 = 2500, 245 + 9364 = 9609, ou des montants empilés sans signe comme 3060 puis 500), extrais CHAQUE ligne dans "lignes".
 2. Si un champ est absent ou illisible, mets null. N'invente jamais rien.
 3. Extrais chaque article ou montant seul dans "lignes" avec designation, quantite (petit nombre si multiplication simple, sinon null), prix_unitaire (grand nombre si multiplication simple, sinon null), montant (si écrit ou montant seul).
 4. "sous_total_ht" : sous-total HT écrit sur le document (ne le mets JAMAIS dans "lignes").
@@ -2097,7 +2191,7 @@ Format JSON exact attendu :
         const l = ligne.trim();
         if (!l) return;
         const protege = l.replace(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/g, '$1__SLASH__$2__SLASH__$3');
-        const estPureMath = /^(?:sqrt|racine|[\d\s.,'’+\-*×x÷/()%^²³√])+(?:=\s*[\d\s.,'’]+)?$/i.test(protege) && !/^\d[\d\s.,'’]*\s+\/\s+\d/.test(protege);
+        const estPureMath = /^(?:sqrt|racine|[\d\s.,'’+\-*×x÷/()%^²³√=])+(?:=\s*[\d\s.,'’]+)?$/i.test(protege) && !/^\d[\d\s.,'’]*\s+\/\s+\d/.test(protege);
         if (estPureMath) {
           segments.push(protege.replace(/__SLASH__/g, '/').trim());
         } else {
@@ -2174,6 +2268,26 @@ Format JSON exact attendu :
           const v = parseMontant(mTot[1]);
           if (v !== null) totalEcrit = v;
           return;
+        }
+
+        // Nouvelle règle : toute ligne contenant "=" est traitée comme une égalité à vérifier
+        if (norm.includes('=') && !/^(?:total|ttc|ht|tva|remise|frais|acompte|reste)\b/i.test(norm)) {
+          const eqInfo = analyserLigneEgalite(norm);
+          if (eqInfo && eqInfo.hasEqual) {
+            lignes.push({
+              designation: norm,
+              unite: '',
+              quantite: null,
+              prix_unitaire: null,
+              montant: eqInfo.montantEcrit,
+              mode: '=',
+              egaliteMismatch: eqInfo.mismatch,
+              egaliteGaucheCalc: eqInfo.gaucheCalc,
+              egaliteMontantEcrit: eqInfo.montantEcrit,
+              egaliteQuestion: eqInfo.question || ''
+            });
+            return;
+          }
         }
 
         const mDoute = norm.match(/^(\d+(?:[.,]\d+)?)\s+(\d+(?:[.,]\d+)?)$/);
@@ -2300,7 +2414,7 @@ Format JSON exact attendu :
       };
 
       const calc = recalculerDocument(docObj);
-      if (calc.totalCalcule === null && totalEcrit === null && !calc.aCasDouteux) return null;
+      if (calc.totalCalcule === null && totalEcrit === null && !calc.aCasDouteux && !calc.aEgaliteMismatch) return null;
       docObj.sommeLignes = calc.totalArticles;
       docObj.ttc = calc.totalCalcule;
       return docObj;
@@ -2428,6 +2542,11 @@ Format JSON exact attendu :
         if (calc.aCasDouteux) {
           ajouter('vigilance', 'Ligne douteuse à confirmer', 'Choisissez comment interpréter les deux nombres sur la même ligne.', 0);
         }
+        if (calc.aEgaliteMismatch) {
+          const premierMismatch = (f.lignes || []).find(l => l && l.egaliteMismatch);
+          const qTxt = premierMismatch?.egaliteQuestion || 'Égalité à confirmer : choisissez quel montant garder.';
+          ajouter('vigilance', qTxt, 'Ligne avec signe "=" : calcul gauche différent du nombre écrit.', 0, 'egalite_mismatch');
+        }
 
         calc.ecartsLignes.forEach(el => {
           ajouter(
@@ -2511,6 +2630,7 @@ Format JSON exact attendu :
           detailsCalculLignes: calc.detailsCalculLignes,
           doubleVerifOk: calc.doubleVerifOk,
           aCasDouteux: calc.aCasDouteux,
+          aEgaliteMismatch: calc.aEgaliteMismatch,
           resteCalcule: calc.resteCalcule,
           details,
           infos,
@@ -2527,7 +2647,7 @@ Format JSON exact attendu :
 
       if (!factures.length) {
         bandeauVide.style.display = 'block';
-        bandeauVide.innerHTML = `<strong>Aucun document ou calcul détecté.</strong> Collez un reçu, une facture, un calcul (ex: <code>3060</code> puis <code>500</code>, <code>4000 x 2</code>, <code>3060 + 500</code>) ou utilisez la caméra.`;
+        bandeauVide.innerHTML = `<strong>Aucun document ou calcul détecté.</strong> Collez un reçu, une facture, un calcul (ex: <code>3060</code> puis <code>500</code>, <code>4 x 2500 = 10000</code>, <code>10000 / 4 = 2500</code>) ou utilisez la caméra.`;
         return;
       }
       bandeauVide.style.display = 'none';
@@ -2651,12 +2771,23 @@ Format JSON exact attendu :
         const badgeTxt = f.niveau === 'critique' ? '🔴 Critique' : f.niveau === 'vigilance' ? '🟠 À vérifier' : '🟢 Conforme';
         const nbArticles = Array.isArray(f.lignes) ? f.lignes.length : 0;
         const aVigilance = f.details.some(d => d.niveau === 'vigilance');
-        const totalDisplay = f.ttc !== null ? fmt(f.ttc) : (f.aCasDouteux ? 'Choix requis' : 'Erreur double vérif.');
+        const totalDisplay = f.ttc !== null ? fmt(f.ttc) : (f.aEgaliteMismatch || f.aCasDouteux ? 'Choix requis' : 'Erreur double vérif.');
         const infosTxt = (f.infos && f.infos.length) ? f.infos.join(' • ') : '';
 
         const lignesHTML = nbArticles > 0
           ? `<div class="doc-lines-list">` + f.lignes.map((l, li) => {
               const info = f.detailsCalculLignes[li];
+              if (info && info.egaliteMismatch) {
+                const gVal = Number(info.gaucheCalc);
+                const eVal = Number(info.montantEcrit);
+                return `<div class="doute-box">
+                  <strong>🟠 ${escapeHTML(info.question)}</strong>
+                  <div class="doute-btns">
+                    <button type="button" class="accent" onclick="resoudreEgaliteLigne(${f.origIndex}, ${li}, 'gauche', ${gVal}, ${eVal})">Garder ${fmtNum(gVal)} (calcul)</button>
+                    <button type="button" class="secondary" onclick="resoudreEgaliteLigne(${f.origIndex}, ${li}, 'droite', ${gVal}, ${eVal})">Garder ${fmtNum(eVal)} (écrit)</button>
+                  </div>
+                </div>`;
+              }
               if (l.douteuse) {
                 return `<div class="doute-box">
                   <strong>⚠️ Ligne ${li + 1} douteuse : "${escapeHTML(l.designation)}"</strong>
@@ -2731,12 +2862,39 @@ Format JSON exact attendu :
           lignes.forEach((l, li) => {
             const info = f.detailsCalculLignes[li];
             const isFirst = li === 0;
-            const montantTxt = l.douteuse ? 'Choix requis' : (info && info.comptee ? fmt(info.val) : '—');
+            const montantTxt = (info && info.egaliteMismatch) || l.douteuse
+              ? 'Choix requis'
+              : (info && info.comptee ? fmt(info.val) : '—');
             const alerteCell = isFirst
               ? (f.details.length
                   ? f.details.map(d => `<div class="diag-item ${d.niveau === 'critique' ? 'diag-crit' : 'diag-vig'}">${d.niveau === 'critique' ? '🔴' : '🟠'} ${escapeHTML(d.titre)}</div>`).join('')
                   : `<span class="diag-ok">✅ Conforme</span>`)
               : '';
+
+            let ligneCell = '';
+            if (info && info.egaliteMismatch) {
+              const gVal = Number(info.gaucheCalc);
+              const eVal = Number(info.montantEcrit);
+              ligneCell = `<div class="doute-box">
+                <strong>🟠 ${escapeHTML(info.question)}</strong>
+                <div class="doute-btns">
+                  <button type="button" class="accent" onclick="resoudreEgaliteLigne(${f.origIndex}, ${li}, 'gauche', ${gVal}, ${eVal})">Garder ${fmtNum(gVal)} (calcul)</button>
+                  <button type="button" class="secondary" onclick="resoudreEgaliteLigne(${f.origIndex}, ${li}, 'droite', ${gVal}, ${eVal})">Garder ${fmtNum(eVal)} (écrit)</button>
+                </div>
+              </div>`;
+            } else if (l.douteuse) {
+              ligneCell = `<div class="doute-box">
+                <strong>⚠️ Ligne ${li + 1} douteuse : "${escapeHTML(l.designation)}"</strong>
+                <div class="doute-btns">
+                  <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'add', ${l.douteA}, ${l.douteB})">${l.douteA} + ${l.douteB}</button>
+                  <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'mult', ${l.douteA}, ${l.douteB})">${Math.min(l.douteA, l.douteB)} × ${Math.max(l.douteA, l.douteB)}</button>
+                  <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'concat', ${l.douteA}, ${l.douteB})">${l.douteA}${l.douteB}</button>
+                  <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'ignorer', ${l.douteA}, ${l.douteB})">Ignorer</button>
+                </div>
+              </div>`;
+            } else {
+              ligneCell = `<div class="doc-article-desc" title="${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}">${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}</div>`;
+            }
 
             rowsHTML.push(`<tr class="data-row" data-statut="${escapeHTML(f.niveau)}" data-has-vig="${aVigilance ? '1' : '0'}" data-search="${escapeHTML(normTexte(`${f.client} ${f.numero} ${f.ncc} ${f.produit} ${labelTypeDoc(f.typeDoc)}`))}">
               <td>
@@ -2748,23 +2906,10 @@ Format JSON exact attendu :
                 </select>` : ''}
                 ${isFirst && infosTxt ? `<div style="font-size:0.7rem;color:var(--muted);margin-top:4px;">${escapeHTML(infosTxt)}</div>` : ''}
               </td>
-              <td>
-                ${l.douteuse
-                  ? `<div class="doute-box">
-                      <strong>⚠️ Ligne ${li + 1} douteuse : "${escapeHTML(l.designation)}"</strong>
-                      <div class="doute-btns">
-                        <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'add', ${l.douteA}, ${l.douteB})">${l.douteA} + ${l.douteB}</button>
-                        <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'mult', ${l.douteA}, ${l.douteB})">${Math.min(l.douteA, l.douteB)} × ${Math.max(l.douteA, l.douteB)}</button>
-                        <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'concat', ${l.douteA}, ${l.douteB})">${l.douteA}${l.douteB}</button>
-                        <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'ignorer', ${l.douteA}, ${l.douteB})">Ignorer</button>
-                      </div>
-                    </div>`
-                  : `<div class="doc-article-desc" title="${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}">${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}</div>`
-                }
-              </td>
+              <td>${ligneCell}</td>
               <td class="montant-col">${montantTxt}</td>
               <td style="text-align:center;">
-                ${!l.douteuse ? `<button type="button" class="btn-edit-ligne" onclick="ouvrirEditLigne(${f.origIndex}, ${li})" title="Corriger cette ligne">✏️</button>` : ''}
+                ${(!l.douteuse && !(info && info.egaliteMismatch)) ? `<button type="button" class="btn-edit-ligne" onclick="ouvrirEditLigne(${f.origIndex}, ${li})" title="Corriger cette ligne">✏️</button>` : ''}
               </td>
               <td>${isFirst ? `${pill}${alerteCell}` : ''}</td>
             </tr>`);
@@ -2950,10 +3095,10 @@ Format JSON exact attendu :
     };
 
     window.chargerExempleTest = function () {
-      const exemple = `1200
-2500
-800
-1500`;
+      const exemple = `4 x 2500 = 10000
+10000 / 4 = 2500
+245 + 9364 = 9609
+4 x 2500 = 9000`;
       document.getElementById('excel-paste-text').value = exemple;
       lancerAudit();
     };
