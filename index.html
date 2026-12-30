@@ -103,19 +103,40 @@
     .cam-wrap { position: relative; width: 100%; max-width: 520px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px; }
     .cam-video { width: 100%; height: 100%; object-fit: cover; }
     .cam-guide { position: absolute; inset: 10%; border: 2px solid var(--emerald); border-radius: 10px; pointer-events: none; }
-    #calc-screen { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: 4px; padding: 6px 8px; margin-bottom: 0; }
-    .calc-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .calc-top-bar button { padding: 4px 8px; font-size: 0.76rem; }
-    .calc-display-card { background: #060b14; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 9px; padding: 6px 9px; flex-shrink: 0; }
-    .calc-expr-live { font-size: clamp(1rem, 3.6vw, 1.35rem); font-weight: 800; color: #e2e8f0; text-align: right; min-height: 1.25rem; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .calc-result-live { font-size: clamp(1.3rem, 4.8vw, 1.75rem); font-weight: 900; color: #34d399; text-align: right; line-height: 1.1; }
-    .calc-tape-box { margin-top: 4px; border-top: 1px solid var(--border); padding-top: 3px; }
-    .calc-tape-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: var(--muted); }
-    .calc-tape-head button { padding: 2px 6px; font-size: 0.66rem; }
-    .calc-tape-list { height: 44px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
-    .calc-tape-item { width: 100%; justify-content: space-between; background: rgba(30, 41, 59, 0.75); padding: 3px 7px; font-size: 0.72rem; border-radius: 5px; }
-    .calc-keypad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: 1 1 auto; min-height: 0; grid-auto-rows: minmax(36px, 1fr); }
-    .calc-key { min-height: 0; height: 100%; font-size: 1.05rem; font-weight: 800; border-radius: 8px; padding: 2px; }
+    #calc-screen { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: 6px; padding: 6px 8px; margin-bottom: 0; }
+    .calc-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; }
+    .calc-top-bar button { padding: 5px 10px; font-size: 0.78rem; }
+    .calc-display-card {
+      background: #060b14; border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 12px;
+      padding: 12px 14px; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+      justify-content: space-between;
+    }
+    .calc-expr-live {
+      font-size: clamp(1.7rem, 6.2vw, 2.4rem); font-weight: 800; color: #e2e8f0;
+      text-align: right; min-height: 2.1rem; line-height: 1.15;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0;
+    }
+    .calc-result-live {
+      font-size: clamp(2.8rem, 11vw, 4rem); font-weight: 900; color: #34d399;
+      text-align: right; line-height: 1.05; margin: 4px 0 8px; flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .calc-tape-box {
+      margin-top: 4px; border-top: 1px solid var(--border); padding-top: 6px;
+      flex: 1 1 auto; min-height: 70px; display: flex; flex-direction: column;
+    }
+    .calc-tape-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--muted); flex-shrink: 0; }
+    .calc-tape-head button { padding: 2px 7px; font-size: 0.7rem; }
+    .calc-tape-list {
+      flex: 1 1 auto; min-height: 50px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 4px; margin-top: 6px;
+    }
+    .calc-tape-item { width: 100%; justify-content: space-between; background: rgba(30, 41, 59, 0.75); padding: 6px 10px; font-size: 0.85rem; border-radius: 6px; }
+    .calc-keypad {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px; flex-shrink: 0; grid-auto-rows: 46px;
+    }
+    .calc-key { min-height: 0; height: 46px; font-size: 1.2rem; font-weight: 800; border-radius: 8px; padding: 0; }
     .calc-key.op { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
     .calc-key.clear { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
     .calc-key.eq { background: var(--emerald); color: #052e16; grid-column: span 2; }
@@ -179,7 +200,7 @@
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('1')">1</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('2')">2</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('3')">3</button>
-        <button type="button" class="calc-key" onclick="calcAppuyerTouche(',')">,</button>
+        <button type="button" class="calc-key op" onclick="calcAppuyerTouche(',')">,</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('0')">0</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche(':')">:</button>
         <button type="button" class="calc-key eq" onclick="calcValiderEgal()">=</button>
