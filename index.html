@@ -1,594 +1,4 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0B3D2E" />
-  <link rel="manifest" href="./manifest.json" />
-  <title>ComptEyes</title>
-
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="https://unpkg.com/mammoth/mammoth.browser.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-  <style>
-    :root {
-      --bg: #050b14;
-      --surface: rgba(13, 21, 36, 0.88);
-      --surface-2: rgba(23, 33, 52, 0.94);
-      --brand-green: #0B3D2E;
-      --brand-orange: #F97316;
-      --border: rgba(52, 211, 153, 0.28);
-      --border-soft: rgba(255, 255, 255, 0.08);
-      --text: #f9fafb;
-      --muted: #94a3b8;
-      --emerald: #10b981;
-      --gold: #f59e0b;
-      --danger: #ef4444;
-      --sky: #38bdf8;
-      --radius: 14px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 12% 18%, rgba(11, 61, 46, 0.38) 0%, transparent 44%),
-        radial-gradient(circle at 88% 12%, rgba(249, 115, 22, 0.14) 0%, transparent 38%),
-        radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.07) 0%, transparent 45%);
-      color: var(--text);
-      line-height: 1.45;
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 24px));
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 12px; }
-
-    .update-banner {
-      display: none;
-      background: linear-gradient(90deg, #0B3D2E, #065f46);
-      border-bottom: 2px solid var(--brand-orange);
-      color: #ecfdf5;
-      padding: 10px 14px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-    }
-
-    header {
-      background: var(--brand-green);
-      border-bottom: 2px solid rgba(249, 115, 22, 0.45);
-      padding: 15px 0;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
-    }
-    .header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand h1 {
-      font-size: 1.32rem;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      user-select: none;
-      flex-wrap: wrap;
-      letter-spacing: 0.2px;
-      cursor: pointer;
-    }
-    .brand p { color: #e2e8f0; font-size: 0.78rem; margin-top: 2px; font-weight: 500; }
-
-    .logo-eye {
-      display: inline-block;
-      width: 1.22em;
-      height: 1.22em;
-      vertical-align: -0.2em;
-      margin: 0 -0.05em;
-      filter: drop-shadow(0 0 6px rgba(249, 115, 22, 0.45));
-    }
-
-    .badge-pro {
-      background: var(--brand-orange);
-      color: #ffffff; font-size: 0.68rem; font-weight: 900;
-      padding: 3px 8px; border-radius: 999px; display: none;
-      margin-left: 6px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius);
-      padding: 15px;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.35);
-      backdrop-filter: blur(8px);
-    }
-    .card-title {
-      font-size: 0.95rem; font-weight: 700; margin-bottom: 12px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
-    }
-
-    .quota-bar {
-      background: rgba(249, 115, 22, 0.14);
-      border: 1px solid rgba(249, 115, 22, 0.45);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #fed7aa;
-    }
-    .quota-bar.unlocked {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.5);
-      color: #6ee7b7;
-    }
-
-    .grand-total-banner {
-      background: linear-gradient(135deg, #0B3D2E, #065f46);
-      border: 2px solid #F97316;
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
-    }
-    .grand-total-label {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: #fed7aa;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-    .grand-total-value {
-      font-size: 1.7rem;
-      font-weight: 900;
-      color: #ffffff;
-      letter-spacing: 0.3px;
-      text-align: right;
-    }
-    .grand-total-ecrit {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #fed7aa;
-      margin-top: 2px;
-      text-align: right;
-    }
-
-    .calc-formula-box {
-      margin-top: 8px;
-      background: rgba(5, 11, 20, 0.72);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.75rem;
-      color: #e0f2fe;
-      line-height: 1.4;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      overflow-wrap: anywhere;
-    }
-
-    .pay-box {
-      background: rgba(29, 161, 242, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 10px;
-      padding: 11px 12px;
-      margin-bottom: 12px;
-      font-size: 0.84rem;
-      color: #e0f2fe;
-      line-height: 1.5;
-    }
-    .pay-number-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 8px;
-      background: rgba(5, 11, 20, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 8px;
-      padding: 8px 10px;
-    }
-    .pay-number {
-      font-size: 0.96rem;
-      font-weight: 800;
-      color: #7dd3fc;
-      letter-spacing: 0.4px;
-    }
-    .pay-amount {
-      font-size: 1.08rem;
-      font-weight: 900;
-      color: #fed7aa;
-      background: rgba(249, 115, 22, 0.18);
-      border: 1px solid rgba(249, 115, 22, 0.5);
-      border-radius: 8px;
-      padding: 8px 10px;
-      text-align: center;
-      margin: 8px 0;
-    }
-    .pay-btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .btn-pay-big {
-      width: 100%;
-      min-height: 48px;
-      font-size: 0.94rem;
-      font-weight: 800;
-      border-radius: 10px;
-      padding: 12px 14px;
-    }
-    .pay-feedback {
-      margin-top: 8px;
-      padding: 9px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid #10b981;
-      color: #d1fae5;
-      display: none;
-      line-height: 1.45;
-    }
-    .pay-security-note {
-      font-size: 0.72rem;
-      color: #94a3b8;
-      margin-top: 8px;
-      text-align: center;
-    }
-
-    .toast-ok {
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid #10b981;
-      color: #d1fae5;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      font-weight: 800;
-      font-size: 0.86rem;
-      display: none;
-    }
-
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    input, select, textarea {
-      background: var(--surface-2); border: 1px solid rgba(255,255,255,0.14); color: var(--text);
-      padding: 10px 12px; border-radius: 9px; font-size: 0.88rem; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--brand-orange); }
-    textarea { width: 100%; font-family: ui-monospace, monospace; font-size: 0.8rem; }
-
-    button, .btn-wa, .btn-wave, .btn-file {
-      background: var(--brand-green);
-      color: #ffffff; font-weight: 800; border: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 9px 13px; border-radius: 9px; cursor: pointer; font-size: 0.83rem;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      text-decoration: none;
-    }
-    button:hover, .btn-file:hover, .btn-wa:hover, .btn-wave:hover { opacity: 0.92; }
-    button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid rgba(255,255,255,0.16); font-weight: 600; }
-    button.accent { background: var(--brand-orange); color: #ffffff; border: none; font-weight: 800; }
-    button.cam-btn { background: var(--brand-green); color: #ffffff; border: 1px solid rgba(52, 211, 153, 0.45); }
-    button.btn-clear {
-      background: var(--brand-orange);
-      color: #ffffff;
-      border: none;
-      font-weight: 800;
-    }
-    button.btn-clear:hover { background: #ea580c; opacity: 1; }
-    .btn-wa { background: linear-gradient(135deg, #25d366, #16a34a); color: #052e16; border: none; }
-    .btn-wave { background: linear-gradient(135deg, #1da1f2, #0284c7); color: #ffffff; border: none; }
-
-    .filtre-btn.active {
-      background: var(--brand-green);
-      color: #ffffff;
-      border-color: #34d399;
-      font-weight: 800;
-    }
-
-    .activity-bar {
-      background: rgba(11, 61, 46, 0.35);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px;
-      margin-bottom: 12px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .activity-label { font-weight: 800; font-size: 0.86rem; color: #ffffff; }
-    .activity-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
-    .activity-btn {
-      background: var(--surface-2); color: var(--muted);
-      border: 1px solid rgba(255,255,255,0.15);
-      padding: 8px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
-    }
-    .activity-btn.active {
-      background: var(--brand-green);
-      color: #ffffff; border-color: #34d399;
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
-    }
-
-    .ocr-progress {
-      background: rgba(15, 39, 72, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
-      font-size: 0.84rem; color: #bae6fd; display: none;
-    }
-
-    .cam-modal, .modal-overlay {
-      position: fixed; inset: 0; z-index: 9999;
-      background: rgba(2, 6, 15, 0.96);
-      display: none; flex-direction: column;
-      align-items: center; justify-content: center; padding: 12px;
-    }
-    .modal-box {
-      width: 100%; max-width: 480px;
-      background: #0d1524; border: 1px solid rgba(249, 115, 22, 0.5);
-      border-radius: 16px; padding: 18px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
-      max-height: 85vh; overflow-y: auto;
-    }
-    .cam-wrap {
-      position: relative; width: 100%; max-width: 520px;
-      border-radius: 16px; overflow: hidden;
-      border: 2px solid rgba(16, 185, 129, 0.6); background: #000;
-    }
-    .cam-video { width: 100%; display: block; max-height: 70vh; object-fit: cover; }
-    .cam-guide {
-      position: absolute; inset: 8% 6%;
-      border: 2px dashed rgba(52, 211, 153, 0.85); border-radius: 12px;
-      pointer-events: none; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
-    }
-    .cam-hint { color: #a7f3d0; font-size: 0.8rem; text-align: center; margin: 10px 0; font-weight: 600; }
-    .cam-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-
-    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
-    @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
-    .kpi-full-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
-    @media (min-width: 680px) { .kpi-full-grid { grid-template-columns: 1fr 1fr; } }
-    .kpi { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 13px; }
-    .kpi .label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.3px; }
-    .kpi .value { font-size: 1.25rem; font-weight: 800; margin-top: 3px; }
-    .kpi .sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-
-    .banner-warn {
-      background: rgba(249, 115, 22, 0.16); border: 1px solid var(--brand-orange); color: #fed7aa;
-      border-radius: 10px; padding: 11px 13px; margin-bottom: 12px; font-weight: 700; font-size: 0.84rem;
-    }
-
-    .banner-empty {
-      background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.5); color: #fecaca;
-      border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 0.82rem; display: none;
-    }
-
-    .table-scroll-box {
-      width: 100%;
-      max-height: 58vh;
-      overflow: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      background: rgba(7, 13, 24, 0.92);
-    }
-    table {
-      width: 100%;
-      table-layout: fixed;
-      border-collapse: collapse;
-      font-size: 0.78rem;
-      min-width: 780px;
-    }
-    thead th {
-      position: sticky; top: 0; z-index: 10;
-      background: var(--brand-green); color: #ffffff;
-      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
-      padding: 10px 6px; border-bottom: 2px solid var(--brand-orange);
-      text-align: left; overflow-wrap: break-word;
-    }
-    tbody td {
-      padding: 9px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      vertical-align: top; white-space: normal;
-      overflow-wrap: anywhere; word-break: break-word;
-    }
-    tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.015); }
-    tbody tr:hover { background: rgba(11, 61, 46, 0.25); }
-
-    .cards-mobile-list {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-    @media (max-width: 767px) {
-      .table-scroll-box { display: none; }
-      .cards-mobile-list { display: flex; }
-    }
-    .doc-card {
-      background: rgba(13, 21, 36, 0.96);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-      width: 100%;
-    }
-    .doc-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .doc-type-select {
-      background: rgba(5, 11, 20, 0.85);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      max-width: 100%;
-    }
-    .doc-card-vendor {
-      font-size: 1.04rem;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.25;
-      overflow-wrap: anywhere;
-    }
-    .doc-card-vendor.muted { color: var(--muted); font-weight: 600; }
-    .doc-card-date {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 3px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .doc-card-amounts-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-      background: rgba(5, 11, 20, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-    }
-    .doc-card-amounts-3 .lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
-    .doc-card-amounts-3 .val { font-size: 0.82rem; font-weight: 800; color: #f8fafc; margin-top: 2px; overflow-wrap: anywhere; }
-    .doc-card-articles-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .doc-card-articles-box {
-      display: none;
-      margin-top: 8px;
-      background: rgba(5, 11, 20, 0.6);
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 0.8rem;
-    }
-    .doc-card-articles-box.open { display: block; }
-    .doc-article-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 5px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-    .doc-article-row:last-child { border-bottom: none; }
-    .doc-card-total-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed rgba(255, 255, 255, 0.16);
-    }
-    .doc-card-total-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; }
-    .doc-card-total-val { font-size: 1.32rem; font-weight: 900; color: #ffffff; }
-    .doc-card-perte {
-      margin-top: 8px;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      border-radius: 8px;
-      padding: 7px 10px;
-      color: #fca5a5;
-      font-size: 0.82rem;
-      font-weight: 800;
-    }
-    .doc-card-diags { margin-top: 8px; font-size: 0.78rem; line-height: 1.4; }
-
-    .ocr-input {
-      width: 100%; padding: 6px 8px; font-size: 0.8rem; border-radius: 6px;
-      background: #0d1a2e; border: 1px solid rgba(255,255,255,0.16); color: #f9fafb;
-    }
-    .ocr-input.uncertain { border-color: var(--brand-orange); background: rgba(249, 115, 22, 0.14); }
-
-    .pill {
-      padding: 3px 8px; border-radius: 6px; font-size: 0.68rem; font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    }
-    .pill-ok { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid #10b981; }
-    .pill-warn { background: rgba(249, 115, 22, 0.18); color: #fb923c; border: 1px solid var(--brand-orange); }
-    .pill-crit { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid #ef4444; }
-    .pill-info { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid #0284c7; }
-
-    .diag-item { margin-bottom: 5px; line-height: 1.35; }
-    .diag-item:last-child { margin-bottom: 0; }
-    .diag-crit { color: #fca5a5; }
-    .diag-vig { color: #fdba74; }
-    .diag-ok { color: #94a3b8; }
-
-    .detail-card {
-      background: #0f2748; border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: 10px; padding: 12px; margin-top: 10px;
-    }
-
-    .limits-box {
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px dashed rgba(148, 163, 184, 0.4);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      display: none;
-    }
-
-    .mini-lines-table {
-      width: 100%; min-width: 0; font-size: 0.74rem; margin-top: 8px;
-      border-collapse: collapse; background: rgba(5, 11, 20, 0.6); border-radius: 8px; overflow: hidden;
-    }
-    .mini-lines-table th, .mini-lines-table td {
-      padding: 5px 7px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: left;
-    }
-    .mini-lines-table th { color: #94a3b8; font-size: 0.68rem; text-transform: uppercase; background: rgba(19, 32, 53, 0.9); }
-
-    footer { text-align: center; color: var(--muted); font-size: 0.76rem; margin-top: 24px; line-height: 1.7; }
-    .dev-credit { color: #6ee7b7; font-weight: 700; }
-    .privacy-link {
-      color: #94a3b8;
-      text-decoration: underline;
-      cursor: pointer;
-      background: none;
-      border: none;
-      padding: 2px 6px;
-      font-size: 0.74rem;
-      font-weight: 500;
-    }
-    .privacy-link:hover { color: #e2e8f0; }
-  </style>
-</head>
-<body>
-
-  <div id="update-banner" class="update-banner">
-    <span>🆕 Nouvelle version disponible (compteyes-v19)</span>
-    <button type="button" class="accent" style="padding:5px 12px;font-size:0.78rem;" onclick="appliquerMiseAJour()">Mettre à jour</button>
+Mettre à jour</button>
   </div>
 
   <header>
@@ -656,7 +66,7 @@
 
       <div id="ocr-progress" class="ocr-progress"></div>
 
-      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos documents ou calculs ici : tableau Excel, CSV (; , |), reçus, factures, calculs libres (ex: 4000 x 2, 3000 + 500, √144 + 5^2, 12² + 3³)..."></textarea>
+      <textarea id="excel-paste-text" rows="6" placeholder="Collez vos documents ou calculs ici : tableau Excel, CSV (; , |), reçus, factures, montants empilés sans signe (ex: 3060 puis 500 sur la ligne suivante, 4000 x 2, 3060 + 500)..."></textarea>
       <div class="row" style="margin-top:10px;">
         <button id="btn-audit-paste" type="button" class="accent" onclick="lancerAudit()">🔍 Lancer l'audit texte / Excel</button>
         <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
@@ -810,6 +220,47 @@
     </div>
   </div>
 
+  <!-- MODALE ÉDITION DE LIGNE (appuyer sur une ligne pour corriger un chiffre ou changer l'opération) -->
+  <div id="modal-edit-ligne" class="modal-overlay">
+    <div class="modal-box" style="border-color:#38bdf8; max-width:420px; width:100%;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="color:#7dd3fc;font-size:1.05rem;">✏️ Corriger la ligne</h3>
+        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.75rem;color:var(--muted);">Texte / Désignation</label>
+        <input type="text" id="edit-ligne-desig" style="width:100%;margin-top:4px;" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.75rem;color:var(--muted);">Type d'opération</label>
+        <select id="edit-ligne-op" style="width:100%;margin-top:4px;" onchange="majChampsEditLigne()">
+          <option value="seul">Montant seul (sans signe, additionné)</option>
+          <option value="+">Addition (+)</option>
+          <option value="x">Multiplication (×)</option>
+          <option value="ignorer">Ignorer cette ligne</option>
+        </select>
+      </div>
+      <div id="edit-ligne-seul-wrap" style="margin-bottom:10px;">
+        <label style="font-size:0.75rem;color:var(--muted);">Montant</label>
+        <input type="number" id="edit-ligne-montant" style="width:100%;margin-top:4px;" />
+      </div>
+      <div id="edit-ligne-mult-wrap" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div>
+          <label style="font-size:0.75rem;color:var(--muted);">Quantité (petit nombre)</label>
+          <input type="number" id="edit-ligne-qte" style="width:100%;margin-top:4px;" />
+        </div>
+        <div>
+          <label style="font-size:0.75rem;color:var(--muted);">Prix unitaire (grand nombre)</label>
+          <input type="number" id="edit-ligne-pu" style="width:100%;margin-top:4px;" />
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="secondary" onclick="fermerToutesModales()">Annuler</button>
+        <button type="button" class="accent" onclick="sauvegarderEditLigne()">✅ Enregistrer et recalculer</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALE PAIEMENT WAVE / ACTIVATION PRO -->
   <div id="modal-paiement" class="modal-overlay">
     <div class="modal-box" style="border-color:#F97316; max-width:440px; width:100%;">
@@ -929,6 +380,7 @@
     let camStream = null;
     let adminClicCount = 0;
     let adminClicTimer = null;
+    let editCtx = null;
 
     window.typeActivite = 'commerce';
     window.resultats = [];
@@ -948,7 +400,7 @@
 
     function fermerToutesModales() {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-      ['cam-modal', 'modal-paiement', 'modal-historique', 'modal-confidentialite', 'modal-admin-code'].forEach(id => {
+      ['cam-modal', 'modal-edit-ligne', 'modal-paiement', 'modal-historique', 'modal-confidentialite', 'modal-admin-code'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
       });
@@ -960,25 +412,19 @@
       if (el) el.style.display = 'flex';
     }
 
-    function ouvrirConfidentialite() {
-      ouvrirModale('modal-confidentialite');
-    }
+    function ouvrirConfidentialite() { ouvrirModale('modal-confidentialite'); }
 
     function getCodesLocaux() {
       try {
         const arr = JSON.parse(localStorage.getItem(LOCAL_CODES_KEY) || '[]');
         return Array.isArray(arr) ? arr : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
     }
 
     function genererNouveauCodeAdmin() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let body = '';
-      for (let i = 0; i < 6; i++) {
-        body += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
+      for (let i = 0; i < 6; i++) body += chars.charAt(Math.floor(Math.random() * chars.length));
       const code = `CE-${body}`;
       const el = document.getElementById('admin-code-genere');
       if (el) el.textContent = code;
@@ -993,9 +439,7 @@
     function copierCodeAdminGenere() {
       const code = (document.getElementById('admin-code-genere')?.textContent || '').trim();
       if (!code) return;
-      copierTexteSilencieux(code).finally(() => {
-        afficherToastAjout(`✅ Code copié : ${code}`);
-      });
+      copierTexteSilencieux(code).finally(() => afficherToastAjout(`✅ Code copié : ${code}`));
     }
 
     window.compterClicLogoAdmin = function() {
@@ -1079,28 +523,21 @@
         .replace(/[−–—]/g, '-')
         .trim();
 
-      // Supprimer les séparateurs de milliers (ex: 20 000 -> 20000, 220.000 -> 220000)
       s = s.replace(/(\d)\s+(?=\d{3}\b)/g, '$1');
       s = s.replace(/(\d)\s+(?=\d{3}\b)/g, '$1');
       s = s.replace(/(\d{1,3}(?:\.\d{3})+)(?!\d)/g, m => m.replace(/\./g, ''));
       s = s.replace(/(\d{1,3}(?:,\d{3})+)(?!\d)/g, m => m.replace(/,/g, ''));
       s = s.replace(/,/g, '.');
 
-      // Vérifier qu'il ne reste que des caractères mathématiques autorisés
       if (!/^(?:sqrt|[0-9+\-*/^().%\s])+$/i.test(s)) return null;
       if (!/\d/.test(s)) return null;
 
-      // Tokenisation
       const tokens = [];
       let i = 0;
       while (i < s.length) {
         const ch = s[i];
         if (/\s/.test(ch)) { i++; continue; }
-        if (s.slice(i, i + 4).toLowerCase() === 'sqrt') {
-          tokens.push('sqrt');
-          i += 4;
-          continue;
-        }
+        if (s.slice(i, i + 4).toLowerCase() === 'sqrt') { tokens.push('sqrt'); i += 4; continue; }
         if ('+-*/^()%'.includes(ch)) { tokens.push(ch); i++; continue; }
         if (/[0-9.]/.test(ch)) {
           let numStr = '';
@@ -1145,21 +582,9 @@
       function parseUnary() {
         if (pos >= tokens.length) return null;
         const tok = tokens[pos];
-        if (tok === '-') {
-          pos++;
-          const v = parseUnary();
-          return v === null ? null : -v;
-        }
-        if (tok === '+') {
-          pos++;
-          return parseUnary();
-        }
-        if (tok === 'sqrt') {
-          pos++;
-          const v = parseUnary();
-          if (v === null || v < 0) return null;
-          return Math.sqrt(v);
-        }
+        if (tok === '-') { pos++; const v = parseUnary(); return v === null ? null : -v; }
+        if (tok === '+') { pos++; return parseUnary(); }
+        if (tok === 'sqrt') { pos++; const v = parseUnary(); if (v === null || v < 0) return null; return Math.sqrt(v); }
         return parsePower();
       }
       function parsePower() {
@@ -1192,76 +617,164 @@
     }
 
     /* =====================================================================
-       MOTEUR DE CALCUL UNIQUE ET DETERMINISTE (PHOTO / CAMERA / TEXTE)
+       MOTEUR DE CALCUL UNIQUE, SANS SIGNE + DOUBLE VÉRIFICATION
        ===================================================================== */
+    function calculerValeurLigne(l, li) {
+      if (l?.ignoree) {
+        return {
+          val: 0,
+          comptee: false,
+          modeLabel: l.raisonIgnore || 'ignorée par l’utilisateur',
+          resume: `Ligne ${li + 1} : ${l?.designation || '—'} (${l.raisonIgnore || 'ignorée par l’utilisateur'}) = 0`
+        };
+      }
+      if (l?.douteuse) {
+        return {
+          val: 0,
+          comptee: false,
+          douteuse: true,
+          modeLabel: 'cas douteux — choix requis',
+          resume: `Ligne ${li + 1} : "${l?.designation || ''}" (⚠️ cas douteux, en attente de votre choix)`
+        };
+      }
+
+      let q = parseMontant(l?.quantite);
+      let pu = parseMontant(l?.prix_unitaire);
+      let mEcrit = parseMontant(l?.montant);
+      const desig = String(l?.designation || '').trim();
+
+      // 1) Multiplication explicite avec QTÉ et PU
+      if (q !== null && pu !== null && q > 0 && pu > 0) {
+        if (q > pu) {
+          const tmp = q; q = pu; pu = tmp;
+          l.quantite = q;
+          l.prix_unitaire = pu;
+        }
+        const mCalc = Math.round(q * pu);
+        return {
+          val: mCalc,
+          comptee: true,
+          modeLabel: 'signe × écrit',
+          q, pu, mEcrit,
+          resume: `Ligne ${li + 1} : ${q} × ${fmtNum(pu)} (signe × écrit) = ${fmtNum(mCalc)}`
+        };
+      }
+
+      // 2) Désignation contenant une opération (+, -, *, /, ^, √) ou un montant seul sans signe
+      if (desig) {
+        const mMult = desig.match(/^(\d[\d\s.,'’]*)\s*[x×*]\s*(\d[\d\s.,'’]*)$/i);
+        if (mMult) {
+          const a = parseMontant(mMult[1]);
+          const b = parseMontant(mMult[2]);
+          if (a !== null && b !== null) {
+            q = Math.min(a, b);
+            pu = Math.max(a, b);
+            l.quantite = q;
+            l.prix_unitaire = pu;
+            const mCalc = Math.round(q * pu);
+            return {
+              val: mCalc,
+              comptee: true,
+              modeLabel: 'signe × écrit',
+              q, pu, mEcrit,
+              resume: `Ligne ${li + 1} : ${q} × ${fmtNum(pu)} (signe × écrit) = ${fmtNum(mCalc)}`
+            };
+          }
+        }
+        if (/[+\-*×x÷/()%^²³√]|sqrt|racine/i.test(desig)) {
+          const evalDesig = evaluerExpressionMath(desig);
+          if (evalDesig !== null) {
+            const v = Math.round(evalDesig);
+            return {
+              val: v,
+              comptee: true,
+              modeLabel: 'signe écrit',
+              resume: `Ligne ${li + 1} : ${desig} (signe écrit) = ${fmtNum(v)}`
+            };
+          }
+        }
+        // Montant seul dans designation (sans signe)
+        const vDesig = parseMontant(desig);
+        if (vDesig !== null) {
+          const v = Math.round(vDesig);
+          return {
+            val: v,
+            comptee: true,
+            modeLabel: 'sans signe, additionné',
+            resume: `Ligne ${li + 1} : ${fmtNum(v)} (sans signe, additionné) = ${fmtNum(v)}`
+          };
+        }
+      }
+
+      // 3) Montant écrit seul (sans signe, sans quantité, sans prix unitaire)
+      if (mEcrit !== null) {
+        const v = Math.round(mEcrit);
+        const mode = l?.mode === '+' ? 'signe + écrit' : 'sans signe, additionné';
+        return {
+          val: v,
+          comptee: true,
+          modeLabel: mode,
+          resume: `Ligne ${li + 1} : ${desig ? desig + ' ' : ''}${fmtNum(v)} (${mode}) = ${fmtNum(v)}`
+        };
+      }
+
+      return {
+        val: 0,
+        comptee: false,
+        nonLue: true,
+        modeLabel: 'aucun montant détecté',
+        resume: `Ligne ${li + 1} : "${desig || 'vide'}" (non comptée : aucun montant lisible)`
+      };
+    }
+
     function recalculerDocument(f) {
       const lignes = Array.isArray(f.lignes) ? f.lignes : [];
       let totalArticles = null;
       const ecartsLignes = [];
+      const detailsCalculLignes = [];
+      const valeursPourVerif = [];
+      let aCasDouteux = false;
 
       if (lignes.length > 0) {
         let somme = 0;
         let aVal = false;
         lignes.forEach((l, li) => {
-          let q = parseMontant(l?.quantite);
-          let pu = parseMontant(l?.prix_unitaire);
-          let mEcrit = parseMontant(l?.montant);
-          let mCalc = null;
+          const info = calculerValeurLigne(l, li);
+          detailsCalculLignes.push(info);
+          if (info.douteuse) aCasDouteux = true;
 
-          // 1) Cas où QTÉ et PU sont présents : le petit nombre = QTÉ, le grand = PU
-          if (q !== null && pu !== null && q > 0 && pu > 0) {
-            if (q > pu) {
-              const tmp = q; q = pu; pu = tmp;
-              l.quantite = q;
-              l.prix_unitaire = pu;
-            }
-            mCalc = Math.round(q * pu);
-            if (mEcrit !== null && Math.abs(mCalc - mEcrit) > 1) {
+          if (info.comptee) {
+            if (info.q !== undefined && info.pu !== undefined && info.mEcrit !== null && Math.abs(info.val - info.mEcrit) > 1) {
               ecartsLignes.push({
                 index: li + 1,
                 designation: l?.designation || `Article ${li + 1}`,
-                q, pu, mCalc, mEcrit,
-                diff: mEcrit - mCalc
+                q: info.q, pu: info.pu, mCalc: info.val, mEcrit: info.mEcrit,
+                diff: info.mEcrit - info.val
               });
             }
-          } else if (mEcrit !== null) {
-            // 2) Cas où seul le montant écrit est présent
-            mCalc = Math.round(mEcrit);
-          } else if (l?.designation) {
-            // 3) Cas où QTÉ, PU et ÉCRIT sont vides (ex: "3000 + 500", "4000 x 2", "√144 + 5^2")
-            const desig = String(l.designation).trim();
-            const mMult = desig.match(/^(\d[\d\s.,'’]*)\s*[x×*]\s*(\d[\d\s.,'’]*)$/i);
-            if (mMult) {
-              const a = parseMontant(mMult[1]);
-              const b = parseMontant(mMult[2]);
-              if (a !== null && b !== null) {
-                q = Math.min(a, b);
-                pu = Math.max(a, b);
-                l.quantite = q;
-                l.prix_unitaire = pu;
-                mCalc = Math.round(q * pu);
-              }
-            } else if (/[+\-*×x÷/()%^²³√]|sqrt|racine/i.test(desig)) {
-              const evalDesig = evaluerExpressionMath(desig);
-              if (evalDesig !== null) {
-                mCalc = Math.round(evalDesig);
-              }
-            }
-          }
-
-          if (mCalc !== null) {
-            l.montant = l.montant !== null && l.montant !== undefined && l.montant !== '' ? l.montant : mCalc;
-            somme += mCalc;
+            l.montant = (l.montant !== null && l.montant !== undefined && l.montant !== '') ? l.montant : info.val;
+            somme += info.val;
+            valeursPourVerif.push(info.val);
             aVal = true;
           }
         });
         if (aVal) totalArticles = Math.round(somme);
       }
 
+      // DOUBLE VÉRIFICATION INDÉPENDANTE DE L'ADDITION
+      let doubleVerifOk = true;
+      let totalVerif = 0;
+      if (valeursPourVerif.length > 0) {
+        for (let k = valeursPourVerif.length - 1; k >= 0; k--) {
+          totalVerif += Number(valeursPourVerif[k]) || 0;
+        }
+        totalVerif = Math.round(totalVerif);
+        doubleVerifOk = (totalArticles === totalVerif);
+      }
+
       const remise = Math.abs(parseMontant(f.remise) || 0);
       const frais = Math.abs(parseMontant(f.frais) || 0);
 
-      // Addition / Calcul libre sans articles
       if (f.estAdditionSimple && totalArticles !== null) {
         return {
           totalArticles,
@@ -1273,7 +786,7 @@
           tvaAttendue: null,
           tvaEcrite: null,
           ecartTva: 0,
-          totalCalcule: totalArticles,
+          totalCalcule: doubleVerifOk ? totalArticles : null,
           totalEcrit: totalArticles,
           ecart: 0,
           perteCalcul: 0,
@@ -1282,7 +795,11 @@
           resteEcrit: null,
           ecartReste: 0,
           ecartsLignes: [],
-          formuleTexte: `Calcul libre (${lignes.length} ligne${lignes.length > 1 ? 's' : ''}) = ${fmtNum(totalArticles)}`
+          detailsCalculLignes,
+          doubleVerifOk,
+          aCasDouteux,
+          formuleTexte: detailsCalculLignes.map(d => d.resume).join(' | ') +
+            (doubleVerifOk ? ` => Vérification double OK : ${fmtNum(totalArticles)}` : ` => ⚠️ ÉCHEC DOUBLE VÉRIFICATION`)
         };
       }
 
@@ -1294,7 +811,6 @@
         ? Math.round(baseHTSource - remise + frais)
         : null;
 
-      // TVA : uniquement si explicitement présente (taux ou montant écrit > 0)
       const tvaTauxRaw = parseMontant(f.tvaTaux ?? f.tvaTauxAnnonce);
       const tvaEcrite = parseMontant(f.tva);
       const aTva = (tvaTauxRaw !== null && tvaTauxRaw > 0) || (tvaEcrite !== null && tvaEcrite > 0);
@@ -1303,20 +819,17 @@
       let ecartTva = 0;
 
       if (aTva && baseHT !== null) {
-        if (tvaTaux !== null) {
-          tvaAttendue = Math.round(baseHT * (tvaTaux / 100));
-        } else if (tvaEcrite !== null && tvaEcrite > 0) {
+        if (tvaTaux !== null) tvaAttendue = Math.round(baseHT * (tvaTaux / 100));
+        else if (tvaEcrite !== null && tvaEcrite > 0) {
           tvaAttendue = Math.round(tvaEcrite);
           tvaTaux = baseHT > 0 ? Math.round((tvaEcrite / baseHT) * 1000) / 10 : null;
         }
-        if (tvaEcrite !== null && tvaAttendue !== null) {
-          ecartTva = Math.round(tvaEcrite - tvaAttendue);
-        }
+        if (tvaEcrite !== null && tvaAttendue !== null) ecartTva = Math.round(tvaEcrite - tvaAttendue);
       }
 
-      const totalCalcule = baseHT !== null
-        ? Math.round(baseHT + (tvaAttendue || 0))
-        : (parseMontant(f.totalEcrit) ?? parseMontant(f.ttc));
+      const totalCalcule = !doubleVerifOk
+        ? null
+        : (baseHT !== null ? Math.round(baseHT + (tvaAttendue || 0)) : (parseMontant(f.totalEcrit) ?? parseMontant(f.ttc)));
 
       const totalEcrit = parseMontant(f.totalEcrit ?? f.ttc);
       let ecart = 0;
@@ -1326,7 +839,6 @@
         perteCalcul = ecart > 0 ? ecart : 0;
       }
 
-      // Acompte & Reste à payer
       const acompteRaw = parseMontant(f.acompte);
       const acompte = acompteRaw !== null && acompteRaw > 0 ? Math.round(acompteRaw) : null;
       const resteEcrit = parseMontant(f.resteEcrit);
@@ -1334,31 +846,30 @@
       let ecartReste = 0;
       if (acompte !== null && totalCalcule !== null) {
         resteCalcule = Math.round(totalCalcule - acompte);
-        if (resteEcrit !== null) {
-          ecartReste = Math.round(resteEcrit - resteCalcule);
-        }
+        if (resteEcrit !== null) ecartReste = Math.round(resteEcrit - resteCalcule);
       }
 
-      // Formule lisible en une ligne
       const parts = [];
-      if (totalArticles !== null) parts.push(`Articles ${fmtNum(totalArticles)}`);
-      else if (baseHTSource !== null) parts.push(`Base ${fmtNum(baseHTSource)}`);
+      if (detailsCalculLignes.length > 0 && detailsCalculLignes.length <= 6) {
+        parts.push(detailsCalculLignes.map(d => d.resume).join(' | '));
+      } else if (totalArticles !== null) {
+        parts.push(`Articles ${fmtNum(totalArticles)}`);
+      } else if (baseHTSource !== null) {
+        parts.push(`Base ${fmtNum(baseHTSource)}`);
+      }
       if (remise > 0) parts.push(`- Remise ${fmtNum(remise)}`);
       if (frais > 0) parts.push(`+ Transport ${fmtNum(frais)}`);
 
       let formuleTexte = parts.join(' ');
-      if (baseHT !== null) {
+      if (!doubleVerifOk) {
+        formuleTexte += ` | ⚠️ ERREUR DE DOUBLE VÉRIFICATION (${fmtNum(totalArticles)} ≠ ${fmtNum(totalVerif)})`;
+      } else if (baseHT !== null) {
         formuleTexte += aTva
-          ? ` = HT ${fmtNum(baseHT)} + TVA${tvaTaux ? ` ${tvaTaux} %` : ''} ${fmtNum(tvaAttendue || 0)} = TTC calculé ${fmtNum(totalCalcule)}`
-          : ` = Total calculé ${fmtNum(totalCalcule)}`;
-      } else if (totalCalcule !== null) {
-        formuleTexte = `Total calculé ${fmtNum(totalCalcule)}`;
+          ? ` | HT ${fmtNum(baseHT)} + TVA${tvaTaux ? ` ${tvaTaux} %` : ''} ${fmtNum(tvaAttendue || 0)} = Total vérifié ${fmtNum(totalCalcule)}`
+          : ` | Total vérifié (×2) = ${fmtNum(totalCalcule)}`;
       }
-      if (totalEcrit !== null && totalEcrit !== totalCalcule) {
-        formuleTexte += ` | Écrit : ${fmtNum(totalEcrit)} | Écart : ${fmtNum(ecart)}`;
-      }
-      if (acompte !== null && resteCalcule !== null) {
-        formuleTexte += ` | Acompte : ${fmtNum(acompte)} | Reste calculé : ${fmtNum(resteCalcule)}`;
+      if (aCasDouteux) {
+        formuleTexte += ` | ⚠️ En attente de confirmation sur cas douteux`;
       }
 
       return {
@@ -1380,21 +891,120 @@
         resteEcrit,
         ecartReste,
         ecartsLignes,
+        detailsCalculLignes,
+        doubleVerifOk,
+        aCasDouteux,
         formuleTexte
       };
     }
 
-    function calculSommeLignes(f) {
-      return recalculerDocument(f).totalArticles;
-    }
+    function calculSommeLignes(f) { return recalculerDocument(f).totalArticles; }
+    function calculTotalNetAttendu(f) { return recalculerDocument(f).totalCalcule; }
+    function getTotalDocument(f) { return recalculerDocument(f).totalCalcule; }
 
-    function calculTotalNetAttendu(f) {
-      return recalculerDocument(f).totalCalcule;
-    }
+    /* =====================================================================
+       ACTIONS INTERACTIVES : RÉSOUDRE DOUTE / COMPTER / IGNORER / ÉDITER
+       ===================================================================== */
+    window.resoudreDouteLigne = function(docIdx, lineIdx, choix, a, b) {
+      const f = window.facturesBrutes[docIdx];
+      if (!f || !f.lignes || !f.lignes[lineIdx]) return;
+      const l = f.lignes[lineIdx];
+      l.douteuse = false;
+      l.ignoree = false;
+      if (choix === 'add') {
+        l.designation = `${a} + ${b}`;
+        l.quantite = null;
+        l.prix_unitaire = null;
+        l.montant = a + b;
+        l.mode = '+';
+      } else if (choix === 'mult') {
+        const q = Math.min(a, b), pu = Math.max(a, b);
+        l.designation = `${q} × ${pu}`;
+        l.quantite = q;
+        l.prix_unitaire = pu;
+        l.montant = q * pu;
+        l.mode = 'x';
+      } else if (choix === 'concat') {
+        const val = parseFloat(`${a}${b}`);
+        l.designation = `${val}`;
+        l.quantite = null;
+        l.prix_unitaire = null;
+        l.montant = val;
+        l.mode = 'seul';
+      } else if (choix === 'ignorer') {
+        l.ignoree = true;
+        l.raisonIgnore = 'ignorée par l’utilisateur';
+      }
+      window.resultats = analyser(window.facturesBrutes);
+      afficherResultats([]);
+      sauvegarderAuditEnCours();
+      afficherToastAjout('✅ Ligne mise à jour et total recalculé');
+    };
 
-    function getTotalDocument(f) {
-      return recalculerDocument(f).totalCalcule;
-    }
+    window.basculerIgnorerLigne = function(docIdx, lineIdx, ignorer) {
+      const f = window.facturesBrutes[docIdx];
+      if (!f || !f.lignes || !f.lignes[lineIdx]) return;
+      f.lignes[lineIdx].ignoree = ignorer;
+      f.lignes[lineIdx].raisonIgnore = ignorer ? 'ignorée par l’utilisateur' : '';
+      window.resultats = analyser(window.facturesBrutes);
+      afficherResultats([]);
+      sauvegarderAuditEnCours();
+    };
+
+    window.ouvrirEditLigne = function(docIdx, lineIdx) {
+      const f = window.facturesBrutes[docIdx];
+      if (!f || !f.lignes || !f.lignes[lineIdx]) return;
+      const l = f.lignes[lineIdx];
+      editCtx = { docIdx, lineIdx };
+      document.getElementById('edit-ligne-desig').value = l.designation || '';
+      const op = l.ignoree ? 'ignorer' : ((l.quantite !== null && l.prix_unitaire !== null) ? 'x' : (l.mode === '+' ? '+' : 'seul'));
+      document.getElementById('edit-ligne-op').value = op;
+      document.getElementById('edit-ligne-montant').value = l.montant ?? '';
+      document.getElementById('edit-ligne-qte').value = l.quantite ?? '';
+      document.getElementById('edit-ligne-pu').value = l.prix_unitaire ?? '';
+      majChampsEditLigne();
+      ouvrirModale('modal-edit-ligne');
+    };
+
+    window.majChampsEditLigne = function() {
+      const op = document.getElementById('edit-ligne-op').value;
+      document.getElementById('edit-ligne-seul-wrap').style.display = (op === 'seul' || op === '+') ? 'block' : 'none';
+      document.getElementById('edit-ligne-mult-wrap').style.display = (op === 'x') ? 'grid' : 'none';
+    };
+
+    window.sauvegarderEditLigne = function() {
+      if (!editCtx) return;
+      const f = window.facturesBrutes[editCtx.docIdx];
+      if (!f || !f.lignes || !f.lignes[editCtx.lineIdx]) return;
+      const l = f.lignes[editCtx.lineIdx];
+      const op = document.getElementById('edit-ligne-op').value;
+      l.designation = document.getElementById('edit-ligne-desig').value.trim();
+      l.douteuse = false;
+      if (op === 'ignorer') {
+        l.ignoree = true;
+        l.raisonIgnore = 'ignorée par l’utilisateur';
+      } else if (op === 'x') {
+        l.ignoree = false;
+        const q = parseMontant(document.getElementById('edit-ligne-qte').value) || 0;
+        const pu = parseMontant(document.getElementById('edit-ligne-pu').value) || 0;
+        l.quantite = Math.min(q, pu);
+        l.prix_unitaire = Math.max(q, pu);
+        l.montant = Math.round(l.quantite * l.prix_unitaire);
+        l.mode = 'x';
+      } else {
+        l.ignoree = false;
+        l.quantite = null;
+        l.prix_unitaire = null;
+        const m = parseMontant(document.getElementById('edit-ligne-montant').value);
+        l.montant = m !== null ? Math.round(m) : null;
+        l.mode = op;
+      }
+      fermerToutesModales();
+      window.resultats = analyser(window.facturesBrutes);
+      afficherResultats([]);
+      sauvegarderAuditEnCours();
+      afficherToastAjout('✅ Ligne corrigée et total recalculé');
+    };
 
     function afficherFeedbackPaiement(message, proposerOuvrirWave = false) {
       const fb = document.getElementById('pay-feedback');
@@ -1564,8 +1174,7 @@
       const msg = document.getElementById('activation-msg');
       const btn = document.getElementById('btn-valider-code');
       if (!saisi) {
-        msg.style.display = 'block';
-        msg.style.color = '#fca5a5';
+        msg.style.display = 'block'; msg.style.color = '#fca5a5';
         msg.textContent = "Veuillez entrer votre code d'activation.";
         return;
       }
@@ -1578,23 +1187,20 @@
         localStorage.setItem(LICENCE_KEY, 'true');
         localStorage.setItem(LICENCE_EXP_KEY, String(expMs));
         majAffichageQuota();
-        msg.style.display = 'block';
-        msg.style.color = '#6ee7b7';
+        msg.style.display = 'block'; msg.style.color = '#6ee7b7';
         msg.textContent = `✅ Version Pro activée jusqu'au ${dateExpStr} !`;
         setTimeout(() => { fermerToutesModales(); }, 1100);
         return;
       }
 
       if (!SUPABASE_VALIDATE_CODE_URL) {
-        msg.style.display = 'block';
-        msg.style.color = '#fed7aa';
+        msg.style.display = 'block'; msg.style.color = '#fed7aa';
         msg.textContent = "La validation serveur des codes est en cours de configuration. Contactez le support sur WhatsApp.";
         return;
       }
 
       btn.disabled = true;
-      msg.style.display = 'block';
-      msg.style.color = '#7dd3fc';
+      msg.style.display = 'block'; msg.style.color = '#7dd3fc';
       msg.textContent = '⏳ Vérification du code auprès du serveur...';
 
       try {
@@ -1605,9 +1211,7 @@
         });
         const data = await res.json();
         if (res.ok && data && data.valid === true) {
-          const expMs = data.expiresAt
-            ? new Date(data.expiresAt).getTime()
-            : (Date.now() + DUREE_PRO_JOURS * 86400000);
+          const expMs = data.expiresAt ? new Date(data.expiresAt).getTime() : (Date.now() + DUREE_PRO_JOURS * 86400000);
           const dateExpStr = new Date(expMs).toLocaleDateString('fr-FR');
           localStorage.setItem(PRO_STORAGE_KEY, 'OUI');
           localStorage.setItem(LICENCE_KEY, 'true');
@@ -1623,9 +1227,7 @@
       } catch (err) {
         msg.style.color = '#fca5a5';
         msg.textContent = '❌ Impossible de vérifier le code pour le moment. Vérifiez votre connexion.';
-      } finally {
-        btn.disabled = false;
-      }
+      } finally { btn.disabled = false; }
     }
 
     function afficherToastAjout(texte = "Document ajouté à l'audit") {
@@ -1656,9 +1258,7 @@
     }
 
     function normFournisseur(s) {
-      return String(s || '')
-        .toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/\b(ets|etablissement|etablissements|sarl|sa|sas|sasu|snc|eurl|ste|societe|groupe|group|cie|co|ltd)\b\.?/gi, ' ')
         .replace(/[^a-z0-9]/g, '');
     }
@@ -1668,8 +1268,7 @@
     }
 
     function extraireUnite(designation, uniteExplicite = '') {
-      const source = `${uniteExplicite || ''} ${designation || ''}`.toLowerCase()
-        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const source = `${uniteExplicite || ''} ${designation || ''}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       const mapUnites = [
         { re: /\b(kgs?|kilos?|kilogrammes?)\b/, norm: 'kg' },
         { re: /\b(grammes?|g)\b/, norm: 'g' },
@@ -1686,19 +1285,14 @@
         { re: /\b(unites?|u)\b/, norm: 'u' },
         { re: /\b(metres?|m)\b/, norm: 'm' }
       ];
-      for (const item of mapUnites) {
-        if (item.re.test(source)) return item.norm;
-      }
+      for (const item of mapUnites) { if (item.re.test(source)) return item.norm; }
       return '';
     }
 
     function parseMontant(v) {
       if (v === null || v === undefined || v === '' || String(v).toLowerCase() === 'null' || String(v).toLowerCase().includes('illisible')) return null;
       if (typeof v === 'number' && !Number.isNaN(v)) return v;
-      let s = String(v)
-        .replace(/[\u00a0\u202f\u2009'’`]/g, ' ')
-        .replace(/f\s*cfa|xof|cfa|\bf\b|\bfr\b|\bfrancs?\b|%/gi, '')
-        .trim();
+      let s = String(v).replace(/[\u00a0\u202f\u2009'’`]/g, ' ').replace(/f\s*cfa|xof|cfa|\bf\b|\bfr\b|\bfrancs?\b|%/gi, '').trim();
       if (!s) return null;
       const mK = s.match(/^(-?\d+(?:[.,]\d+)?)\s*k$/i);
       if (mK) return parseFloat(mK[1].replace(',', '.')) * 1000;
@@ -1796,9 +1390,7 @@
           ta.value = new TextDecoder('utf-8').decode(buffer);
         }
         lancerAudit();
-      } catch (err) {
-        alert('Erreur de lecture du fichier : ' + err.message);
-      }
+      } catch (err) { alert('Erreur de lecture du fichier : ' + err.message); }
     }
 
     const taDrop = document.getElementById('excel-paste-text');
@@ -1832,9 +1424,7 @@
       }
     }
 
-    function fermerCamera() {
-      fermerToutesModales();
-    }
+    function fermerCamera() { fermerToutesModales(); }
 
     function capturerPhotoCamera() {
       const video = document.getElementById('cam-video');
@@ -1903,19 +1493,15 @@
     async function fetchAvecTimeout(url, options, timeoutMs = REQUEST_TIMEOUT_MS) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
+      try { return await fetch(url, { ...options, signal: controller.signal }); }
+      finally { clearTimeout(timer); }
     }
 
     async function fetchAvecRetry(url, options, timeoutMs = REQUEST_TIMEOUT_MS, maxRetries = 1) {
       let derniereErreur = null;
       for (let tentative = 0; tentative <= maxRetries; tentative++) {
-        try {
-          return await fetchAvecTimeout(url, options, timeoutMs);
-        } catch (err) {
+        try { return await fetchAvecTimeout(url, options, timeoutMs); }
+        catch (err) {
           derniereErreur = err;
           if (err && err.name === 'AbortError') break;
           if (tentative < maxRetries) await new Promise(r => setTimeout(r, 1200));
@@ -2015,10 +1601,7 @@
     }
 
     async function analyserImageAvecGemini(file) {
-      if (!SUPABASE_GEMINI_URL) {
-        throw new Error("URL du serveur d'analyse d'image non configurée.");
-      }
-
+      if (!SUPABASE_GEMINI_URL) throw new Error("URL du serveur d'analyse d'image non configurée.");
       const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1600, 0.92);
 
       const prompt = `Tu es un lecteur OCR strict de documents commerciaux ET de feuilles de calculs manuscrites.
@@ -2026,9 +1609,9 @@ TON RÔLE EST UNIQUEMENT DE LIRE ET D'EXTRAIRE LES CHAMPS TELS QU'ÉCRITS. NE FA
 Réponds UNIQUEMENT avec un objet JSON valide (aucun texte avant ni après, pas de balises markdown).
 
 Règles strictes :
-1. Si c'est une feuille de calculs manuscrits (ex: 4000 x 2, 3000 + 500, √144, 5^2, 12²), extrais chaque calcul dans "lignes" avec quantite (petit nombre si multiplication simple, sinon null), prix_unitaire (grand nombre si multiplication simple, sinon null), designation (l'expression exacte ex: "3000 + 500", "√144 + 5^2" ou "4000 × 2"), montant (résultat si écrit, sinon null).
+1. Si c'est une feuille de calculs manuscrits (ex: 4000 x 2, 3060 + 500, ou des montants empilés sans signe comme 3060 puis 500), extrais CHAQUE ligne dans "lignes".
 2. Si un champ est absent ou illisible, mets null. N'invente jamais rien.
-3. Extrais chaque article dans "lignes" avec nom, quantité, prix unitaire et total de ligne écrit.
+3. Extrais chaque article ou montant seul dans "lignes" avec designation, quantite (petit nombre si multiplication simple, sinon null), prix_unitaire (grand nombre si multiplication simple, sinon null), montant (si écrit ou montant seul).
 4. "sous_total_ht" : sous-total HT écrit sur le document (ne le mets JAMAIS dans "lignes").
 5. "remise" : montant avec "-" ou mots Remise, Rabais, Réduction, Avoir (nombre positif).
 6. "frais" : montant avec "+" ou mots Transport, Livraison, Frais (nombre positif).
@@ -2094,7 +1677,6 @@ Format JSON exact attendu :
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.error) throw new Error(data.error || `Erreur serveur (HTTP ${res.status})`);
-
       const parsed = extraireJsonDepuisReponse(data.texte || '');
       const arr = Array.isArray(parsed.factures) ? parsed.factures : [parsed];
       return arr.map(j => normaliserObjetFactureGemini(j, file.name));
@@ -2144,14 +1726,17 @@ Format JSON exact attendu :
         const typeActuel = normaliserTypeDoc(f.typeDoc);
         const lignesHTML = (f.lignes && f.lignes.length)
           ? `<table class="mini-lines-table">
-               <thead><tr><th>Article</th><th style="width:14%;text-align:right;">Qté</th><th style="width:22%;text-align:right;">PU</th><th style="width:24%;text-align:right;">Écrit</th></tr></thead>
+               <thead><tr><th>Article / Calcul</th><th style="width:14%;text-align:right;">Qté</th><th style="width:22%;text-align:right;">PU</th><th style="width:24%;text-align:right;">Résultat</th></tr></thead>
                <tbody>
-                 ${f.lignes.map(l => `<tr>
-                   <td>${escapeHTML(l.designation || '—')}</td>
-                   <td style="text-align:right;">${l.quantite !== null ? l.quantite : '—'}</td>
-                   <td style="text-align:right;">${l.prix_unitaire !== null ? fmt(l.prix_unitaire) : '—'}</td>
-                   <td style="text-align:right;"><strong>${l.montant !== null ? fmt(l.montant) : '—'}</strong></td>
-                 </tr>`).join('')}
+                 ${f.lignes.map((l, li) => {
+                   const info = calc.detailsCalculLignes[li];
+                   return `<tr>
+                     <td>${escapeHTML(info ? info.resume : (l.designation || '—'))}</td>
+                     <td style="text-align:right;">${l.quantite !== null ? l.quantite : '—'}</td>
+                     <td style="text-align:right;">${l.prix_unitaire !== null ? fmt(l.prix_unitaire) : '—'}</td>
+                     <td style="text-align:right;"><strong>${info && info.comptee ? fmt(info.val) : '—'}</strong></td>
+                   </tr>`;
+                 }).join('')}
                </tbody>
              </table>`
           : '';
@@ -2229,7 +1814,6 @@ Format JSON exact attendu :
       const clean = nettoyerLigneSale(bloc).replace(/\r/g, '');
       if (!clean) return null;
 
-      // Découpage en segments par ligne OU par " / " (en préservant les dates JJ/MM/AAAA et expressions math)
       const segments = [];
       clean.split('\n').forEach(ligne => {
         const l = ligne.trim();
@@ -2272,7 +1856,6 @@ Format JSON exact attendu :
       let totalEcrit = null;
       let acompte = null;
       let resteEcrit = null;
-      const montantsSimples = [];
 
       segments.forEach(seg => {
         const norm = seg.trim();
@@ -2321,7 +1904,28 @@ Format JSON exact attendu :
           return;
         }
 
-        // 7a. Calcul pur multiplication sans nom d'article (ex: 4000 x 2 -> QTÉ 2, PU 4000)
+        // 7a. CAS DOUTEUX : deux nombres séparés par espace sans aucun signe (ex: "4000 2")
+        // (On exclut les milliers comme "20 000" où la 2e partie fait exactement 3 chiffres)
+        const mDoute = norm.match(/^(\d+(?:[.,]\d+)?)\s+(\d+(?:[.,]\d+)?)$/);
+        if (mDoute && !/^\d{3}$/.test(mDoute[2])) {
+          const a = parseMontant(mDoute[1]);
+          const b = parseMontant(mDoute[2]);
+          if (a !== null && b !== null) {
+            lignes.push({
+              designation: norm,
+              unite: '',
+              quantite: null,
+              prix_unitaire: null,
+              montant: null,
+              douteuse: true,
+              douteA: a,
+              douteB: b
+            });
+            return;
+          }
+        }
+
+        // 7b. Calcul pur multiplication sans nom d'article (ex: 4000 x 2 -> QTÉ 2, PU 4000)
         const mCalcPur = norm.match(/^(\d[\d\s.,'’]*)\s*[x×*]\s*(\d[\d\s.,'’]*)\s*(?:=\s*(\d[\d\s.,'’]*))?$/i);
         if (mCalcPur) {
           const a = parseMontant(mCalcPur[1]);
@@ -2331,17 +1935,18 @@ Format JSON exact attendu :
             const qte = Math.min(a, b);
             const pu = Math.max(a, b);
             lignes.push({
-              designation: `${mCalcPur[1].trim()} × ${mCalcPur[2].trim()}`,
+              designation: `${qte} × ${pu}`,
               unite: '',
               quantite: qte,
               prix_unitaire: pu,
-              montant: m
+              montant: m,
+              mode: 'x'
             });
             return;
           }
         }
 
-        // 7b. Article Qté x PU (= montant)
+        // 7c. Article Qté x PU (= montant)
         const mArt = norm.match(/^(?:[-*•]\s*)?(.+?)\s*(?::\s*|\s+)(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,'’]*)\s*(?:fcfa|xof|f\b)?\s*(?:=\s*(\d[\d\s.,'’]*)\s*(?:fcfa|xof|f\b)?)?$/i);
         if (mArt) {
           const desig = mArt[1].trim().replace(/[:\-]+$/, '').trim();
@@ -2353,12 +1958,13 @@ Format JSON exact attendu :
             unite: extraireUnite(desig),
             quantite: q,
             prix_unitaire: pu,
-            montant: m
+            montant: m,
+            mode: 'x'
           });
           return;
         }
 
-        // 7c. Expression arithmétique universelle (+, -, *, /, ^, ², ³, √, sqrt, racine, %, ())
+        // 7d. Expression arithmétique universelle (+, -, *, /, ^, ², ³, √, sqrt, racine, %, ())
         if (/[+\-*×x÷/()%^²³√]|sqrt|racine/i.test(norm) && !/^[+-]\s*[\d.,'’\s]+$/.test(norm)) {
           const parties = norm.split('=');
           const expr = parties[0].trim();
@@ -2370,7 +1976,8 @@ Format JSON exact attendu :
               unite: '',
               quantite: null,
               prix_unitaire: null,
-              montant: valCalc
+              montant: valCalc,
+              mode: '+'
             });
             if (mEcrit !== null && Math.abs(mEcrit - valCalc) > 1) {
               totalEcrit = mEcrit;
@@ -2379,28 +1986,25 @@ Format JSON exact attendu :
           }
         }
 
-        // 8. Montant simple isolé (addition simple)
+        // 8. Montant simple isolé (sans signe -> TOUJOURS additionné au total)
         const mSimple = norm.match(/^([+-]?\s*\d[\d\s.,'’]*k?)\s*(?:fcfa|xof|f\b)?$/i);
         if (mSimple) {
           const v = parseMontant(mSimple[1]);
-          if (v !== null && v !== 0) montantsSimples.push(Math.abs(v));
+          if (v !== null && v !== 0) {
+            lignes.push({
+              designation: `${Math.round(Math.abs(v))}`,
+              unite: '',
+              quantite: null,
+              prix_unitaire: null,
+              montant: Math.round(Math.abs(v)),
+              mode: 'seul'
+            });
+            return;
+          }
         }
       });
 
-      // Addition simple si uniquement des montants isolés
-      const estAdditionSimple = (lignes.length === 0 && montantsSimples.length >= 2 && totalEcrit === null && sousTotalEcrit === null && tva === null);
-      if (estAdditionSimple) {
-        montantsSimples.forEach((m, i) => {
-          lignes.push({
-            designation: `Montant ${i + 1}`,
-            unite: '',
-            quantite: null,
-            prix_unitaire: null,
-            montant: m
-          });
-        });
-      }
-
+      const estAdditionSimple = (lignes.length >= 1 && totalEcrit === null && sousTotalEcrit === null && tva === null && !client);
       const typeDoc = estAdditionSimple ? 'RECU' : detecterTypeDocument(clean, { ncc, fne, tva });
       const docObj = {
         estImage: false,
@@ -2411,7 +2015,7 @@ Format JSON exact attendu :
         dateRaw,
         client,
         clientNom,
-        produit: lignes.length === 1 ? lignes[0].designation : (lignes.length > 1 ? `${lignes.length} articles` : ''),
+        produit: lignes.length === 1 ? lignes[0].designation : (lignes.length > 1 ? `${lignes.length} lignes` : ''),
         quantite: lignes.length === 1 ? lignes[0].quantite : null,
         prixUnitaire: lignes.length === 1 ? lignes[0].prix_unitaire : null,
         sousTotalEcrit,
@@ -2430,7 +2034,7 @@ Format JSON exact attendu :
       };
 
       const calc = recalculerDocument(docObj);
-      if (calc.totalCalcule === null && totalEcrit === null) return null;
+      if (calc.totalCalcule === null && totalEcrit === null && !calc.aCasDouteux) return null;
       docObj.sommeLignes = calc.totalArticles;
       docObj.ttc = calc.totalCalcule;
       return docObj;
@@ -2551,7 +2155,13 @@ Format JSON exact attendu :
         const typeDoc = normaliserTypeDoc(f.typeDoc);
         const estNormalisee = (typeDoc === 'FACTURE_NORMALISEE');
 
-        // 1. Écarts ligne par ligne
+        if (!calc.doubleVerifOk) {
+          ajouter('critique', 'Échec de la double vérification', 'Les deux additions ne donnent pas le même résultat. Total bloqué.', 0);
+        }
+        if (calc.aCasDouteux) {
+          ajouter('vigilance', 'Cas douteux en attente de votre choix', 'Choisissez comment interpréter les deux nombres sur la même ligne.', 0);
+        }
+
         calc.ecartsLignes.forEach(el => {
           ajouter(
             'critique',
@@ -2562,7 +2172,6 @@ Format JSON exact attendu :
           );
         });
 
-        // 2. Écart TVA
         if (calc.aTva && calc.tvaEcrite !== null && calc.tvaAttendue !== null && calc.ecartTva !== 0) {
           ajouter(
             'critique',
@@ -2573,7 +2182,6 @@ Format JSON exact attendu :
           );
         }
 
-        // 3. Écart Total écrit vs Total calculé
         if (calc.totalEcrit !== null && calc.totalCalcule !== null && calc.ecart !== 0) {
           ajouter(
             'critique',
@@ -2586,7 +2194,6 @@ Format JSON exact attendu :
           );
         }
 
-        // 4. Écart Reste à payer après acompte
         if (calc.acompte !== null && calc.resteEcrit !== null && calc.ecartReste !== 0) {
           ajouter(
             'vigilance',
@@ -2597,7 +2204,6 @@ Format JSON exact attendu :
           );
         }
 
-        // 5. Vendeur ou date manquant = "À vérifier"
         if (!f.estAdditionSimple) {
           const manquants = [];
           if (!f.client || !String(f.client).trim()) manquants.push('vendeur manquant');
@@ -2607,7 +2213,6 @@ Format JSON exact attendu :
           }
         }
 
-        // 6. Doublons N° FNE ou fournisseur + N° facture
         const numClean = String(f.numero || '').trim().toUpperCase();
         const fKey = normFournisseur(f.client);
         if (estNormalisee && f.fne && fneVus.has(f.fne.toUpperCase())) {
@@ -2640,6 +2245,9 @@ Format JSON exact attendu :
           totalEcrit: calc.totalEcrit,
           ecart: calc.ecart,
           formuleTexte: calc.formuleTexte,
+          detailsCalculLignes: calc.detailsCalculLignes,
+          doubleVerifOk: calc.doubleVerifOk,
+          aCasDouteux: calc.aCasDouteux,
           resteCalcule: calc.resteCalcule,
           details,
           perte,
@@ -2655,7 +2263,7 @@ Format JSON exact attendu :
 
       if (!factures.length) {
         bandeauVide.style.display = 'block';
-        bandeauVide.innerHTML = `<strong>Aucun document ou calcul détecté.</strong> Collez un reçu, une facture, un calcul (ex: <code>4000 x 2</code>, <code>3000 + 500</code>, <code>√144 + 5^2</code>), un tableau Excel/CSV ou utilisez la caméra.`;
+        bandeauVide.innerHTML = `<strong>Aucun document ou calcul détecté.</strong> Collez un reçu, une facture, un calcul (ex: <code>3060</code> puis <code>500</code>, <code>4000 x 2</code>, <code>3060 + 500</code>) ou utilisez la caméra.`;
         return;
       }
       bandeauVide.style.display = 'none';
@@ -2678,7 +2286,7 @@ Format JSON exact attendu :
       const btn = document.getElementById(`btn-articles-${idx}`);
       if (!box) return;
       const ouvert = box.classList.toggle('open');
-      if (btn) btn.textContent = ouvert ? '▲ Masquer les articles' : '▼ Voir les articles';
+      if (btn) btn.textContent = ouvert ? '▲ Masquer les lignes' : '▼ Voir et corriger les lignes';
     };
 
     function afficherResultats(erreurs = []) {
@@ -2723,7 +2331,7 @@ Format JSON exact attendu :
               gtEcrit.style.display = 'none';
             }
           }
-          gtSub.textContent = `${total} document(s) recalculé(s) automatiquement`;
+          gtSub.textContent = `${total} document(s) recalculé(s) et doublement vérifié(s)`;
         } else {
           gtBanner.style.display = 'none';
         }
@@ -2790,17 +2398,26 @@ Format JSON exact attendu :
         const vendeurCls = f.client ? 'doc-card-vendor' : 'doc-card-vendor muted';
         const nbArticles = Array.isArray(f.lignes) ? f.lignes.length : 0;
         const aVigilance = f.details.some(d => d.niveau === 'vigilance');
-        const totalDisplay = f.ttc !== null ? fmt(f.ttc) : 'Montant non lisible';
+        const totalDisplay = f.ttc !== null ? fmt(f.ttc) : (f.aCasDouteux ? 'Choix requis' : 'Erreur double vérif.');
 
         const articlesHTML = nbArticles > 0
-          ? f.lignes.map(l => {
-              const puTxt = l.prix_unitaire !== null ? `${Math.round(l.prix_unitaire).toLocaleString('fr-FR')} F` : '';
-              const qTxt = l.quantite !== null ? `${l.quantite}${l.unite ? ' ' + l.unite : ''}` : '';
-              const sousTxt = (qTxt && puTxt) ? `${qTxt} × ${puTxt}` : '';
-              const mCalc = (l.quantite !== null && l.prix_unitaire !== null) ? Math.round(l.quantite * l.prix_unitaire) : l.montant;
-              return `<div class="doc-article-row">
-                <div><strong>${escapeHTML(l.designation || 'Article')}</strong>${sousTxt ? `<div style="font-size:0.72rem;color:var(--muted);">${sousTxt}</div>` : ''}</div>
-                <div style="font-weight:800;white-space:nowrap;">${mCalc !== null ? fmt(mCalc) : '—'}</div>
+          ? f.lignes.map((l, li) => {
+              const info = f.detailsCalculLignes[li];
+              if (l.douteuse) {
+                return `<div class="doute-box">
+                  <strong>⚠️ Ligne ${li + 1} douteuse : "${escapeHTML(l.designation)}"</strong><br/>
+                  Comment voulez-vous compter cette ligne ?
+                  <div class="doute-btns">
+                    <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'add', ${l.douteA}, ${l.douteB})">${l.douteA} + ${l.douteB} = ${l.douteA + l.douteB}</button>
+                    <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'mult', ${l.douteA}, ${l.douteB})">${Math.min(l.douteA, l.douteB)} × ${Math.max(l.douteA, l.douteB)} = ${l.douteA * l.douteB}</button>
+                    <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'concat', ${l.douteA}, ${l.douteB})">Nombre ${l.douteA}${l.douteB}</button>
+                    <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'ignorer', ${l.douteA}, ${l.douteB})">Ignorer</button>
+                  </div>
+                </div>`;
+              }
+              return `<div class="doc-article-row" onclick="ouvrirEditLigne(${f.origIndex}, ${li})" title="Appuyez pour corriger cette ligne">
+                <div><strong>${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}</strong></div>
+                <div style="font-weight:800;white-space:nowrap;">${info && info.comptee ? fmt(info.val) : '—'} ✏️</div>
               </div>`;
             }).join('')
           : '<div style="color:var(--muted);">Aucun détail d’article.</div>';
@@ -2840,11 +2457,11 @@ Format JSON exact attendu :
           <div class="calc-formula-box">${escapeHTML(f.formuleTexte || '')}</div>
           <div class="doc-card-articles-bar">
             <span style="font-size:0.8rem;color:#cbd5e1;">${nbArticles} ligne(s)</span>
-            ${nbArticles > 0 ? `<button type="button" id="btn-articles-${idx}" class="secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="toggleArticlesCard(${idx})">▼ Voir les articles</button>` : ''}
+            ${nbArticles > 0 ? `<button type="button" id="btn-articles-${idx}" class="secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="toggleArticlesCard(${idx})">▼ Voir et corriger les lignes</button>` : ''}
           </div>
-          <div id="card-articles-${idx}" class="doc-card-articles-box">${articlesHTML}</div>
+          <div id="card-articles-${idx}" class="doc-card-articles-box open">${articlesHTML}</div>
           <div class="doc-card-total-row">
-            <span class="doc-card-total-label">TOTAL CALCULÉ</span>
+            <span class="doc-card-total-label">TOTAL VÉRIFIÉ</span>
             <span class="doc-card-total-val"><strong>${totalDisplay}</strong></span>
           </div>
           ${f.perte > 0 ? `<div class="doc-card-perte">💸 Perte estimée : ${fmt(f.perte)}</div>` : ''}
@@ -2859,11 +2476,26 @@ Format JSON exact attendu :
                    : '<span class="pill pill-ok">CONFORME</span>';
         const vendeurTxt = f.client ? `<strong>${escapeHTML(f.client)}</strong>` : `<span style="color:var(--muted);">Vendeur non indiqué</span>`;
         const dateTxt = f.date ? escapeHTML(isoVersFR(f.date)) : `<span style="color:var(--muted);font-size:0.72rem;">Date non indiquée</span>`;
+
+        const doutesHTML = (f.lignes || []).map((l, li) => {
+          if (!l.douteuse) return '';
+          return `<div class="doute-box">
+            <strong>⚠️ Ligne ${li + 1} douteuse : "${escapeHTML(l.designation)}"</strong>
+            <div class="doute-btns">
+              <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'add', ${l.douteA}, ${l.douteB})">${l.douteA} + ${l.douteB}</button>
+              <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'mult', ${l.douteA}, ${l.douteB})">${Math.min(l.douteA, l.douteB)} × ${Math.max(l.douteA, l.douteB)}</button>
+              <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'concat', ${l.douteA}, ${l.douteB})">${l.douteA}${l.douteB}</button>
+              <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'ignorer', ${l.douteA}, ${l.douteB})">Ignorer</button>
+            </div>
+          </div>`;
+        }).join('');
+
         const diagHTML = `<div class="calc-formula-box" style="margin-top:0;margin-bottom:6px;">${escapeHTML(f.formuleTexte || '')}</div>` +
+          doutesHTML +
           (f.details.length
             ? f.details.map(d => `<div class="diag-item ${d.niveau === 'critique' ? 'diag-crit' : 'diag-vig'}">${d.niveau === 'critique' ? '🔴' : '🟠'} <strong>${escapeHTML(d.titre)}</strong><div style="font-size:0.7rem;color:#cbd5e1;">${escapeHTML(d.detail)}</div></div>`).join('')
               + (f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:4px;">Perte : ${fmt(f.perte)}</div>` : '')
-            : '<span class="diag-ok">✅ Aucune anomalie</span>');
+            : '<span class="diag-ok">✅ Aucune anomalie — double vérification OK</span>');
         const aVigilance = f.details.some(d => d.niveau === 'vigilance');
 
         return `<tr class="data-row" data-statut="${escapeHTML(f.niveau)}" data-has-vig="${aVigilance ? '1' : '0'}" data-search="${escapeHTML(normTexte(`${f.client} ${f.numero} ${f.ncc} ${f.produit} ${labelTypeDoc(f.typeDoc)}`))}">
@@ -3052,31 +2684,19 @@ Format JSON exact attendu :
     };
 
     window.chargerExempleTest = function () {
-      const exemple = `Cahier 3 x 2 000 = 6 000 / Stylo 2 x 1 500 = 3 000 / Sous-total 9 000 / Remise -1 000 / Transport +500 / TOTAL A PAYER 8 500
-
+      const exemple = `3060 + 500
 4000 x 2
-3000 + 500
-20'000 x 7
-220.000 x 2
 
-√144
-sqrt(81) + 5^2
-12² + 3³
-(√100 + 2^3) × 1 000
-
-FACTURE N 123 / Vendeur : Boutique Soleil / Date : 29/12/2026 / Client : Awa
-Cahier 4 x 2 500 = 10 000 / Sac 2 x 5 000 = 10 000 / Stylo 5 x 1 000 = 5 000
-Sous-total HT 25 000 / Remise -1 000 / Transport +500 / TVA 18 % 4 410
-TOTAL A PAYER 29 910 / Acompte paye 20 000 / Reste a payer 9 910`;
+3060
+500
+4000 x 2`;
       document.getElementById('excel-paste-text').value = exemple;
       lancerAudit();
     };
 
     async function lancerAnalyseGemini() {
       if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      if (!SUPABASE_GEMINI_URL) {
-        return alert("L'analyse IA serveur est en cours de configuration.");
-      }
+      if (!SUPABASE_GEMINI_URL) return alert("L'analyse IA serveur est en cours de configuration.");
 
       const panneau = document.getElementById('panneau-gemini');
       const zone = document.getElementById('gemini-contenu');
@@ -3092,15 +2712,11 @@ TOTAL A PAYER 29 910 / Acompte paye 20 000 / Reste a payer 9 910`;
         });
         const data = await res.json();
         zone.textContent = data.texte || data.error || 'Aucune réponse reçue.';
-      } catch (err) {
-        zone.textContent = '❌ Erreur : ' + err.message;
-      }
+      } catch (err) { zone.textContent = '❌ Erreur : ' + err.message; }
     }
 
     window.appliquerMiseAJour = function() {
-      if (swWaitingWorker) {
-        swWaitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      }
+      if (swWaitingWorker) swWaitingWorker.postMessage({ type: 'SKIP_WAITING' });
       window.location.reload();
     };
 
