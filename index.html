@@ -18,7 +18,7 @@
     :root {
       --bg: #0b1220; --surface: #111827; --surface-2: #1e293b; --text: #f8fafc;
       --muted: #94a3b8; --brand-orange: #F97316; --sky: #38bdf8; --emerald: #10b981;
-      --danger: #ef4444; --border: rgba(255, 255, 255, 0.12); --header-offset: 92px;
+      --danger: #ef4444; --warn: #f59e0b; --border: rgba(255, 255, 255, 0.12); --header-offset: 92px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { max-width: 100%; overflow-x: hidden; }
@@ -27,16 +27,16 @@
       background: var(--bg); color: var(--text); min-height: 100dvh; line-height: 1.45;
       padding-top: var(--header-offset);
     }
-    body.calc-mode { padding-top: 54px; overflow: hidden; height: 100dvh; }
+    body.calc-mode { padding-top: 48px; overflow: hidden; height: 100dvh; }
     body.calc-mode #update-banner,
     body.calc-mode .brand p,
     body.calc-mode #btn-installer-app,
     body.calc-mode .header-actions .secondary,
     body.calc-mode .header-actions .btn-clear,
     body.calc-mode footer { display: none; }
-    body.calc-mode header { padding: 6px 0; }
-    body.calc-mode .brand h1 { font-size: 1rem; }
-    body.calc-mode main.container { height: calc(100dvh - 54px); padding-top: 6px; padding-bottom: 6px; display: flex; flex-direction: column; }
+    body.calc-mode header { padding: 5px 0; }
+    body.calc-mode .brand h1 { font-size: 0.98rem; }
+    body.calc-mode main.container { height: calc(100dvh - 48px); padding-top: 4px; padding-bottom: 4px; display: flex; flex-direction: column; }
     .container { max-width: 1200px; margin: 0 auto; padding: 0 10px; }
     #update-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #0f766e; color: #fff; font-size: 0.82rem; font-weight: 700; }
     header {
@@ -71,6 +71,7 @@
     textarea { width: 100%; resize: vertical; }
     .ocr-progress { display: none; margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; font-size: 0.84rem; }
     .banner-empty { display: none; margin: 10px 0; padding: 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; font-size: 0.84rem; }
+    .banner-warn { margin: 8px 0; padding: 9px 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde68a; font-size: 0.82rem; font-weight: 700; }
     .grand-total-banner { display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.16)); border: 1px solid rgba(16, 185, 129, 0.6); }
     .grand-total-label { font-size: 0.95rem; font-weight: 800; color: #ecfdf5; }
     .grand-total-value { font-size: 1.35rem; font-weight: 900; color: #a7f3d0; font-variant-numeric: tabular-nums; }
@@ -83,6 +84,7 @@
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .pill-info { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
     .pill-crit { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    .pill-warn { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
     .doc-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
     .doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .doc-ecart-banner { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.5); color: #fecaca; font-size: 0.84rem; font-weight: 700; }
@@ -101,19 +103,19 @@
     .cam-wrap { position: relative; width: 100%; max-width: 520px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px; }
     .cam-video { width: 100%; height: 100%; object-fit: cover; }
     .cam-guide { position: absolute; inset: 10%; border: 2px solid var(--emerald); border-radius: 10px; pointer-events: none; }
-    #calc-screen { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: 6px; padding: 8px 10px; margin-bottom: 0; }
+    #calc-screen { display: none; flex: 1 1 auto; min-height: 0; flex-direction: column; gap: 4px; padding: 6px 8px; margin-bottom: 0; }
     .calc-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .calc-top-bar button { padding: 5px 9px; font-size: 0.78rem; }
-    .calc-display-card { background: #060b14; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 10px; padding: 8px 10px; flex-shrink: 0; }
-    .calc-expr-live { font-size: clamp(1.1rem, 4vw, 1.55rem); font-weight: 800; color: #e2e8f0; text-align: right; min-height: 1.5rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .calc-result-live { font-size: clamp(1.45rem, 5.5vw, 2.1rem); font-weight: 900; color: #34d399; text-align: right; line-height: 1.15; }
-    .calc-tape-box { margin-top: 5px; border-top: 1px solid var(--border); padding-top: 4px; }
-    .calc-tape-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; color: var(--muted); }
-    .calc-tape-head button { padding: 2px 6px; font-size: 0.68rem; }
-    .calc-tape-list { height: 54px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; margin-top: 3px; }
-    .calc-tape-item { width: 100%; justify-content: space-between; background: rgba(30, 41, 59, 0.75); padding: 4px 8px; font-size: 0.75rem; border-radius: 6px; }
-    .calc-keypad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: 1 1 auto; min-height: 0; grid-auto-rows: minmax(42px, 1fr); }
-    .calc-key { min-height: 0; height: 100%; font-size: 1.1rem; font-weight: 800; border-radius: 9px; padding: 4px; }
+    .calc-top-bar button { padding: 4px 8px; font-size: 0.76rem; }
+    .calc-display-card { background: #060b14; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 9px; padding: 6px 9px; flex-shrink: 0; }
+    .calc-expr-live { font-size: clamp(1rem, 3.6vw, 1.35rem); font-weight: 800; color: #e2e8f0; text-align: right; min-height: 1.25rem; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .calc-result-live { font-size: clamp(1.3rem, 4.8vw, 1.75rem); font-weight: 900; color: #34d399; text-align: right; line-height: 1.1; }
+    .calc-tape-box { margin-top: 4px; border-top: 1px solid var(--border); padding-top: 3px; }
+    .calc-tape-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.7rem; color: var(--muted); }
+    .calc-tape-head button { padding: 2px 6px; font-size: 0.66rem; }
+    .calc-tape-list { height: 44px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+    .calc-tape-item { width: 100%; justify-content: space-between; background: rgba(30, 41, 59, 0.75); padding: 3px 7px; font-size: 0.72rem; border-radius: 5px; }
+    .calc-keypad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; flex: 1 1 auto; min-height: 0; grid-auto-rows: minmax(36px, 1fr); }
+    .calc-key { min-height: 0; height: 100%; font-size: 1.05rem; font-weight: 800; border-radius: 8px; padding: 2px; }
     .calc-key.op { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
     .calc-key.clear { background: rgba(239, 68, 68, 0.2); color: #fecaca; }
     .calc-key.eq { background: var(--emerald); color: #052e16; grid-column: span 2; }
@@ -207,13 +209,13 @@
         <input type="file" id="doc-file" accept=".xlsx,.xls,.csv,.pdf,.txt" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
 
         <div id="ocr-progress" class="ocr-progress"></div>
-        <textarea id="excel-paste-text" rows="5" placeholder="Collez un tableau CSV (;), une facture (ex: Article A : 2 x 5000 HT, TVA 18%) ou une liste commerçant (2 sacs de riz: 20000)..."></textarea>
+        <textarea id="excel-paste-text" rows="5" placeholder="Collez un tableau CSV/Excel, une facture (ex: Article A : 2 x 5000 HT, TVA 18%) ou une liste commerçant (2 sacs de riz: 20000)..."></textarea>
 
         <div class="row" style="margin-top:10px;">
           <button type="button" class="accent" onclick="lancerAudit()">🔍 Préparer l'aperçu</button>
           <button type="button" class="secondary" onclick="chargerExempleTest()">🧪 Jeu de test</button>
           <button type="button" class="secondary export-gate" disabled onclick="lancerAnalyseGemini()">✨ Analyse IA</button>
-          <button type="button" class="btn-wa export-gate" disabled onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
+          <button type="button" class="btn-wa export-gate" disabled onclick="partagerWhatsApp()">💬 Partager PDF</button>
           <button type="button" class="btn-pdf-global export-gate" disabled onclick="exporterPDF()">🖨️ Export PDF</button>
           <button type="button" class="secondary export-gate" disabled onclick="exporterCSV()">⬇️ Export CSV</button>
           <button type="button" class="secondary export-gate" disabled onclick="exporterXLSX()">📊 Export XLSX</button>
@@ -261,9 +263,7 @@
     <div class="modal-box" style="max-width:440px;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3>📲 Installer ComptEyes</h3><button type="button" class="secondary" onclick="fermerModales()">✖</button></div>
       <p id="install-guide-text" style="font-size:0.88rem;color:#e2e8f0;margin-bottom:12px;"></p>
-      <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="accent" onclick="fermerModales()">Compris</button>
-      </div>
+      <div class="row" style="justify-content:flex-end;"><button type="button" class="accent" onclick="fermerModales()">Compris</button></div>
     </div>
   </div>
 
@@ -379,7 +379,9 @@
       const t = labelType(doc.type);
       const n = String(doc.nom || '').trim();
       if (!n) return t;
-      if (stripAccents(n).toLowerCase().startsWith(stripAccents(t).toLowerCase())) return n;
+      const tn = stripAccents(t).toLowerCase(), nn = stripAccents(n).toLowerCase();
+      if (nn === tn) return t;
+      if (nn.startsWith(tn + ' ')) return n;
       return `${t} — ${n}`;
     };
 
@@ -421,18 +423,43 @@
     }
     function ouvrirModale(id) { fermerModales(); const e = document.getElementById(id); if (e) e.style.display = 'flex'; }
 
+    function isNonAmountText(s) {
+      const n = stripAccents(String(s || '')).toLowerCase().trim();
+      if (!n) return false;
+      if (/^(\+?\d{1,3}[\s.-]?)?(0?\d{2}[\s.-]?){3,4}\d{2}$/.test(n)) return true;
+      if (/^(tel|telephone|contact|whatsapp|mobile\s*money|rccm|ncc|dfe|iban|rib|page\s*\d+)/.test(n)) return true;
+      if (/^\d{4}[-/]\d{2}[-/]\d{2}$/.test(n) || /^\d{2}[-/]\d{2}[-/]\d{4}$/.test(n)) return true;
+      if (/^(ref|fac|cmd|bl|bc|devis)[-_]?\d+/i.test(n)) return true;
+      return false;
+    }
+
     function parseNum(v) {
       if (v === null || v === undefined || v === '') return null;
       if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-      let s = String(v).replace(/[\u00a0\u202f]/g, ' ').replace(/f\s*cfa|xof|cfa|\bf\b|%/gi, '').trim();
+      const raw = String(v).trim();
+      if (isNonAmountText(raw)) return null;
+      let s = raw.replace(/[\u00a0\u202f']/g, ' ').replace(/f\s*cfa|xof|cfa|\bf\b|€|\$|%/gi, '').trim();
       if (!s) return null;
-      const neg = s.startsWith('-') ? -1 : 1;
-      s = s.replace(/^[+-]/, '').replace(/\s+/g, '');
-      // Gère les séparateurs de milliers (ex: 20,000 -> 20000 ; 12,5 -> 12.5)
-      if (/^\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, '');
-      else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+      let neg = 1;
+      if (/^\(.*\)$/.test(s)) { neg = -1; s = s.slice(1, -1).trim(); }
+      if (s.startsWith('-')) { neg = -1; s = s.slice(1).trim(); }
+      else if (s.startsWith('+')) s = s.slice(1).trim();
+      s = s.replace(/\s+/g, '');
+      if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+      else if (/^\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, '');
       else s = s.replace(',', '.');
       return /^-?\d+(\.\d+)?$/.test(s) ? neg * parseFloat(s) : null;
+    }
+
+    function parseRemiseFactor(v) {
+      if (v === null || v === undefined || v === '') return 0;
+      const s = String(v).trim();
+      if (s.includes('%')) { const n = parseNum(s); return n === null ? 0 : Math.min(1, Math.max(0, n / 100)); }
+      const n = parseNum(s);
+      if (n === null) return 0;
+      if (n > 0 && n < 1) return n;
+      if (n >= 1 && n <= 100) return n / 100;
+      return 0;
     }
 
     function detectType(txt) {
@@ -444,8 +471,16 @@
       if (/BON\s+DE\s+LIVRAISON/.test(u)) return 'BON_LIVRAISON';
       if (/TICKET/.test(u)) return 'TICKET';
       if (/RECU/.test(u)) return 'RECU';
-      if (/FACTURE/.test(u)) return 'FACTURE';
+      if (/FACTURE|NUMERO_FACTURE|FOURNISSEUR/.test(u)) return 'FACTURE';
       return 'LISTE';
+    }
+
+    function isMetaOrFooterLine(norm) {
+      if (!norm) return true;
+      if (/^(facture|devis|proforma|bon de commande|bon de livraison|recu|ticket|avoir|liste manuscrite|detail des articles|prestations|adresse|contact|tel|telephone|whatsapp|rccm|ncc|dfe|iban|rib|merci de votre visite|conditions|signature|cachet|mentions legales)\b/i.test(norm)) return true;
+      if (/^page\s+\d+/i.test(norm)) return true;
+      if (/^(\+?\d{1,3}[\s.-]?)?(0?\d{2}[\s.-]?){3,4}\d{2}$/.test(norm)) return true;
+      return false;
     }
 
     function parseFreeLine(line) {
@@ -453,17 +488,17 @@
       if (!raw) return { kind: 'empty' };
       const norm = stripAccents(raw).replace(/\s+/g, ' ').trim();
 
-      if (/^(facture|devis|proforma|bon de commande|bon de livraison|recu|ticket|avoir|liste manuscrite)$/i.test(norm)) return { kind: 'empty' };
-      if (/^(sous[-\s]?total|total\s+ht|total\s+ttc|net\s+a\s+payer)\b/i.test(norm)) {
-        const m = norm.match(/[:=\s]+(-?\d[\d\s.,]*)/);
+      if (isMetaOrFooterLine(norm)) return { kind: 'meta' };
+      if (/^(sous[-\s]?total|total\s+ht|total\s+ttc|net\s+a\s+payer|total\s+a\s+payer)\b/i.test(norm)) {
+        const m = norm.match(/[:=\s]+(-?\(?\d[\d\s.,']*\)?)/);
         return { kind: 'summary', label: raw, value: m ? parseNum(m[1]) : null };
       }
       if (/^(paye|acompte|avance)\b/i.test(norm)) {
-        const m = norm.match(/[:=\s]+(-?\d[\d\s.,]*)/);
+        const m = norm.match(/[:=\s]+(-?\(?\d[\d\s.,']*\)?)/);
         return { kind: 'paid', value: m ? Math.abs(parseNum(m[1]) || 0) : 0 };
       }
       if (/^(reste(?:\s+a\s+payer)?|solde)\b/i.test(norm)) {
-        const m = norm.match(/[:=\s]+(-?\d[\d\s.,]*)/);
+        const m = norm.match(/[:=\s]+(-?\(?\d[\d\s.,']*\)?)/);
         return { kind: 'due', value: m ? parseNum(m[1]) : null };
       }
       const mTot = norm.match(/^(?:total(?:\s+(?:ttc|ecrit|general|a payer))?|=)\s*[:=\-]?\s*(.+)$/i);
@@ -475,18 +510,18 @@
       const mDisc = norm.match(/^(?:remise|rabais|escompte)\s*[:=\-]?\s*(.+)$/i);
       if (mDisc) { const s = mDisc[1].trim(); return s.includes('%') ? { kind: 'discount_rate', label: raw, rate: parseNum(s) } : { kind: 'discount_amount', label: raw, amount: parseNum(s) }; }
 
-      const mColonAmt = norm.match(/^(.+?)\s*:\s*(-?\d[\d\s.,]*)\s*(?:f|fcfa|xof)?$/i);
+      const mColonAmt = norm.match(/^(.+?)\s*:\s*(-?\(?\d[\d\s.,']*\)?)\s*(?:f|fcfa|xof)?$/i);
       if (mColonAmt && !/[x×*]\s*\d/i.test(mColonAmt[2])) {
         const amt = parseNum(mColonAmt[2]);
         if (amt !== null) return { kind: 'item', designation: mColonAmt[1].trim(), montantDirect: amt };
       }
-      const mKv = norm.match(/^(.*?)\s*[-–|]\s*qte?\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*[-–|]\s*pu?\s*[:=]?\s*(\d[\d\s.,]*)(?:\s*[-–|,]\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
-      if (mKv) return { kind: 'item', designation: (mKv[1] || raw).trim(), quantite: parseNum(mKv[2]), prixUnitaire: parseNum(mKv[3]), tvaPct: parseNum(mKv[4]) };
-      const mQtyFirst = norm.match(/^(\d+(?:[.,]\d+)?)\s*(?:[x×*]\s*)?(.+?)\s+(?:a|@)\s*(\d[\d\s.,]*)(?:\s*(?:f|fcfa|xof))?(?:\s*[,;-]?\s*(?:ht|ttc))?(?:\s*[,;-]?\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
-      if (mQtyFirst) return { kind: 'item', designation: mQtyFirst[2].trim(), quantite: parseNum(mQtyFirst[1]), prixUnitaire: parseNum(mQtyFirst[3]), tvaPct: parseNum(mQtyFirst[4]) };
-      const mArt = norm.match(/^(.*?)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,]*)(?:\s*(?:f|fcfa|xof))?(?:\s*[,;-]?\s*(?:ht|ttc))?(?:\s*[,;-]?\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
-      if (mArt) return { kind: 'item', designation: (mArt[1] || '').replace(/[:\-]+$/, '').trim() || raw, quantite: parseNum(mArt[2]), prixUnitaire: parseNum(mArt[3]), tvaPct: parseNum(mArt[4]) };
-      const mLabelAmt = norm.match(/^([a-zA-Z][a-zA-Z0-9\s.'’/-]*?)\s+(-?\d[\d\s.,]*)\s*(?:f|fcfa|xof)?$/i);
+      const mKv = norm.match(/^(.*?)\s*[-–|]\s*qte?\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*[-–|]\s*pu?\s*[:=]?\s*(\d[\d\s.,']*)\s*(?:[-–|,]\s*remise\s*[:=]?\s*(\d+(?:[.,]\d+)?\s*%?))?(?:\s*[-–|,]\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
+      if (mKv) return { kind: 'item', designation: (mKv[1] || raw).trim(), quantite: parseNum(mKv[2]), prixUnitaire: parseNum(mKv[3]), remisePct: parseRemiseFactor(mKv[4]) * 100, tvaPct: parseNum(mKv[5]) };
+      const mQtyFirst = norm.match(/^(\d+(?:[.,]\d+)?)\s*(?:[x×*]\s*)?(.+?)\s+(?:a|@)\s*(\d[\d\s.,']*)\s*(?:f|fcfa|xof)?(?:\s*[,;-]?\s*(?:ht|ttc))?(?:\s*[,;-]?\s*remise\s*[:=]?\s*(\d+(?:[.,]\d+)?\s*%?))?(?:\s*[,;-]?\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
+      if (mQtyFirst) return { kind: 'item', designation: mQtyFirst[2].trim(), quantite: parseNum(mQtyFirst[1]), prixUnitaire: parseNum(mQtyFirst[3]), remisePct: parseRemiseFactor(mQtyFirst[4]) * 100, tvaPct: parseNum(mQtyFirst[5]) };
+      const mArt = norm.match(/^(.*?)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,']*)\s*(?:f|fcfa|xof)?(?:\s*[,;-]?\s*(?:ht|ttc))?(?:\s*[,;-]?\s*remise\s*[:=]?\s*(\d+(?:[.,]\d+)?\s*%?))?(?:\s*[,;-]?\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
+      if (mArt) return { kind: 'item', designation: (mArt[1] || '').replace(/[:\-]+$/, '').trim() || raw, quantite: parseNum(mArt[2]), prixUnitaire: parseNum(mArt[3]), remisePct: parseRemiseFactor(mArt[4]) * 100, tvaPct: parseNum(mArt[5]) };
+      const mLabelAmt = norm.match(/^([a-zA-Z][a-zA-Z0-9\s.'’/-]*?)\s+(-?\(?\d[\d\s.,']*\)?)\s*(?:f|fcfa|xof)?$/i);
       if (mLabelAmt) { const amt = parseNum(mLabelAmt[2]); if (amt !== null) return { kind: 'item', designation: mLabelAmt[1].trim(), montantDirect: amt }; }
       const solo = parseNum(norm);
       if (solo !== null) return { kind: 'item', designation: `${fmtSp(Math.abs(solo))} FCFA`, montantDirect: solo };
@@ -504,7 +539,7 @@
 
       segments.forEach(seg => {
         const p = parseFreeLine(seg);
-        if (p.kind === 'empty' || p.kind === 'summary') return;
+        if (p.kind === 'empty' || p.kind === 'meta' || p.kind === 'summary') return;
         if (p.kind === 'total') { totalEcrit = p.value; return; }
         if (p.kind === 'tva_rate') { docTvaRate = p.rate; return; }
         if (p.kind === 'tva_amount') { docTvaAmount = (docTvaAmount || 0) + (p.amount || 0); return; }
@@ -517,7 +552,7 @@
         if (p.kind === 'item') {
           itemLines += 1;
           if (/^\d[\d\s]*\s*FCFA$/i.test(p.designation)) numericOnlyLines += 1;
-          lignes.push({ designation: p.designation, quantite: p.quantite ?? null, prixUnitaire: p.prixUnitaire ?? null, tvaPct: p.tvaPct ?? null, montantDirect: p.montantDirect ?? null });
+          lignes.push({ designation: p.designation, quantite: p.quantite ?? null, prixUnitaire: p.prixUnitaire ?? null, remisePct: p.remisePct ?? 0, tvaPct: p.tvaPct ?? null, montantDirect: p.montantDirect ?? null });
           return;
         }
         lignes.push({ designation: p.designation, unknown: true });
@@ -532,30 +567,32 @@
     function calculerDoc(doc) {
       const type = doc.type || 'LISTE', isDevis = type === 'DEVIS' || type === 'PROFORMA', isAvoir = type === 'AVOIR';
       const lignes = Array.isArray(doc.lignes) ? doc.lignes : [];
-      let sousTotal = 0, tvaFromLines = 0, hasPrice = false, unknownLines = 0;
+      let sousTotal = 0, tvaFromLines = 0, hasPrice = false, unknownLines = 0, suspectLines = 0;
 
       const calcLines = lignes.map((l, idx) => {
         if (l.unknown) { unknownLines += 1; return { designation: l.designation || `Ligne ${idx + 1}`, qte: null, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' }; }
         const q = parseNum(l.quantite), pu = parseNum(l.prixUnitaire), tvaPct = parseNum(l.tvaPct) ?? 0, direct = parseNum(l.montantDirect);
+        const rem = parseRemiseFactor(l.remisePct ?? l.remise);
         if (q !== null && pu !== null) {
           hasPrice = true;
-          let ht = q * pu, tva = ht * (tvaPct / 100);
+          let ht = q * pu * (1 - rem), tva = ht * (tvaPct / 100);
           if (isAvoir) { ht = -Math.abs(ht); tva = -Math.abs(tva); }
           sousTotal += ht; tvaFromLines += tva;
-          return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu, tvaPct, ht, tva, ttc: ht + tva, status: 'ok' };
+          return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu, remisePct: rem * 100, tvaPct, ht, tva, ttc: ht + tva, status: l.suspect ? 'suspect' : 'ok' };
         }
         if (direct !== null) {
           hasPrice = true;
-          let ht = direct, tva = ht * (tvaPct / 100);
+          let ht = direct * (1 - rem), tva = ht * (tvaPct / 100);
           if (isAvoir) { ht = -Math.abs(ht); tva = -Math.abs(tva); }
           sousTotal += ht; tvaFromLines += tva;
-          return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu: null, tvaPct, ht, tva, ttc: ht + tva, status: 'ok' };
+          return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu: null, remisePct: rem * 100, tvaPct, ht, tva, ttc: ht + tva, status: l.suspect ? 'suspect' : 'ok' };
         }
         if (type === 'BON_LIVRAISON' && q !== null) return { designation: l.designation || `Article ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'bl_qty' };
         unknownLines += 1;
         return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' };
       });
 
+      suspectLines = calcLines.filter(x => x.status === 'suspect').length;
       const isBLSansPrix = type === 'BON_LIVRAISON' && !hasPrice;
       const docRate = parseNum(doc.docTvaRate), docAmt = parseNum(doc.docTvaAmount);
       let tvaTotal = tvaFromLines;
@@ -576,14 +613,24 @@
       let ecart = 0;
       if (!isDevis && !isBLSansPrix && totalEcrit !== null && hasPrice) ecart = totalEcrit - ttcTotal;
 
-      const hasEcart = Math.abs(ecart) > 0.01, hasProblem = hasEcart || unknownLines > 0, compteDansVolume = !isDevis && !isBLSansPrix;
-      return { lignes: calcLines, htTotal: sousTotal, tvaTotal, fraisTotal, remiseTotal, ttcTotal, payeTotal, resteAPayer, dueEcrit: parseNum(doc.dueEcrit), totalEcrit, ecart, hasEcart, unknownLines, hasProblem, isDevis, isBLSansPrix, compteDansVolume, date: doc.date || new Date().toLocaleDateString('fr-FR') };
+      const hasEcart = Math.abs(ecart) > 0.01, hasProblem = hasEcart || unknownLines > 0 || suspectLines > 0, compteDansVolume = !isDevis && !isBLSansPrix;
+      const warnings = [];
+      if (doc.isEmptyTemplate) warnings.push('Feuille / document vide ou modèle sans montants');
+      if (doc.isDuplicate) warnings.push('Doublon détecté (déjà présent dans cet audit)');
+      if (totalEcrit !== null && hasPrice && Math.abs(totalEcrit) > Math.max(100000, Math.abs(ttcTotal) * 10)) warnings.push('Montant écrit très supérieur à la somme des lignes');
+      if (hasPrice && ttcTotal === 0 && calcLines.length > 0) warnings.push('Total recalculé à 0 malgré des lignes');
+
+      return { lignes: calcLines, htTotal: sousTotal, tvaTotal, fraisTotal, remiseTotal, ttcTotal, payeTotal, resteAPayer, dueEcrit: parseNum(doc.dueEcrit), totalEcrit, ecart, hasEcart, unknownLines, suspectLines, hasProblem, warnings, isDevis, isBLSansPrix, compteDansVolume, date: doc.date || new Date().toLocaleDateString('fr-FR') };
     }
 
     function calculerScoreGlobal(items) {
       if (!items.length) return null;
       let score = 100;
-      items.forEach(it => { if (it.calc.hasEcart) score -= 25; score -= it.calc.unknownLines * 20; });
+      items.forEach(it => {
+        if (it.calc.hasEcart) score -= 25;
+        score -= it.calc.unknownLines * 20;
+        score -= it.calc.suspectLines * 15;
+      });
       return Math.max(0, score);
     }
 
@@ -602,17 +649,29 @@
       </div>`;
     }
 
+    function docSignature(d) {
+      const c = calculerDoc(d);
+      return `${labelType(d.type)}|${stripAccents(d.nom || '').toLowerCase()}|${Math.round(c.ttcTotal)}|${c.lignes.length}`;
+    }
+
     function afficherApercu(docs, label) {
-      pendingDocs = docs.filter(d => (d.lignes && d.lignes.length) || parseNum(d.totalEcrit) !== null);
+      const seen = new Set(validatedDocs.map(docSignature));
+      pendingDocs = docs.filter(d => (d.lignes && d.lignes.length) || parseNum(d.totalEcrit) !== null || d.isEmptyTemplate).map(d => {
+        const sig = docSignature(d);
+        const isDuplicate = !d.isEmptyTemplate && seen.has(sig);
+        seen.add(sig);
+        return { ...d, isDuplicate };
+      });
       if (!pendingDocs.length) return;
       document.getElementById('apercu-badge').textContent = label || `${pendingDocs.length} doc(s)`;
       document.getElementById('apercu-contenu').innerHTML = pendingDocs.map((d, i) => {
         const c = calculerDoc(d);
         return `<div class="doc-card">
           <div class="doc-head"><strong>#${i + 1} ${esc(formatDocTitle(d))}</strong><span class="pill pill-info">${esc(d.source || 'Saisie')}</span></div>
+          ${c.warnings.map(w => `<div class="banner-warn">⚠️ ${esc(w)}</div>`).join('')}
           ${recapHtml(c)}
           ${c.hasEcart ? `<div class="doc-ecart-banner">Écart : ${fmt(c.ecart)}</div>` : ''}
-          ${c.lignes.map(l => `<div class="line-card"><div class="line-left"><div class="line-desig">${esc(l.designation)}</div><div class="line-meta">${l.status === 'unknown' ? '⚠️ Non comprise' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-amount">${c.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div></div>`).join('')}
+          ${c.lignes.map(l => `<div class="line-card"><div class="line-left"><div class="line-desig">${esc(l.designation)}</div><div class="line-meta">${l.status === 'unknown' ? '⚠️ Non comprise' : l.status === 'suspect' ? '🔶 Chiffre douteux' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.remisePct ? ` • Remise ${l.remisePct}%` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-amount">${c.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div></div>`).join('')}
         </div>`;
       }).join('');
       const ap = document.getElementById('panneau-apercu'); ap.style.display = 'block'; ap.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -620,9 +679,10 @@
     function annulerApercu() { pendingDocs = []; document.getElementById('panneau-apercu').style.display = 'none'; }
 
     function validerApercu() {
-      if (!pendingDocs.length || !verifierQuota(pendingDocs.length)) return;
-      validatedDocs = [...validatedDocs, ...pendingDocs.map(d => ({ ...d, date: d.date || new Date().toLocaleDateString('fr-FR') }))];
-      ajouterQuota(pendingDocs.length); pendingDocs = [];
+      const usable = pendingDocs.filter(d => !d.isEmptyTemplate);
+      if (!usable.length || !verifierQuota(usable.length)) return;
+      validatedDocs = [...validatedDocs, ...usable.map(d => ({ ...d, date: d.date || new Date().toLocaleDateString('fr-FR') }))];
+      ajouterQuota(usable.length); pendingDocs = [];
       document.getElementById('panneau-apercu').style.display = 'none';
       rendreRapport(); sauvegarderHistorique(); setExportsEnabled(true);
       const t = document.getElementById('toast-ajout'); t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3500);
@@ -650,43 +710,112 @@
       document.getElementById('kpi-score').style.color = score >= 80 ? 'var(--emerald)' : 'var(--danger)';
 
       document.getElementById('rapport-liste').innerHTML = items.map(({ doc, di, calc }) => {
-        const badge = calc.hasProblem ? `<span class="pill pill-crit">${calc.hasEcart ? 'ÉCART' : 'À VÉRIFIER'}</span>` : '';
+        const badge = calc.hasEcart ? `<span class="pill pill-crit">ÉCART</span>` : (calc.unknownLines > 0 ? `<span class="pill pill-crit">À VÉRIFIER</span>` : (calc.suspectLines > 0 ? `<span class="pill pill-warn">DOUTE</span>` : ''));
         const ecartBox = calc.hasEcart ? `<div class="doc-ecart-banner">Total écrit : ${fmt(calc.totalEcrit)} • Recalculé : ${fmt(calc.ttcTotal)} • Écart : ${fmt(calc.ecart)}</div>` : '';
         return `<div class="doc-card">
           <div class="doc-head"><div><strong>${esc(formatDocTitle(doc))}</strong> <span class="line-meta">(${esc(calc.date)})</span></div><div class="row">${badge}</div></div>
+          ${calc.warnings.map(w => `<div class="banner-warn">⚠️ ${esc(w)}</div>`).join('')}
           ${recapHtml(calc)}
           ${ecartBox}
-          ${calc.lignes.map((l, li) => `<div class="line-card"><div class="line-left"><div class="line-desig">${esc(l.designation)}</div><div class="line-meta">${l.status === 'unknown' ? '⚠️ Non comprise' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-right"><div class="line-amount">${calc.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div><button type="button" class="btn-edit" onclick="ouvrirEditLigne(${di},${li})">✏️</button></div></div>`).join('')}
+          ${calc.lignes.map((l, li) => `<div class="line-card"><div class="line-left"><div class="line-desig">${esc(l.designation)}</div><div class="line-meta">${l.status === 'unknown' ? '⚠️ Non comprise' : l.status === 'suspect' ? '🔶 Chiffre douteux' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.remisePct ? ` • Remise ${l.remisePct}%` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-right"><div class="line-amount">${calc.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div><button type="button" class="btn-edit" onclick="ouvrirEditLigne(${di},${li})">✏️</button></div></div>`).join('')}
         </div>`;
       }).join('');
     }
 
+    function detectDelimiter(text) {
+      const firstLine = String(text || '').split(/\r?\n/).find(l => l.trim()) || '';
+      const counts = { ';': (firstLine.match(/;/g) || []).length, ',': (firstLine.match(/,/g) || []).length, '\t': (firstLine.match(/\t/g) || []).length };
+      return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[1] > 0 ? Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0] : ';';
+    }
+
+    function splitCsvLine(line, delim) {
+      const out = []; let cur = '', inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { inQ = !inQ; continue; }
+        if (ch === delim && !inQ) { out.push(cur.trim()); cur = ''; continue; }
+        cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
     function parseRowsToDoc(rows, source, defaultType = 'FACTURE', nom = '') {
+      const cleanRows = (rows || []).filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''));
+      if (!cleanRows.length) return { type: defaultType, nom: nom || labelType(defaultType), source, lignes: [], isEmptyTemplate: true };
+
+      const header = cleanRows[0].map(c => stripAccents(String(c ?? '').toLowerCase().trim()));
+      const hasInvoiceListHeader = header.includes('fournisseur') && (header.includes('montant') || header.includes('numero_facture'));
+      if (hasInvoiceListHeader) {
+        const idxF = header.indexOf('fournisseur'), idxN = header.indexOf('numero_facture'), idxD = header.indexOf('date'), idxM = header.indexOf('montant'), idxDev = header.indexOf('devise');
+        const docs = [];
+        cleanRows.slice(1).forEach((cols, i) => {
+          const m = parseNum(cols[idxM]);
+          if (m === null) return;
+          const dev = idxDev >= 0 ? String(cols[idxDev] || '').trim() : '';
+          docs.push({
+            type: 'FACTURE',
+            nom: `${cols[idxF] || 'Fournisseur'} (${cols[idxN] || i + 1})`,
+            date: cols[idxD] || new Date().toLocaleDateString('fr-FR'),
+            source,
+            lignes: [{ designation: `${cols[idxF] || 'Facture'} — ${cols[idxN] || ''}${dev ? ` (${dev})` : ''}`, montantDirect: m }]
+          });
+        });
+        return docs.length === 1 ? docs[0] : { type: 'FACTURE', nom: nom || 'Liste factures', source, isMultiDoc: true, docs };
+      }
+
       const lignes = []; let totalEcrit = null, docTvaRate = null;
-      rows.forEach((cols, rIdx) => {
+      const idxDesig = header.findIndex(h => /designation|article|libelle/.test(h));
+      const idxQte = header.findIndex(h => /^qte|quantite/.test(h));
+      const idxPu = header.findIndex(h => /^pu|prix\s*unitaire/.test(h));
+      const idxRem = header.findIndex(h => /remise|rabais/.test(h));
+      const idxTva = header.findIndex(h => /tva/.test(h));
+      const hasStructuredCols = idxDesig >= 0 && (idxQte >= 0 || idxPu >= 0);
+
+      cleanRows.forEach((cols, rIdx) => {
         const clean = cols.map(c => String(c ?? '').trim()), joined = clean.join(' ');
-        if (!joined) return;
-        if (rIdx === 0 && /d[eé]signation|article|quantit|prix|tva|total/i.test(joined)) return;
-        if (/^total/i.test(clean[0])) { const t = clean.slice(1).map(parseNum).find(n => n !== null); if (t !== undefined) totalEcrit = t; return; }
+        if (!joined || /^sep=/i.test(joined)) return;
+        if (rIdx === 0 && /ref|designation|article|quantit|prix|tva|total|fournisseur/i.test(joined)) return;
+        const norm0 = stripAccents(clean[0]).toLowerCase();
+        if (isMetaOrFooterLine(norm0)) return;
+        if (/^(sous[-\s]?total|total\s+ht|total\s+ttc|total\s+a\s+payer|net\s+a\s+payer)/i.test(norm0)) {
+          const t = clean.slice(1).map(parseNum).find(n => n !== null);
+          if (t !== undefined) totalEcrit = t;
+          return;
+        }
+        if (hasStructuredCols) {
+          const desig = clean[idxDesig] || '';
+          if (!desig || /^ref[-_]?\d+/i.test(desig)) return;
+          const q = idxQte >= 0 ? parseNum(clean[idxQte]) : null;
+          const pu = idxPu >= 0 ? parseNum(clean[idxPu]) : null;
+          const rem = idxRem >= 0 ? parseRemiseFactor(clean[idxRem]) * 100 : 0;
+          const tvaPct = idxTva >= 0 ? parseNum(clean[idxTva]) : null;
+          if (q !== null && pu !== null) lignes.push({ designation: desig, quantite: q, prixUnitaire: pu, remisePct: rem, tvaPct });
+          return;
+        }
         const desig = clean[0] || '', q = parseNum(clean[1]), pu = parseNum(clean[2]), tvaPct = parseNum(clean[3]), colTot = parseNum(clean[4]);
-        if (q !== null || pu !== null || colTot !== null) lignes.push({ designation: desig || `Ligne ${rIdx + 1}`, quantite: q, prixUnitaire: pu, tvaPct, montantDirect: (q === null || pu === null) ? colTot : null });
+        if (q !== null && pu !== null) lignes.push({ designation: desig || `Ligne ${rIdx + 1}`, quantite: q, prixUnitaire: pu, tvaPct, montantDirect: null });
+        else if (colTot !== null) lignes.push({ designation: desig || `Ligne ${rIdx + 1}`, quantite: q, prixUnitaire: null, tvaPct, montantDirect: colTot });
         else {
           const p = parseFreeLine(desig);
-          if (p.kind === 'item') lignes.push({ designation: p.designation, quantite: p.quantite ?? null, prixUnitaire: p.prixUnitaire ?? null, tvaPct: p.tvaPct ?? null, montantDirect: p.montantDirect ?? null });
+          if (p.kind === 'item') lignes.push({ designation: p.designation, quantite: p.quantite ?? null, prixUnitaire: p.prixUnitaire ?? null, remisePct: p.remisePct ?? 0, tvaPct: p.tvaPct ?? null, montantDirect: p.montantDirect ?? null });
           else if (p.kind === 'tva_rate') docTvaRate = p.rate;
           else if (p.kind === 'total') totalEcrit = p.value;
           else if (p.kind === 'unknown') lignes.push({ designation: p.designation, unknown: true });
         }
       });
-      return { type: defaultType, nom: nom || labelType(defaultType), source, lignes, totalEcrit, docTvaRate };
+      const isEmptyTemplate = lignes.length === 0 && totalEcrit === null;
+      return { type: defaultType, nom: nom || labelType(defaultType), source, lignes, totalEcrit, docTvaRate, isEmptyTemplate };
     }
 
     function lancerAudit() {
       const raw = (document.getElementById('excel-paste-text').value || '').trim(), bv = document.getElementById('bandeau-vide');
       if (!raw) { bv.style.display = 'block'; bv.textContent = 'Saisissez ou collez un document avant de lancer l’aperçu.'; return; }
       bv.style.display = 'none';
-      if (raw.includes(';') && !raw.includes('/')) {
-        afficherApercu([parseRowsToDoc(raw.split(/\r?\n/).filter(Boolean).map(l => l.split(';')), 'Tableau CSV collé', 'FACTURE', 'Tableau importé')], 'Tableau CSV'); return;
+      const delim = detectDelimiter(raw);
+      if ((delim === ';' || delim === '\t') && !raw.includes('/')) {
+        const parsed = parseRowsToDoc(raw.split(/\r?\n/).filter(Boolean).map(l => splitCsvLine(l, delim)), 'Tableau collé', 'FACTURE', 'Tableau importé');
+        afficherApercu(parsed.isMultiDoc ? parsed.docs : [parsed], 'Tableau collé'); return;
       }
       const blocs = raw.split(/\r?\n\s*\r?\n+/).filter(Boolean);
       afficherApercu(blocs.map((b, i) => parseFreeBlock(b, i, 'Saisie libre')), 'Aperçu saisie');
@@ -701,7 +830,7 @@
     }
 
     async function importerFichier(file) {
-      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      const ext = (file.name.split('.').pop() || '').toLowerCase(), bv = document.getElementById('bandeau-vide');
       try {
         if (ext === 'xlsx' || ext === 'xls') {
           const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellFormula: true });
@@ -710,10 +839,13 @@
             document.getElementById('liste-feuilles-xlsx').innerHTML = wb.SheetNames.map(n => `<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" value="${esc(n)}" checked />${esc(n)}</label>`).join('');
             ouvrirModale('modal-feuilles-xlsx'); return;
           }
-          afficherApercu([parseRowsToDoc(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' }), `XLSX • ${wb.SheetNames[0]}`, 'FACTURE', file.name)], file.name);
+          const parsed = parseRowsToDoc(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' }), `XLSX • ${wb.SheetNames[0]}`, 'FACTURE', file.name);
+          afficherApercu(parsed.isMultiDoc ? parsed.docs : [parsed], file.name);
         } else if (ext === 'csv' || ext === 'txt') {
           const txt = new TextDecoder('utf-8').decode(await file.arrayBuffer());
-          afficherApercu([parseRowsToDoc(txt.split(/\r?\n/).filter(Boolean).map(l => l.split(/[;,\t]/)), `CSV • ${file.name}`, 'FACTURE', file.name)], file.name);
+          const delim = detectDelimiter(txt);
+          const parsed = parseRowsToDoc(txt.split(/\r?\n/).filter(Boolean).map(l => splitCsvLine(l, delim)), `CSV • ${file.name}`, 'FACTURE', file.name);
+          afficherApercu(parsed.isMultiDoc ? parsed.docs : [parsed], file.name);
         } else if (ext === 'pdf') {
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, docs = [];
@@ -723,18 +855,25 @@
           }
           afficherApercu(docs, file.name);
         }
-      } catch (err) { alert('Fichier illisible : ' + err.message); }
+      } catch (err) {
+        bv.style.display = 'block';
+        bv.textContent = `Fichier illisible (${file.name}) : ${err.message || 'format invalide'}.`;
+      }
     }
 
-    window.importerToutesFeuillesXlsx = function() {
-      const docs = pendingWorkbook.SheetNames.map(n => parseRowsToDoc(XLSX.utils.sheet_to_json(pendingWorkbook.Sheets[n], { header: 1, raw: true, defval: '' }), `XLSX • ${n}`, 'FACTURE', n));
-      fermerModales(); afficherApercu(docs, pendingXlsxName);
-    };
+    function sheetsToDocs(names) {
+      const out = [];
+      names.forEach(n => {
+        const parsed = parseRowsToDoc(XLSX.utils.sheet_to_json(pendingWorkbook.Sheets[n], { header: 1, raw: true, defval: '' }), `XLSX • ${n}`, 'FACTURE', n);
+        if (parsed.isMultiDoc) out.push(...parsed.docs); else out.push(parsed);
+      });
+      return out;
+    }
+    window.importerToutesFeuillesXlsx = function() { fermerModales(); afficherApercu(sheetsToDocs(pendingWorkbook.SheetNames), pendingXlsxName); };
     window.importerFeuillesSelectionneesXlsx = function() {
       const sel = Array.from(document.querySelectorAll('#liste-feuilles-xlsx input:checked')).map(i => i.value);
       if (!sel.length) return;
-      const docs = sel.map(n => parseRowsToDoc(XLSX.utils.sheet_to_json(pendingWorkbook.Sheets[n], { header: 1, raw: true, defval: '' }), `XLSX • ${n}`, 'FACTURE', n));
-      fermerModales(); afficherApercu(docs, pendingXlsxName);
+      fermerModales(); afficherApercu(sheetsToDocs(sel), pendingXlsxName);
     };
 
     window.ouvrirCreateurDocument = function() { ouvrirModale('modal-creer-doc'); };
@@ -760,7 +899,7 @@
       l.quantite = parseNum(document.getElementById('edit-qte').value);
       l.prixUnitaire = parseNum(document.getElementById('edit-pu').value);
       l.tvaPct = parseNum(document.getElementById('edit-tva').value);
-      l.unknown = false;
+      l.unknown = false; l.suspect = false;
       fermerModales(); rendreRapport(); sauvegarderHistorique();
     };
 
@@ -822,8 +961,7 @@
       XLSX.writeFile(wb, 'compteyes-audit.xlsx');
     }
 
-    function exporterPDF() {
-      if (!validatedDocs.length) return;
+    function buildPdfBlob() {
       const docPdf = new window.jspdf.jsPDF(); let y = 16;
       const write = t => { String(t).split('\n').forEach(line => { if (y > 275) { docPdf.addPage(); y = 16; } docPdf.text(line, 14, y); y += 6; }); };
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
@@ -838,24 +976,42 @@
         if (calc.payeTotal !== null) write(`  Paye : ${fmtSp(calc.payeTotal)} FCFA | Reste a payer : ${fmtSp(calc.resteAPayer)} FCFA`);
         if (calc.totalEcrit !== null) write(`  Ecrit : ${fmtSp(calc.totalEcrit)} FCFA | Ecart : ${fmtSp(calc.ecart)} FCFA`);
       });
-      docPdf.save('compteyes-audit.pdf');
+      return docPdf.output('blob');
     }
 
-    function partagerWhatsApp() {
+    function exporterPDF() {
       if (!validatedDocs.length) return;
+      const blob = buildPdfBlob(), url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'compteyes-audit.pdf'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function partagerWhatsApp() {
+      if (!validatedDocs.length) return;
+      const blob = buildPdfBlob();
+      const file = new File([blob], 'compteyes-audit.pdf', { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ title: 'Rapport ComptEyes', files: [file] }); return; } catch {}
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'compteyes-audit.pdf'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
       const vol = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
-      window.open('https://wa.me/?text=' + encodeURIComponent(`ComptEyes • ${items.length} doc(s) • Total recalculé : ${fmt(vol)} • Score : ${calculerScoreGlobal(items)}%`), '_blank', 'noopener,noreferrer');
+      window.open('https://wa.me/?text=' + encodeURIComponent(`ComptEyes PDF téléchargé • ${items.length} doc(s) • Total recalculé : ${fmt(vol)} • Score : ${calculerScoreGlobal(items)}%`), '_blank', 'noopener,noreferrer');
     }
 
     async function lancerAnalyseGemini() {
       if (!validatedDocs.length) return;
+      if (!navigator.onLine) { alert('Connexion internet requise pour l’analyse IA.'); return; }
       const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `Synthèse audit : ${JSON.stringify(validatedDocs)}` }) });
       const d = await res.json(); alert(d.texte || 'Analyse terminée.');
     }
 
     async function traiterPhotosAudit(files) {
-      const prog = document.getElementById('ocr-progress'); prog.style.display = 'block';
+      const prog = document.getElementById('ocr-progress'), bv = document.getElementById('bandeau-vide');
+      if (!navigator.onLine) { bv.style.display = 'block'; bv.textContent = 'Connexion internet requise pour la lecture OCR photo.'; return; }
+      prog.style.display = 'block';
       const docs = [];
       for (const f of files) {
         prog.textContent = `Lecture photo : ${f.name}...`;
@@ -864,7 +1020,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            prompt: 'Lis la photo. Règle stricte : NE JAMAIS fusionner les lignes ni mettre le total écrit dans lignes. JSON strict {"type":"LISTE","nom":"","totalEcrit":null,"paidAmount":null,"dueEcrit":null,"docTvaRate":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null}]}',
+            prompt: 'Lis la photo. Règle stricte : NE JAMAIS fusionner les lignes ni mettre le total écrit dans lignes. Signale les chiffres douteux avec suspect:true. JSON strict {"type":"LISTE","nom":"","totalEcrit":null,"paidAmount":null,"dueEcrit":null,"docTvaRate":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null,"suspect":false}]}',
             imageBase64: b64,
             mimeType: f.type || 'image/jpeg'
           })
@@ -872,19 +1028,16 @@
         const data = await res.json(), m = String(data.texte || '').match(/\{[\s\S]*\}/);
         if (!m) continue;
         const p = JSON.parse(m[0]);
-        let totalEcrit = parseNum(p.totalEcrit);
-        let paidAmount = parseNum(p.paidAmount);
-        let dueEcrit = parseNum(p.dueEcrit);
-        let docTvaRate = parseNum(p.docTvaRate);
+        let totalEcrit = parseNum(p.totalEcrit), paidAmount = parseNum(p.paidAmount), dueEcrit = parseNum(p.dueEcrit), docTvaRate = parseNum(p.docTvaRate);
         const lignes = (Array.isArray(p.lignes) ? p.lignes : []).map(l => {
           const desig = String(l.designation || '').trim();
           const d = parseFreeLine(desig);
-          if (d.kind === 'empty' || d.kind === 'summary') return null;
+          if (d.kind === 'empty' || d.kind === 'meta' || d.kind === 'summary') return null;
           if (d.kind === 'total') { totalEcrit = totalEcrit ?? d.value; return null; }
           if (d.kind === 'paid') { paidAmount = (paidAmount || 0) + d.value; return null; }
           if (d.kind === 'due') { dueEcrit = dueEcrit ?? d.value; return null; }
           if (d.kind === 'tva_rate') { docTvaRate = docTvaRate ?? d.rate; return null; }
-          return l;
+          return { ...l, suspect: Boolean(l.suspect) };
         }).filter(Boolean);
         const hasStructuredInvoice = docTvaRate !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null);
         const type = p.type === 'FACTURE' && !hasStructuredInvoice ? 'LISTE' : (p.type || 'LISTE');
@@ -921,6 +1074,7 @@
         if (!b) return;
         const file = new File([b], 'capture.jpg', { type: 'image/jpeg' });
         if (mode === 'calc') {
+          if (!navigator.onLine) { const st = document.getElementById('calc-status'); st.style.display = 'block'; st.textContent = 'Connexion internet requise pour la caméra calcul.'; return; }
           const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(file); });
           const res = await fetch(SUPABASE_GEMINI_URL, {
             method: 'POST',
@@ -931,9 +1085,7 @@
               mimeType: 'image/jpeg'
             })
           });
-          const d = await res.json();
-          const txt = String(d.texte || '');
-          const m = txt.match(/\{[\s\S]*\}/);
+          const d = await res.json(), txt = String(d.texte || ''), m = txt.match(/\{[\s\S]*\}/);
           if (m) {
             const parsed = JSON.parse(m[0]);
             if (Array.isArray(parsed.operations) && parsed.operations.length) { appliquerOperationsCameraCalc(parsed.operations); return; }
@@ -1001,6 +1153,7 @@
       const code = (document.getElementById('input-code-activation').value || '').trim().toUpperCase(), msg = document.getElementById('activation-msg');
       const loc = jsonS(getS(LOCAL_CODES_KEY, '[]'), []);
       if (loc.includes(code)) { setS(PRO_STORAGE_KEY, 'OUI'); setS(LICENCE_KEY, 'true'); setS(LICENCE_EXP_KEY, String(Date.now() + 365 * 86400000)); majQuota(); msg.textContent = '✅ Activé'; return; }
+      if (!navigator.onLine) { msg.textContent = 'Connexion requise pour valider ce code.'; return; }
       const res = await fetch(SUPABASE_VALIDATE_CODE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
       const d = await res.json();
       if (d.valid) { setS(PRO_STORAGE_KEY, 'OUI'); setS(LICENCE_KEY, 'true'); setS(LICENCE_EXP_KEY, String(Date.now() + 365 * 86400000)); majQuota(); msg.textContent = '✅ Activé'; }
@@ -1012,7 +1165,7 @@
     window.chargerExempleTest = function() {
       afficherApercu([
         parseFreeBlock('Article A : 2 x 5000 HT, TVA 18% / Article B : 1 x 10000 HT, TVA 18% / Total TTC 25000', 0, 'Test A'),
-        parseFreeBlock('2 sacs de riz: 20,000 / 3sacs de riz: 25,000 / 4 boîtes de tomates: 5,000', 1, 'Test H'),
+        parseFreeBlock('2 sacs de riz: 20000 / 3sacs de riz: 25000 / 4 boîtes de tomates: 5000', 1, 'Test H'),
         parseFreeBlock('10000 / 20000 / Remise 10% / Total 27000', 2, 'Test I'),
         parseFreeBlock('10000 / 20000 / Total 30000 / Payé 20000 / Reste à payer 10000', 3, 'Test J')
       ], 'Jeu de test A, H, I, J');
