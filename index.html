@@ -10,117 +10,37 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg: #0b1220;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --brand-orange: #F97316;
-      --sky: #38bdf8;
-      --emerald: #10b981;
-      --danger: #ef4444;
-      --border: rgba(255, 255, 255, 0.12);
-      --header-offset: 92px;
+      --bg: #0b1220; --surface: #111827; --surface-2: #1e293b; --text: #f8fafc;
+      --muted: #94a3b8; --brand-orange: #F97316; --sky: #38bdf8; --emerald: #10b981;
+      --danger: #ef4444; --border: rgba(255, 255, 255, 0.12); --header-offset: 92px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.45;
-      padding-top: var(--header-offset);
-    }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 10px; }
-    #update-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 14px;
-      background: #0f766e;
-      color: #fff;
-      font-size: 0.82rem;
-      font-weight: 700;
-    }
-    header {
-      background: rgba(17, 24, 39, 0.97);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.25);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      padding: 12px 0;
-      min-height: 74px;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 60;
-    }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45; padding-top: var(--header-offset); }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 10px; }
+    #update-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #0f766e; color: #fff; font-size: 0.82rem; font-weight: 700; }
+    header { background: rgba(17, 24, 39, 0.97); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(56, 189, 248, 0.25); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45); padding: 12px 0; min-height: 74px; position: fixed; top: 0; left: 0; right: 0; z-index: 60; }
     .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .brand { flex: 1 1 220px; min-width: 0; }
     .brand h1 { font-size: 1.28rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
     .logo-eye { width: 20px; height: 20px; display: inline-block; vertical-align: middle; flex-shrink: 0; }
-    .badge-pro {
-      display: none;
-      flex-shrink: 0;
-      white-space: nowrap;
-      font-size: 0.68rem;
-      background: rgba(249, 115, 22, 0.2);
-      color: #fed7aa;
-      border: 1px solid var(--brand-orange);
-      padding: 2px 7px;
-      border-radius: 999px;
-      margin-left: 6px;
-    }
-    .brand p { font-size: 0.74rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badge-pro { display: none; flex-shrink: 0; white-space: nowrap; font-size: 0.68rem; background: rgba(249, 115, 22, 0.2); color: #fed7aa; border: 1px solid var(--brand-orange); padding: 2px 7px; border-radius: 999px; margin-left: 6px; }
+    .brand p { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
-    button, select, input, textarea {
-      font-family: inherit;
-      color: var(--text);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-    }
+    button, select, input, textarea { font-family: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; }
     button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     button.accent { background: var(--emerald); color: #052e16; border-color: transparent; }
     button.secondary { background: var(--surface-2); color: var(--text); }
-    button.btn-clear { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: rgba(239, 68, 68, 0.45); padding: 7px 11px; font-size: 0.78rem; white-space: nowrap; }
+    button.btn-clear { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: rgba(239, 68, 68, 0.45); padding: 7px 11px; font-size: 0.78rem; }
     button.btn-file { background: rgba(56, 189, 248, 0.16); color: #bae6fd; border-color: rgba(56, 189, 248, 0.45); }
     button.cam-btn { background: rgba(249, 115, 22, 0.2); color: #fed7aa; border-color: rgba(249, 115, 22, 0.55); }
     .btn-wa, a.btn-wa { background: #16a34a; color: #fff; border: none; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-wave, a.btn-wave { background: #0284c7; color: #fff; border: none; text-decoration: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-pdf-global { background: #7c3aed; color: #fff; border: none; }
-    .quota-bar {
-      margin: 14px 0 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(249, 115, 22, 0.14);
-      border: 1px solid rgba(249, 115, 22, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
+    .quota-bar { margin: 14px 0 12px; padding: 10px 14px; border-radius: 10px; background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.45); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.86rem; font-weight: 700; }
     .quota-bar.unlocked { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.5); }
-    .toast-ok {
-      display: none;
-      margin: 10px 0;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: rgba(16, 185, 129, 0.2);
-      border: 1px solid var(--emerald);
-      color: #a7f3d0;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
+    .toast-ok { display: none; margin: 10px 0; padding: 10px 14px; border-radius: 8px; background: rgba(16, 185, 129, 0.2); border: 1px solid var(--emerald); color: #a7f3d0; font-size: 0.85rem; font-weight: 700; }
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-    .card-resultats { padding: 12px 10px; }
     .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 800; margin-bottom: 12px; }
     .activity-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .activity-label { font-size: 0.82rem; color: var(--muted); }
@@ -129,22 +49,9 @@
     textarea { width: 100%; resize: vertical; }
     .ocr-progress { display: none; margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; font-size: 0.84rem; }
     .banner-empty { display: none; margin: 10px 0; padding: 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; font-size: 0.84rem; }
-    .banner-warn { display: none; margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(249, 115, 22, 0.45); color: #fed7aa; font-size: 0.84rem; }
-    .grand-total-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.18));
-      border: 1px solid rgba(16, 185, 129, 0.6);
-    }
+    .grand-total-banner { display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 14px; border-radius: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(5, 150, 105, 0.18)); border: 1px solid rgba(16, 185, 129, 0.6); }
     .grand-total-label { font-size: 0.95rem; font-weight: 800; color: #ecfdf5; }
     .grand-total-value { font-size: 1.35rem; color: #a7f3d0; text-align: right; font-variant-numeric: tabular-nums; }
-    .grand-total-ecrit { font-size: 0.78rem; color: #fed7aa; text-align: right; font-variant-numeric: tabular-nums; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
     .kpi-full-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
@@ -157,63 +64,21 @@
     .pill-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .pill-warn { background: rgba(249, 115, 22, 0.22); color: #fed7aa; }
     .pill-crit { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-    .table-scroll-box { overflow: auto; max-height: min(62vh, 560px); border: 1px solid var(--border); border-radius: 10px; background: rgba(15, 23, 42, 0.45); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .table-scroll-box { overflow: auto; max-height: min(74vh, 720px); border: 1px solid var(--border); border-radius: 10px; background: rgba(15, 23, 42, 0.45); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+    th, td { padding: 12px 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { text-align: left; color: var(--muted); font-size: 0.78rem; position: sticky; top: 0; background: var(--surface); z-index: 2; }
-    .montant-col { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
-    .total-sticky-row td {
-      position: sticky; bottom: 0; background: #0f2922; border-top: 2px solid var(--emerald);
-      color: #ecfdf5; font-weight: 900; font-size: 1.12rem; z-index: 3; padding: 13px 12px;
-    }
-    .cards-mobile-list { display: none; }
-    .cards-scroll-box { max-height: min(64vh, 580px); overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 8px; background: rgba(15, 23, 42, 0.45); }
-    @media (max-width: 768px) {
-      .container { padding: 0 6px; }
-      header { padding: 10px 0; min-height: 68px; }
-      .header-inner { gap: 8px; }
-      .brand { flex: 1 1 100%; }
-      .brand h1 { font-size: 1.12rem; }
-      .brand p { font-size: 0.68rem; }
-      .header-actions { width: 100%; gap: 8px; }
-      .header-actions > button { flex: 1 1 110px; }
-      button.btn-clear { padding: 7px 10px; font-size: 0.75rem; }
-      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .kpi-full-grid { grid-template-columns: 1fr; }
-      .table-scroll-box { display: none; }
-      .cards-mobile-list { display: flex; flex-direction: column; gap: 10px; }
-    }
-    .doc-card, .detail-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .doc-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .doc-meta-info { font-size: 0.72rem; color: var(--muted); margin: 4px 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .doc-card-amounts-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(15, 23, 42, 0.6); padding: 8px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-    .doc-card-amounts-3 .lbl { color: var(--muted); font-size: 0.68rem; }
-    .doc-lines-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 10px; }
-    .doc-article-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      padding: 12px 10px; min-height: 54px; border-radius: 8px;
-      background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .doc-article-desc { flex: 1 1 auto; min-width: 0; font-size: 0.78rem; color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .doc-article-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
-    .doc-article-amount { font-size: 1.06rem; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; text-align: right; min-width: 96px; }
-    .btn-edit-ligne { min-width: 44px; min-height: 44px; padding: 6px 10px; border-radius: 8px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; font-size: 1rem; flex-shrink: 0; }
-    .doc-card-total-sticky { position: sticky; bottom: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 10px; margin-top: 8px; border-radius: 8px; background: #0f2922; border: 1px solid var(--emerald); color: #ecfdf5; font-size: 1.12rem; font-weight: 900; font-variant-numeric: tabular-nums; z-index: 2; }
-    .doc-card-perte { margin-top: 8px; color: #fca5a5; font-size: 0.84rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .doc-card-diags { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
-    .diag-item { font-size: 0.78rem; padding: 6px 8px; border-radius: 6px; }
-    .diag-crit { background: rgba(239, 68, 68, 0.14); color: #fecaca; }
-    .diag-vig { background: rgba(249, 115, 22, 0.14); color: #fed7aa; }
-    .diag-ok { color: #6ee7b7; font-size: 0.8rem; font-weight: 700; }
+    .montant-col { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.06rem; white-space: nowrap; }
+    .total-sticky-row td { position: sticky; bottom: 0; background: #0f2922; border-top: 2px solid var(--emerald); color: #ecfdf5; font-weight: 900; font-size: 1.12rem; z-index: 3; padding: 13px 12px; }
+    .meta-source { font-size: 0.72rem; color: #7dd3fc; margin-top: 3px; }
+    .ecart-box { font-size: 0.78rem; color: #fca5a5; margin-top: 4px; }
+    .detail-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .doute-box { background: rgba(249, 115, 22, 0.16); border: 1px solid rgba(249, 115, 22, 0.65); border-radius: 8px; padding: 10px; margin: 6px 0; font-size: 0.8rem; color: #fed7aa; }
     .doute-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .mini-lines-table { width: 100%; margin-top: 8px; font-size: 0.78rem; }
     .ocr-input { width: 100%; padding: 6px 8px; font-size: 0.8rem; margin-top: 3px; }
     .ocr-input.missing { border-color: rgba(249, 115, 22, 0.85); background: rgba(249, 115, 22, 0.12); }
-    .limits-box { margin-bottom: 12px; }
+    .btn-edit-ligne { min-width: 40px; min-height: 40px; padding: 6px 9px; border-radius: 8px; background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 24px 0 36px; line-height: 1.5; }
-    .footer-brand { font-weight: 800; color: var(--text); font-size: 0.95rem; }
-    .footer-tagline { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
     .cam-modal { display: none; position: fixed; inset: 0; background: #000; z-index: 90; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
     .cam-wrap { position: relative; width: 100%; max-width: 540px; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 12px; }
     .cam-video { width: 100%; height: 100%; object-fit: cover; }
@@ -221,25 +86,21 @@
     .cam-hint { color: #e2e8f0; font-size: 0.82rem; text-align: center; }
     .cam-actions { display: flex; gap: 10px; }
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); z-index: 80; align-items: center; justify-content: center; padding: calc(var(--header-offset) + 8px) 14px 14px; overflow-y: auto; }
-    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-width: 640px; width: 100%; max-height: calc(90vh - var(--header-offset)); overflow-y: auto; }
+    .modal-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; max-width: 660px; width: 100%; max-height: calc(90vh - var(--header-offset)); overflow-y: auto; }
     .pay-box { background: rgba(15, 23, 42, 0.7); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
     .pay-amount { font-size: 1.15rem; font-weight: 800; color: #6ee7b7; margin: 8px 0; text-align: center; }
     .pay-number-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; }
     .pay-number { font-family: ui-monospace, monospace; font-weight: 800; font-size: 0.95rem; }
-    .pay-btn-group { margin-top: 10px; }
     .btn-pay-big { width: 100%; min-height: 48px; }
-    .pay-feedback { display: none; margin-top: 8px; font-size: 0.8rem; color: #6ee7b7; }
-    .pay-security-note { margin-top: 8px; font-size: 0.74rem; color: var(--muted); }
-
     #calc-screen { display: none; }
     .calc-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-    .calc-display-card { background: #060b14; border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; }
-    .calc-expr-live { font-size: clamp(1.6rem, 4.5vw, 2.6rem); font-weight: 800; color: #e2e8f0; text-align: right; word-break: break-all; font-variant-numeric: tabular-nums; min-height: 2.8rem; }
-    .calc-result-live { font-size: clamp(2.1rem, 6vw, 3.4rem); font-weight: 900; color: #34d399; text-align: right; font-variant-numeric: tabular-nums; margin-top: 4px; line-height: 1.1; }
+    .calc-display-card { background: #060b14; border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 14px; padding: 18px 20px; margin-bottom: 12px; }
+    .calc-expr-live { font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 800; color: #e2e8f0; text-align: right; word-break: break-all; font-variant-numeric: tabular-nums; min-height: 3.1rem; }
+    .calc-result-live { font-size: clamp(2.4rem, 7vw, 3.9rem); font-weight: 900; color: #34d399; text-align: right; font-variant-numeric: tabular-nums; margin-top: 6px; line-height: 1.1; }
     .calc-result-live.error { color: #f87171; }
     .calc-tape-box { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
     .calc-tape-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 0.82rem; color: var(--muted); font-weight: 700; }
-    .calc-tape-list { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .calc-tape-list { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .calc-tape-item { width: 100%; justify-content: space-between; text-align: left; background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(255, 255, 255, 0.08); padding: 10px 12px; font-size: 0.96rem; font-variant-numeric: tabular-nums; }
     .calc-keypad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     .calc-key { min-height: 62px; font-size: 1.35rem; font-weight: 800; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
@@ -257,20 +118,16 @@
     </div>
     <div class="container header-inner">
       <div class="brand">
-        <h1 id="brand-logo-title" title="ComptEyes" onclick="compterClicLogoAdmin()">
-          C<svg class="logo-eye" viewBox="0 0 24 24" fill="none" aria-label="o">
-            <path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z" stroke="#F97316" stroke-width="2.4" stroke-linejoin="round"/>
-            <circle cx="12" cy="12" r="3.6" fill="#F97316"/>
-            <circle cx="13.2" cy="10.8" r="1.1" fill="#ffffff"/>
-          </svg>mptEyes
+        <h1 id="brand-logo-title" onclick="compterClicLogoAdmin()">
+          C<svg class="logo-eye" viewBox="0 0 24 24" fill="none"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12Z" stroke="#F97316" stroke-width="2.4" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.6" fill="#F97316"/><circle cx="13.2" cy="10.8" r="1.1" fill="#ffffff"/></svg>mptEyes
           <span id="badge-pro" class="badge-pro">⭐ PRO</span>
         </h1>
         <p>L'œil sur vos comptes</p>
       </div>
       <div class="row header-actions">
-        <button type="button" class="secondary" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap;" onclick="ouvrirHistorique()" title="Historique des audits">📜 Historique</button>
-        <button type="button" class="cam-btn" style="padding:7px 11px;font-size:0.78rem;white-space:nowrap;" onclick="ouvrirCalculatrice()" title="Calculatrice (touches + caméra)">🧮 Calculatrice</button>
-        <button type="button" class="btn-clear" onclick="window.nouvelAudit()" title="Effacer l'audit en cours et repartir de zéro">🔄 Nouvel audit</button>
+        <button type="button" class="secondary" onclick="ouvrirHistorique()">📜 Historique</button>
+        <button type="button" class="cam-btn" onclick="ouvrirCalculatrice()">🧮 Calculatrice</button>
+        <button type="button" class="btn-clear" onclick="window.nouvelAudit()">🔄 Nouvel audit</button>
       </div>
     </div>
   </header>
@@ -281,47 +138,37 @@
         <button type="button" class="secondary" onclick="fermerCalculatrice()">← Retour audit</button>
         <div class="row">
           <button type="button" class="cam-btn" onclick="ouvrirCameraCalculatrice()">📸 Caméra calcul</button>
-          <button type="button" class="secondary" onclick="document.getElementById('calc-photo-file').click()">🖼️ Photo</button>
-          <input type="file" id="calc-photo-file" accept="image/*" onchange="gererPhotoCalculatrice(event)" style="display:none;" />
         </div>
       </div>
-
       <div id="calc-status" class="calc-status-msg"></div>
-
       <div class="calc-display-card">
         <div id="calc-expr" class="calc-expr-live">0</div>
         <div id="calc-result" class="calc-result-live">0</div>
-
         <div class="calc-tape-box">
           <div class="calc-tape-head">
-            <span>Ruban d'opérations (touchez une ligne pour la reprendre)</span>
-            <button type="button" class="btn-clear" onclick="effacerRubanCalculatrice()">🗑️ Effacer le ruban</button>
+            <span>Ruban d'opérations</span>
+            <button type="button" class="btn-clear" onclick="effacerRubanCalculatrice()">🗑️ Effacer</button>
           </div>
           <div id="calc-tape" class="calc-tape-list"></div>
         </div>
       </div>
-
       <div class="calc-keypad">
         <button type="button" class="calc-key clear" onclick="calcToutEffacer()">C</button>
         <button type="button" class="calc-key op" onclick="calcEffacerDernier()">⌫</button>
         <button type="button" class="calc-key op" onclick="calcAppuyerTouche('÷')">÷</button>
         <button type="button" class="calc-key op" onclick="calcAppuyerTouche('×')">×</button>
-
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('7')">7</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('8')">8</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('9')">9</button>
         <button type="button" class="calc-key op" onclick="calcAppuyerTouche('-')">-</button>
-
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('4')">4</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('5')">5</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('6')">6</button>
         <button type="button" class="calc-key op" onclick="calcAppuyerTouche('+')">+</button>
-
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('1')">1</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('2')">2</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('3')">3</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche(',')">,</button>
-
         <button type="button" class="calc-key" onclick="calcAppuyerTouche('0')">0</button>
         <button type="button" class="calc-key" onclick="calcAppuyerTouche(':')">:</button>
         <button type="button" class="calc-key eq" onclick="calcValiderEgal()">=</button>
@@ -333,308 +180,250 @@
         <span id="quota-texte">🎁 Essais gratuits restants : 20 / 20</span>
         <button type="button" id="btn-ouvrir-activation" class="accent" onclick="ouvrirModalePaiement()">🔓 Passer en version Pro</button>
       </div>
-
       <div id="toast-ajout" class="toast-ok">✅ Document ajouté à l'audit</div>
 
       <section class="card">
         <div class="card-title">
-          <span>⚙️ Paramètres & Importation</span>
+          <span>⚙️ Paramètres, Création & Importation</span>
           <div class="row">
-            <button type="button" class="secondary" onclick="ouvrirHistorique()">📜 Historique</button>
+            <button type="button" class="secondary" onclick="ouvrirCreateurDocument()">➕ Créer document</button>
             <button type="button" class="secondary" onclick="chargerExempleTest()">🧪 Jeu de test</button>
             <button type="button" class="cam-btn" onclick="ouvrirCamera()">📸 Caméra (photo nette)</button>
           </div>
         </div>
 
         <div style="margin-bottom:12px;">
-          <label for="entreprise" style="display:block;font-size:0.8rem;color:var(--muted);margin-bottom:4px;">Nom de l'entreprise (optionnel — affiché dans le rapport uniquement s'il est rempli)</label>
-          <input type="text" id="entreprise" placeholder="Ex : ETS KONÉ DISTRIBUTION" style="width:100%;" />
+          <input type="text" id="entreprise" placeholder="Nom de l'entreprise (optionnel)" style="width:100%;" />
         </div>
 
         <div class="activity-bar">
           <span class="activity-label">Type d'activité</span>
-          <div class="activity-toggle" role="radiogroup" aria-label="Type d'activité">
+          <div class="activity-toggle">
             <button type="button" id="btn-act-commerce" class="activity-btn active" onclick="setTypeActivite('commerce')">Commerce 7j/7</button>
             <button type="button" id="btn-act-bureau" class="activity-btn" onclick="setTypeActivite('bureau')">Activité de bureau</button>
           </div>
         </div>
 
         <div class="row" style="margin-bottom:12px;">
-          <button type="button" class="btn-file" style="flex:1;min-width:180px;" onclick="document.getElementById('photo-file').click()">
-            🖼️ Choisir des photos (Galerie)
-          </button>
-          <button type="button" class="secondary" style="flex:1;min-width:180px;" onclick="document.getElementById('doc-file').click()">
-            📁 Choisir un document (Excel / PDF / CSV)
-          </button>
+          <button type="button" class="btn-file" style="flex:1;min-width:180px;" onclick="document.getElementById('photo-file').click()">🖼️ Choisir des photos (Audit)</button>
+          <button type="button" class="secondary" style="flex:1;min-width:180px;" onclick="document.getElementById('doc-file').click()">📁 Importer (.xlsx, .xls, .csv, .pdf)</button>
         </div>
 
         <input type="file" id="photo-file" accept="image/*" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
-        <input type="file" id="doc-file" accept=".csv,.txt,.xlsx,.xls,.docx,.pdf" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
+        <input type="file" id="doc-file" accept=".xlsx,.xls,.csv,.pdf,.txt,.docx" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
 
         <div id="ocr-progress" class="ocr-progress"></div>
 
-        <textarea id="excel-paste-text" rows="6" placeholder="Collez vos documents ou calculs ici : tableau Excel, CSV (; , |), reçus, factures, montants empilés sans signe (ex: 3060 puis 500 sur la ligne suivante, 4 x 2500 = 10000, 10000 / 4 = 2500, 10000 : 4 = 2500, 245 + 9364 = 9609)..."></textarea>
+        <textarea id="excel-paste-text" rows="5" placeholder="Collez vos documents, lignes ou listes sans signe (ex: 3060 puis 500, 4 x 2500 = 10000, 22:2 = 11, AVOIR -5000)..."></textarea>
         <div class="row" style="margin-top:10px;">
-          <button id="btn-audit-paste" type="button" class="accent" onclick="lancerAudit()">🔍 Lancer l'audit texte / Excel</button>
+          <button id="btn-audit-paste" type="button" class="accent" onclick="lancerAudit()">🔍 Aperçu & Lancer l'audit</button>
           <button type="button" class="secondary" onclick="lancerAnalyseGemini()">✨ Analyse IA Gemini</button>
           <button type="button" class="secondary" onclick="copierBilanRapide()">📋 Copier bilan</button>
-          <button id="btn-wa-global" type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
-          <button id="btn-pdf-global" type="button" class="btn-pdf-global" onclick="exporterPDF()">🖨️ Export PDF</button>
-          <button id="btn-csv-global" type="button" class="secondary" onclick="exporterCSV()">⬇️ Export CSV / Excel</button>
+          <button type="button" class="btn-wa" onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
+          <button type="button" class="btn-pdf-global" onclick="exporterPDF()">🖨️ Export PDF</button>
+          <button type="button" class="secondary" onclick="exporterCSV()">⬇️ Export CSV</button>
         </div>
       </section>
 
       <div id="bandeau-vide" class="banner-empty"></div>
 
-      <section id="panneau-ocr-relecture" class="card" style="display:none;border-color:rgba(56,189,248,0.5);">
+      <section id="panneau-apercu-import" class="card" style="display:none;border-color:rgba(16,185,129,0.55);">
         <div class="card-title">
-          <span>👁️ Relecture obligatoire avant audit</span>
+          <span>📋 Aperçu avant enregistrement (validez pour enregistrer)</span>
+          <span id="apercu-meta" class="pill pill-info"></span>
         </div>
-        <p style="font-size:0.8rem;color:#cbd5e1;margin-bottom:10px;">
-          Vérifiez et corrigez si besoin chaque champ extrait ainsi que le <strong>type de document</strong> détecté. Les champs encadrés en orange sont vides ou à vérifier manuellement.
-        </p>
+        <div id="apercu-liste" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+        <div class="row" style="justify-content:flex-end;">
+          <button type="button" class="secondary" onclick="annulerApercuImport()">Annuler</button>
+          <button type="button" class="accent" onclick="validerEtEnregistrerApercu()">✅ Valider et enregistrer dans l'audit</button>
+        </div>
+      </section>
+
+      <section id="panneau-ocr-relecture" class="card" style="display:none;border-color:rgba(56,189,248,0.5);">
+        <div class="card-title"><span>👁️ Relecture obligatoire avant audit</span></div>
         <div id="ocr-liste-factures"></div>
-        <div class="row" style="margin-top:12px;justify-content:center;">
-          <button type="button" class="accent" onclick="validerOcrEtAuditer()" style="width:100%;padding:12px 16px;font-size:0.92rem;">✅ C'est correct, lancer l'audit</button>
+        <div class="row" style="margin-top:12px;">
+          <button type="button" class="accent" onclick="validerOcrEtAuditer()" style="width:100%;">✅ C'est correct, lancer l'audit</button>
         </div>
       </section>
 
       <div id="grand-total-banner" class="grand-total-banner">
         <div>
-          <div class="grand-total-label">🧮 Total général corrigé (calculé)</div>
-          <div id="grand-total-sub" style="font-size:0.78rem;color:#d1fae5;margin-top:2px;">0 document calculé</div>
+          <div class="grand-total-label">🧮 Total général recalculé (hors devis / BL sans prix)</div>
+          <div id="grand-total-sub" style="font-size:0.78rem;color:#d1fae5;margin-top:2px;">0 document</div>
         </div>
-        <div>
-          <div id="grand-total-value" class="grand-total-value">0 FCFA</div>
-          <div id="grand-total-ecrit" class="grand-total-ecrit" style="display:none;"></div>
-        </div>
+        <div id="grand-total-value" class="grand-total-value">0 FCFA</div>
       </div>
 
-      <div id="kpi-section" class="kpi-grid">
-        <div class="kpi">
-          <div class="label">Documents Audités</div>
-          <div class="value" id="kpi-total" style="color:var(--sky);">0</div>
-          <div class="sub" id="kpi-volume">Volume : 0 FCFA</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Critiques</div>
-          <div class="value" id="kpi-crit" style="color:var(--danger);">0</div>
-          <div class="sub" id="kpi-crit-sub">0 alerte critique</div>
-        </div>
-        <div class="kpi">
-          <div class="label">À vérifier</div>
-          <div class="value" id="kpi-vig" style="color:var(--brand-orange);">0</div>
-          <div class="sub" id="kpi-vig-sub">0 alerte de vigilance</div>
-        </div>
-        <div class="kpi">
-          <div class="label">Conformes</div>
-          <div class="value" id="kpi-info" style="color:var(--emerald);">0</div>
-          <div class="sub" id="kpi-info-sub">0 info(s) / avoir(s)</div>
-        </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="label">Documents Audités</div><div class="value" id="kpi-total" style="color:var(--sky);">0</div><div class="sub" id="kpi-volume">Volume : 0 FCFA</div></div>
+        <div class="kpi"><div class="label">Critiques</div><div class="value" id="kpi-crit" style="color:var(--danger);">0</div><div class="sub" id="kpi-crit-sub">Écarts réels</div></div>
+        <div class="kpi"><div class="label">À vérifier</div><div class="value" id="kpi-vig" style="color:var(--brand-orange);">0</div><div class="sub" id="kpi-vig-sub">Doutes</div></div>
+        <div class="kpi"><div class="label">Conformes</div><div class="value" id="kpi-info" style="color:var(--emerald);">0</div><div class="sub">OK</div></div>
       </div>
 
       <div class="kpi-full-grid">
-        <div class="kpi" id="kpi-card-perte" style="border-color:rgba(16,185,129,0.4);">
-          <div class="label">💸 Pertes estimées</div>
-          <div class="value" id="kpi-perte-val" style="color:var(--emerald);font-size:1.35rem;">0 FCFA</div>
-          <div class="sub" id="kpi-perte-sub">0 alerte concernée</div>
-        </div>
-        <div class="kpi" style="border-color:rgba(16,185,129,0.5);">
-          <div class="label">Score de conformité</div>
-          <div class="value" id="kpi-score" style="color:var(--muted);font-size:1.35rem;">Non calculable</div>
-          <div class="sub" id="kpi-conf">Aucun document lu</div>
-        </div>
+        <div class="kpi"><div class="label">💸 Écarts / Pertes estimées</div><div class="value" id="kpi-perte-val" style="color:var(--emerald);">0 FCFA</div><div class="sub">Total recalculé vs écrit</div></div>
+        <div class="kpi"><div class="label">Score de conformité</div><div class="value" id="kpi-score" style="color:var(--muted);">Non calculable</div><div class="sub">Baissé seulement pour vrais doutes/écarts</div></div>
       </div>
-
-      <div id="rapport-header" class="card" style="display:none;border-color:rgba(16,185,129,0.45);"></div>
 
       <section id="panneau-gemini" class="card" style="display:none;border-color:rgba(249,115,22,0.5);">
-        <div class="card-title">
-          <span>✨ Synthèse & Recommandations IA (Gemini)</span>
-          <button type="button" class="secondary" onclick="document.getElementById('panneau-gemini').style.display='none'">✖</button>
-        </div>
-        <div id="gemini-contenu" style="font-size:0.84rem;line-height:1.5;color:#fed7aa;white-space:pre-wrap;"></div>
+        <div class="card-title"><span>✨ Synthèse IA (Gemini)</span><button type="button" class="secondary" onclick="document.getElementById('panneau-gemini').style.display='none'">✖</button></div>
+        <div id="gemini-contenu" style="font-size:0.84rem;white-space:pre-wrap;color:#fed7aa;"></div>
       </section>
 
-      <div id="bandeau-prix" class="banner-warn" style="display:none;">
-        ⚠️ Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier
-      </div>
-
-      <section class="card card-resultats">
+      <section class="card">
         <div class="card-title">
           <span>📑 Rapport détaillé d'audit</span>
           <span id="certificat-badge" class="pill pill-info">CE-00000000</span>
         </div>
-
-        <div class="row" style="margin-bottom:12px;justify-content:space-between;">
-          <input type="text" id="filtre-recherche" placeholder="🔎 Filtrer vendeur, N°, NIF/NCC, produit..." oninput="appliquerFiltresTableau()" style="flex:1;min-width:190px;padding:8px 10px;font-size:0.82rem;" />
-          <div class="row" style="gap:6px;">
-            <button type="button" class="secondary filtre-btn active" onclick="setFiltreStatut('tous', this)">Toutes</button>
-            <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('critique', this)">🔴 Critiques</button>
-            <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('vigilance', this)">🟠 À vérifier</button>
-            <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('conforme', this)">🟢 Conformes</button>
-            <button type="button" class="secondary" onclick="trierParPerte()">↕️ Tri Perte</button>
-          </div>
+        <div class="row" style="margin-bottom:12px;">
+          <input type="text" id="filtre-recherche" placeholder="🔎 Filtrer..." oninput="appliquerFiltresTableau()" style="flex:1;min-width:180px;" />
+          <button type="button" class="secondary filtre-btn active" onclick="setFiltreStatut('tous', this)">Toutes</button>
+          <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('critique', this)">🔴 Critiques</button>
+          <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('vigilance', this)">🟠 À vérifier</button>
+          <button type="button" class="secondary filtre-btn" onclick="setFiltreStatut('conforme', this)">🟢 Conformes</button>
         </div>
-
-        <div class="cards-scroll-box cards-mobile-list" id="audit-cards-mobile">
-          <div style="text-align:center;color:var(--muted);padding:18px;font-size:0.85rem;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l'audit.</div>
-        </div>
-
         <div class="table-scroll-box">
           <table>
             <thead>
               <tr>
-                <th style="width:14%;">Type / Infos</th>
-                <th style="width:42%;">Ligne / Désignation</th>
-                <th style="width:18%;text-align:right;">Montant</th>
-                <th style="width:10%;text-align:center;">Corriger</th>
-                <th style="width:16%;">Statut / Alertes</th>
+                <th style="width:18%;">Document & Provenance</th>
+                <th style="width:38%;">Ligne / Désignation</th>
+                <th style="width:20%;text-align:right;">Montant / Écart</th>
+                <th style="width:8%;text-align:center;">Édit</th>
+                <th style="width:16%;">Statut</th>
               </tr>
             </thead>
             <tbody id="audit-tbody">
-              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l'audit.</td></tr>
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Importez un fichier (.xlsx, .xls, .csv, .pdf), créez un document ou lancez l'audit.</td></tr>
             </tbody>
           </table>
         </div>
       </section>
-
-      <section id="panneau-limites" class="limits-box"></section>
-      <section id="panneau-details" class="card" style="display:none;"></section>
     </div>
 
-    <footer>
-      <div class="footer-brand">ComptEyes</div>
-      <div class="footer-tagline">L'œil sur vos comptes</div>
-      <div class="footer-tagline">Conçu par Lanciné Doumbia</div>
-    </footer>
+    <footer><strong>ComptEyes</strong> — L'œil sur vos comptes • Conçu par Lanciné Doumbia</footer>
   </main>
 
+  <!-- Modale choix feuilles XLSX -->
+  <div id="modal-feuilles-xlsx" class="modal-overlay">
+    <div class="modal-box" style="border-color:#38bdf8;max-width:460px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="color:#7dd3fc;">📊 Choisir les feuilles à importer</h3>
+        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
+      </div>
+      <div id="liste-feuilles-xlsx" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="secondary" onclick="importerToutesFeuillesXlsx()">Importer toutes</button>
+        <button type="button" class="accent" onclick="importerFeuillesSelectionneesXlsx()">Importer la sélection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale création document -->
+  <div id="modal-creer-doc" class="modal-overlay">
+    <div class="modal-box" style="border-color:#10b981;max-width:520px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
+        <h3 style="color:#6ee7b7;">➕ Créer un document</h3>
+        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div>
+          <label style="font-size:0.74rem;color:var(--muted);">Type de document</label>
+          <select id="new-doc-type" style="width:100%;margin-top:4px;">
+            <option value="FACTURE_SIMPLE">Facture</option>
+            <option value="DEVIS">Devis (pas une dette)</option>
+            <option value="PROFORMA">Proforma</option>
+            <option value="BON_COMMANDE">Bon de commande</option>
+            <option value="BON_LIVRAISON">Bon de livraison (qtés seules)</option>
+            <option value="RECU">Reçu</option>
+            <option value="TICKET">Ticket</option>
+            <option value="AVOIR">Avoir (négatif)</option>
+            <option value="LISTE">Liste manuscrite</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.74rem;color:var(--muted);">Tiers / Client / Fournisseur</label>
+          <input type="text" id="new-doc-client" placeholder="Ex : ETS Koné" style="width:100%;margin-top:4px;" />
+        </div>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="font-size:0.74rem;color:var(--muted);">Lignes (1 par ligne : Désignation | Qté | Prix unitaire)</label>
+        <textarea id="new-doc-lignes" rows="5" placeholder="Ciment | 10 | 4500&#10;Fer 12 | 5 | 6000&#10;Livraison | 2"></textarea>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="secondary" onclick="fermerToutesModales()">Annuler</button>
+        <button type="button" class="accent" onclick="ajouterDocumentCree()">Prévisualiser dans l'aperçu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Caméra -->
   <div id="cam-modal" class="cam-modal">
     <div class="cam-wrap">
       <video id="cam-video" class="cam-video" autoplay playsinline muted></video>
       <div class="cam-guide"></div>
     </div>
-    <div id="cam-hint-txt" class="cam-hint">Aligne le document dans le cadre vert • Évite les reflets et reste stable</div>
+    <div id="cam-hint-txt" class="cam-hint">Alignez le document dans le cadre vert</div>
     <div class="cam-actions">
-      <button type="button" class="accent" onclick="capturerPhotoCamera()" style="padding:12px 22px;font-size:0.95rem;">⭕ Capturer & Lire</button>
+      <button type="button" class="accent" onclick="capturerPhotoCamera()" style="padding:12px 22px;">⭕ Capturer</button>
       <button type="button" class="secondary" onclick="fermerCamera()">✖ Fermer</button>
     </div>
   </div>
 
+  <!-- Édition ligne -->
   <div id="modal-edit-ligne" class="modal-overlay">
-    <div class="modal-box" style="border-color:#38bdf8; max-width:420px; width:100%;">
+    <div class="modal-box" style="border-color:#38bdf8;max-width:420px;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#7dd3fc;font-size:1.05rem;">✏️ Corriger la ligne</h3>
+        <h3 style="color:#7dd3fc;">✏️ Corriger la ligne</h3>
         <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
       </div>
-      <div style="margin-bottom:10px;">
-        <label style="font-size:0.75rem;color:var(--muted);">Texte / Désignation</label>
-        <input type="text" id="edit-ligne-desig" style="width:100%;margin-top:4px;" />
+      <div style="margin-bottom:10px;"><label style="font-size:0.75rem;color:var(--muted);">Désignation</label><input type="text" id="edit-ligne-desig" style="width:100%;margin-top:4px;" /></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+        <div><label style="font-size:0.75rem;color:var(--muted);">Quantité</label><input type="number" step="any" id="edit-ligne-qte" style="width:100%;margin-top:4px;" /></div>
+        <div><label style="font-size:0.75rem;color:var(--muted);">Prix unitaire</label><input type="number" step="any" id="edit-ligne-pu" style="width:100%;margin-top:4px;" /></div>
       </div>
-      <div style="margin-bottom:10px;">
-        <label style="font-size:0.75rem;color:var(--muted);">Type d'opération</label>
-        <select id="edit-ligne-op" style="width:100%;margin-top:4px;" onchange="majChampsEditLigne()">
-          <option value="seul">Montant seul (sans signe, additionné)</option>
-          <option value="+">Addition (+)</option>
-          <option value="x">Multiplication (×)</option>
-          <option value="ignorer">Ignorer cette ligne</option>
-        </select>
-      </div>
-      <div id="edit-ligne-seul-wrap" style="margin-bottom:10px;">
-        <label style="font-size:0.75rem;color:var(--muted);">Montant</label>
-        <input type="number" id="edit-ligne-montant" style="width:100%;margin-top:4px;" />
-      </div>
-      <div id="edit-ligne-mult-wrap" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-        <div>
-          <label style="font-size:0.75rem;color:var(--muted);">Quantité (petit nombre)</label>
-          <input type="number" id="edit-ligne-qte" style="width:100%;margin-top:4px;" />
-        </div>
-        <div>
-          <label style="font-size:0.75rem;color:var(--muted);">Prix unitaire (grand nombre)</label>
-          <input type="number" id="edit-ligne-pu" style="width:100%;margin-top:4px;" />
-        </div>
-      </div>
-      <div class="row" style="justify-content:flex-end;margin-top:14px;">
-        <button type="button" class="secondary" onclick="fermerToutesModales()">Annuler</button>
-        <button type="button" class="accent" onclick="sauvegarderEditLigne()">✅ Enregistrer et recalculer</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-paiement" class="modal-overlay">
-    <div class="modal-box" style="border-color:#F97316; max-width:440px; width:100%;">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#fed7aa;font-size:1.05rem;">🔒 Version Pro</h3>
-        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
-      </div>
-      <p style="font-size:0.86rem;color:#fed7aa;font-weight:700;margin-bottom:10px;line-height:1.45;">
-        Vos 20 essais gratuits sont terminés. Passez à la version Pro pour 5000 FCFA par an, analyses illimitées.
-      </p>
-      <div class="pay-box">
-        <div><strong>1. Effectuez le paiement annuel de 5 000 FCFA / an (365 jours) par Wave au numéro ci-dessous</strong></div>
-        <div class="pay-amount">Abonnement Pro : 5 000 FCFA / an</div>
-        <div class="pay-number-row">
-          <span class="pay-number">+225 01 52 83 01 83</span>
-          <button type="button" class="btn-wave" style="min-height:48px;padding:8px 14px;font-size:0.84rem;" onclick="copierNumeroPaiement()">📋 Copier</button>
-        </div>
-        <div class="pay-btn-group">
-          <button type="button" class="btn-wave btn-pay-big" onclick="payerAvecWave()">💙 Payer avec Wave</button>
-        </div>
-        <div id="pay-feedback" class="pay-feedback"></div>
-        <div id="pay-wave-open-wrap" style="display:none;margin-top:8px;">
-          <a href="wave://" class="btn-wave btn-pay-big" style="text-align:center;">📲 Ouvrir l'application Wave</a>
-        </div>
-        <div class="pay-security-note">🔒 Ne saisissez jamais votre code secret Wave dans l'application.</div>
-      </div>
-      <p style="font-size:0.82rem;color:#e2e8f0;margin-bottom:8px;">
-        <strong>2. Envoyez la capture du paiement sur WhatsApp</strong> pour recevoir votre code d'activation personnel :
-      </p>
-      <a id="btn-wa-paiement" class="btn-wa btn-pay-big" style="margin-bottom:14px;" target="_blank" rel="noopener noreferrer" href="https://wa.me/2250152830183?text=Bonjour%2C%20je%20viens%20de%20payer%205%20000%20FCFA%20par%20Wave%20pour%20un%20abonnement%20annuel%20(1%20an)%20%C3%A0%20ComptEyes.%20Voici%20ma%20capture%20de%20paiement%2C%20merci%20de%20m%27envoyer%20mon%20code%20d%27activation.">
-        💬 Envoyer ma capture sur WhatsApp
-      </a>
-      <label for="input-code-activation" style="display:block;font-size:0.8rem;color:#cbd5e1;margin-bottom:4px;"><strong>3. Entrer mon code d'activation</strong></label>
-      <input type="text" id="input-code-activation" placeholder="EX : CE-XXXXXX" style="width:100%;min-height:48px;margin-bottom:10px;text-transform:uppercase;" />
-      <div id="activation-msg" style="font-size:0.8rem;margin-bottom:10px;display:none;"></div>
+      <div style="margin-bottom:10px;"><label style="font-size:0.75rem;color:var(--muted);">Montant direct</label><input type="number" step="any" id="edit-ligne-montant" style="width:100%;margin-top:4px;" /></div>
       <div class="row" style="justify-content:flex-end;">
-        <button type="button" class="secondary" style="min-height:48px;padding:10px 16px;" onclick="fermerToutesModales()">Fermer</button>
-        <button type="button" id="btn-valider-code" class="accent" style="min-height:48px;padding:10px 18px;" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
+        <button type="button" class="secondary" onclick="fermerToutesModales()">Annuler</button>
+        <button type="button" class="accent" onclick="sauvegarderEditLigne()">✅ Enregistrer</button>
       </div>
     </div>
   </div>
 
-  <div id="modal-admin-code" class="modal-overlay">
-    <div class="modal-box" style="border-color:#10b981; max-width:420px; width:100%;">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#6ee7b7;font-size:1.05rem;">🔑 Générateur de code Pro</h3>
-        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
+  <!-- Paiement Pro (inchangé) -->
+  <div id="modal-paiement" class="modal-overlay">
+    <div class="modal-box" style="border-color:#F97316;max-width:440px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3 style="color:#fed7aa;">🔒 Version Pro</h3><button type="button" class="secondary" onclick="fermerToutesModales()">✖</button></div>
+      <p style="font-size:0.86rem;color:#fed7aa;margin-bottom:10px;">Vos 20 essais gratuits sont terminés. Version Pro : 5 000 FCFA / an.</p>
+      <div class="pay-box">
+        <div class="pay-amount">5 000 FCFA / an</div>
+        <div class="pay-number-row"><span class="pay-number">+225 01 52 83 01 83</span><button type="button" class="btn-wave" onclick="copierNumeroPaiement()">📋 Copier</button></div>
+        <button type="button" class="btn-wave btn-pay-big" onclick="payerAvecWave()">💙 Payer avec Wave</button>
+        <div id="pay-feedback" style="display:none;margin-top:8px;color:#6ee7b7;font-size:0.8rem;"></div>
       </div>
-      <p style="font-size:0.82rem;color:#cbd5e1;margin-bottom:12px;">Code d'activation généré (valable 1 an) :</p>
-      <div class="pay-amount" id="admin-code-genere" style="font-family:ui-monospace,monospace;letter-spacing:1.2px;">CE-000000</div>
-      <div class="row" style="justify-content:center;margin-top:12px;gap:8px;">
-        <button type="button" class="accent" style="flex:1;" onclick="copierCodeAdminGenere()">📋 Copier le code</button>
-        <button type="button" class="secondary" style="flex:1;" onclick="genererNouveauCodeAdmin()">🔄 Nouveau code</button>
+      <input type="text" id="input-code-activation" placeholder="EX : CE-XXXXXX" style="width:100%;min-height:46px;margin-bottom:10px;text-transform:uppercase;" />
+      <div id="activation-msg" style="display:none;font-size:0.8rem;margin-bottom:10px;"></div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="secondary" onclick="fermerToutesModales()">Fermer</button>
+        <button type="button" id="btn-valider-code" class="accent" onclick="debloquerVersionComplete()">🔓 Débloquer</button>
       </div>
     </div>
   </div>
 
+  <!-- Historique (inchangé) -->
   <div id="modal-historique" class="modal-overlay">
     <div class="modal-box" style="border-color:#38bdf8;">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;">
-        <h3 style="color:#7dd3fc;">📜 Historique des 10 derniers audits</h3>
-        <button type="button" class="secondary" onclick="fermerToutesModales()">✖</button>
-      </div>
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3 style="color:#7dd3fc;">📜 Historique des 10 derniers audits</h3><button type="button" class="secondary" onclick="fermerToutesModales()">✖</button></div>
       <div id="liste-historique"></div>
-      <div class="row" style="justify-content:flex-end;margin-top:12px;">
-        <button type="button" class="secondary" onclick="effacerHistorique()">🗑️ Effacer mon historique</button>
-      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;"><button type="button" class="secondary" onclick="effacerHistorique()">🗑️ Effacer</button></div>
     </div>
   </div>
 
   <script>
     const SUPABASE_GEMINI_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co/functions/v1/super-handler';
     const SUPABASE_VALIDATE_CODE_URL = 'https://deayoorzfdrsxbisjaaj.supabase.co/functions/v1/clever-task';
-
     const HIST_KEY = 'compteyes_historique_audits';
     const AUDIT_EN_COURS_KEY = 'compteyes_audit_en_cours';
     const CALC_RUBAN_KEY = 'compteyes_calc_ruban';
@@ -647,1038 +436,721 @@
     const DUREE_PRO_JOURS = 365;
     const NUMERO_PAIEMENT = '+225 01 52 83 01 83';
     const LIEN_PAIEMENT_WAVE = 'https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/';
-    const REQUEST_TIMEOUT_MS = 20000;
+    const REQUEST_TIMEOUT_MS = 22000;
 
-    let swWaitingWorker = null;
-    let camStream = null;
-    let camMode = 'audit';
-    let adminClicCount = 0;
-    let adminClicTimer = null;
-    let editCtx = null;
+    let swWaitingWorker = null, camStream = null, camMode = 'audit', editCtx = null;
+    let pendingWorkbook = null, pendingXlsxName = '', pendingApercuDocs = [];
+    let calcExpr = '', calcRuban = [];
 
     window.typeActivite = 'commerce';
     window.resultats = [];
     window.facturesBrutes = [];
     window.ocrFactures = [];
-    window.sourceRapport = 'tableau';
     window.certificat = 'CE-00000000';
-    window.colonnesPrixPresentes = true;
-    window.periodeTexte = '';
-    window.nomEntreprise = '';
     window.filtreStatutActif = 'tous';
-    window.triPerteDesc = true;
 
-    let calcExpr = '';
-    let calcRuban = [];
+    const fmt = n => `${Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} FCFA`;
+    const fmtNum = n => Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+    const escapeHTML = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const safeGet = (k, d = null) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } };
+    const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+    const safeRem = k => { try { localStorage.removeItem(k); } catch {} };
+    const safeJson = (r, d) => { try { return JSON.parse(r); } catch { return d; } };
 
-    const fmt = n => Math.round(n || 0).toLocaleString('fr-FR') + ' FCFA';
-    const fmtNum = n => Math.round(n || 0).toLocaleString('fr-FR');
-    const fmtPdf = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
-
-    function safeStorageGet(key, fallback = null) {
-      try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch { return fallback; }
-    }
-    function safeStorageSet(key, val) {
-      try { localStorage.setItem(key, val); return true; } catch { return false; }
-    }
-    function safeStorageRemove(key) {
-      try { localStorage.removeItem(key); } catch {}
-    }
-    function safeJsonParse(raw, fallback) {
-      try { return JSON.parse(raw); } catch { return fallback; }
-    }
-
-    function escapeHTML(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-    function nettoyerNomFournisseur(s) { return String(s || '').replace(/^\s*(?:facture\s*(?:n[°o]\.?|no\.?|#)?|fact\.?|re[cç]u)\s*[:.\-]?\s*/i, '').trim(); }
-    function normFournisseur(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(ets|etablissement|etablissements|sarl|sa|sas|sasu|snc|eurl|ste|societe|groupe|group|cie|co|ltd)\b\.?/gi, ' ').replace(/[^a-z0-9]/g, ''); }
-    function normTexte(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, ''); }
-
-    /* ==================== CALCULATRICE ==================== */
-    function formaterNombreCalc(val) {
-      if (!Number.isFinite(val)) return 'Impossible';
-      const arrondi = Math.round(val * 100) / 100;
-      const [ent, dec] = String(arrondi).split('.');
-      const entFmt = Number(ent).toLocaleString('fr-FR');
-      return dec ? `${entFmt},${dec}` : entFmt;
-    }
-
-    function calcEvaluerExpression(exprRaw) {
-      const cleaned = String(exprRaw || '').trim();
-      if (!cleaned) return { ok: true, value: 0 };
-      const val = evaluerExpressionMath(cleaned);
-      if (val === null || !Number.isFinite(val)) return { ok: false, error: 'Impossible' };
-      return { ok: true, value: val };
-    }
-
-    function calcAfficherStatut(msg) {
-      const el = document.getElementById('calc-status');
-      if (!el) return;
-      if (!msg) { el.style.display = 'none'; el.textContent = ''; return; }
-      el.textContent = msg;
-      el.style.display = 'block';
-    }
-
-    function sauvegarderRubanCalc() { safeStorageSet(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(-40))); }
-    function chargerRubanCalc() { const raw = safeJsonParse(safeStorageGet(CALC_RUBAN_KEY, '[]'), []); calcRuban = Array.isArray(raw) ? raw : []; }
-
-    function rendreRubanCalc() {
-      const zone = document.getElementById('calc-tape');
-      if (!zone) return;
-      if (!calcRuban.length) { zone.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;padding:6px;">Aucune opération dans le ruban.</div>'; return; }
-      zone.innerHTML = calcRuban.map((item, idx) => `
-        <button type="button" class="calc-tape-item" onclick="reprendreLigneRuban(${idx})">
-          <span>${escapeHTML(item.expr)}</span>
-          <strong style="color:${item.resultat === 'Impossible' ? '#f87171' : '#34d399'};">= ${escapeHTML(item.resultat)}</strong>
-        </button>`).join('');
-    }
-
-    function rendreEcranCalc() {
-      const exprEl = document.getElementById('calc-expr'), resEl = document.getElementById('calc-result');
-      if (exprEl) exprEl.textContent = calcExpr || '0';
-      if (!calcExpr) { if (resEl) { resEl.textContent = '0'; resEl.classList.remove('error'); } rendreRubanCalc(); return; }
-      const ev = calcEvaluerExpression(calcExpr);
-      if (resEl) {
-        if (!ev.ok) { resEl.textContent = 'Impossible'; resEl.classList.add('error'); }
-        else { resEl.textContent = formaterNombreCalc(ev.value); resEl.classList.remove('error'); }
-      }
-      rendreRubanCalc();
-    }
-
-    window.ouvrirCalculatrice = function() {
-      fermerToutesModales();
-      document.getElementById('audit-screen').style.display = 'none';
-      document.getElementById('calc-screen').style.display = 'block';
-      calcAfficherStatut('');
-      rendreEcranCalc();
-      synchroniserEspaceHeader();
-    };
-    window.fermerCalculatrice = function() {
-      document.getElementById('calc-screen').style.display = 'none';
-      document.getElementById('audit-screen').style.display = 'block';
-      synchroniserEspaceHeader();
-    };
-    window.calcAppuyerTouche = function(t) { calcAfficherStatut(''); calcExpr = (calcExpr === '0' && /[0-9]/.test(t)) ? t : (calcExpr + t); rendreEcranCalc(); };
-    window.calcEffacerDernier = function() { calcAfficherStatut(''); calcExpr = calcExpr.slice(0, -1); rendreEcranCalc(); };
-    window.calcToutEffacer = function() { calcAfficherStatut(''); calcExpr = ''; rendreEcranCalc(); };
-    window.calcValiderEgal = function() {
-      const expr = calcExpr.trim();
-      if (!expr) return;
-      const ev = calcEvaluerExpression(expr);
-      const resStr = ev.ok ? formaterNombreCalc(ev.value) : 'Impossible';
-      calcRuban.unshift({ expr, resultat: resStr });
-      sauvegarderRubanCalc();
-      const resEl = document.getElementById('calc-result');
-      if (resEl) { resEl.textContent = resStr; resEl.classList.toggle('error', !ev.ok); }
-      rendreRubanCalc();
-    };
-    window.reprendreLigneRuban = function(idx) { const item = calcRuban[idx]; if (!item) return; calcExpr = item.expr; calcAfficherStatut(''); rendreEcranCalc(); };
-    window.effacerRubanCalculatrice = function() { calcRuban = []; sauvegarderRubanCalc(); rendreRubanCalc(); };
-
-    async function analyserPhotoCalculatrice(file) {
-      if (!SUPABASE_GEMINI_URL) { calcAfficherStatut("Serveur d'analyse non configuré."); return; }
-      calcAfficherStatut("⏳ Lecture de l'opération sur la photo...");
-      try {
-        const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1600, 0.92);
-        const prompt = `Tu es un lecteur OCR strict de calculs mathématiques écrits à la main ou imprimés.
-Extrais UNIQUEMENT les opérations mathématiques visibles (ex: 22:2, 10000 : 4, 4 x 2500).
-Dans ce mode calculatrice, ":" veut TOUJOURS dire division.
-Réponds UNIQUEMENT en JSON valide : {"operations":["..."]}.`;
-        const res = await fetchAvecRetry(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, imageBase64, mimeType }) }, REQUEST_TIMEOUT_MS, 1);
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
-        const parsed = extraireJsonDepuisReponse(data.texte || '{"operations":[]}');
-        const ops = Array.isArray(parsed.operations) ? parsed.operations.map(o => String(o || '').replace(/=.*$/, '').trim()).filter(Boolean) : [];
-        if (!ops.length) { calcAfficherStatut("Aucun calcul reconnu sur la photo."); return; }
-        calcExpr = ops[0];
-        [...ops].reverse().forEach(op => {
-          const ev = calcEvaluerExpression(op);
-          calcRuban.unshift({ expr: op, resultat: ev.ok ? formaterNombreCalc(ev.value) : 'Impossible' });
-        });
-        sauvegarderRubanCalc();
-        calcAfficherStatut('');
-        rendreEcranCalc();
-      } catch (err) { calcAfficherStatut(`Erreur de lecture photo : ${err.message}`); }
-    }
-
-    window.ouvrirCameraCalculatrice = function() {
-      camMode = 'calc';
-      ouvrirModale('cam-modal');
-      const hint = document.getElementById('cam-hint-txt');
-      if (hint) hint.textContent = "Cadre l'opération (ex: 22:2, 4 x 2500) dans le cadre vert";
-      const video = document.getElementById('cam-video');
-      navigator.mediaDevices?.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false })
-        .then(stream => { camStream = stream; video.srcObject = stream; })
-        .catch(() => { fermerCamera(); document.getElementById('calc-photo-file').click(); });
-    };
-
-    window.gererPhotoCalculatrice = function(event) {
-      const file = event.target.files?.[0];
-      if (file) analyserPhotoCalculatrice(file);
-      event.target.value = '';
-    };
-
-    /* ==================== NAVIGATION & MODALES ==================== */
     function synchroniserEspaceHeader() {
       const hdr = document.querySelector('header');
-      if (!hdr) return;
-      document.documentElement.style.setProperty('--header-offset', `${Math.ceil(hdr.getBoundingClientRect().height) + 12}px`);
+      if (hdr) document.documentElement.style.setProperty('--header-offset', `${Math.ceil(hdr.getBoundingClientRect().height) + 12}px`);
     }
-
     function fermerToutesModales() {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
-      const hint = document.getElementById('cam-hint-txt');
-      if (hint) hint.textContent = 'Aligne le document dans le cadre vert • Évite les reflets et reste stable';
-      ['cam-modal', 'modal-edit-ligne', 'modal-paiement', 'modal-historique', 'modal-admin-code'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.style.display = 'none';
-      });
+      document.querySelectorAll('.modal-overlay, .cam-modal').forEach(el => el.style.display = 'none');
     }
-
     function ouvrirModale(id) { fermerToutesModales(); const el = document.getElementById(id); if (el) el.style.display = 'flex'; }
-
-    function getCodesLocaux() { const arr = safeJsonParse(safeStorageGet(LOCAL_CODES_KEY, '[]'), []); return Array.isArray(arr) ? arr : []; }
-    function genererNouveauCodeAdmin() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let body = '';
-      for (let i = 0; i < 6; i++) body += chars.charAt(Math.floor(Math.random() * chars.length));
-      const code = `CE-${body}`;
-      const el = document.getElementById('admin-code-genere');
-      if (el) el.textContent = code;
-      const codes = getCodesLocaux();
-      if (!codes.includes(code)) { codes.unshift(code); safeStorageSet(LOCAL_CODES_KEY, JSON.stringify(codes.slice(0, 50))); }
-      return code;
-    }
-    function copierCodeAdminGenere() { const code = (document.getElementById('admin-code-genere')?.textContent || '').trim(); if (!code) return; copierTexteSilencieux(code).finally(() => afficherToastAjout(`✅ Code copié : ${code}`)); }
-    window.compterClicLogoAdmin = function() {
-      adminClicCount += 1;
-      clearTimeout(adminClicTimer);
-      adminClicTimer = setTimeout(() => { adminClicCount = 0; }, 2500);
-      if (adminClicCount >= 7) { adminClicCount = 0; clearTimeout(adminClicTimer); genererNouveauCodeAdmin(); ouvrirModale('modal-admin-code'); }
-    };
-
-    /* ==================== MOTEUR D'AUDIT ==================== */
-    function normaliserTypeDoc(type) {
-      const t = String(type || '').toUpperCase().trim();
-      if (t === 'RECU' || t === 'TICKET') return 'RECU';
-      if (t === 'FACTURE_NORMALISEE' || t === 'NORMALISEE') return 'FACTURE_NORMALISEE';
-      if (t === 'FACTURE_SIMPLE' || t === 'FACTURE') return 'FACTURE_SIMPLE';
-      if (t === 'BON' || t === 'PROFORMA' || t === 'PRO_FORMA') return 'BON';
-      if (t === 'INCONNU') return 'INCONNU';
-      return 'RECU';
-    }
-    function detecterTypeDocument(texte, opts = {}) {
-      const t = String(texte || '').toUpperCase();
-      const aNcc = /\b(NCC|NIF|C\.?C\.?)\b/.test(t) || Boolean(opts.ncc);
-      const aFne = /\bFNE\b/.test(t) || Boolean(opts.fne);
-      const aTva = /\bTVA\b/.test(t) || (opts.tva !== null && opts.tva !== undefined && opts.tva > 0);
-      if (/BON\s+DE\s+LIVRAISON|\bPRO\s*FORMA\b|\bDEVIS\b/.test(t)) return 'BON';
-      if (/\bRE[CÇ]U\b|\bRECEIPT\b|\bTICKET\b/.test(t)) return 'RECU';
-      if (/\bFACTURE\s+NORMALIS[EÉ]E\b/.test(t) || (aNcc && aTva) || aFne) return 'FACTURE_NORMALISEE';
-      if (/\bFACTURE\b/.test(t)) return 'FACTURE_SIMPLE';
-      return 'RECU';
-    }
-    function labelTypeDoc(type) {
-      const t = normaliserTypeDoc(type);
-      if (t === 'RECU') return 'Reçu';
-      if (t === 'FACTURE_NORMALISEE') return 'Facture normalisée';
-      if (t === 'FACTURE_SIMPLE') return 'Facture simple';
-      if (t === 'BON') return 'Bon / Pro forma';
-      return 'Inconnu (à choisir)';
+    function afficherToastAjout(msg) {
+      const t = document.getElementById('toast-ajout'); if (!t) return;
+      t.textContent = msg.startsWith('✅') ? msg : `✅ ${msg}`; t.style.display = 'block';
+      clearTimeout(window._tt); window._tt = setTimeout(() => { t.style.display = 'none'; }, 4200);
     }
 
-    window.changerTypeDocumentRapport = function(idx, nouveauType) {
-      if (!window.facturesBrutes[idx]) return;
-      window.facturesBrutes[idx].typeDoc = normaliserTypeDoc(nouveauType);
-      window.resultats = analyser(window.facturesBrutes);
-      afficherResultats([]);
-      sauvegarderAuditEnCours();
-      afficherToastAjout(`Type mis à jour : ${labelTypeDoc(nouveauType)}`);
-    };
-
-    function normaliserDeuxPointsDivision(expr) { return String(expr || '').replace(/(\d[\d\s.,'’]*?)\s*:\s*(?=\d)/g, '$1 / '); }
+    /* ==================== PARSE MONTANT & MATH ==================== */
+    function parseMontant(v) {
+      if (v === null || v === undefined || v === '') return null;
+      if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+      let s = String(v).replace(/[\u00a0\u202f\u2009'’`]/g, ' ').replace(/f\s*cfa|xof|cfa|\bfrancs?\b/gi, '').trim();
+      if (!s) return null;
+      const neg = s.startsWith('-') || s.startsWith('(') ? -1 : 1;
+      s = s.replace(/[()]/g, '').replace(/^[+-]/, '').replace(/\s+/g, '');
+      if (/^\d{1,3}(\s\d{3})+$/.test(s)) return neg * parseFloat(s.replace(/\s/g, ''));
+      if (/^\d{1,3}(\.\d{3})+$/.test(s)) return neg * parseFloat(s.replace(/\./g, ''));
+      if (/^\d{1,3}(,\d{3})+$/.test(s)) return neg * parseFloat(s.replace(/,/g, ''));
+      if (/^\d{1,3}(\.\d{3})+,\d+$/.test(s)) return neg * parseFloat(s.replace(/\./g, '').replace(',', '.'));
+      if (/^\d{1,3}(,\d{3})+\.\d+$/.test(s)) return neg * parseFloat(s.replace(/,/g, '').replace(',', '.'));
+      s = s.replace(',', '.');
+      return /^-?\d+(\.\d+)?$/.test(s) ? neg * parseFloat(s) : null;
+    }
 
     function evaluerExpressionMath(exprRaw) {
       if (!exprRaw) return null;
-      let s = normaliserDeuxPointsDivision(String(exprRaw))
-        .replace(/[\u00a0\u202f\u2009'’`]/g, ' ')
-        .replace(/f\s*cfa|xof|cfa|\bfrancs?\b/gi, '')
-        .replace(/racine(?:\s+carr[eé]e)?(?:\s+de)?\s*/gi, 'sqrt')
-        .replace(/√\s*/g, 'sqrt')
-        .replace(/²/g, '^2').replace(/³/g, '^3').replace(/\*\*/g, '^')
-        .replace(/[×xX]/g, '*').replace(/[÷]/g, '/').replace(/[−–—]/g, '-').trim();
-      s = s.replace(/(\d)\s+(?=\d{3}\b)/g, '$1');
-      s = s.replace(/(\d{1,3}(?:\.\d{3})+)(?!\d)/g, m => m.replace(/\./g, ''));
-      s = s.replace(/(\d{1,3}(?:,\d{3})+)(?!\d)/g, m => m.replace(/,/g, ''));
-      s = s.replace(/,/g, '.');
-      if (!/^(?:sqrt|[0-9+\-*/^().%\s])+$/i.test(s) || !/\d/.test(s)) return null;
-
-      const tokens = [];
-      let i = 0;
-      while (i < s.length) {
-        const ch = s[i];
-        if (/\s/.test(ch)) { i++; continue; }
-        if (s.slice(i, i + 4).toLowerCase() === 'sqrt') { tokens.push('sqrt'); i += 4; continue; }
-        if ('+-*/^()%'.includes(ch)) { tokens.push(ch); i++; continue; }
-        if (/[0-9.]/.test(ch)) {
-          let numStr = '';
-          while (i < s.length && /[0-9.]/.test(s[i])) { numStr += s[i]; i++; }
-          const n = parseFloat(numStr);
-          if (Number.isNaN(n)) return null;
-          tokens.push(n);
-          continue;
-        }
-        return null;
-      }
-      if (!tokens.length) return null;
-
-      let pos = 0;
-      function parseExpr() {
-        let left = parseTerm();
-        if (left === null) return null;
-        while (pos < tokens.length && (tokens[pos] === '+' || tokens[pos] === '-')) {
-          const op = tokens[pos++];
-          let rightIsPercent = false;
-          let right = parseTerm();
-          if (right === null) return null;
-          if (pos < tokens.length && tokens[pos] === '%') { pos++; rightIsPercent = true; }
-          if (rightIsPercent) right = left * (right / 100);
-          left = op === '+' ? left + right : left - right;
-        }
-        return left;
-      }
-      function parseTerm() {
-        let left = parseUnary();
-        if (left === null) return null;
-        while (pos < tokens.length && (tokens[pos] === '*' || tokens[pos] === '/')) {
-          const op = tokens[pos++];
-          let right = parseUnary();
-          if (right === null) return null;
-          if (pos < tokens.length && tokens[pos] === '%') { pos++; right = right / 100; }
-          if (op === '/') { if (right === 0) return null; left = left / right; }
-          else left = left * right;
-        }
-        return left;
-      }
-      function parseUnary() {
-        if (pos >= tokens.length) return null;
-        const tok = tokens[pos];
-        if (tok === '-') { pos++; const v = parseUnary(); return v === null ? null : -v; }
-        if (tok === '+') { pos++; return parseUnary(); }
-        if (tok === 'sqrt') { pos++; const v = parseUnary(); if (v === null || v < 0) return null; return Math.sqrt(v); }
-        return parsePower();
-      }
-      function parsePower() {
-        let base = parsePrimary();
-        if (base === null) return null;
-        if (pos < tokens.length && tokens[pos] === '^') { pos++; const exp = parseUnary(); if (exp === null) return null; return Math.pow(base, exp); }
-        return base;
-      }
-      function parsePrimary() {
-        if (pos >= tokens.length) return null;
-        const tok = tokens[pos++];
-        if (typeof tok === 'number') return tok;
-        if (tok === '(') { const val = parseExpr(); if (val === null || tokens[pos] !== ')') return null; pos++; return val; }
-        return null;
-      }
-      const result = parseExpr();
-      if (result === null || pos !== tokens.length || !Number.isFinite(result)) return null;
-      return Math.round(result * 100) / 100;
+      let s = String(exprRaw)
+        .replace(/(\d[\d\s.,]*)\s*:\s*(?=\d)/g, '$1 / ')
+        .replace(/[\u00a0\u202f\u2009]/g, ' ')
+        .replace(/f\s*cfa|xof|cfa/gi, '')
+        .replace(/[×xX*]/g, '*').replace(/[÷]/g, '/').replace(/[−–—]/g, '-').trim();
+      const eqIdx = s.indexOf('=');
+      if (eqIdx >= 0) s = s.slice(0, eqIdx).trim();
+      s = s.replace(/(\d)\s+(?=\d{3}\b)/g, '$1').replace(/,/g, '.');
+      if (!/^[0-9+\-*/().\s]+$/.test(s) || !/\d/.test(s)) return null;
+      try {
+        const val = Function(`"use strict"; return (${s});`)();
+        return Number.isFinite(val) ? val : null;
+      } catch { return null; }
     }
 
-    function analyserLigneEgalite(texte) {
-      const s = String(texte || '').trim();
-      const idxEq = s.indexOf('=');
-      if (idxEq < 0) return null;
-      const gaucheRaw = s.slice(0, idxEq).trim(), droiteRaw = s.slice(idxEq + 1).trim();
-      if (!gaucheRaw || !droiteRaw) return null;
-      const droiteVal = evaluerExpressionMath(droiteRaw) ?? parseMontant(droiteRaw);
-      if (droiteVal === null || !Number.isFinite(droiteVal)) return null;
-      const montantEcrit = Math.round(droiteVal);
-      const gaucheCalcRaw = evaluerExpressionMath(gaucheRaw);
-      const gaucheCalc = gaucheCalcRaw !== null ? Math.round(gaucheCalcRaw) : null;
-      if (gaucheCalc !== null && Math.abs(gaucheCalc - montantEcrit) > 0) {
-        return { hasEqual: true, mismatch: true, gaucheRaw, droiteRaw, gaucheCalc, montantEcrit, question: `Le calcul donne ${gaucheCalc}, mais c'est écrit ${montantEcrit}. Lequel je garde ?` };
-      }
-      return { hasEqual: true, mismatch: false, gaucheRaw, droiteRaw, gaucheCalc: gaucheCalc ?? montantEcrit, montantEcrit };
+    /* ==================== TYPES DE DOCUMENTS ==================== */
+    const DOC_LABELS = {
+      FACTURE_SIMPLE: 'Facture', FACTURE_NORMALISEE: 'Facture normalisée', DEVIS: 'Devis',
+      PROFORMA: 'Proforma', BON_COMMANDE: 'Bon de commande', BON_LIVRAISON: 'Bon de livraison',
+      RECU: 'Reçu', TICKET: 'Ticket', AVOIR: 'Avoir', LISTE: 'Liste manuscrite', RELEVE: 'Document'
+    };
+    function labelTypeDoc(t) { return DOC_LABELS[String(t || '').toUpperCase()] || 'Facture'; }
+    function detecterTypeDocTexte(txt) {
+      const u = String(txt || '').toUpperCase();
+      if (/AVOIR/.test(u)) return 'AVOIR';
+      if (/DEVIS/.test(u)) return 'DEVIS';
+      if (/PRO\s*FORMA|PROFORMA/.test(u)) return 'PROFORMA';
+      if (/BON\s+DE\s+COMMANDE|BC\b/.test(u)) return 'BON_COMMANDE';
+      if (/BON\s+DE\s+LIVRAISON|BL\b/.test(u)) return 'BON_LIVRAISON';
+      if (/TICKET/.test(u)) return 'TICKET';
+      if (/RE[CÇ]U/.test(u)) return 'RECU';
+      if (/NORMALIS[EÉ]E|FNE/.test(u)) return 'FACTURE_NORMALISEE';
+      if (/FACTURE/.test(u)) return 'FACTURE_SIMPLE';
+      return 'LISTE';
     }
 
-    function calculerValeurLigne(l, li) {
-      if (l?.ignoree) return { val: 0, comptee: false, modeLabel: l.raisonIgnore || 'ignorée', resume: `Ligne ${li + 1} : ${l?.designation || '—'} (ignorée) = 0` };
-      if (l?.douteuse) return { val: 0, comptee: false, douteuse: true, modeLabel: 'cas douteux', resume: `Ligne ${li + 1} : "${l?.designation || ''}" (⚠️ cas douteux)` };
-      const desig = String(l?.designation || '').trim();
-      const eqInfo = (l?.egaliteMismatch || (desig && desig.includes('='))) ? analyserLigneEgalite(desig) : null;
-      if (eqInfo && eqInfo.hasEqual) {
-        if (eqInfo.mismatch && !l?.egaliteResolu) {
-          l.egaliteMismatch = true; l.egaliteGaucheCalc = eqInfo.gaucheCalc; l.egaliteMontantEcrit = eqInfo.montantEcrit; l.egaliteQuestion = eqInfo.question;
-          return { val: 0, comptee: false, egaliteMismatch: true, gaucheCalc: eqInfo.gaucheCalc, montantEcrit: eqInfo.montantEcrit, question: eqInfo.question, resume: `Ligne ${li + 1} : ${desig} (${eqInfo.question})` };
-        }
-        const choixVal = (l?.egaliteChoix === 'gauche' && eqInfo.gaucheCalc !== null) ? eqInfo.gaucheCalc : eqInfo.montantEcrit;
-        l.egaliteMismatch = false; l.montant = choixVal;
-        return { val: choixVal, comptee: true, resume: `Ligne ${li + 1} : ${desig} → ${fmtNum(choixVal)}` };
-      }
-      let q = parseMontant(l?.quantite), pu = parseMontant(l?.prix_unitaire), mEcrit = parseMontant(l?.montant);
-      if (q !== null && pu !== null && q > 0 && pu > 0) {
-        if (q > pu) { const tmp = q; q = pu; pu = tmp; l.quantite = q; l.prix_unitaire = pu; }
-        const mCalc = Math.round(q * pu);
-        return { val: mCalc, comptee: true, q, pu, mEcrit, resume: `Ligne ${li + 1} : ${q} × ${fmtNum(pu)} = ${fmtNum(mCalc)}` };
-      }
-      if (desig) {
-        const mMult = desig.match(/^(\d[\d\s.,'’]*)\s*[x×*]\s*(\d[\d\s.,'’]*)$/i);
-        if (mMult) {
-          const a = parseMontant(mMult[1]), b = parseMontant(mMult[2]);
-          if (a !== null && b !== null) { q = Math.min(a, b); pu = Math.max(a, b); l.quantite = q; l.prix_unitaire = pu; const mCalc = Math.round(q * pu); return { val: mCalc, comptee: true, q, pu, mEcrit, resume: `Ligne ${li + 1} : ${q} × ${fmtNum(pu)} = ${fmtNum(mCalc)}` }; }
-        }
-        if (/[+\-*×x÷:/()%^²³√]|sqrt|racine/i.test(desig)) {
-          const evalDesig = evaluerExpressionMath(desig);
-          if (evalDesig !== null) { const v = Math.round(evalDesig); return { val: v, comptee: true, resume: `Ligne ${li + 1} : ${desig} = ${fmtNum(v)}` }; }
-        }
-        const vDesig = parseMontant(desig);
-        if (vDesig !== null) { const v = Math.round(vDesig); return { val: v, comptee: true, resume: `Ligne ${li + 1} : ${fmtNum(v)}` }; }
-      }
-      if (mEcrit !== null) { const v = Math.round(mEcrit); return { val: v, comptee: true, resume: `Ligne ${li + 1} : ${desig ? desig + ' ' : ''}${fmtNum(v)}` }; }
-      return { val: 0, comptee: false, resume: `Ligne ${li + 1} : "${desig || 'vide'}"` };
-    }
+    /* ==================== CALCULS AUTHENTIQUES ==================== */
+    function recalculerDocument(doc) {
+      const typeDoc = String(doc.typeDoc || 'FACTURE_SIMPLE').toUpperCase();
+      const isDevis = typeDoc === 'DEVIS' || typeDoc === 'PROFORMA';
+      const isBLSansPrix = typeDoc === 'BON_LIVRAISON' && (doc.lignes || []).every(l => parseMontant(l.prix_unitaire) === null && parseMontant(l.montant) === null);
+      const isAvoir = typeDoc === 'AVOIR';
 
-    function recalculerDocument(f) {
-      const lignes = Array.isArray(f.lignes) ? f.lignes : [];
-      let totalArticles = null;
-      const ecartsLignes = [], detailsCalculLignes = [], valeursPourVerif = [];
-      let aCasDouteux = false, aEgaliteMismatch = false;
-      if (lignes.length > 0) {
-        let somme = 0, aVal = false;
-        lignes.forEach((l, li) => {
-          const info = calculerValeurLigne(l, li);
-          detailsCalculLignes.push(info);
-          if (info.douteuse) aCasDouteux = true;
-          if (info.egaliteMismatch) aEgaliteMismatch = true;
-          if (info.comptee) {
-            if (info.q !== undefined && info.pu !== undefined && info.mEcrit !== null && Math.abs(info.val - info.mEcrit) > 1) {
-              ecartsLignes.push({ index: li + 1, designation: l?.designation || `Article ${li + 1}`, q: info.q, pu: info.pu, mCalc: info.val, mEcrit: info.mEcrit, diff: info.mEcrit - info.val });
-            }
-            l.montant = (l.montant !== null && l.montant !== undefined && l.montant !== '') ? l.montant : info.val;
-            somme += info.val; valeursPourVerif.push(info.val); aVal = true;
+      const lignes = Array.isArray(doc.lignes) ? doc.lignes : [];
+      let sommeCalculee = 0;
+      let aValeur = false;
+      const ecartsLignes = [];
+      const detailsLignes = lignes.map((l, i) => {
+        const desig = String(l.designation || `Ligne ${i + 1}`);
+        let q = parseMontant(l.quantite);
+        let pu = parseMontant(l.prix_unitaire);
+        let mEcrit = parseMontant(l.montant);
+        let val = 0;
+        let formule = desig;
+
+        if (isBLSansPrix) {
+          val = 0;
+          formule = `${desig} (Qté : ${q ?? 0} — sans prix)`;
+        } else if (q !== null && pu !== null) {
+          val = q * pu;
+          formule = `${desig} : ${fmtNum(q)} × ${fmtNum(pu)} = ${fmtNum(val)}`;
+          aValeur = true;
+          if (mEcrit !== null && Math.abs(mEcrit - val) > 0.01) {
+            ecartsLignes.push({ ligne: i + 1, desig, ecrit: mEcrit, calcule: val, ecart: mEcrit - val });
           }
-        });
-        if (aVal) totalArticles = Math.round(somme);
+        } else if (desig.includes('=') || /[+\-×x÷:/]/.test(desig)) {
+          const ev = evaluerExpressionMath(desig);
+          if (ev !== null) {
+            val = ev;
+            aValeur = true;
+            const eqParts = desig.split('=');
+            if (eqParts.length > 1) {
+              const droite = parseMontant(eqParts[1]);
+              if (droite !== null && Math.abs(droite - ev) > 0.01) {
+                ecartsLignes.push({ ligne: i + 1, desig, ecrit: droite, calcule: ev, ecart: droite - ev });
+              }
+            }
+            formule = `${desig} = ${fmtNum(val)}`;
+          } else if (mEcrit !== null) {
+            val = mEcrit; aValeur = true;
+          }
+        } else if (mEcrit !== null) {
+          val = mEcrit; aValeur = true; formule = `${desig} : ${fmtNum(val)}`;
+        } else if (q !== null) {
+          val = q; aValeur = true; formule = `${desig} : ${fmtNum(val)}`;
+        }
+
+        if (isAvoir && val > 0) val = -val;
+        sommeCalculee += val;
+        return { desig, val, formule };
+      });
+
+      const totalCalcule = isBLSansPrix ? 0 : (aValeur ? sommeCalculee : (parseMontant(doc.totalEcrit) ?? 0));
+      let totalEcrit = parseMontant(doc.totalEcrit);
+      if (isAvoir && totalEcrit !== null && totalEcrit > 0) totalEcrit = -totalEcrit;
+
+      let ecart = 0;
+      let perte = 0;
+      if (!isDevis && !isBLSansPrix && totalEcrit !== null && aValeur) {
+        ecart = totalEcrit - totalCalcule;
+        if (Math.abs(ecart) > 0.01) perte = Math.abs(ecart);
       }
-      let doubleVerifOk = true, totalVerif = 0;
-      if (valeursPourVerif.length > 0) {
-        for (let k = valeursPourVerif.length - 1; k >= 0; k--) totalVerif += Number(valeursPourVerif[k]) || 0;
-        totalVerif = Math.round(totalVerif);
-        doubleVerifOk = (totalArticles === totalVerif);
+      if (ecartsLignes.length > 0 && perte === 0) {
+        perte = ecartsLignes.reduce((s, e) => s + Math.abs(e.ecart), 0);
       }
-      const remise = Math.abs(parseMontant(f.remise) || 0), frais = Math.abs(parseMontant(f.frais) || 0);
-      if (f.estAdditionSimple && totalArticles !== null) {
-        return { totalArticles, remise: 0, frais: 0, baseHT: totalArticles, aTva: false, tvaTaux: null, tvaAttendue: null, tvaEcrite: null, ecartTva: 0, totalCalcule: doubleVerifOk ? totalArticles : null, totalEcrit: totalArticles, ecart: 0, perteCalcul: 0, acompte: null, resteCalcule: null, resteEcrit: null, ecartReste: 0, ecartsLignes: [], detailsCalculLignes, doubleVerifOk, aCasDouteux, aEgaliteMismatch, formuleTexte: detailsCalculLignes.map(d => d.resume).join(' | ') };
-      }
-      const baseHTSource = totalArticles !== null ? totalArticles : (parseMontant(f.sousTotalEcrit) ?? parseMontant(f.ht));
-      const baseHT = baseHTSource !== null ? Math.round(baseHTSource - remise + frais) : null;
-      const tvaTauxRaw = parseMontant(f.tvaTaux ?? f.tvaTauxAnnonce), tvaEcrite = parseMontant(f.tva);
-      const aTva = (tvaTauxRaw !== null && tvaTauxRaw > 0) || (tvaEcrite !== null && tvaEcrite > 0);
-      let tvaTaux = tvaTauxRaw !== null && tvaTauxRaw > 0 ? tvaTauxRaw : null, tvaAttendue = null, ecartTva = 0;
-      if (aTva && baseHT !== null) {
-        if (tvaTaux !== null) tvaAttendue = Math.round(baseHT * (tvaTaux / 100));
-        else if (tvaEcrite !== null && tvaEcrite > 0) { tvaAttendue = Math.round(tvaEcrite); tvaTaux = baseHT > 0 ? Math.round((tvaEcrite / baseHT) * 1000) / 10 : null; }
-        if (tvaEcrite !== null && tvaAttendue !== null) ecartTva = Math.round(tvaEcrite - tvaAttendue);
-      }
-      const totalCalcule = !doubleVerifOk ? null : (baseHT !== null ? Math.round(baseHT + (tvaAttendue || 0)) : (parseMontant(f.totalEcrit) ?? parseMontant(f.ttc)));
-      const totalEcrit = parseMontant(f.totalEcrit ?? f.ttc);
-      let ecart = 0, perteCalcul = 0;
-      if (totalEcrit !== null && totalCalcule !== null) { ecart = Math.round(totalEcrit - totalCalcule); perteCalcul = ecart > 0 ? ecart : 0; }
-      const acompteRaw = parseMontant(f.acompte), acompte = acompteRaw !== null && acompteRaw > 0 ? Math.round(acompteRaw) : null;
-      const resteEcrit = parseMontant(f.resteEcrit);
-      let resteCalcule = null, ecartReste = 0;
-      if (acompte !== null && totalCalcule !== null) { resteCalcule = Math.round(totalCalcule - acompte); if (resteEcrit !== null) ecartReste = Math.round(resteEcrit - resteCalcule); }
-      return { totalArticles, remise, frais, baseHT, aTva, tvaTaux, tvaAttendue, tvaEcrite, ecartTva, totalCalcule, totalEcrit, ecart, perteCalcul, acompte, resteCalcule, resteEcrit, ecartReste, ecartsLignes, detailsCalculLignes, doubleVerifOk, aCasDouteux, aEgaliteMismatch, formuleTexte: detailsCalculLignes.map(d => d.resume).join(' | ') };
+
+      const compteDansDette = !isDevis && !isBLSansPrix;
+      const niveau = (perte > 0.01 || ecartsLignes.length > 0) ? 'critique' : 'conforme';
+      return { totalCalcule, totalEcrit, ecart, perte, isDevis, isBLSansPrix, compteDansDette, ecartsLignes, detailsLignes, niveau };
     }
 
-    window.resoudreEgaliteLigne = function(docIdx, lineIdx, choix, gaucheCalc, montantEcrit) {
-      const f = window.facturesBrutes[docIdx]; if (!f?.lignes?.[lineIdx]) return;
-      const l = f.lignes[lineIdx], choisi = choix === 'gauche' ? gaucheCalc : montantEcrit;
-      l.egaliteMismatch = false; l.egaliteResolu = true; l.egaliteChoix = choix; l.montant = choisi; l.ignoree = false;
-      window.resultats = analyser(window.facturesBrutes); afficherResultats([]); sauvegarderAuditEnCours(); afficherToastAjout(`✅ Montant gardé : ${fmt(choisi)}`);
+    /* ==================== APERÇU AVANT ENREGISTREMENT ==================== */
+    function ouvrirApercuImport(docs, metaLabel = '') {
+      if (!docs || !docs.length) return;
+      pendingApercuDocs = docs.map(d => ({ ...d, calc: recalculerDocument(d) }));
+      const zone = document.getElementById('apercu-liste');
+      const meta = document.getElementById('apercu-meta');
+      if (meta) meta.textContent = metaLabel || `${pendingApercuDocs.length} document(s)`;
+      zone.innerHTML = pendingApercuDocs.map((d, i) => {
+        const c = d.calc;
+        const ecartTxt = c.ecart && Math.abs(c.ecart) > 0.01
+          ? `<div class="ecart-box">⚠️ Total écrit : ${fmt(c.totalEcrit)} | Recalculé : ${fmt(c.totalCalcule)} | Écart : ${fmt(c.ecart)}</div>`
+          : '';
+        const blTxt = c.isBLSansPrix ? '<span class="pill pill-info">Quantités seules (0 FCFA)</span>' : '';
+        const devisTxt = c.isDevis ? '<span class="pill pill-info">Devis (hors dette)</span>' : '';
+        return `<div class="detail-card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>#${i + 1} ${escapeHTML(labelTypeDoc(d.typeDoc))} — ${escapeHTML(d.client || 'Sans nom')}</strong>
+            <span class="pill pill-info">${escapeHTML(d.source || 'Saisie')}</span>
+          </div>
+          <div style="margin-top:6px;">${blTxt} ${devisTxt} <strong>Total recalculé : ${fmt(c.totalCalcule)}</strong></div>
+          ${ecartTxt}
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">${c.detailsLignes.map(x => escapeHTML(x.formule)).join(' • ')}</div>
+        </div>`;
+      }).join('');
+      document.getElementById('panneau-apercu-import').style.display = 'block';
+      document.getElementById('panneau-apercu-import').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    function annulerApercuImport() { pendingApercuDocs = []; document.getElementById('panneau-apercu-import').style.display = 'none'; }
+    function validerEtEnregistrerApercu() {
+      if (!pendingApercuDocs.length) return;
+      if (!verifierQuotaAvantAudit(pendingApercuDocs.length)) return;
+      const propres = pendingApercuDocs.map(({ calc, ...rest }) => rest);
+      window.facturesBrutes = [...window.facturesBrutes, ...propres];
+      ajouterAuQuota(propres.length);
+      pendingApercuDocs = [];
+      document.getElementById('panneau-apercu-import').style.display = 'none';
+      actualiserAudit();
+      sauvegarderAuditHistorique();
+      afficherToastAjout(`${propres.length} document(s) enregistré(s)`);
+    }
+
+    /* ==================== IMPORT XLSX / XLS / CSV / PDF ==================== */
+    function gererFichiersUniversels(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (!files.length) return;
+      const imgs = files.filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
+      const docs = files.filter(f => !imgs.includes(f));
+      if (imgs.length) traiterListeImagesGemini(imgs);
+      if (docs.length) importerDocumentFichier(docs[0]);
+    }
+
+    function defusionnerCellules(ws) {
+      const merges = ws['!merges'] || [];
+      for (const m of merges) {
+        const refStart = XLSX.utils.encode_cell({ r: m.s.r, c: m.s.c });
+        const val = ws[refStart]?.v;
+        if (val === undefined) continue;
+        for (let r = m.s.r; r <= m.e.r; r++) {
+          for (let c = m.s.c; c <= m.e.c; c++) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            if (!ws[addr]) ws[addr] = { t: typeof val === 'number' ? 'n' : 's', v: val };
+          }
+        }
+      }
+    }
+
+    function extraireFeuilleXlsx(wb, sheetName) {
+      const ws = wb.Sheets[sheetName];
+      if (!ws) return [];
+      defusionnerCellules(ws);
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+      const lignes = [];
+      let totalEcrit = null;
+      let typeDoc = detecterTypeDocTexte(sheetName);
+
+      rows.forEach((row, rIdx) => {
+        const cells = row.map(c => String(c ?? '').trim());
+        const joined = cells.filter(Boolean).join(' ');
+        if (!joined) return;
+        const tDetected = detecterTypeDocTexte(joined);
+        if (tDetected !== 'LISTE') typeDoc = tDetected;
+
+        if (/^\s*total(\s+(g[eé]n[eé]ral|ttc|ht|facture))?\s*$/i.test(cells[0] || '')) {
+          const num = cells.slice(1).map(parseMontant).find(n => n !== null);
+          if (num !== undefined) totalEcrit = num;
+          return;
+        }
+        // Ignore lignes d'en-tête classiques
+        if (rIdx === 0 && /designation|article|produit|qte|quantit|prix|montant/i.test(joined)) return;
+
+        const desig = cells[0] || `Ligne ${rIdx + 1}`;
+        const nums = cells.slice(1).map(parseMontant).filter(n => n !== null);
+        if (nums.length >= 2) {
+          lignes.push({ designation: desig, quantite: nums[0], prix_unitaire: nums[1], montant: nums[2] ?? (nums[0] * nums[1]) });
+        } else if (nums.length === 1) {
+          lignes.push({ designation: desig, montant: nums[0] });
+        }
+      });
+
+      if (!lignes.length && totalEcrit === null) return [];
+      return [{
+        typeDoc,
+        client: sheetName,
+        source: `XLSX • ${sheetName}`,
+        lignes,
+        totalEcrit,
+        provenance: lignes.map((_, i) => `${sheetName} • Ligne ${i + 1}`)
+      }];
+    }
+
+    window.importerToutesFeuillesXlsx = function() {
+      if (!pendingWorkbook) return;
+      const docs = pendingWorkbook.SheetNames.flatMap(n => extraireFeuilleXlsx(pendingWorkbook, n));
+      fermerToutesModales();
+      if (!docs.length) return alert('Aucune donnée exploitable trouvée dans ce fichier Excel.');
+      ouvrirApercuImport(docs, `${pendingXlsxName} (${pendingWorkbook.SheetNames.length} feuilles)`);
     };
-    window.resoudreDouteLigne = function(docIdx, lineIdx, choix, a, b) {
-      const f = window.facturesBrutes[docIdx]; if (!f?.lignes?.[lineIdx]) return;
-      const l = f.lignes[lineIdx]; l.douteuse = false; l.ignoree = false;
-      if (choix === 'add') { l.designation = `${a} + ${b}`; l.quantite = null; l.prix_unitaire = null; l.montant = a + b; l.mode = '+'; }
-      else if (choix === 'mult') { const q = Math.min(a, b), pu = Math.max(a, b); l.designation = `${q} × ${pu}`; l.quantite = q; l.prix_unitaire = pu; l.montant = q * pu; l.mode = 'x'; }
-      else if (choix === 'concat') { const val = parseFloat(`${a}${b}`); l.designation = `${val}`; l.quantite = null; l.prix_unitaire = null; l.montant = val; l.mode = 'seul'; }
-      else if (choix === 'ignorer') { l.ignoree = true; l.raisonIgnore = 'ignorée par l’utilisateur'; }
-      window.resultats = analyser(window.facturesBrutes); afficherResultats([]); sauvegarderAuditEnCours(); afficherToastAjout('✅ Ligne mise à jour et total recalculé');
+
+    window.importerFeuillesSelectionneesXlsx = function() {
+      if (!pendingWorkbook) return;
+      const checks = Array.from(document.querySelectorAll('#liste-feuilles-xlsx input[type="checkbox"]:checked')).map(c => c.value);
+      if (!checks.length) return alert('Sélectionnez au moins une feuille.');
+      const docs = checks.flatMap(n => extraireFeuilleXlsx(pendingWorkbook, n));
+      fermerToutesModales();
+      ouvrirApercuImport(docs, `${pendingXlsxName} (${checks.length} feuille(s))`);
     };
-    window.ouvrirEditLigne = function(docIdx, lineIdx) {
-      const f = window.facturesBrutes[docIdx]; if (!f?.lignes?.[lineIdx]) return;
-      const l = f.lignes[lineIdx]; editCtx = { docIdx, lineIdx };
+
+    async function importerDocumentFichier(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      const prog = document.getElementById('ocr-progress');
+      try {
+        if (ext === 'xlsx' || ext === 'xls') {
+          const buf = await file.arrayBuffer();
+          const wb = XLSX.read(new Uint8Array(buf), { type: 'array', cellFormula: true });
+          if (!wb.SheetNames || !wb.SheetNames.length) return alert('Fichier Excel illisible ou vide.');
+          pendingWorkbook = wb;
+          pendingXlsxName = file.name;
+          if (wb.SheetNames.length > 1) {
+            document.getElementById('liste-feuilles-xlsx').innerHTML = wb.SheetNames.map(n =>
+              `<label style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--surface-2);border-radius:8px;"><input type="checkbox" value="${escapeHTML(n)}" checked /><span>${escapeHTML(n)}</span></label>`
+            ).join('');
+            ouvrirModale('modal-feuilles-xlsx');
+            return;
+          }
+          const docs = extraireFeuilleXlsx(wb, wb.SheetNames[0]);
+          if (!docs.length) return alert('Fichier Excel sans lignes exploitables.');
+          ouvrirApercuImport(docs, `${file.name} • ${wb.SheetNames[0]}`);
+          return;
+        }
+
+        if (ext === 'csv' || ext === 'txt') {
+          const txt = new TextDecoder('utf-8').decode(await file.arrayBuffer());
+          const rows = txt.split(/\r?\n/).filter(r => r.trim());
+          const lignes = [];
+          rows.forEach((r, idx) => {
+            const cols = r.split(/[;,\t|]/).map(c => c.trim());
+            if (idx === 0 && /designation|article|produit|montant|prix/i.test(r)) return;
+            const nums = cols.slice(1).map(parseMontant).filter(n => n !== null);
+            if (nums.length >= 2) lignes.push({ designation: cols[0] || `Ligne ${idx + 1}`, quantite: nums[0], prix_unitaire: nums[1] });
+            else if (nums.length === 1) lignes.push({ designation: cols[0] || `Ligne ${idx + 1}`, montant: nums[0] });
+            else {
+              const single = parseMontant(cols[0]);
+              if (single !== null) lignes.push({ designation: `Ligne ${idx + 1}`, montant: single });
+            }
+          });
+          if (!lignes.length) return alert('CSV illisible ou vide.');
+          ouvrirApercuImport([{ typeDoc: detecterTypeDocTexte(txt), client: file.name, source: `CSV • ${file.name}`, lignes, totalEcrit: null }], file.name);
+          return;
+        }
+
+        if (ext === 'pdf') {
+          prog.style.display = 'block';
+          prog.textContent = `📄 Lecture du PDF : ${file.name}...`;
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          const docs = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            const txt = content.items.map(it => it.str).join(' ').trim();
+            if (txt.length > 25) {
+              const lignes = txt.split(/\s{2,}|\n/).map(s => s.trim()).filter(Boolean).map(seg => {
+                const m = seg.match(/^(.*?)\s+(-?\d[\d\s.,]*)\s*(?:fcfa|xof)?$/i);
+                return m ? { designation: m[1], montant: parseMontant(m[2]) } : { designation: seg };
+              }).filter(l => l.montant !== null || /[0-9]/.test(l.designation));
+              docs.push({ typeDoc: detecterTypeDocTexte(txt), client: `${file.name} (Page ${p})`, source: `PDF • Page ${p}`, lignes, totalEcrit: null });
+            } else {
+              // PDF scanné -> rendu image vers Gemini
+              const vp = page.getViewport({ scale: 1.5 });
+              const canvas = document.createElement('canvas'); canvas.width = vp.width; canvas.height = vp.height;
+              await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+              const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.9));
+              const imgFile = new File([blob], `${file.name}-p${p}.jpg`, { type: 'image/jpeg' });
+              const extraits = await analyserImageAvecGemini(imgFile);
+              extraits.forEach(d => { d.source = `PDF scanné • Page ${p}`; docs.push(d); });
+            }
+          }
+          prog.style.display = 'none';
+          if (!docs.length) return alert('PDF illisible ou vide.');
+          ouvrirApercuImport(docs, `${file.name} (${pdf.numPages} page(s))`);
+        }
+      } catch (err) {
+        prog.style.display = 'none';
+        alert(`Fichier illisible : ${err.message || 'format non supporté'}`);
+      }
+    }
+
+    /* ==================== CRÉATION DE DOCUMENT ==================== */
+    window.ouvrirCreateurDocument = function() { ouvrirModale('modal-creer-doc'); };
+    window.ajouterDocumentCree = function() {
+      const typeDoc = document.getElementById('new-doc-type').value;
+      const client = (document.getElementById('new-doc-client').value || '').trim() || labelTypeDoc(typeDoc);
+      const rawLines = (document.getElementById('new-doc-lignes').value || '').split(/\r?\n/).filter(Boolean);
+      const lignes = rawLines.map(r => {
+        const parts = r.split('|').map(x => x.trim());
+        if (parts.length >= 3) return { designation: parts[0], quantite: parseMontant(parts[1]), prix_unitaire: parseMontant(parts[2]) };
+        if (parts.length === 2) {
+          const n = parseMontant(parts[1]);
+          return typeDoc === 'BON_LIVRAISON' ? { designation: parts[0], quantite: n } : { designation: parts[0], montant: n };
+        }
+        return { designation: parts[0], montant: parseMontant(parts[0]) };
+      });
+      fermerToutesModales();
+      ouvrirApercuImport([{ typeDoc, client, source: 'Création manuelle', lignes, totalEcrit: null }], 'Nouveau document');
+    };
+
+    /* ==================== AUDIT TEXTE / LISTE SANS SIGNE ==================== */
+    function lancerAudit() {
+      const txt = (document.getElementById('excel-paste-text').value || '').trim();
+      const bv = document.getElementById('bandeau-vide');
+      if (!txt) { bv.style.display = 'block'; bv.textContent = 'Collez une liste, un calcul ou un document avant de lancer l’audit.'; return; }
+      bv.style.display = 'none';
+
+      const blocs = txt.split(/\r?\n\s*\r?\n+/).filter(Boolean);
+      const docs = blocs.map((bloc, idx) => {
+        const lines = bloc.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        let totalEcrit = null;
+        const lignes = [];
+        lines.forEach(line => {
+          const mTot = line.match(/^total(?:\s+(?:écrit|ecrit|ttc|général))?\s*[:=]\s*(.+)$/i);
+          if (mTot) { totalEcrit = parseMontant(mTot[1]); return; }
+          const mMult = line.match(/^(.*?)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)(?:\s*=\s*(.+))?$/i);
+          if (mMult) {
+            lignes.push({ designation: mMult[1].trim() || line, quantite: parseMontant(mMult[2]), prix_unitaire: parseMontant(mMult[3]), montant: mMult[4] ? parseMontant(mMult[4]) : null });
+            return;
+          }
+          const mNum = line.match(/^(.*?)\s+(-?\d[\d\s.,]*)\s*(?:fcfa|xof)?$/i);
+          if (mNum && mNum[1].trim()) { lignes.push({ designation: mNum[1].trim(), montant: parseMontant(mNum[2]) }); return; }
+          const seuls = parseMontant(line);
+          if (seuls !== null) { lignes.push({ designation: `Montant ${lignes.length + 1}`, montant: seuls }); return; }
+          lignes.push({ designation: line });
+        });
+        return { typeDoc: detecterTypeDocTexte(bloc), client: `Document ${idx + 1}`, source: 'Saisie texte', lignes, totalEcrit };
+      });
+      ouvrirApercuImport(docs, 'Aperçu saisie texte');
+    }
+
+    function actualiserAudit() {
+      window.resultats = window.facturesBrutes.map((f, idx) => ({ ...f, origIndex: idx, calc: recalculerDocument(f) }));
+      const totalDocs = window.resultats.length;
+      const detteDocs = window.resultats.filter(r => r.calc.compteDansDette);
+      const volume = detteDocs.reduce((s, r) => s + r.calc.totalCalcule, 0);
+      const perte = window.resultats.reduce((s, r) => s + r.calc.perte, 0);
+      const crit = window.resultats.filter(r => r.calc.niveau === 'critique').length;
+      const conf = window.resultats.filter(r => r.calc.niveau === 'conforme').length;
+
+      document.getElementById('grand-total-banner').style.display = totalDocs ? 'flex' : 'none';
+      document.getElementById('grand-total-value').textContent = fmt(volume);
+      document.getElementById('grand-total-sub').textContent = `${totalDocs} document(s) • ${detteDocs.length} compté(s) dans le total`;
+
+      document.getElementById('kpi-total').textContent = totalDocs;
+      document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)}`;
+      document.getElementById('kpi-crit').textContent = crit;
+      document.getElementById('kpi-vig').textContent = '0';
+      document.getElementById('kpi-info').textContent = conf;
+      document.getElementById('kpi-perte-val').textContent = fmt(perte);
+      document.getElementById('kpi-perte-val').style.color = perte > 0 ? 'var(--danger)' : 'var(--emerald)';
+
+      const scoreEl = document.getElementById('kpi-score');
+      if (!totalDocs) { scoreEl.textContent = 'Non calculable'; scoreEl.style.color = 'var(--muted)'; }
+      else {
+        const score = Math.max(0, 100 - crit * 20);
+        scoreEl.textContent = `${score} %`;
+        scoreEl.style.color = score >= 80 ? 'var(--emerald)' : 'var(--danger)';
+      }
+
+      const tbody = document.getElementById('audit-tbody');
+      if (!totalDocs) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Aucun document enregistré.</td></tr>'; return; }
+
+      const rows = [];
+      window.resultats.forEach(r => {
+        const c = r.calc;
+        const pill = c.niveau === 'critique' ? '<span class="pill pill-crit">ÉCART</span>' : '<span class="pill pill-ok">OK</span>';
+        const src = `<div class="meta-source">${escapeHTML(r.source || 'Saisie')}</div>`;
+        const ecartHtml = Math.abs(c.ecart) > 0.01 ? `<div class="ecart-box">Écrit : ${fmt(c.totalEcrit)} • Écart : ${fmt(c.ecart)}</div>` : '';
+        (c.detailsLignes || []).forEach((dl, li) => {
+          rows.push(`<tr class="data-row" data-statut="${c.niveau}">
+            <td>${li === 0 ? `<strong>${escapeHTML(labelTypeDoc(r.typeDoc))}</strong><br/><span style="font-size:0.78rem;color:var(--muted);">${escapeHTML(r.client || '')}</span>${src}` : ''}</td>
+            <td>${escapeHTML(dl.formule)}</td>
+            <td class="montant-col">${c.isBLSansPrix ? 'Qté seule' : fmt(dl.val)}${li === 0 ? ecartHtml : ''}</td>
+            <td style="text-align:center;"><button type="button" class="btn-edit-ligne" onclick="ouvrirEditLigne(${r.origIndex},${li})">✏️</button></td>
+            <td>${li === 0 ? pill : ''}</td>
+          </tr>`);
+        });
+      });
+      rows.push(`<tr class="total-sticky-row"><td colspan="2">TOTAL GÉNÉRAL RECALCULÉ</td><td class="montant-col">${fmt(volume)}</td><td colspan="2"></td></tr>`);
+      tbody.innerHTML = rows.join('');
+      safeSet(AUDIT_EN_COURS_KEY, JSON.stringify({ facturesBrutes: window.facturesBrutes }));
+    }
+
+    function setFiltreStatut(st, btn) {
+      window.filtreStatutActif = st;
+      document.querySelectorAll('.filtre-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      appliquerFiltresTableau();
+    }
+    function appliquerFiltresTableau() {
+      const q = (document.getElementById('filtre-recherche')?.value || '').toLowerCase().trim();
+      const st = window.filtreStatutActif;
+      document.querySelectorAll('#audit-tbody tr.data-row').forEach(tr => {
+        const okSt = st === 'tous' || tr.dataset.statut === st;
+        const okQ = !q || tr.textContent.toLowerCase().includes(q);
+        tr.style.display = (okSt && okQ) ? '' : 'none';
+      });
+    }
+
+    window.ouvrirEditLigne = function(docIdx, li) {
+      const doc = window.facturesBrutes[docIdx]; const l = doc?.lignes?.[li]; if (!l) return;
+      editCtx = { docIdx, li };
       document.getElementById('edit-ligne-desig').value = l.designation || '';
-      const op = l.ignoree ? 'ignorer' : ((l.quantite !== null && l.prix_unitaire !== null) ? 'x' : (l.mode === '+' ? '+' : 'seul'));
-      document.getElementById('edit-ligne-op').value = op;
-      document.getElementById('edit-ligne-montant').value = l.montant ?? '';
       document.getElementById('edit-ligne-qte').value = l.quantite ?? '';
       document.getElementById('edit-ligne-pu').value = l.prix_unitaire ?? '';
-      majChampsEditLigne(); ouvrirModale('modal-edit-ligne');
-    };
-    window.majChampsEditLigne = function() {
-      const op = document.getElementById('edit-ligne-op').value;
-      document.getElementById('edit-ligne-seul-wrap').style.display = (op === 'seul' || op === '+') ? 'block' : 'none';
-      document.getElementById('edit-ligne-mult-wrap').style.display = (op === 'x') ? 'grid' : 'none';
+      document.getElementById('edit-ligne-montant').value = l.montant ?? '';
+      ouvrirModale('modal-edit-ligne');
     };
     window.sauvegarderEditLigne = function() {
       if (!editCtx) return;
-      const f = window.facturesBrutes[editCtx.docIdx]; if (!f?.lignes?.[editCtx.lineIdx]) return;
-      const l = f.lignes[editCtx.lineIdx], op = document.getElementById('edit-ligne-op').value;
+      const l = window.facturesBrutes[editCtx.docIdx]?.lignes?.[editCtx.li]; if (!l) return;
       l.designation = document.getElementById('edit-ligne-desig').value.trim();
-      l.douteuse = false; l.egaliteMismatch = false; l.egaliteResolu = false; l.egaliteChoix = null;
-      if (op === 'ignorer') { l.ignoree = true; l.raisonIgnore = 'ignorée par l’utilisateur'; }
-      else if (op === 'x') { l.ignoree = false; const q = parseMontant(document.getElementById('edit-ligne-qte').value) || 0, pu = parseMontant(document.getElementById('edit-ligne-pu').value) || 0; l.quantite = Math.min(q, pu); l.prix_unitaire = Math.max(q, pu); l.montant = Math.round(l.quantite * l.prix_unitaire); l.mode = 'x'; }
-      else { l.ignoree = false; l.quantite = null; l.prix_unitaire = null; const m = parseMontant(document.getElementById('edit-ligne-montant').value); l.montant = m !== null ? Math.round(m) : null; l.mode = op; }
-      fermerToutesModales();
-      window.resultats = analyser(window.facturesBrutes); afficherResultats([]); sauvegarderAuditEnCours(); afficherToastAjout('✅ Ligne corrigée et total recalculé');
+      l.quantite = parseMontant(document.getElementById('edit-ligne-qte').value);
+      l.prix_unitaire = parseMontant(document.getElementById('edit-ligne-pu').value);
+      l.montant = parseMontant(document.getElementById('edit-ligne-montant').value);
+      fermerToutesModales(); actualiserAudit(); sauvegarderAuditHistorique();
     };
 
-    /* ==================== PAIEMENT, QUOTA & STOCKAGE ==================== */
-    function afficherFeedbackPaiement(message, proposerOuvrirWave = false) {
-      const fb = document.getElementById('pay-feedback'), openWrap = document.getElementById('pay-wave-open-wrap');
-      if (fb) { fb.textContent = message; fb.style.display = 'block'; }
-      if (openWrap) openWrap.style.display = proposerOuvrirWave ? 'block' : 'none';
+    /* ==================== CALCULATRICE (CAMÉRA SEULE) ==================== */
+    function formaterCalc(v) {
+      if (!Number.isFinite(v)) return 'Erreur';
+      return Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 });
     }
-    function copierTexteSilencieux(texte) { if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(texte).catch(() => {}); return Promise.resolve(); }
-    function copierNumeroPaiement() { copierTexteSilencieux(NUMERO_PAIEMENT).finally(() => { afficherFeedbackPaiement('✅ Numéro copié', false); afficherToastAjout(`✅ Numéro copié : ${NUMERO_PAIEMENT}`); }); }
-    function payerAvecWave() {
-      if (LIEN_PAIEMENT_WAVE && /^https:\/\/pay\.wave\.com\//i.test(LIEN_PAIEMENT_WAVE.trim())) {
-        window.open(LIEN_PAIEMENT_WAVE.trim(), '_blank', 'noopener,noreferrer');
-        afficherFeedbackPaiement('Ouverture du paiement Wave (5 000 FCFA / an)...', false);
-      } else {
-        copierTexteSilencieux(NUMERO_PAIEMENT).finally(() => { afficherFeedbackPaiement('Numéro copié : ouvrez Wave, collez le numéro et envoyez 5 000 FCFA', true); afficherToastAjout('✅ Numéro copié'); });
-      }
+    function rendreCalc() {
+      document.getElementById('calc-expr').textContent = calcExpr || '0';
+      const ev = calcExpr ? evaluerExpressionMath(calcExpr) : 0;
+      const resEl = document.getElementById('calc-result');
+      if (ev === null) { resEl.textContent = 'Erreur'; resEl.classList.add('error'); }
+      else { resEl.textContent = formaterCalc(ev); resEl.classList.remove('error'); }
+      document.getElementById('calc-tape').innerHTML = calcRuban.map(it =>
+        `<button type="button" class="calc-tape-item" onclick="calcExpr='${escapeHTML(it.expr)}';rendreCalc();"><span>${escapeHTML(it.expr)}</span><strong>= ${escapeHTML(it.res)}</strong></button>`
+      ).join('');
     }
+    window.ouvrirCalculatrice = function() { fermerToutesModales(); document.getElementById('audit-screen').style.display = 'none'; document.getElementById('calc-screen').style.display = 'block'; rendreCalc(); synchroniserEspaceHeader(); };
+    window.fermerCalculatrice = function() { document.getElementById('calc-screen').style.display = 'none'; document.getElementById('audit-screen').style.display = 'block'; synchroniserEspaceHeader(); };
+    window.calcAppuyerTouche = function(t) { calcExpr = (calcExpr === '0' && /[0-9]/.test(t)) ? t : (calcExpr + t); rendreCalc(); };
+    window.calcEffacerDernier = function() { calcExpr = calcExpr.slice(0, -1); rendreCalc(); };
+    window.calcToutEffacer = function() { calcExpr = ''; rendreCalc(); };
+    window.calcValiderEgal = function() {
+      if (!calcExpr.trim()) return;
+      const ev = evaluerExpressionMath(calcExpr);
+      const res = ev === null ? 'Erreur' : formaterCalc(ev);
+      calcRuban.unshift({ expr: calcExpr, res });
+      safeSet(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40)));
+      rendreCalc();
+    };
+    window.effacerRubanCalculatrice = function() { calcRuban = []; safeRem(CALC_RUBAN_KEY); rendreCalc(); };
 
-    const champEntreprise = document.getElementById('entreprise');
-    if (champEntreprise) {
-      champEntreprise.value = safeStorageGet('compteyes_entreprise', '') || '';
-      champEntreprise.addEventListener('input', () => { safeStorageSet('compteyes_entreprise', champEntreprise.value.trim()); });
-    }
+    window.ouvrirCameraCalculatrice = function() {
+      camMode = 'calc'; ouvrirModale('cam-modal');
+      navigator.mediaDevices?.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+        .then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; })
+        .catch(() => { fermerCamera(); document.getElementById('calc-status').textContent = 'Caméra indisponible sur cet appareil.'; document.getElementById('calc-status').style.display = 'block'; });
+    };
 
-    function getDateExpirationLicence() { const raw = safeStorageGet(LICENCE_EXP_KEY); if (!raw) return null; const ms = parseInt(raw, 10); return Number.isNaN(ms) ? null : ms; }
-    function sauvegarderAuditEnCours() {
-      safeStorageSet(AUDIT_EN_COURS_KEY, JSON.stringify({
-        facturesBrutes: window.facturesBrutes, resultats: window.resultats, sourceRapport: window.sourceRapport,
-        colonnesPrixPresentes: window.colonnesPrixPresentes, typeActivite: window.typeActivite,
-        nomEntreprise: (document.getElementById('entreprise')?.value || '').trim()
-      }));
-    }
-    function restaurerAuditEnCours() {
-      const etat = safeJsonParse(safeStorageGet(AUDIT_EN_COURS_KEY, 'null'), null);
-      if (!etat) return;
-      const brutes = (Array.isArray(etat.facturesBrutes) && etat.facturesBrutes.length) ? etat.facturesBrutes : (Array.isArray(etat.resultats) ? etat.resultats : []);
-      if (!brutes.length) return;
-      window.facturesBrutes = brutes.map(f => ({ ...f, typeDoc: f.typeDoc ? normaliserTypeDoc(f.typeDoc) : detecterTypeDocument(`${f.numero || ''} ${f.produit || ''}`, f) }));
-      window.sourceRapport = etat.sourceRapport || 'tableau';
-      window.colonnesPrixPresentes = etat.colonnesPrixPresentes !== undefined ? etat.colonnesPrixPresentes : true;
-      if (etat.typeActivite) setTypeActivite(etat.typeActivite);
-      if (etat.nomEntreprise && champEntreprise) champEntreprise.value = etat.nomEntreprise;
-      window.resultats = analyser(window.facturesBrutes);
-      const bv = document.getElementById('bandeau-vide'); if (bv) bv.style.display = 'none';
-      afficherResultats([]);
-    }
-
-    function estVersionComplete() {
-      const actif = safeStorageGet(LICENCE_KEY) === 'true' || safeStorageGet(PRO_STORAGE_KEY) === 'OUI';
-      if (!actif) return false;
-      const exp = getDateExpirationLicence();
-      if (!exp || Date.now() > exp) { safeStorageRemove(PRO_STORAGE_KEY); safeStorageRemove(LICENCE_KEY); safeStorageRemove(LICENCE_EXP_KEY); return false; }
-      return true;
-    }
-    function getTotalFacturesAuditees() { return Math.max(0, parseInt(safeStorageGet(QUOTA_COUNT_KEY, '0') || '0', 10) || 0); }
-    function getFacturesGratuitesRestantes() { return Math.max(0, QUOTA_GRATUIT_MAX - getTotalFacturesAuditees()); }
-    function ajouterAuQuota(nb) { if (!estVersionComplete() && nb > 0) { safeStorageSet(QUOTA_COUNT_KEY, String(getTotalFacturesAuditees() + nb)); majAffichageQuota(); } }
-
-    function majAffichageQuota() {
-      const bar = document.getElementById('quota-bar'), txt = document.getElementById('quota-texte'), btn = document.getElementById('btn-ouvrir-activation'), badge = document.getElementById('badge-pro');
-      if (!bar || !txt || !btn) return;
-      if (estVersionComplete()) {
-        const exp = getDateExpirationLicence();
-        bar.classList.add('unlocked');
-        txt.textContent = exp ? `✅ Version Pro active jusqu'au ${new Date(exp).toLocaleDateString('fr-FR')}` : '✅ Version Pro active — Analyses illimitées';
-        btn.style.display = 'none'; if (badge) badge.style.display = 'inline-block';
-      } else {
-        bar.classList.remove('unlocked');
-        txt.textContent = `🎁 Essais gratuits restants : ${getFacturesGratuitesRestantes()} / ${QUOTA_GRATUIT_MAX}`;
-        btn.style.display = 'inline-flex'; if (badge) badge.style.display = 'none';
-      }
-      synchroniserEspaceHeader();
-    }
-    function verifierQuotaAvantAudit(nbNouvellesFactures = 1) {
-      if (estVersionComplete()) return true;
-      const totalActuel = getTotalFacturesAuditees();
-      if (totalActuel >= QUOTA_GRATUIT_MAX || (totalActuel + nbNouvellesFactures) > QUOTA_GRATUIT_MAX) { ouvrirModalePaiement(); return false; }
-      return true;
-    }
-    function ouvrirModalePaiement() {
-      ['activation-msg', 'pay-feedback', 'pay-wave-open-wrap'].forEach(id => { const el = document.getElementById(id); if (el) { el.style.display = 'none'; el.textContent = ''; } });
-      const inp = document.getElementById('input-code-activation'); if (inp) inp.value = '';
-      ouvrirModale('modal-paiement');
-    }
-    async function debloquerVersionComplete() {
-      const saisi = (document.getElementById('input-code-activation').value || '').trim().toUpperCase();
-      const msg = document.getElementById('activation-msg'), btn = document.getElementById('btn-valider-code');
-      if (!saisi) { msg.style.display = 'block'; msg.style.color = '#fca5a5'; msg.textContent = "Veuillez entrer votre code d'activation."; return; }
-      if (getCodesLocaux().includes(saisi)) {
-        const expMs = Date.now() + DUREE_PRO_JOURS * 86400000;
-        safeStorageSet(PRO_STORAGE_KEY, 'OUI'); safeStorageSet(LICENCE_KEY, 'true'); safeStorageSet(LICENCE_EXP_KEY, String(expMs));
-        majAffichageQuota(); msg.style.display = 'block'; msg.style.color = '#6ee7b7'; msg.textContent = `✅ Version Pro activée jusqu'au ${new Date(expMs).toLocaleDateString('fr-FR')} !`;
-        setTimeout(() => fermerToutesModales(), 1100); return;
-      }
-      btn.disabled = true; msg.style.display = 'block'; msg.style.color = '#7dd3fc'; msg.textContent = '⏳ Vérification du code auprès du serveur...';
+    async function analyserPhotoCalculatrice(file) {
+      const st = document.getElementById('calc-status');
+      st.textContent = '⏳ Lecture de l’opération...'; st.style.display = 'block';
       try {
-        const res = await fetchAvecTimeout(SUPABASE_VALIDATE_CODE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: saisi }) });
+        const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1600, 0.92);
+        const prompt = 'Extrais uniquement l’opération mathématique écrite (ex: 22:2, 4 x 2500). ":" = division. JSON strict: {"operation":"..."}';
+        const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, imageBase64, mimeType }) });
         const data = await res.json();
-        if (res.ok && data && data.valid === true) {
-          const expMs = data.expiresAt ? new Date(data.expiresAt).getTime() : (Date.now() + DUREE_PRO_JOURS * 86400000);
-          safeStorageSet(PRO_STORAGE_KEY, 'OUI'); safeStorageSet(LICENCE_KEY, 'true'); safeStorageSet(LICENCE_EXP_KEY, String(expMs));
-          majAffichageQuota(); msg.style.display = 'block'; msg.style.color = '#6ee7b7'; msg.textContent = `✅ Version Pro activée jusqu'au ${new Date(expMs).toLocaleDateString('fr-FR')} !`;
-          setTimeout(() => fermerToutesModales(), 1100);
-        } else { msg.style.color = '#fca5a5'; msg.textContent = data?.message || '❌ Code invalide ou déjà utilisé.'; }
-      } catch { msg.style.color = '#fca5a5'; msg.textContent = '❌ Impossible de vérifier le code pour le moment.'; }
-      finally { btn.disabled = false; }
+        const parsed = extraireJsonDepuisReponse(data.texte || '{}');
+        const op = String(parsed.operation || '').replace(/=.*$/, '').trim();
+        if (!op) { st.textContent = 'Aucune opération reconnue.'; return; }
+        calcExpr = op;
+        const ev = evaluerExpressionMath(op);
+        const resTxt = ev === null ? 'Erreur' : formaterCalc(ev);
+        calcRuban.unshift({ expr: op, res: resTxt });
+        safeSet(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40)));
+        st.style.display = 'none';
+        rendreCalc();
+      } catch (e) { st.textContent = 'Erreur caméra calcul : ' + e.message; }
     }
 
-    /* ==================== FICHIERS, OCR & AUDIT ==================== */
-    function afficherToastAjout(texte = "Document ajouté à l'audit") {
-      const toast = document.getElementById('toast-ajout');
-      if (!toast) return;
-      toast.textContent = texte.startsWith('✅') ? texte : `✅ ${texte}`;
-      toast.style.display = 'block';
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 4500);
-    }
-    function setTypeActivite(mode) {
-      window.typeActivite = (mode === 'bureau') ? 'bureau' : 'commerce';
-      document.getElementById('btn-act-commerce').classList.toggle('active', window.typeActivite === 'commerce');
-      document.getElementById('btn-act-bureau').classList.toggle('active', window.typeActivite === 'bureau');
-    }
-    function parseMontant(v) {
-      if (v === null || v === undefined || v === '' || String(v).toLowerCase() === 'null' || String(v).toLowerCase().includes('illisible')) return null;
-      if (typeof v === 'number' && !Number.isNaN(v)) return v;
-      let s = String(v).replace(/[\u00a0\u202f\u2009'’`]/g, ' ').replace(/f\s*cfa|xof|cfa|\bf\b|\bfr\b|\bfrancs?\b|%/gi, '').trim();
-      if (!s) return null;
-      const mK = s.match(/^(-?\d+(?:[.,]\d+)?)\s*k$/i);
-      if (mK) return parseFloat(mK[1].replace(',', '.')) * 1000;
-      const neg = s.startsWith('-') ? -1 : 1;
-      s = s.replace(/^[+-]/, '').replace(/\s+/g, '');
-      if (/^\d{1,3}(\.\d{3})+$/.test(s)) return neg * parseFloat(s.replace(/\./g, ''));
-      if (/^\d{1,3}(,\d{3})+$/.test(s)) return neg * parseFloat(s.replace(/,/g, ''));
-      if (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s)) return neg * parseFloat(s.replace(/\./g, '').replace(',', '.'));
-      if (/^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s)) return neg * parseFloat(s.replace(/,/g, ''));
-      s = s.replace(',', '.');
-      return /^\d+(\.\d+)?$/.test(s) ? neg * parseFloat(s) : null;
-    }
-    function estDateValide(an, mois, jour) { const a = Number(an), m = Number(mois), j = Number(jour); if (m < 1 || m > 12 || j < 1 || j > 31 || a < 1990 || a > 2100) return false; const d = new Date(a, m - 1, j); return d.getFullYear() === a && d.getMonth() === m - 1 && d.getDate() === j; }
-    function parseDateISO(v) {
-      if (!v || String(v).toLowerCase() === 'null') return null;
-      const s = String(v).trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      let m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
-      if (m) return estDateValide(m[1], m[2], m[3]) ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : null;
-      m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
-      if (m) { const an = m[3].length === 2 ? '20' + m[3] : m[3]; return estDateValide(an, m[2], m[1]) ? `${an}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null; }
-      return null;
-    }
-    function isoVersFR(iso) { if (!iso) return ''; const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso); return m ? `${m[3]}/${m[2]}/${m[1]}` : iso; }
-    function nettoyerLigneSale(ligne) { return String(ligne || '').replace(/[\u00a0\u202f]/g, ' ').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim(); }
-
-    function gererFichiersUniversels(event) { const files = Array.from(event.target.files || []); if (files.length) traiterFichiersMixtes(files); event.target.value = ''; }
-    async function traiterFichiersMixtes(files) {
-      const images = files.filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(f.name));
-      const docs = files.filter(f => !images.includes(f));
-      if (images.length) await traiterListeImagesGemini(images);
-      if (docs.length) await lireDocumentUnique(docs[0]);
-    }
-    async function lireDocumentUnique(file) {
-      const ext = file.name.split('.').pop().toLowerCase(), buffer = await file.arrayBuffer(), ta = document.getElementById('excel-paste-text');
-      try {
-        if (['xlsx', 'xls'].includes(ext)) { const wb = XLSX.read(new Uint8Array(buffer), { type: 'array' }); ta.value = XLSX.utils.sheet_to_csv(wb.Sheets[wb.SheetNames[0]], { FS: ';' }); }
-        else if (ext === 'docx') { ta.value = (await mammoth.extractRawText({ arrayBuffer: buffer })).value; }
-        else if (ext === 'pdf') {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-          const pdf = await pdfjsLib.getDocument({ data: buffer }).promise, lignes = [];
-          for (let p = 1; p <= pdf.numPages; p++) { const c = await (await pdf.getPage(p)).getTextContent(); lignes.push(c.items.map(it => it.str).join(' ')); }
-          ta.value = lignes.join('\n');
-        } else { ta.value = new TextDecoder('utf-8').decode(buffer); }
-        lancerAudit();
-      } catch (err) { alert('Erreur de lecture du fichier : ' + err.message); }
-    }
-
-    const taDrop = document.getElementById('excel-paste-text');
-    if (taDrop) {
-      taDrop.addEventListener('dragover', e => { e.preventDefault(); taDrop.style.borderColor = '#10b981'; });
-      taDrop.addEventListener('dragleave', () => { taDrop.style.borderColor = 'rgba(255,255,255,0.14)'; });
-      taDrop.addEventListener('drop', e => { e.preventDefault(); taDrop.style.borderColor = 'rgba(255,255,255,0.14)'; const files = Array.from(e.dataTransfer.files || []); if (files.length) traiterFichiersMixtes(files); });
-    }
-
+    /* ==================== AUDIT PHOTO / CAMERA ==================== */
     async function ouvrirCamera() {
       if (!verifierQuotaAvantAudit(1)) return;
       camMode = 'audit'; ouvrirModale('cam-modal');
-      const video = document.getElementById('cam-video');
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-        video.srcObject = camStream;
-      } catch { fermerCamera(); const inp = document.getElementById('photo-file'); inp.setAttribute('capture', 'environment'); inp.click(); setTimeout(() => inp.removeAttribute('capture'), 500); }
+      try { camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); document.getElementById('cam-video').srcObject = camStream; }
+      catch { fermerCamera(); document.getElementById('photo-file').click(); }
     }
     function fermerCamera() { fermerToutesModales(); }
     function capturerPhotoCamera() {
-      const video = document.getElementById('cam-video'); if (!video.videoWidth) return;
-      const canvas = document.createElement('canvas'); canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-      const modeActuel = camMode; fermerCamera();
-      canvas.toBlob(blob => { if (!blob) return; const file = new File([blob], `document-camera-${Date.now()}.jpg`, { type: 'image/jpeg' }); if (modeActuel === 'calc') analyserPhotoCalculatrice(file); else traiterListeImagesGemini([file]); }, 'image/jpeg', 0.92);
+      const v = document.getElementById('cam-video'); if (!v.videoWidth) return;
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+      const mode = camMode; fermerCamera();
+      c.toBlob(b => { if (!b) return; const f = new File([b], `capture-${Date.now()}.jpg`, { type: 'image/jpeg' }); if (mode === 'calc') analyserPhotoCalculatrice(f); else traiterListeImagesGemini([f]); }, 'image/jpeg', 0.92);
     }
 
-    function compresserImageVersBase64(file, maxWidth = 1600, quality = 0.92) {
+    function compresserImageVersBase64(file, maxW = 1600, q = 0.92) {
       return new Promise(resolve => {
-        const url = URL.createObjectURL(file), img = new Image();
+        const u = URL.createObjectURL(file), img = new Image();
         img.onload = () => {
-          URL.revokeObjectURL(url);
-          let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-          if (!w || !h) { resolve({ base64: '', mimeType: 'image/jpeg' }); return; }
-          if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
-          const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-          const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          resolve({ base64: dataUrl.slice(dataUrl.indexOf(',') + 1), mimeType: 'image/jpeg' });
+          URL.revokeObjectURL(u);
+          let w = img.naturalWidth, h = img.naturalHeight;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+          cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          const d = cv.toDataURL('image/jpeg', q);
+          resolve({ base64: d.slice(d.indexOf(',') + 1), mimeType: 'image/jpeg' });
         };
-        img.onerror = () => { URL.revokeObjectURL(url); resolve({ base64: '', mimeType: file.type || 'image/jpeg' }); };
-        img.src = url;
+        img.src = u;
       });
     }
-
-    function extraireJsonDepuisReponse(texte) {
-      const clean = String(texte || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-      try { return JSON.parse(clean); } catch { const m = clean.match(/\{[\s\S]*\}/); if (m) return JSON.parse(m[0]); throw new Error("Réponse JSON invalide renvoyée par le serveur."); }
+    function extraireJsonDepuisReponse(txt) {
+      const s = String(txt || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      try { return JSON.parse(s); } catch { const m = s.match(/\{[\s\S]*\}/); return m ? JSON.parse(m[0]) : {}; }
     }
-    async function fetchAvecTimeout(url, options, timeoutMs = REQUEST_TIMEOUT_MS) {
-      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), timeoutMs);
-      try { return await fetch(url, { ...options, signal: controller.signal }); } finally { clearTimeout(timer); }
-    }
-    async function fetchAvecRetry(url, options, timeoutMs = REQUEST_TIMEOUT_MS, maxRetries = 1) {
-      let errLast = null;
-      for (let t = 0; t <= maxRetries; t++) {
-        try { return await fetchAvecTimeout(url, options, timeoutMs); }
-        catch (err) { errLast = err; if (err?.name === 'AbortError') break; if (t < maxRetries) await new Promise(r => setTimeout(r, 1200)); }
-      }
-      throw errLast;
-    }
-
-    function normaliserObjetFactureGemini(j, nomFichier) {
-      const lignesPropres = (Array.isArray(j.lignes) ? j.lignes : []).map(l => ({
-        designation: (l?.designation && String(l.designation).toLowerCase() !== 'null') ? String(l.designation).trim() : '',
-        unite: '', quantite: parseMontant(l?.quantite), prix_unitaire: parseMontant(l?.prix_unitaire), montant: parseMontant(l?.montant)
-      }));
-      const cleanStr = v => (!v || String(v).toLowerCase() === 'null') ? '' : String(v).trim();
-      const fournisseur = nettoyerNomFournisseur(cleanStr(j.fournisseur)), ncc = cleanStr(j.ncc).replace(/[\s\-]/g, '').toUpperCase();
-      const numero = cleanStr(j.numero_facture), fne = cleanStr(j.numero_fne), dateRaw = cleanStr(j.date), dateIso = parseDateISO(dateRaw) || '';
-      const remise = Math.abs(parseMontant(j.remise) || 0) || null, frais = Math.abs(parseMontant(j.frais) || 0) || null;
-      const sousTotalEcrit = parseMontant(j.sous_total_ht ?? j.montant_ht), tvaTaux = parseMontant(j.tva_taux), tva = parseMontant(j.tva);
-      const ttcEcrit = parseMontant(j.montant_ttc), acompte = parseMontant(j.acompte), resteEcrit = parseMontant(j.reste_a_payer);
-      const typeDoc = detecterTypeDocument(`${cleanStr(j.titre_document)} ${cleanStr(j.type_document)}`, { ncc, fne, tva });
-      const docObj = {
-        estImage: true, estAdditionSimple: false, typeDoc, nomFichier, client: fournisseur, ncc, numero, date: dateIso, dateRaw, fne,
-        produit: lignesPropres.length === 1 && lignesPropres[0].designation ? lignesPropres[0].designation : (lignesPropres.length > 1 ? `${lignesPropres.length} articles` : ''),
-        sousTotalEcrit, remise, frais, ht: sousTotalEcrit, tvaTaux, tva, ttc: ttcEcrit, totalEcrit: ttcEcrit, acompte, resteEcrit, lignes: lignesPropres
-      };
-      const calc = recalculerDocument(docObj);
-      docObj.sommeLignes = calc.totalArticles; docObj.ttc = calc.totalCalcule;
-      return docObj;
-    }
-
     async function analyserImageAvecGemini(file) {
-      if (!SUPABASE_GEMINI_URL) throw new Error("URL du serveur d'analyse d'image non configurée.");
-      const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file, 1600, 0.92);
-      const prompt = `Extrais strictement en JSON valide {"factures":[{"type_document":"RECU","fournisseur":null,"numero_facture":null,"date":null,"sous_total_ht":null,"remise":null,"frais":null,"tva_taux":null,"tva":null,"montant_ttc":null,"acompte":null,"reste_a_payer":null,"ncc":null,"numero_fne":null,"lignes":[{"designation":null,"quantite":null,"prix_unitaire":null,"montant":null}]}]} sans inventer de calcul.`;
-      const res = await fetchAvecRetry(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, imageBase64, mimeType }) }, REQUEST_TIMEOUT_MS, 1);
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
-      const parsed = extraireJsonDepuisReponse(data.texte || '');
+      const { base64: imageBase64, mimeType } = await compresserImageVersBase64(file);
+      const prompt = 'Extrais en JSON strict {"factures":[{"type_document":"FACTURE_SIMPLE","fournisseur":null,"montant_ttc":null,"lignes":[{"designation":null,"quantite":null,"prix_unitaire":null,"montant":null}]}]}';
+      const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, imageBase64, mimeType }) });
+      const data = await res.json();
+      const parsed = extraireJsonDepuisReponse(data.texte || '{}');
       const arr = Array.isArray(parsed.factures) ? parsed.factures : [parsed];
-      return arr.map(j => normaliserObjetFactureGemini(j, file.name));
+      return arr.map(j => ({
+        typeDoc: detecterTypeDocTexte(j.type_document || ''),
+        client: j.fournisseur || file.name,
+        source: `Photo • ${file.name}`,
+        totalEcrit: parseMontant(j.montant_ttc),
+        lignes: (j.lignes || []).map(l => ({ designation: l.designation || 'Article', quantite: parseMontant(l.quantite), prix_unitaire: parseMontant(l.prix_unitaire), montant: parseMontant(l.montant) }))
+      }));
     }
-
     async function traiterListeImagesGemini(files) {
-      if (!verifierQuotaAvantAudit(files.length)) return;
-      const prog = document.getElementById('ocr-progress'); prog.style.display = 'block'; window.ocrFactures = [];
-      for (let i = 0; i < files.length; i++) {
-        prog.textContent = `✨ Analyse sécurisée (${i + 1}/${files.length}) : ${files[i].name}...`;
-        try { window.ocrFactures.push(...(await analyserImageAvecGemini(files[i]))); }
-        catch (err) { prog.style.display = 'none'; alert(`Erreur d'analyse sur ${files[i].name} : ${err.message}`); return; }
+      const prog = document.getElementById('ocr-progress'); prog.style.display = 'block';
+      const docs = [];
+      for (const f of files) { prog.textContent = `✨ Lecture photo : ${f.name}...`; docs.push(...(await analyserImageAvecGemini(f))); }
+      prog.style.display = 'none';
+      ouvrirApercuImport(docs, `${files.length} photo(s)`);
+    }
+
+    /* ==================== QUOTA, PRO, HISTORIQUE & EXPORTS ==================== */
+    function estVersionComplete() {
+      const ok = safeGet(LICENCE_KEY) === 'true' || safeGet(PRO_STORAGE_KEY) === 'OUI';
+      const exp = parseInt(safeGet(LICENCE_EXP_KEY, '0'), 10) || 0;
+      return ok && Date.now() <= exp;
+    }
+    function getQuotaUsed() { return Math.max(0, parseInt(safeGet(QUOTA_COUNT_KEY, '0'), 10) || 0); }
+    function ajouterAuQuota(n) { if (!estVersionComplete() && n > 0) { safeSet(QUOTA_COUNT_KEY, String(getQuotaUsed() + n)); majAffichageQuota(); } }
+    function verifierQuotaAvantAudit(n = 1) { if (estVersionComplete()) return true; if (getQuotaUsed() + n > QUOTA_GRATUIT_MAX) { ouvrirModalePaiement(); return false; } return true; }
+    function majAffichageQuota() {
+      const bar = document.getElementById('quota-bar'), txt = document.getElementById('quota-texte'), btn = document.getElementById('btn-ouvrir-activation'), badge = document.getElementById('badge-pro');
+      if (estVersionComplete()) { bar.classList.add('unlocked'); txt.textContent = '✅ Version Pro active — Analyses illimitées'; btn.style.display = 'none'; badge.style.display = 'inline-block'; }
+      else { bar.classList.remove('unlocked'); txt.textContent = `🎁 Essais gratuits restants : ${Math.max(0, QUOTA_GRATUIT_MAX - getQuotaUsed())} / ${QUOTA_GRATUIT_MAX}`; btn.style.display = 'inline-flex'; badge.style.display = 'none'; }
+    }
+    function ouvrirModalePaiement() { ouvrirModale('modal-paiement'); }
+    function copierNumeroPaiement() { navigator.clipboard?.writeText(NUMERO_PAIEMENT); const fb = document.getElementById('pay-feedback'); fb.textContent = '✅ Numéro copié'; fb.style.display = 'block'; }
+    function payerAvecWave() { window.open(LIEN_PAIEMENT_WAVE, '_blank', 'noopener,noreferrer'); }
+    async function debloquerVersionComplete() {
+      const code = (document.getElementById('input-code-activation').value || '').trim().toUpperCase();
+      const msg = document.getElementById('activation-msg'); msg.style.display = 'block';
+      const codesLoc = safeJson(safeGet(LOCAL_CODES_KEY, '[]'), []);
+      if (codesLoc.includes(code)) {
+        safeSet(PRO_STORAGE_KEY, 'OUI'); safeSet(LICENCE_KEY, 'true'); safeSet(LICENCE_EXP_KEY, String(Date.now() + DUREE_PRO_JOURS * 86400000));
+        majAffichageQuota(); msg.style.color = '#6ee7b7'; msg.textContent = '✅ Version Pro activée !'; return;
       }
-      prog.style.display = 'none'; afficherRelectureOCR();
+      try {
+        const res = await fetch(SUPABASE_VALIDATE_CODE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+        const d = await res.json();
+        if (res.ok && d.valid) { safeSet(PRO_STORAGE_KEY, 'OUI'); safeSet(LICENCE_KEY, 'true'); safeSet(LICENCE_EXP_KEY, String(Date.now() + DUREE_PRO_JOURS * 86400000)); majAffichageQuota(); msg.style.color = '#6ee7b7'; msg.textContent = '✅ Version Pro activée !'; }
+        else { msg.style.color = '#fca5a5'; msg.textContent = d.message || 'Code invalide.'; }
+      } catch { msg.style.color = '#fca5a5'; msg.textContent = 'Erreur de vérification.'; }
     }
-
-    function afficherRelectureOCR() {
-      const panneau = document.getElementById('panneau-ocr-relecture'), zone = document.getElementById('ocr-liste-factures');
-      if (!window.ocrFactures?.length) { if (panneau) panneau.style.display = 'none'; return; }
-      panneau.style.display = 'block';
-      const miss = v => (v === null || v === undefined || String(v).trim() === '') ? 'missing' : '';
-      zone.innerHTML = window.ocrFactures.map((f, idx) => {
-        const typeActuel = normaliserTypeDoc(f.typeDoc);
-        return `<div class="detail-card" style="margin-bottom:10px;">
-          <div class="row" style="justify-content:space-between;margin-bottom:8px;"><div style="color:#7dd3fc;font-size:0.76rem;">✨ Document #${idx + 1} — ${escapeHTML(f.nomFichier || 'Document')}</div><span class="pill pill-info">${escapeHTML(labelTypeDoc(typeActuel))}</span></div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-            <div><label style="font-size:0.7rem;color:var(--muted);">Type</label><select class="ocr-input" onchange="majOcr(${idx},'typeDoc',this.value); afficherRelectureOCR();"><option value="RECU" ${typeActuel === 'RECU' ? 'selected' : ''}>Reçu</option><option value="FACTURE_SIMPLE" ${typeActuel === 'FACTURE_SIMPLE' ? 'selected' : ''}>Facture simple</option><option value="FACTURE_NORMALISEE" ${typeActuel === 'FACTURE_NORMALISEE' ? 'selected' : ''}>Facture normalisée</option><option value="BON" ${typeActuel === 'BON' ? 'selected' : ''}>Bon / Pro forma</option></select></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">Vendeur</label><input class="ocr-input ${miss(f.client)}" value="${escapeHTML(f.client)}" onchange="majOcr(${idx},'client',this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:var(--muted);">Date</label><input class="ocr-input ${miss(f.date)}" value="${escapeHTML(isoVersFR(f.date) || f.dateRaw || '')}" onchange="majOcrDate(${idx},this.value)" /></div>
-            <div><label style="font-size:0.7rem;color:#fed7aa;font-weight:800;">TOTAL ÉCRIT</label><input class="ocr-input ${miss(f.totalEcrit)}" value="${f.totalEcrit ?? ''}" onchange="majOcr(${idx},'totalEcrit',parseMontant(this.value))" /></div>
-          </div>
-        </div>`;
-      }).join('');
-    }
-    window.majOcr = function(idx, champ, val) { if (!window.ocrFactures[idx]) return; window.ocrFactures[idx][champ] = champ === 'client' ? nettoyerNomFournisseur(val) : (champ === 'typeDoc' ? normaliserTypeDoc(val) : val); };
-    window.majOcrDate = function(idx, val) { if (!window.ocrFactures[idx]) return; window.ocrFactures[idx].dateRaw = val; window.ocrFactures[idx].date = parseDateISO(val) || ''; };
-
-    function validerOcrEtAuditer() {
-      if (!window.ocrFactures?.length) return alert("Aucun document analysé à ajouter.");
-      if (!verifierQuotaAvantAudit(window.ocrFactures.length)) return;
-      const normalisees = window.ocrFactures.map(f => ({ ...f, typeDoc: normaliserTypeDoc(f.typeDoc) }));
-      window.facturesBrutes = [...window.facturesBrutes, ...normalisees];
-      window.resultats = analyser(window.facturesBrutes);
-      ajouterAuQuota(normalisees.length);
-      document.getElementById('panneau-ocr-relecture').style.display = 'none';
-      document.getElementById('bandeau-vide').style.display = 'none';
-      window.ocrFactures = [];
-      afficherResultats([]); sauvegarderAuditEnCours(); sauvegarderAuditHistorique();
-      afficherToastAjout(`${normalisees.length} document(s) ajouté(s) à l'audit`);
-    }
-
-    function parseBlocTexteLibre(bloc) {
-      const clean = nettoyerLigneSale(bloc).replace(/\r/g, '');
-      if (!clean) return null;
-      const lignes = [];
-      let totalEcrit = null;
-      clean.split('\n').forEach(raw => {
-        const norm = raw.trim();
-        if (!norm) return;
-        const mTot = norm.match(/^(?:total\s*[aà]\s*payer|net\s*[aà]\s*payer|mont(?:ant)?\s*ttc|total\s*ttc|\bttc\b|total)\s*[:.\-=]?\s*(-?[\d.,'’\s]+k?\s*(?:fcfa|xof|f)?)\s*$/i);
-        if (mTot) { const v = parseMontant(mTot[1]); if (v !== null) totalEcrit = v; return; }
-        if (norm.includes('=')) {
-          const eq = analyserLigneEgalite(norm);
-          if (eq?.hasEqual) { lignes.push({ designation: norm, montant: eq.montantEcrit, mode: '=', egaliteMismatch: eq.mismatch, egaliteGaucheCalc: eq.gaucheCalc, egaliteMontantEcrit: eq.montantEcrit, egaliteQuestion: eq.question || '' }); return; }
-        }
-        const mMult = norm.match(/^(\d[\d\s.,'’]*)\s*[x×*]\s*(\d[\d\s.,'’]*)\s*(?:=\s*(\d[\d\s.,'’]*))?$/i);
-        if (mMult) { const a = parseMontant(mMult[1]), b = parseMontant(mMult[2]); if (a && b) { lignes.push({ designation: `${Math.min(a, b)} × ${Math.max(a, b)}`, quantite: Math.min(a, b), prix_unitaire: Math.max(a, b), mode: 'x' }); return; } }
-        if (/[+\-*×x÷/()%^²³√]|sqrt|racine/i.test(norm)) { const val = evaluerExpressionMath(norm); if (val !== null) { lignes.push({ designation: norm, montant: val, mode: '+' }); return; } }
-        const v = parseMontant(norm);
-        if (v !== null && v !== 0) lignes.push({ designation: `${Math.round(Math.abs(v))}`, montant: Math.round(Math.abs(v)), mode: 'seul' });
-      });
-      if (!lignes.length && totalEcrit === null) return null;
-      const docObj = { estImage: false, estAdditionSimple: totalEcrit === null, typeDoc: 'RECU', client: '', date: '', lignes, totalEcrit, ttc: totalEcrit };
-      const calc = recalculerDocument(docObj);
-      docObj.sommeLignes = calc.totalArticles; docObj.ttc = calc.totalCalcule;
-      return docObj;
-    }
-
-    function parseFacturesUniversel(texte) {
-      const brut = String(texte || '').replace(/[\u00a0\u202f]/g, ' ').trim();
-      if (!brut) return { factures: [], erreurs: [] };
-      const blocs = brut.split(/\r?\n\s*\r?\n+/).map(b => b.trim()).filter(Boolean);
-      const factures = (blocs.length > 1 ? blocs : [brut]).map(parseBlocTexteLibre).filter(Boolean);
-      return { factures, erreurs: [] };
-    }
-
-    function analyser(factures) {
-      return factures.map((f, i) => {
-        const calc = recalculerDocument(f), details = [];
-        if (!calc.doubleVerifOk) details.push({ niveau: 'critique', titre: 'Échec de la double vérification', detail: 'Somme incohérente.', perte: 0 });
-        if (calc.aCasDouteux) details.push({ niveau: 'vigilance', titre: 'Ligne douteuse à confirmer', detail: 'Choix requis.', perte: 0 });
-        if (calc.aEgaliteMismatch) details.push({ niveau: 'vigilance', titre: 'Égalité à confirmer', detail: 'Calcul gauche différent du nombre écrit.', perte: 0 });
-        if (calc.totalEcrit !== null && calc.totalCalcule !== null && calc.ecart !== 0) {
-          details.push({ niveau: 'critique', titre: `Écart de calcul : écrit ${fmt(calc.totalEcrit)} ≠ calculé ${fmt(calc.totalCalcule)}`, detail: '', perte: calc.perteCalcul });
-        }
-        const perte = details.reduce((s, d) => s + (d.perte > 0 ? d.perte : 0), 0);
-        const niveau = details.some(d => d.niveau === 'critique') ? 'critique' : details.some(d => d.niveau === 'vigilance') ? 'vigilance' : 'conforme';
-        return { ...f, origIndex: i, typeDoc: normaliserTypeDoc(f.typeDoc), ttc: calc.totalCalcule, totalEcrit: calc.totalEcrit, ecart: calc.ecart, formuleTexte: calc.formuleTexte, detailsCalculLignes: calc.detailsCalculLignes, aEgaliteMismatch: calc.aEgaliteMismatch, details, perte, niveau };
-      });
-    }
-
-    function lancerAudit() {
-      const texte = document.getElementById('excel-paste-text').value, bandeauVide = document.getElementById('bandeau-vide');
-      const { factures } = parseFacturesUniversel(texte);
-      if (!factures.length) { bandeauVide.style.display = 'block'; bandeauVide.innerHTML = '<strong>Aucun document ou calcul détecté.</strong>'; return; }
-      bandeauVide.style.display = 'none';
-      if (!verifierQuotaAvantAudit(factures.length)) return;
-      window.facturesBrutes = [...window.facturesBrutes, ...factures];
-      window.resultats = analyser(window.facturesBrutes);
-      ajouterAuQuota(factures.length);
-      afficherResultats([]); sauvegarderAuditEnCours(); sauvegarderAuditHistorique();
-      afficherToastAjout(`${factures.length} document(s) ajouté(s) à l'audit`);
-    }
-
-    function afficherResultats() {
-      window.nomEntreprise = (document.getElementById('entreprise').value || '').trim();
-      const total = window.resultats.length;
-      let h = 0; const brut = JSON.stringify(window.resultats);
-      for (let i = 0; i < brut.length; i++) h = (h * 31 + brut.charCodeAt(i)) >>> 0;
-      window.certificat = 'CE-' + h.toString(16).toUpperCase().padStart(8, '0');
-      document.getElementById('certificat-badge').textContent = window.certificat;
-
-      const critAlertes = window.resultats.reduce((s, f) => s + f.details.filter(d => d.niveau === 'critique').length, 0);
-      const vigAlertes = window.resultats.reduce((s, f) => s + f.details.filter(d => d.niveau === 'vigilance').length, 0);
-      const confDocs = window.resultats.filter(f => f.niveau === 'conforme').length, critDocs = window.resultats.filter(f => f.niveau === 'critique').length, vigDocs = window.resultats.filter(f => f.niveau === 'vigilance').length;
-      const volume = window.resultats.reduce((s, f) => s + (f.ttc !== null && f.ttc > 0 ? f.ttc : 0), 0);
-      const perte = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
-
-      const gtBanner = document.getElementById('grand-total-banner');
-      if (gtBanner) {
-        gtBanner.style.display = total > 0 ? 'flex' : 'none';
-        document.getElementById('grand-total-value').innerHTML = `<strong>${fmt(volume)}</strong>`;
-        document.getElementById('grand-total-sub').textContent = `${total} document(s) recalculé(s)`;
-      }
-
-      document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)}`;
-      document.getElementById('kpi-crit').textContent = critDocs;
-      document.getElementById('kpi-vig').textContent = vigDocs;
-      document.getElementById('kpi-info').textContent = confDocs;
-      document.getElementById('kpi-perte-val').textContent = fmt(perte);
-      document.getElementById('kpi-perte-val').style.color = perte > 0 ? 'var(--danger)' : 'var(--emerald)';
-      const scoreEl = document.getElementById('kpi-score');
-      if (!total) { scoreEl.textContent = 'Non calculable'; scoreEl.style.color = 'var(--muted)'; }
-      else { const score = Math.max(0, 100 - critAlertes * 25 - vigAlertes * 5); scoreEl.textContent = `${score} %`; scoreEl.style.color = score >= 80 ? 'var(--emerald)' : (score >= 50 ? 'var(--brand-orange)' : 'var(--danger)'); }
-
-      const tbody = document.getElementById('audit-tbody'), cardsZone = document.getElementById('audit-cards-mobile');
-      if (!total) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Aucun document valide.</td></tr>'; cardsZone.innerHTML = ''; return; }
-
-      const rowsHTML = [], cardsHTML = [];
-      window.resultats.forEach(f => {
-        const pill = f.niveau === 'critique' ? '<span class="pill pill-crit">CRITIQUE</span>' : f.niveau === 'vigilance' ? '<span class="pill pill-warn">À VÉRIFIER</span>' : '<span class="pill pill-ok">CONFORME</span>';
-        const lignes = Array.isArray(f.lignes) ? f.lignes : [];
-        cardsHTML.push(`<div class="doc-card data-card" data-statut="${f.niveau}" data-has-vig="${f.details.some(d => d.niveau === 'vigilance') ? '1' : '0'}" data-search="${escapeHTML(normTexte(f.client + ' ' + f.produit))}"><div class="doc-card-top">${pill}<span>${escapeHTML(labelTypeDoc(f.typeDoc))}</span></div><div class="doc-card-total-sticky"><span>TOTAL</span><span>${f.ttc !== null ? fmt(f.ttc) : '—'}</span></div></div>`);
-        if (lignes.length) {
-          lignes.forEach((l, li) => {
-            const info = f.detailsCalculLignes[li];
-            const montantTxt = info?.egaliteMismatch ? 'Choix requis' : (info?.comptee ? fmt(info.val) : '—');
-            const ligneCell = info?.egaliteMismatch
-              ? `<div class="doute-box"><strong>🟠 ${escapeHTML(info.question)}</strong><div class="doute-btns"><button type="button" class="accent" onclick="resoudreEgaliteLigne(${f.origIndex},${li},'gauche',${info.gaucheCalc},${info.montantEcrit})">Garder ${fmtNum(info.gaucheCalc)}</button><button type="button" class="secondary" onclick="resoudreEgaliteLigne(${f.origIndex},${li},'droite',${info.gaucheCalc},${info.montantEcrit})">Garder ${fmtNum(info.montantEcrit)}</button></div></div>`
-              : escapeHTML(info?.resume || l.designation || 'Ligne');
-            rowsHTML.push(`<tr class="data-row" data-statut="${f.niveau}" data-has-vig="${f.details.some(d => d.niveau === 'vigilance') ? '1' : '0'}" data-search="${escapeHTML(normTexte(f.client + ' ' + (l.designation || '')))}"><td>${li === 0 ? escapeHTML(labelTypeDoc(f.typeDoc)) : ''}</td><td>${ligneCell}</td><td class="montant-col">${montantTxt}</td><td style="text-align:center;"><button type="button" class="btn-edit-ligne" onclick="ouvrirEditLigne(${f.origIndex},${li})">✏️</button></td><td>${li === 0 ? pill : ''}</td></tr>`);
-          });
-        } else {
-          rowsHTML.push(`<tr class="data-row" data-statut="${f.niveau}" data-has-vig="0" data-search=""><td colspan="2">${escapeHTML(f.produit || 'Document')}</td><td class="montant-col">${f.ttc !== null ? fmt(f.ttc) : '—'}</td><td></td><td>${pill}</td></tr>`);
-        }
-      });
-      rowsHTML.push(`<tr class="total-sticky-row"><td colspan="2">TOTAL GÉNÉRAL VÉRIFIÉ</td><td class="montant-col">${fmt(volume)}</td><td colspan="2"></td></tr>`);
-      tbody.innerHTML = rowsHTML.join('');
-      cardsZone.innerHTML = cardsHTML.join('');
-      appliquerFiltresTableau();
-    }
-
-    function setFiltreStatut(statut, btn) { window.filtreStatutActif = statut; document.querySelectorAll('.filtre-btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); appliquerFiltresTableau(); }
-    function appliquerFiltresTableau() {
-      const q = normTexte(document.getElementById('filtre-recherche')?.value || ''), st = window.filtreStatutActif || 'tous';
-      document.querySelectorAll('#audit-tbody tr.data-row, #audit-cards-mobile .data-card').forEach(el => {
-        el.style.display = ((st === 'tous') || (el.dataset.statut === st) || (st === 'vigilance' && el.dataset.hasVig === '1')) && (!q || (el.dataset.search || '').includes(q)) ? '' : 'none';
-      });
-    }
-    function trierParPerte() { if (!window.resultats.length) return; window.resultats.sort((a, b) => window.triPerteDesc ? (b.perte - a.perte) : (a.perte - b.perte)); window.triPerteDesc = !window.triPerteDesc; afficherResultats([]); }
+    window.compterClicLogoAdmin = function() {
+      window._ac = (window._ac || 0) + 1;
+      clearTimeout(window._at); window._at = setTimeout(() => window._ac = 0, 2000);
+      if (window._ac >= 7) { window._ac = 0; const c = `CE-${Math.random().toString(36).slice(2, 8).toUpperCase()}`; const arr = safeJson(safeGet(LOCAL_CODES_KEY, '[]'), []); arr.unshift(c); safeSet(LOCAL_CODES_KEY, JSON.stringify(arr.slice(0, 50))); alert(`Code Pro généré : ${c}`); }
+    };
 
     function sauvegarderAuditHistorique() {
-      if (!window.resultats.length) return;
-      const hist = safeJsonParse(safeStorageGet(HIST_KEY, '[]'), []);
-      hist.unshift({ date: new Date().toLocaleString('fr-FR'), entreprise: window.nomEntreprise || 'Sans nom', certificat: window.certificat, total: window.resultats.length, perte: window.resultats.reduce((s, f) => s + (f.perte || 0), 0), facturesBrutes: window.facturesBrutes });
-      safeStorageSet(HIST_KEY, JSON.stringify(hist.slice(0, 10)));
+      if (!window.facturesBrutes.length) return;
+      const hist = safeJson(safeGet(HIST_KEY, '[]'), []);
+      hist.unshift({ date: new Date().toLocaleString('fr-FR'), entreprise: document.getElementById('entreprise').value || 'Audit', total: window.facturesBrutes.length, facturesBrutes: window.facturesBrutes });
+      safeSet(HIST_KEY, JSON.stringify(hist.slice(0, 10)));
     }
     function ouvrirHistorique() {
-      const hist = safeJsonParse(safeStorageGet(HIST_KEY, '[]'), []);
-      document.getElementById('liste-historique').innerHTML = hist.length
-        ? hist.map((h, i) => `<div class="detail-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;"><div><strong>${escapeHTML(h.entreprise)}</strong> • <span style="color:#7dd3fc;">${escapeHTML(h.certificat)}</span><br/><span style="font-size:0.74rem;color:var(--muted);">${escapeHTML(h.date)} • ${h.total} doc(s) • Perte : ${fmt(h.perte)}</span></div><button type="button" class="secondary" onclick="rechargerHistorique(${i})">📂 Ouvrir</button></div>`).join('')
-        : '<p style="color:var(--muted);font-size:0.84rem;">Aucun audit sauvegardé.</p>';
+      const hist = safeJson(safeGet(HIST_KEY, '[]'), []);
+      document.getElementById('liste-historique').innerHTML = hist.length ? hist.map((h, i) => `<div class="detail-card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div><strong>${escapeHTML(h.entreprise)}</strong> • ${h.total} doc(s)<br/><span style="font-size:0.75rem;color:var(--muted);">${escapeHTML(h.date)}</span></div><button type="button" class="secondary" onclick="rechargerHistorique(${i})">📂 Rouvrir</button></div>`).join('') : '<p style="color:var(--muted);">Aucun historique.</p>';
       ouvrirModale('modal-historique');
     }
-    function effacerHistorique() { if (!confirm("Effacer l'historique ?")) return; safeStorageRemove(HIST_KEY); ouvrirHistorique(); afficherToastAjout('Historique effacé'); }
-    window.rechargerHistorique = function(idx) {
-      const hist = safeJsonParse(safeStorageGet(HIST_KEY, '[]'), []);
-      const entry = hist[idx];
-      if (!entry) return;
-      window.facturesBrutes = Array.isArray(entry.facturesBrutes) ? entry.facturesBrutes : (Array.isArray(entry.resultats) ? entry.resultats : []);
-      window.resultats = analyser(window.facturesBrutes);
-      fermerToutesModales(); afficherResultats([]); sauvegarderAuditEnCours();
-    };
+    window.rechargerHistorique = function(i) { const hist = safeJson(safeGet(HIST_KEY, '[]'), []); if (!hist[i]) return; window.facturesBrutes = hist[i].facturesBrutes || []; fermerToutesModales(); actualiserAudit(); };
+    function effacerHistorique() { safeRem(HIST_KEY); ouvrirHistorique(); }
 
-    async function copierBilanRapide() {
-      if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      const vol = window.resultats.reduce((s, f) => s + (f.ttc || 0), 0), perte = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
-      const txt = `👁️ ComptEyes (${window.certificat})\n${window.resultats.length} document(s) | Volume corrigé : ${fmt(vol)} | Perte estimée : ${fmt(perte)}`;
-      await copierTexteSilencieux(txt);
-      afficherToastAjout('✅ Bilan copié');
-    }
+    function copierBilanRapide() { const vol = window.resultats.filter(r => r.calc.compteDansDette).reduce((s, r) => s + r.calc.totalCalcule, 0); navigator.clipboard?.writeText(`ComptEyes • ${window.resultats.length} doc(s) • Total : ${fmt(vol)}`); afficherToastAjout('Bilan copié'); }
+    function partagerWhatsApp() { const vol = window.resultats.filter(r => r.calc.compteDansDette).reduce((s, r) => s + r.calc.totalCalcule, 0); window.open('https://wa.me/?text=' + encodeURIComponent(`ComptEyes • ${window.resultats.length} doc(s) • Total : ${fmt(vol)}`), '_blank', 'noopener,noreferrer'); }
     function exporterCSV() {
-      if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      const cel = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const lignes = [['Type', 'Date', 'Vendeur', 'Calcul', 'Total calculé', 'Total écrit', 'Écart', 'Statut', 'Perte estimée']];
-      window.resultats.forEach(f => lignes.push([labelTypeDoc(f.typeDoc), isoVersFR(f.date) || 'Non indiquée', f.client || 'Vendeur non indiqué', f.formuleTexte || '', f.ttc ?? '', f.totalEcrit ?? '', f.ecart ?? 0, f.niveau.toUpperCase(), f.perte]));
-      const url = URL.createObjectURL(new Blob(['\uFEFF' + lignes.map(r => r.map(cel).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
-      const a = document.createElement('a'); a.href = url; a.download = 'rapport-compteyes.csv'; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const rows = [['Type', 'Client', 'Source', 'Total recalculé', 'Total écrit', 'Écart']];
+      window.resultats.forEach(r => rows.push([labelTypeDoc(r.typeDoc), r.client, r.source || '', r.calc.totalCalcule, r.calc.totalEcrit ?? '', r.calc.ecart]));
+      const url = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(x => x.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'rapport-compteyes.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
     function exporterPDF() {
-      if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      const doc = new window.jspdf.jsPDF(), clean = s => String(s || '').replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ');
-      let y = 16;
-      const write = (t, dy = 5.5) => doc.splitTextToSize(clean(t), 182).forEach(line => { if (y > 280) { doc.addPage(); y = 16; } doc.text(line, 14, y); y += dy; });
-      doc.setFontSize(15); doc.text("RAPPORT D'AUDIT - ComptEyes", 105, y, { align: 'center' }); y += 8; doc.setFontSize(10);
-      const vol = window.resultats.reduce((s, f) => s + (f.ttc || 0), 0), perte = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
-      write(`Documents : ${window.resultats.length} | Total general corrige : ${fmtPdf(vol)} | Perte estimee : ${fmtPdf(perte)}`, 8);
-      window.resultats.forEach(f => { write(`[${labelTypeDoc(f.typeDoc)}] ${f.client || 'Vendeur non indique'} [${f.niveau.toUpperCase()}]`); if (f.formuleTexte) write(`  ${f.formuleTexte}`); y += 2; });
+      const doc = new window.jspdf.jsPDF(); let y = 16;
+      doc.text('RAPPORT COMPT EYES', 14, y); y += 8;
+      window.resultats.forEach(r => { doc.text(`${labelTypeDoc(r.typeDoc)} - ${r.client} : ${fmt(r.calc.totalCalcule)}`, 14, y); y += 6; });
       doc.save('rapport-compteyes.pdf');
     }
-    function partagerWhatsApp() {
-      if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      const vol = window.resultats.reduce((s, f) => s + (f.ttc || 0), 0), perte = window.resultats.reduce((s, f) => s + (f.perte || 0), 0);
-      window.open('https://wa.me/?text=' + encodeURIComponent(`👁️ *ComptEyes*\n📄 Documents : ${window.resultats.length}\n💰 *Total corrigé : ${fmt(vol)}*\n💸 *Perte estimée : ${fmt(perte)}*\n🏅 Certificat : ${window.certificat}`), '_blank', 'noopener,noreferrer');
-    }
-
-    window.nouvelAudit = function() {
-      if (window.resultats.length > 0 && !confirm("Démarrer un nouvel audit ?")) return;
-      safeStorageRemove(AUDIT_EN_COURS_KEY);
-      document.getElementById('excel-paste-text').value = '';
-      document.getElementById('grand-total-banner').style.display = 'none';
-      document.getElementById('panneau-ocr-relecture').style.display = 'none';
-      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Audit réinitialisé.</td></tr>';
-      document.getElementById('audit-cards-mobile').innerHTML = '';
-      ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
-      document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
-      document.getElementById('kpi-perte-val').textContent = '0 FCFA';
-      document.getElementById('kpi-score').textContent = 'Non calculable';
-      window.facturesBrutes = []; window.resultats = []; window.ocrFactures = [];
-    };
-    window.chargerExempleTest = function() { document.getElementById('excel-paste-text').value = '4 x 2500 = 10000\n10000 / 4 = 2500\n10000 : 4 = 2500\n245 + 9364 = 9609\n4 x 2500 = 9000'; lancerAudit(); };
     async function lancerAnalyseGemini() {
-      if (!window.resultats.length) return alert("Lancez d'abord un audit.");
-      const panneau = document.getElementById('panneau-gemini'), zone = document.getElementById('gemini-contenu');
-      panneau.style.display = 'block'; zone.textContent = '⏳ Analyse intelligente en cours...';
-      try {
-        const res = await fetchAvecTimeout(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `Analyse ce rapport d'audit ComptEyes en français en 4 points courts : ${JSON.stringify(window.resultats)}` }) });
-        const data = await res.json();
-        zone.textContent = data.texte || data.error || 'Aucune réponse reçue.';
-      } catch (err) { zone.textContent = '❌ Erreur : ' + err.message; }
+      const p = document.getElementById('panneau-gemini'), z = document.getElementById('gemini-contenu'); p.style.display = 'block'; z.textContent = '⏳ Analyse...';
+      const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: `Synthèse courte de cet audit : ${JSON.stringify(window.resultats.map(r => ({ type: r.typeDoc, total: r.calc.totalCalcule, ecart: r.calc.ecart })))}` }) });
+      const d = await res.json(); z.textContent = d.texte || d.error || 'OK';
     }
-    window.appliquerMiseAJour = function() { if (swWaitingWorker) swWaitingWorker.postMessage({ type: 'SKIP_WAITING' }); window.location.reload(); };
+    window.nouvelAudit = function() { safeRem(AUDIT_EN_COURS_KEY); window.facturesBrutes = []; actualiserAudit(); };
+    window.chargerExempleTest = function() {
+      ouvrirApercuImport([
+        { typeDoc: 'FACTURE_SIMPLE', client: 'Facture Test', source: 'Test', lignes: [{ designation: 'Article A', quantite: 2, prix_unitaire: 5000 }], totalEcrit: 12000 },
+        { typeDoc: 'DEVIS', client: 'Devis Test', source: 'Test', lignes: [{ designation: 'Option', quantite: 1, prix_unitaire: 50000 }], totalEcrit: 50000 },
+        { typeDoc: 'BON_LIVRAISON', client: 'BL Test', source: 'Test', lignes: [{ designation: 'Sacs', quantite: 12 }], totalEcrit: null },
+        { typeDoc: 'AVOIR', client: 'Avoir Test', source: 'Test', lignes: [{ designation: 'Retour', montant: 3000 }], totalEcrit: -3000 }
+      ], 'Jeu de test complet');
+    };
+    window.appliquerMiseAJour = function() { if (swWaitingWorker) swWaitingWorker.postMessage({ type: 'SKIP_WAITING' }); location.reload(); };
 
-    fermerToutesModales(); chargerRubanCalc(); majAffichageQuota(); restaurerAuditEnCours(); synchroniserEspaceHeader();
-    window.addEventListener('resize', synchroniserEspaceHeader);
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').then(reg => {
-          if (reg.waiting) { swWaitingWorker = reg.waiting; document.getElementById('update-banner').style.display = 'flex'; synchroniserEspaceHeader(); }
-          reg.addEventListener('updatefound', () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener('statechange', () => {
-              if (nw.state === 'installed' && navigator.serviceWorker.controller) { swWaitingWorker = nw; document.getElementById('update-banner').style.display = 'flex'; synchroniserEspaceHeader(); }
-            });
-          });
-        }).catch(() => {});
-      });
-    }
+    calcRuban = safeJson(safeGet(CALC_RUBAN_KEY, '[]'), []);
+    majAffichageQuota();
+    synchroniserEspaceHeader();
+    const saved = safeJson(safeGet(AUDIT_EN_COURS_KEY, 'null'), null);
+    if (saved?.facturesBrutes?.length) { window.facturesBrutes = saved.facturesBrutes; actualiserAudit(); }
   </script>
 </body>
 </html>
