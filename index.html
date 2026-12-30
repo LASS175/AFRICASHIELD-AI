@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ComptEyes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>ComptEyes — L'œil sur vos comptes</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
@@ -40,6 +46,7 @@
     button:disabled { opacity: 0.42; cursor: not-allowed; }
     button.accent { background: var(--emerald); color: #052e16; border-color: transparent; }
     button.secondary { background: var(--surface-2); color: var(--text); }
+    button.btn-install { background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.24)); color: #ecfdf5; border-color: rgba(16, 185, 129, 0.65); padding: 7px 10px; font-size: 0.78rem; }
     button.btn-clear { background: rgba(239, 68, 68, 0.16); color: #fecaca; border-color: rgba(239, 68, 68, 0.45); padding: 7px 10px; font-size: 0.78rem; }
     button.btn-file { background: rgba(56, 189, 248, 0.18); color: #bae6fd; border-color: rgba(56, 189, 248, 0.5); }
     button.cam-btn { background: rgba(249, 115, 22, 0.2); color: #fed7aa; border-color: rgba(249, 115, 22, 0.55); }
@@ -65,7 +72,6 @@
     @media (max-width: 768px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .pill-info { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
-    .pill-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .pill-crit { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
     .doc-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
     .doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -114,6 +120,7 @@
         <p>L'œil sur vos comptes</p>
       </div>
       <div class="header-actions">
+        <button type="button" id="btn-installer-app" class="btn-install" onclick="installerApplication()">📲 Installer</button>
         <button type="button" class="secondary" onclick="ouvrirHistorique()">📜 Historique</button>
         <button type="button" class="cam-btn" onclick="ouvrirCalculatrice()">🧮 Calculatrice</button>
         <button type="button" class="btn-clear" onclick="window.nouvelAudit()">🔄 Nouvel audit</button>
@@ -185,7 +192,7 @@
         <input type="file" id="doc-file" accept=".xlsx,.xls,.csv,.pdf,.txt" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
 
         <div id="ocr-progress" class="ocr-progress"></div>
-        <textarea id="excel-paste-text" rows="5" placeholder="Collez un tableau CSV (;), une facture (ex: Article A : 2 x 5000 HT, TVA 18%) ou une liste manuscrite..."></textarea>
+        <textarea id="excel-paste-text" rows="5" placeholder="Collez un tableau CSV (;), une facture (ex: Article A : 2 x 5000 HT, TVA 18%) ou une liste commerçant (2 sacs de riz: 20000)..."></textarea>
 
         <div class="row" style="margin-top:10px;">
           <button type="button" class="accent" onclick="lancerAudit()">🔍 Préparer l'aperçu</button>
@@ -194,6 +201,7 @@
           <button type="button" class="btn-wa export-gate" disabled onclick="partagerWhatsApp()">💬 Bilan WhatsApp</button>
           <button type="button" class="btn-pdf-global export-gate" disabled onclick="exporterPDF()">🖨️ Export PDF</button>
           <button type="button" class="secondary export-gate" disabled onclick="exporterCSV()">⬇️ Export CSV</button>
+          <button type="button" class="secondary export-gate" disabled onclick="exporterXLSX()">📊 Export XLSX</button>
         </div>
       </section>
 
@@ -233,6 +241,16 @@
 
     <footer><strong>ComptEyes</strong> — L'œil sur vos comptes • Conçu par Lanciné Doumbia</footer>
   </main>
+
+  <div id="modal-installer" class="modal-overlay">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><h3>📲 Installer ComptEyes</h3><button type="button" class="secondary" onclick="fermerModales()">✖</button></div>
+      <p id="install-guide-text" style="font-size:0.88rem;color:#e2e8f0;margin-bottom:12px;"></p>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" class="accent" onclick="fermerModales()">Compris</button>
+      </div>
+    </div>
+  </div>
 
   <div id="modal-feuilles-xlsx" class="modal-overlay">
     <div class="modal-box" style="max-width:440px;">
@@ -302,7 +320,7 @@
         <div style="font-weight:800;color:#6ee7b7;margin-bottom:6px;">+225 01 52 83 01 83</div>
         <div class="row"><button type="button" class="btn-wave" onclick="copierNumeroPaiement()">📋 Copier</button><a class="btn-wave" href="https://pay.wave.com/m/M_ci_Y7jFRzw9IYHv/c/ci/" target="_blank" rel="noopener noreferrer">💙 Wave</a></div>
       </div>
-      <input type="text" id="input-code-activation" placeholder="Code CE-XXXXXX" style="width:100%;margin-bottom:8px;text-transform:uppercase;" />
+      <input type="text" id="input-code-activation" placeholder="Code d'activation" style="width:100%;margin-bottom:8px;text-transform:uppercase;" />
       <div id="activation-msg" style="font-size:0.82rem;margin-bottom:8px;"></div>
       <div class="row" style="justify-content:flex-end;"><button type="button" class="accent" onclick="debloquerVersionComplete()">🔓 Débloquer</button></div>
     </div>
@@ -325,7 +343,7 @@
     const LOCAL_CODES_KEY = 'compteyes_codes_generes_locaux';
     const CALC_RUBAN_KEY = 'compteyes_calc_ruban';
 
-    let swWaitingWorker = null, camStream = null, camMode = 'audit', editCtx = null;
+    let swWaitingWorker = null, deferredInstallPrompt = null, camStream = null, camMode = 'audit', editCtx = null;
     let pendingWorkbook = null, pendingXlsxName = '', pendingDocs = [], validatedDocs = [];
     let calcExpr = '', calcRuban = [];
 
@@ -341,12 +359,54 @@
       BON_LIVRAISON: 'Bon de livraison', RECU: 'Reçu', TICKET: 'Ticket', AVOIR: 'Avoir', LISTE: 'Liste manuscrite'
     };
     const labelType = t => DOC_NAMES[t] || 'Liste manuscrite';
+    const stripAccents = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const formatDocTitle = doc => {
       const t = labelType(doc.type);
       const n = String(doc.nom || '').trim();
       if (!n) return t;
-      if (n.toLowerCase().startsWith(t.toLowerCase())) return n;
+      if (stripAccents(n).toLowerCase().startsWith(stripAccents(t).toLowerCase())) return n;
       return `${t} — ${n}`;
+    };
+
+    /* ==================== INSTALLATION / TÉLÉCHARGEMENT PWA ==================== */
+    function estDejaInstallee() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+    function majBoutonInstall() {
+      const btn = document.getElementById('btn-installer-app');
+      if (!btn) return;
+      if (estDejaInstallee()) {
+        btn.textContent = '✅ Installée';
+        btn.disabled = true;
+      } else {
+        btn.textContent = '📲 Installer';
+        btn.disabled = false;
+      }
+      syncHeader();
+    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      majBoutonInstall();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      majBoutonInstall();
+    });
+    window.installerApplication = async function() {
+      if (estDejaInstallee()) { majBoutonInstall(); return; }
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') majBoutonInstall();
+        return;
+      }
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      document.getElementById('install-guide-text').textContent = isIOS
+        ? "Sur iPhone / Safari : appuyez sur le bouton Partager (□↑) puis sur « Sur l'écran d'accueil »."
+        : "Sur téléphone / navigateur : ouvrez le menu (⋮) en haut à droite puis appuyez sur « Installer l'application » ou « Ajouter à l'écran d'accueil ».";
+      ouvrirModale('modal-installer');
     };
 
     function syncHeader() {
@@ -362,7 +422,7 @@
     function parseNum(v) {
       if (v === null || v === undefined || v === '') return null;
       if (typeof v === 'number') return Number.isFinite(v) ? v : null;
-      let s = String(v).replace(/[\u00a0\u202f]/g, ' ').replace(/f\s*cfa|xof|cfa|%/gi, '').trim();
+      let s = String(v).replace(/[\u00a0\u202f]/g, ' ').replace(/f\s*cfa|xof|cfa|\bf\b|%/gi, '').trim();
       if (!s) return null;
       const neg = s.startsWith('-') ? -1 : 1;
       s = s.replace(/^[+-]/, '').replace(/\s+/g, '').replace(',', '.');
@@ -370,7 +430,7 @@
     }
 
     function detectType(txt) {
-      const u = String(txt || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const u = stripAccents(txt).toUpperCase();
       if (/AVOIR/.test(u)) return 'AVOIR';
       if (/DEVIS/.test(u)) return 'DEVIS';
       if (/PROFORMA|PRO\s*FORMA/.test(u)) return 'PROFORMA';
@@ -382,186 +442,179 @@
       return 'LISTE';
     }
 
-    /* ==================== PARSING UNIFIÉ (1, 2, 3) ==================== */
+    /* ==================== PARSING UNIFIÉ ==================== */
     function parseFreeLine(line) {
       const raw = String(line || '').trim();
       if (!raw) return { kind: 'empty' };
-      const norm = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const norm = stripAccents(raw);
 
       if (/^(facture|devis|proforma|bon de commande|bon de livraison|recu|ticket|avoir|liste manuscrite)$/i.test(norm)) {
         return { kind: 'empty' };
       }
-
-      // Total écrit
+      if (/^(sous[-\s]?total|total\s+ht|total\s+ttc|net\s+a\s+payer)\b/i.test(norm)) {
+        const m = norm.match(/[:=\s]+(-?\d[\d\s.,]*)/);
+        return { kind: 'summary', label: raw, value: m ? parseNum(m[1]) : null };
+      }
+      if (/^(paye|acompte|avance)\b/i.test(norm)) {
+        const m = norm.match(/[:=\s]+(-?\d[\d\s.,]*)/);
+        return { kind: 'paid', value: m ? Math.abs(parseNum(m[1]) || 0) : 0 };
+      }
+      if (/^(reste(?:\s+a\s+payer)?|solde)\b/i.test(norm)) {
+        const m = norm.match(/[:=\s]+(-?\d[\d\s.,]*)/);
+        return { kind: 'due', value: m ? parseNum(m[1]) : null };
+      }
       const mTot = norm.match(/^(?:total(?:\s+(?:ttc|ecrit|general|a payer))?|=)\s*[:=\-]?\s*(.+)$/i);
       if (mTot) {
         const val = parseNum(mTot[1]);
         if (val !== null) return { kind: 'total', value: val };
       }
-
-      // TVA ligne séparée (taux % ou montant)
       const mTva = norm.match(/^tva\s*[:=\-]?\s*(.+)$/i);
       if (mTva) {
-        const valStr = mTva[1].trim();
-        if (valStr.includes('%')) {
-          const pct = parseNum(valStr);
-          if (pct !== null) return { kind: 'tva_rate', rate: pct };
-        }
-        const amt = parseNum(valStr);
-        if (amt !== null) return { kind: 'tva_amount', amount: amt };
+        const s = mTva[1].trim();
+        if (s.includes('%')) return { kind: 'tva_rate', rate: parseNum(s) };
+        return { kind: 'tva_amount', amount: parseNum(s) };
       }
-
-      // Format "Article A - Qté 2 - PU 5000 - TVA 18%"
+      const mFee = norm.match(/^(?:frais(?:\s+de)?\s+livraison|livraison|transport|timbre)\s*[:=\-]?\s*(.+)$/i);
+      if (mFee) {
+        const s = mFee[1].trim();
+        if (s.includes('%')) return { kind: 'fee_rate', label: raw, rate: parseNum(s) };
+        return { kind: 'fee_amount', label: raw, amount: parseNum(s) };
+      }
+      const mDisc = norm.match(/^(?:remise|rabais|escompte)\s*[:=\-]?\s*(.+)$/i);
+      if (mDisc) {
+        const s = mDisc[1].trim();
+        if (s.includes('%')) return { kind: 'discount_rate', label: raw, rate: parseNum(s) };
+        return { kind: 'discount_amount', label: raw, amount: parseNum(s) };
+      }
       const mKv = norm.match(/^(.*?)\s*[-–|]\s*qte?\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*[-–|]\s*pu?\s*[:=]?\s*(\d+(?:[.,]\d+)?)(?:\s*[-–|]\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
       if (mKv) {
         return { kind: 'item', designation: (mKv[1] || raw).trim(), quantite: parseNum(mKv[2]), prixUnitaire: parseNum(mKv[3]), tvaPct: parseNum(mKv[4]) };
       }
-
-      // Format "2 x Article A à 5000"
       const mQtyFirst = norm.match(/^(\d+(?:[.,]\d+)?)\s*[x×*]\s*(.+?)\s+(?:a|@)\s*(\d[\d\s.,]*)(?:\s*,?\s*(?:ht|ttc))?(?:\s*,?\s*tva\s*(\d+(?:[.,]\d+)?)\s*%)?$/i);
       if (mQtyFirst) {
         return { kind: 'item', designation: mQtyFirst[2].trim(), quantite: parseNum(mQtyFirst[1]), prixUnitaire: parseNum(mQtyFirst[3]), tvaPct: parseNum(mQtyFirst[4]) };
       }
-
-      // Format "Article A : 2 x 5000 HT, TVA 18%" ou "Article A 2 x 5000"
       const mArt = norm.match(/^(.*?)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,]*)(?:\s*,?\s*(?:ht|ttc))?(?:\s*,?\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%)?$/i);
       if (mArt) {
         const desig = (mArt[1] || '').replace(/[:\-]+$/, '').trim() || raw;
         return { kind: 'item', designation: desig, quantite: parseNum(mArt[2]), prixUnitaire: parseNum(mArt[3]), tvaPct: parseNum(mArt[4]) };
       }
-
-      // Format "Article A 5000"
-      const mLabelAmt = norm.match(/^([a-zA-Z][a-zA-Z0-9\s.'’/-]*?)\s+(-?\d[\d\s.,]*)\s*(?:fcfa|xof)?$/i);
+      const mColonAmt = norm.match(/^(\d+\s*[a-zA-Z].*?)\s*:\s*(-?\d[\d\s.,]*)\s*(?:f|fcfa|xof)?$/i);
+      if (mColonAmt) {
+        const amt = parseNum(mColonAmt[2]);
+        if (amt !== null) return { kind: 'item', designation: mColonAmt[1].trim(), montantDirect: amt };
+      }
+      const mLabelAmt = norm.match(/^([a-zA-Z][a-zA-Z0-9\s.'’/-]*?)\s+(-?\d[\d\s.,]*)\s*(?:f|fcfa|xof)?$/i);
       if (mLabelAmt) {
         const amt = parseNum(mLabelAmt[2]);
         if (amt !== null) return { kind: 'item', designation: mLabelAmt[1].trim(), montantDirect: amt };
       }
-
-      // Montant seul (sans préfixe "Article :")
       const solo = parseNum(norm);
       if (solo !== null) {
         return { kind: 'item', designation: `${fmtSp(Math.abs(solo))} FCFA`, montantDirect: solo };
       }
-
       return { kind: 'unknown', designation: raw };
     }
 
     function parseFreeBlock(bloc, idx, sourceOverride = 'Texte') {
       const segments = String(bloc || '')
-        .split(/\r?\n|\/(?=\s*(?:article|tva|total|qt[eé]|\d+\s*[x×*]))/i)
+        .split(/\r?\n|\/(?=\s*(?:article|tva|remise|rabais|escompte|total|sous[-\s]?total|paye|acompte|reste|solde|livraison|transport|timbre|qt[eé]|\d+\s*[x×*]))/i)
         .map(s => s.trim())
         .filter(Boolean);
 
       let type = detectType(bloc);
-      let totalEcrit = null;
-      let docTvaRate = null;
-      let docTvaAmount = null;
+      let totalEcrit = null, docTvaRate = null, docTvaAmount = null;
+      let feeRate = null, feeAmount = 0, discountRate = null, discountAmount = 0;
+      let paidAmount = null, dueEcrit = null;
       const lignes = [];
-      let numericOnlyLines = 0;
-      let itemLines = 0;
+      let numericOnlyLines = 0, itemLines = 0;
 
       segments.forEach(seg => {
         const p = parseFreeLine(seg);
-        if (p.kind === 'empty') return;
+        if (p.kind === 'empty' || p.kind === 'summary') return;
         if (p.kind === 'total') { totalEcrit = p.value; return; }
         if (p.kind === 'tva_rate') { docTvaRate = p.rate; return; }
-        if (p.kind === 'tva_amount') { docTvaAmount = p.amount; return; }
+        if (p.kind === 'tva_amount') { docTvaAmount = (docTvaAmount || 0) + (p.amount || 0); return; }
+        if (p.kind === 'fee_rate') { feeRate = (feeRate || 0) + (p.rate || 0); return; }
+        if (p.kind === 'fee_amount') { feeAmount += p.amount || 0; return; }
+        if (p.kind === 'discount_rate') { discountRate = (discountRate || 0) + (p.rate || 0); return; }
+        if (p.kind === 'discount_amount') { discountAmount += Math.abs(p.amount || 0); return; }
+        if (p.kind === 'paid') { paidAmount = (paidAmount || 0) + p.value; return; }
+        if (p.kind === 'due') { dueEcrit = p.value; return; }
         if (p.kind === 'item') {
           itemLines += 1;
           if (/^\d[\d\s]*\s*FCFA$/i.test(p.designation)) numericOnlyLines += 1;
-          lignes.push({
-            designation: p.designation,
-            quantite: p.quantite ?? null,
-            prixUnitaire: p.prixUnitaire ?? null,
-            tvaPct: p.tvaPct ?? null,
-            montantDirect: p.montantDirect ?? null
-          });
+          lignes.push({ designation: p.designation, quantite: p.quantite ?? null, prixUnitaire: p.prixUnitaire ?? null, tvaPct: p.tvaPct ?? null, montantDirect: p.montantDirect ?? null });
           return;
         }
         lignes.push({ designation: p.designation, unknown: true });
       });
 
-      if (type === 'LISTE' && itemLines >= 2 && numericOnlyLines === itemLines) {
-        type = 'LISTE';
-      } else if (type === 'LISTE' && (docTvaRate !== null || docTvaAmount !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null))) {
-        type = 'FACTURE';
-      }
+      if (type === 'LISTE' && itemLines >= 2 && numericOnlyLines === itemLines) type = 'LISTE';
+      else if (type === 'LISTE' && (docTvaRate !== null || docTvaAmount !== null || discountRate !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null))) type = 'FACTURE';
 
       return {
-        type,
-        nom: type === 'LISTE' ? `Liste ${idx + 1}` : `Doc ${idx + 1}`,
-        source: sourceOverride,
-        lignes,
-        totalEcrit,
-        docTvaRate,
-        docTvaAmount
+        type, nom: type === 'LISTE' ? `Liste ${idx + 1}` : `Doc ${idx + 1}`, source: sourceOverride,
+        lignes, totalEcrit, docTvaRate, docTvaAmount, feeRate, feeAmount, discountRate, discountAmount, paidAmount, dueEcrit
       };
     }
 
-    /* ==================== CALCULS AUTHENTIQUES ==================== */
     function calculerDoc(doc) {
       const type = doc.type || 'LISTE';
       const isDevis = type === 'DEVIS' || type === 'PROFORMA';
       const isAvoir = type === 'AVOIR';
       const lignes = Array.isArray(doc.lignes) ? doc.lignes : [];
-      let htTotal = 0, tvaFromLines = 0, hasPrice = false, unknownLines = 0;
+      let sousTotal = 0, tvaFromLines = 0, hasPrice = false, unknownLines = 0;
 
       const calcLines = lignes.map((l, idx) => {
-        if (l.unknown) {
-          unknownLines += 1;
-          return { designation: l.designation || `Ligne ${idx + 1}`, qte: null, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' };
-        }
-        const q = parseNum(l.quantite);
-        const pu = parseNum(l.prixUnitaire);
-        const tvaPct = parseNum(l.tvaPct) ?? 0;
-        const direct = parseNum(l.montantDirect);
-
+        if (l.unknown) { unknownLines += 1; return { designation: l.designation || `Ligne ${idx + 1}`, qte: null, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' }; }
+        const q = parseNum(l.quantite), pu = parseNum(l.prixUnitaire), tvaPct = parseNum(l.tvaPct) ?? 0, direct = parseNum(l.montantDirect);
         if (q !== null && pu !== null) {
           hasPrice = true;
-          let ht = q * pu;
-          let tva = ht * (tvaPct / 100);
+          let ht = q * pu, tva = ht * (tvaPct / 100);
           if (isAvoir) { ht = -Math.abs(ht); tva = -Math.abs(tva); }
-          htTotal += ht; tvaFromLines += tva;
+          sousTotal += ht; tvaFromLines += tva;
           return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu, tvaPct, ht, tva, ttc: ht + tva, status: 'ok' };
         }
         if (direct !== null) {
           hasPrice = true;
-          let ht = direct;
-          let tva = ht * (tvaPct / 100);
+          let ht = direct, tva = ht * (tvaPct / 100);
           if (isAvoir) { ht = -Math.abs(ht); tva = -Math.abs(tva); }
-          htTotal += ht; tvaFromLines += tva;
+          sousTotal += ht; tvaFromLines += tva;
           return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu: null, tvaPct, ht, tva, ttc: ht + tva, status: 'ok' };
         }
-        if (type === 'BON_LIVRAISON' && q !== null) {
-          return { designation: l.designation || `Article ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'bl_qty' };
-        }
+        if (type === 'BON_LIVRAISON' && q !== null) return { designation: l.designation || `Article ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'bl_qty' };
         unknownLines += 1;
         return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' };
       });
 
       const isBLSansPrix = type === 'BON_LIVRAISON' && !hasPrice;
-      const docRate = parseNum(doc.docTvaRate);
-      const docAmt = parseNum(doc.docTvaAmount);
+      const docRate = parseNum(doc.docTvaRate), docAmt = parseNum(doc.docTvaAmount);
       let tvaTotal = tvaFromLines;
       if (tvaTotal === 0) {
-        if (docRate !== null) tvaTotal = htTotal * (docRate / 100);
+        if (docRate !== null) tvaTotal = sousTotal * (docRate / 100);
         else if (docAmt !== null) tvaTotal = isAvoir ? -Math.abs(docAmt) : docAmt;
       }
-      const ttcTotal = isBLSansPrix ? 0 : (htTotal + tvaTotal);
+      const feeRate = parseNum(doc.feeRate), feeAmt = parseNum(doc.feeAmount) || 0;
+      const fraisTotal = feeAmt + (feeRate !== null ? sousTotal * (feeRate / 100) : 0);
+      const discRate = parseNum(doc.discountRate), discAmt = parseNum(doc.discountAmount) || 0;
+      const remiseTotal = discAmt + (discRate !== null ? sousTotal * (discRate / 100) : 0);
+      const ttcTotal = isBLSansPrix ? 0 : (sousTotal + tvaTotal + fraisTotal - remiseTotal);
+      const payeTotal = doc.paidAmount !== null && doc.paidAmount !== undefined ? Math.abs(parseNum(doc.paidAmount) || 0) : null;
+      const resteAPayer = payeTotal !== null ? (ttcTotal - payeTotal) : null;
 
       let totalEcrit = parseNum(doc.totalEcrit);
       if (isAvoir && totalEcrit !== null && totalEcrit > 0) totalEcrit = -totalEcrit;
-
       let ecart = 0;
-      if (!isDevis && !isBLSansPrix && totalEcrit !== null && hasPrice) {
-        ecart = totalEcrit - ttcTotal;
-      }
+      if (!isDevis && !isBLSansPrix && totalEcrit !== null && hasPrice) ecart = totalEcrit - ttcTotal;
+
       const hasEcart = Math.abs(ecart) > 0.01;
       const hasProblem = hasEcart || unknownLines > 0;
       const compteDansVolume = !isDevis && !isBLSansPrix;
 
       return {
-        lignes: calcLines, htTotal, tvaTotal, ttcTotal, totalEcrit, ecart,
+        lignes: calcLines, htTotal: sousTotal, tvaTotal, fraisTotal, remiseTotal, ttcTotal,
+        payeTotal, resteAPayer, dueEcrit: parseNum(doc.dueEcrit), totalEcrit, ecart,
         hasEcart, unknownLines, hasProblem, isDevis, isBLSansPrix, compteDansVolume,
         date: doc.date || new Date().toLocaleDateString('fr-FR')
       };
@@ -570,15 +623,24 @@
     function calculerScoreGlobal(items) {
       if (!items.length) return null;
       let score = 100;
-      items.forEach(it => {
-        if (it.calc.hasEcart) score -= 25;
-        score -= it.calc.unknownLines * 20;
-      });
+      items.forEach(it => { if (it.calc.hasEcart) score -= 25; score -= it.calc.unknownLines * 20; });
       return Math.max(0, score);
     }
 
-    /* ==================== APERÇU & RAPPORT ==================== */
     function setExportsEnabled(enabled) { document.querySelectorAll('.export-gate').forEach(b => b.disabled = !enabled); }
+
+    function recapHtml(c) {
+      return `<div class="doc-recap">
+        <span>Sous-total : <strong>${fmt(c.htTotal)}</strong></span>
+        ${c.tvaTotal ? `<span>+ TVA : <strong>${fmt(c.tvaTotal)}</strong></span>` : ''}
+        ${c.fraisTotal ? `<span>+ Frais : <strong>${fmt(c.fraisTotal)}</strong></span>` : ''}
+        ${c.remiseTotal ? `<span>- Remise : <strong>${fmt(c.remiseTotal)}</strong></span>` : ''}
+        <span>= Recalculé : <strong>${fmt(c.ttcTotal)}</strong></span>
+        ${c.payeTotal !== null ? `<span>Payé : <strong>${fmt(c.payeTotal)}</strong></span>` : ''}
+        ${c.resteAPayer !== null ? `<span>Reste : <strong>${fmt(c.resteAPayer)}</strong></span>` : ''}
+        ${c.totalEcrit !== null ? `<span>Écrit : <strong>${fmt(c.totalEcrit)}</strong></span>` : ''}
+      </div>`;
+    }
 
     function afficherApercu(docs, label) {
       pendingDocs = docs.filter(d => (d.lignes && d.lignes.length) || parseNum(d.totalEcrit) !== null);
@@ -588,32 +650,22 @@
         const c = calculerDoc(d);
         return `<div class="doc-card">
           <div class="doc-head"><strong>#${i + 1} ${esc(formatDocTitle(d))}</strong><span class="pill pill-info">${esc(d.source || 'Saisie')}</span></div>
-          <div class="doc-recap">
-            <span>HT : <strong>${fmt(c.htTotal)}</strong></span>
-            <span>TVA : <strong>${fmt(c.tvaTotal)}</strong></span>
-            <span>TTC recalculé : <strong>${fmt(c.ttcTotal)}</strong></span>
-            ${c.totalEcrit !== null ? `<span>Écrit : <strong>${fmt(c.totalEcrit)}</strong></span>` : ''}
-            ${c.hasEcart ? `<span style="color:#fca5a5;">Écart : <strong>${fmt(c.ecart)}</strong></span>` : ''}
-          </div>
+          ${recapHtml(c)}
+          ${c.hasEcart ? `<div class="doc-ecart-banner">Écart : ${fmt(c.ecart)}</div>` : ''}
           ${c.lignes.map(l => `<div class="line-card"><div class="line-left"><div class="line-desig">${esc(l.designation)}</div><div class="line-meta">${l.status === 'unknown' ? '⚠️ Non comprise' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-amount">${c.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div></div>`).join('')}
         </div>`;
       }).join('');
-      const ap = document.getElementById('panneau-apercu');
-      ap.style.display = 'block';
-      ap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const ap = document.getElementById('panneau-apercu'); ap.style.display = 'block'; ap.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function annulerApercu() { pendingDocs = []; document.getElementById('panneau-apercu').style.display = 'none'; }
 
     function validerApercu() {
-      if (!pendingDocs.length) return;
-      if (!verifierQuota(pendingDocs.length)) return;
+      if (!pendingDocs.length || !verifierQuota(pendingDocs.length)) return;
       validatedDocs = [...validatedDocs, ...pendingDocs.map(d => ({ ...d, date: d.date || new Date().toLocaleDateString('fr-FR') }))];
       ajouterQuota(pendingDocs.length);
       pendingDocs = [];
       document.getElementById('panneau-apercu').style.display = 'none';
-      rendreRapport();
-      sauvegarderHistorique();
-      setExportsEnabled(true);
+      rendreRapport(); sauvegarderHistorique(); setExportsEnabled(true);
       const t = document.getElementById('toast-ajout'); t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3500);
     }
 
@@ -630,7 +682,6 @@
       document.getElementById('grand-total-label').textContent = `Total général recalculé (${items.length} doc.)`;
       document.getElementById('grand-total-value').textContent = fmt(volume);
       document.getElementById('grand-total-sub').textContent = ecartTotal > 0 ? `Écart cumulé : ${fmt(ecartTotal)}` : 'Aucun écart de total';
-
       document.getElementById('kpi-docs').textContent = items.length;
       document.getElementById('kpi-volume').textContent = `Volume : ${fmt(volume)}`;
       document.getElementById('kpi-ecarts').textContent = nbProblemes;
@@ -643,59 +694,25 @@
         const badge = calc.hasProblem ? `<span class="pill pill-crit">${calc.hasEcart ? 'ÉCART' : 'À VÉRIFIER'}</span>` : '';
         const ecartBox = calc.hasEcart ? `<div class="doc-ecart-banner">Total écrit : ${fmt(calc.totalEcrit)} • Recalculé : ${fmt(calc.ttcTotal)} • Écart : ${fmt(calc.ecart)}</div>` : '';
         return `<div class="doc-card">
-          <div class="doc-head">
-            <div><strong>${esc(formatDocTitle(doc))}</strong> <span class="line-meta">(${esc(calc.date)})</span></div>
-            <div class="row">${badge}</div>
-          </div>
-          <div class="doc-recap">
-            <span>HT : <strong>${fmt(calc.htTotal)}</strong></span>
-            <span>TVA : <strong>${fmt(calc.tvaTotal)}</strong></span>
-            <span>TTC recalculé : <strong>${fmt(calc.ttcTotal)}</strong></span>
-            ${calc.isDevis ? '<span class="pill pill-info">Hors dette</span>' : ''}
-          </div>
+          <div class="doc-head"><div><strong>${esc(formatDocTitle(doc))}</strong> <span class="line-meta">(${esc(calc.date)})</span></div><div class="row">${badge}</div></div>
+          ${recapHtml(calc)}
           ${ecartBox}
-          ${calc.lignes.map((l, li) => `<div class="line-card">
-            <div class="line-left">
-              <div class="line-desig">${esc(l.designation)}</div>
-              <div class="line-meta">${l.status === 'unknown' ? '⚠️ Non compris' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div>
-            </div>
-            <div class="line-right">
-              <div class="line-amount">${calc.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div>
-              <button type="button" class="btn-edit" onclick="ouvrirEditLigne(${di},${li})">✏️</button>
-            </div>
-          </div>`).join('')}
+          ${calc.lignes.map((l, li) => `<div class="line-card"><div class="line-left"><div class="line-desig">${esc(l.designation)}</div><div class="line-meta">${l.status === 'unknown' ? '⚠️ Non comprise' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-right"><div class="line-amount">${calc.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div><button type="button" class="btn-edit" onclick="ouvrirEditLigne(${di},${li})">✏️</button></div></div>`).join('')}
         </div>`;
       }).join('');
     }
 
-    /* ==================== SAISIE & IMPORT ==================== */
     function parseRowsToDoc(rows, source, defaultType = 'FACTURE', nom = '') {
-      const lignes = [];
-      let totalEcrit = null;
-      let docTvaRate = null;
+      const lignes = []; let totalEcrit = null, docTvaRate = null;
       rows.forEach((cols, rIdx) => {
         const clean = cols.map(c => String(c ?? '').trim());
         const joined = clean.join(' ');
         if (!joined) return;
         if (rIdx === 0 && /d[eé]signation|article|quantit|prix|tva|total/i.test(joined)) return;
-        if (/^total/i.test(clean[0])) {
-          const t = clean.slice(1).map(parseNum).find(n => n !== null);
-          if (t !== undefined) totalEcrit = t;
-          return;
-        }
-        if (/^tva$/i.test(clean[0])) {
-          const r = clean.slice(1).map(parseNum).find(n => n !== null);
-          if (r !== undefined) docTvaRate = r;
-          return;
-        }
-        const desig = clean[0] || '';
-        const q = parseNum(clean[1]);
-        const pu = parseNum(clean[2]);
-        const tvaPct = parseNum(clean[3]);
-        const colTot = parseNum(clean[4]);
-        if (q !== null || pu !== null || colTot !== null) {
-          lignes.push({ designation: desig || `Ligne ${rIdx + 1}`, quantite: q, prixUnitaire: pu, tvaPct, montantDirect: (q === null || pu === null) ? colTot : null });
-        } else {
+        if (/^total/i.test(clean[0])) { const t = clean.slice(1).map(parseNum).find(n => n !== null); if (t !== undefined) totalEcrit = t; return; }
+        const desig = clean[0] || '', q = parseNum(clean[1]), pu = parseNum(clean[2]), tvaPct = parseNum(clean[3]), colTot = parseNum(clean[4]);
+        if (q !== null || pu !== null || colTot !== null) lignes.push({ designation: desig || `Ligne ${rIdx + 1}`, quantite: q, prixUnitaire: pu, tvaPct, montantDirect: (q === null || pu === null) ? colTot : null });
+        else {
           const p = parseFreeLine(desig);
           if (p.kind === 'item') lignes.push({ designation: p.designation, quantite: p.quantite ?? null, prixUnitaire: p.prixUnitaire ?? null, tvaPct: p.tvaPct ?? null, montantDirect: p.montantDirect ?? null });
           else if (p.kind === 'tva_rate') docTvaRate = p.rate;
@@ -711,23 +728,16 @@
       const bv = document.getElementById('bandeau-vide');
       if (!raw) { bv.style.display = 'block'; bv.textContent = 'Saisissez ou collez un document avant de lancer l’aperçu.'; return; }
       bv.style.display = 'none';
-
-      if (raw.includes(';')) {
+      if (raw.includes(';') && !raw.includes('/')) {
         const rows = raw.split(/\r?\n/).filter(Boolean).map(l => l.split(';'));
-        const doc = parseRowsToDoc(rows, 'Tableau CSV collé', 'FACTURE', 'Tableau importé');
-        if (!doc.lignes.length && doc.totalEcrit === null) { bv.style.display = 'block'; bv.textContent = 'Tableau CSV non reconnu.'; return; }
-        afficherApercu([doc], 'Tableau CSV');
-        return;
+        afficherApercu([parseRowsToDoc(rows, 'Tableau CSV collé', 'FACTURE', 'Tableau importé')], 'Tableau CSV'); return;
       }
-
       const blocs = raw.split(/\r?\n\s*\r?\n+/).filter(Boolean);
-      const docs = blocs.map((b, i) => parseFreeBlock(b, i, 'Saisie libre'));
-      afficherApercu(docs, 'Aperçu saisie');
+      afficherApercu(blocs.map((b, i) => parseFreeBlock(b, i, 'Saisie libre')), 'Aperçu saisie');
     }
 
     function gererFichiersUniversels(e) {
-      const files = Array.from(e.target.files || []);
-      e.target.value = '';
+      const files = Array.from(e.target.files || []); e.target.value = '';
       if (!files.length) return;
       const imgs = files.filter(f => f.type.startsWith('image/'));
       const docs = files.filter(f => !f.type.startsWith('image/'));
@@ -740,7 +750,6 @@
       try {
         if (ext === 'xlsx' || ext === 'xls') {
           const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array', cellFormula: true });
-          if (!wb.SheetNames.length) return alert('Fichier Excel illisible.');
           pendingWorkbook = wb; pendingXlsxName = file.name;
           if (wb.SheetNames.length > 1) {
             document.getElementById('liste-feuilles-xlsx').innerHTML = wb.SheetNames.map(n => `<label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" value="${esc(n)}" checked />${esc(n)}</label>`).join('');
@@ -748,23 +757,18 @@
           }
           const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
           afficherApercu([parseRowsToDoc(rows, `XLSX • ${wb.SheetNames[0]}`, 'FACTURE', file.name)], file.name);
-          return;
-        }
-        if (ext === 'csv' || ext === 'txt') {
+        } else if (ext === 'csv' || ext === 'txt') {
           const txt = new TextDecoder('utf-8').decode(await file.arrayBuffer());
           const rows = txt.split(/\r?\n/).filter(Boolean).map(l => l.split(/[;,\t]/));
           afficherApercu([parseRowsToDoc(rows, `CSV • ${file.name}`, 'FACTURE', file.name)], file.name);
-          return;
-        }
-        if (ext === 'pdf') {
+        } else if (ext === 'pdf') {
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
           const docs = [];
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
             const c = await page.getTextContent();
-            const txt = c.items.map(it => it.str).join(' ');
-            docs.push(parseFreeBlock(txt, p - 1, `PDF Page ${p}`));
+            docs.push(parseFreeBlock(c.items.map(it => it.str).join(' '), p - 1, `PDF Page ${p}`));
           }
           afficherApercu(docs, file.name);
         }
@@ -787,8 +791,7 @@
       const type = document.getElementById('new-doc-type').value;
       const nom = (document.getElementById('new-doc-nom').value || '').trim();
       const rows = (document.getElementById('new-doc-lignes').value || '').split(/\r?\n/).filter(Boolean).map(l => l.split('|'));
-      fermerModales();
-      afficherApercu([parseRowsToDoc(rows, 'Création', type, nom)], 'Nouveau document');
+      fermerModales(); afficherApercu([parseRowsToDoc(rows, 'Création', type, nom)], 'Nouveau document');
     };
 
     window.ouvrirEditLigne = function(di, li) {
@@ -811,7 +814,6 @@
       fermerModales(); rendreRapport(); sauvegarderHistorique();
     };
 
-    /* ==================== HISTORIQUE ==================== */
     function sauvegarderHistorique() {
       if (!validatedDocs.length) return;
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
@@ -836,8 +838,7 @@
     window.rechargerHistorique = function(i) {
       const hist = jsonS(getS(HIST_KEY, '[]'), []);
       if (!hist[i] || !Array.isArray(hist[i].docs)) return;
-      validatedDocs = hist[i].docs;
-      fermerModales(); rendreRapport(); setExportsEnabled(true);
+      validatedDocs = hist[i].docs; fermerModales(); rendreRapport(); setExportsEnabled(true);
     };
     window.supprimerAuditHistorique = function(i) {
       const hist = jsonS(getS(HIST_KEY, '[]'), []);
@@ -845,28 +846,31 @@
     };
     function effacerToutHistorique() { setS(HIST_KEY, '[]'); ouvrirHistorique(); }
 
-    /* ==================== EXPORT CSV EN VRAIES COLONNES & PDF ==================== */
     function exporterCSV() {
       if (!validatedDocs.length) return;
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
-      const cleanCell = v => String(v ?? '').replace(/;/g, ',').replace(/\r?\n/g, ' ');
-      const lines = ['sep=;', 'Type;Nom;Date;Designation;Qte;PU_HT;TVA_pct;HT;TVA;TTC_recalcule;Total_ecrit;Ecart'];
+      const clean = v => String(v ?? '').replace(/;/g, ',').replace(/\r?\n/g, ' ');
+      const lines = ['sep=;', 'Type;Nom;Date;Designation;Qte;PU_HT;TVA_pct;Sous_total;TVA;Frais;Remise;TTC_recalcule;Paye;Reste;Total_ecrit;Ecart'];
       items.forEach(({ doc, calc }) => {
-        calc.lignes.forEach(l => {
-          lines.push([
-            cleanCell(labelType(doc.type)), cleanCell(doc.nom || ''), cleanCell(calc.date),
-            cleanCell(l.designation), l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0,
-            Math.round(l.ht * 100) / 100, Math.round(l.tva * 100) / 100, Math.round(l.ttc * 100) / 100,
-            calc.totalEcrit ?? '', Math.round(calc.ecart * 100) / 100
-          ].join(';'));
-        });
+        calc.lignes.forEach(l => lines.push([clean(labelType(doc.type)), clean(doc.nom || ''), clean(calc.date), clean(l.designation), l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0, Math.round(l.ht * 100) / 100, Math.round(l.tva * 100) / 100, 0, 0, Math.round(l.ttc * 100) / 100, '', '', '', ''].join(';')));
+        lines.push([clean(labelType(doc.type)), clean(doc.nom || ''), clean(calc.date), 'RESUME DOCUMENT', '', '', '', Math.round(calc.htTotal), Math.round(calc.tvaTotal), Math.round(calc.fraisTotal), Math.round(calc.remiseTotal), Math.round(calc.ttcTotal), calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '', Math.round(calc.ecart * 100) / 100].join(';'));
       });
-      const vol = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
-      const ecart = items.reduce((s, x) => s + Math.abs(x.calc.ecart), 0);
-      lines.push('', `RESUME;;;;;;;${Math.round(vol)};;${Math.round(ecart)}`);
       const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a'); a.href = url; a.download = 'compteyes-audit.csv'; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exporterXLSX() {
+      if (!validatedDocs.length || !window.XLSX) return;
+      const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
+      const rows = [['Type', 'Nom', 'Date', 'Désignation', 'Qté', 'PU HT', 'TVA %', 'Sous-total', 'TVA', 'Frais', 'Remise', 'TTC recalculé', 'Payé', 'Reste', 'Total écrit', 'Écart']];
+      items.forEach(({ doc, calc }) => {
+        calc.lignes.forEach(l => rows.push([labelType(doc.type), doc.nom || '', calc.date, l.designation, l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0, l.ht, l.tva, 0, 0, l.ttc, '', '', '', '']));
+        rows.push([labelType(doc.type), doc.nom || '', calc.date, 'RESUME', '', '', '', calc.htTotal, calc.tvaTotal, calc.fraisTotal, calc.remiseTotal, calc.ttcTotal, calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '', calc.ecart]);
+      });
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Audit');
+      XLSX.writeFile(wb, 'compteyes-audit.xlsx');
     }
 
     function exporterPDF() {
@@ -877,13 +881,14 @@
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
       const vol = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
       const ecart = items.reduce((s, x) => s + Math.abs(x.calc.ecart), 0);
-      const score = calculerScoreGlobal(items);
       write('RAPPORT COMPT EYES');
-      write(`Score : ${score ?? '—'}% | Total recalcule : ${fmtSp(vol)} FCFA | Ecart : ${fmtSp(ecart)} FCFA`);
+      write(`Score : ${calculerScoreGlobal(items) ?? '—'}% | Total recalcule : ${fmtSp(vol)} FCFA | Ecart : ${fmtSp(ecart)} FCFA`);
       items.forEach(({ doc, calc }) => {
         write(`\n${calc.date} - ${formatDocTitle(doc)}`);
-        calc.lignes.forEach(l => write(`  ${l.designation} : ${fmtSp(l.ttc)} FCFA (HT ${fmtSp(l.ht)}, TVA ${fmtSp(l.tva)})`));
-        write(`  HT ${fmtSp(calc.htTotal)} | TVA ${fmtSp(calc.tvaTotal)} | TTC recalcule ${fmtSp(calc.ttcTotal)}${calc.totalEcrit !== null ? ` | Ecrit ${fmtSp(calc.totalEcrit)} | Ecart ${fmtSp(calc.ecart)}` : ''}`);
+        calc.lignes.forEach(l => write(`  ${l.designation} : ${fmtSp(l.ttc)} FCFA`));
+        write(`  Sous-total ${fmtSp(calc.htTotal)} | TVA ${fmtSp(calc.tvaTotal)} | Frais ${fmtSp(calc.fraisTotal)} | Remise ${fmtSp(calc.remiseTotal)} | Recalcule ${fmtSp(calc.ttcTotal)}`);
+        if (calc.payeTotal !== null) write(`  Paye : ${fmtSp(calc.payeTotal)} FCFA | Reste a payer : ${fmtSp(calc.resteAPayer)} FCFA`);
+        if (calc.totalEcrit !== null) write(`  Ecrit : ${fmtSp(calc.totalEcrit)} FCFA | Ecart : ${fmtSp(calc.ecart)} FCFA`);
       });
       docPdf.save('compteyes-audit.pdf');
     }
@@ -902,12 +907,10 @@
       alert(d.texte || 'Analyse terminée.');
     }
 
-    /* ==================== PHOTO / CAMÉRA & CALCULATRICE ==================== */
     async function traiterPhotosAudit(files) {
       const prog = document.getElementById('ocr-progress'); prog.style.display = 'block';
       const docs = [];
-      for (let i = 0; i < files.length; i++) {
-        const f = files[i];
+      for (const f of files) {
         prog.textContent = `Lecture photo : ${f.name}...`;
         const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
         const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'JSON strict {"type":"LISTE","nom":"","totalEcrit":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null}]}', imageBase64: b64, mimeType: f.type || 'image/jpeg' }) });
@@ -924,8 +927,7 @@
           docs.push({ type: p.type || 'LISTE', nom: p.nom || f.name, source: 'Photo', totalEcrit: p.totalEcrit, docTvaRate: p.docTvaRate, lignes });
         }
       }
-      prog.style.display = 'none';
-      afficherApercu(docs, `${files.length} photo(s)`);
+      prog.style.display = 'none'; afficherApercu(docs, `${files.length} photo(s)`);
     }
 
     function ouvrirCamera() { camMode = 'audit'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => { fermerModales(); document.getElementById('photo-file').click(); }); }
@@ -941,8 +943,7 @@
         if (mode === 'calc') {
           const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(file); });
           const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'Opération mathématique seule (ex 22:2) en JSON {"op":""}', imageBase64: b64, mimeType: 'image/jpeg' }) });
-          const d = await res.json();
-          const m = String(d.texte || '').match(/\{[\s\S]*\}/);
+          const d = await res.json(); const m = String(d.texte || '').match(/\{[\s\S]*\}/);
           if (m) { calcExpr = JSON.parse(m[0]).op || ''; calcValiderEgal(); }
         } else traiterPhotosAudit([file]);
       }, 'image/jpeg', 0.9);
@@ -967,7 +968,6 @@
     window.calcValiderEgal = function() { const v = evalCalc(calcExpr); const res = v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 }); calcRuban.unshift({ expr: calcExpr, res }); setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40))); rendreCalc(); };
     window.effacerRubanCalculatrice = function() { calcRuban = []; setS(CALC_RUBAN_KEY, '[]'); rendreCalc(); };
 
-    /* ==================== QUOTA & PRO ==================== */
     function estPro() { return (getS(LICENCE_KEY) === 'true' || getS(PRO_STORAGE_KEY) === 'OUI') && Date.now() <= (parseInt(getS(LICENCE_EXP_KEY, '0'), 10) || 0); }
     function getQuotaUsed() { return Math.max(0, parseInt(getS(QUOTA_COUNT_KEY, '0'), 10) || 0); }
     function ajouterQuota(n) { if (!estPro()) { setS(QUOTA_COUNT_KEY, String(getQuotaUsed() + n)); majQuota(); } }
@@ -995,13 +995,15 @@
     window.chargerExempleTest = function() {
       afficherApercu([
         parseFreeBlock('Article A : 2 x 5000 HT, TVA 18% / Article B : 1 x 10000 HT, TVA 18% / Total TTC 25000', 0, 'Test A'),
-        parseFreeBlock('245\n9364\n700\nTotal écrit 16138', 1, 'Test D')
-      ], 'Jeu de test A & D');
+        parseFreeBlock('2 sacs de riz: 20000 / 3sacs de riz: 25000 / 4 boîtes de tomates: 5000', 1, 'Test H'),
+        parseFreeBlock('10000 / 20000 / Remise 10% / Total 27000', 2, 'Test I'),
+        parseFreeBlock('10000 / 20000 / Total 30000 / Payé 20000 / Reste à payer 10000', 3, 'Test J')
+      ], 'Jeu de test A, H, I, J');
     };
     window.appliquerMiseAJour = function() { if (swWaitingWorker) swWaitingWorker.postMessage({ type: 'SKIP_WAITING' }); location.reload(); };
 
     calcRuban = jsonS(getS(CALC_RUBAN_KEY, '[]'), []);
-    majQuota(); syncHeader(); setExportsEnabled(false);
+    majQuota(); majBoutonInstall(); setExportsEnabled(false);
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').then(reg => {
         if (reg.waiting) { swWaitingWorker = reg.waiting; document.getElementById('update-banner').style.display = 'flex'; }
