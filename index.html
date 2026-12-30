@@ -31,7 +31,7 @@
       line-height: 1.45;
       padding-top: var(--header-offset);
     }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 14px; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 10px; }
     #update-banner {
       display: none;
       align-items: center;
@@ -63,10 +63,7 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand {
-      flex: 1 1 220px;
-      min-width: 0;
-    }
+    .brand { flex: 1 1 220px; min-width: 0; }
     .brand h1 {
       font-size: 1.28rem;
       display: inline-flex;
@@ -98,13 +95,7 @@
       text-overflow: ellipsis;
     }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
     button, select, input, textarea {
       font-family: inherit;
       color: var(--text);
@@ -156,6 +147,7 @@
       padding: 14px;
       margin-bottom: 14px;
     }
+    .card-resultats { padding: 12px 10px; }
     .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 800; margin-bottom: 12px; }
     .activity-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .activity-label { font-size: 0.82rem; color: var(--muted); }
@@ -178,13 +170,13 @@
       border: 1px solid rgba(16, 185, 129, 0.6);
     }
     .grand-total-label { font-size: 0.95rem; font-weight: 800; color: #ecfdf5; }
-    .grand-total-value { font-size: 1.35rem; color: #a7f3d0; text-align: right; }
-    .grand-total-ecrit { font-size: 0.78rem; color: #fed7aa; text-align: right; }
+    .grand-total-value { font-size: 1.35rem; color: #a7f3d0; text-align: right; font-variant-numeric: tabular-nums; }
+    .grand-total-ecrit { font-size: 0.78rem; color: #fed7aa; text-align: right; font-variant-numeric: tabular-nums; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
     .kpi-full-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .kpi .label { font-size: 0.76rem; color: var(--muted); }
-    .kpi .value { font-size: 1.3rem; font-weight: 800; margin: 4px 0; }
+    .kpi .value { font-size: 1.3rem; font-weight: 800; margin: 4px 0; font-variant-numeric: tabular-nums; }
     .kpi .sub { font-size: 0.74rem; color: var(--muted); }
     .filtre-btn.active { background: var(--sky); color: #082f49; border-color: transparent; }
     .pill { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
@@ -192,12 +184,39 @@
     .pill-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .pill-warn { background: rgba(249, 115, 22, 0.22); color: #fed7aa; }
     .pill-crit { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
-    .table-scroll-box { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { text-align: left; color: var(--muted); font-size: 0.74rem; }
+    .table-scroll-box {
+      overflow: auto;
+      max-height: min(62vh, 560px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.45);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { text-align: left; color: var(--muted); font-size: 0.78rem; position: sticky; top: 0; background: var(--surface); z-index: 2; }
+    .montant-col { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
+    .total-sticky-row td {
+      position: sticky;
+      bottom: 0;
+      background: #0f2922;
+      border-top: 2px solid var(--emerald);
+      color: #ecfdf5;
+      font-weight: 900;
+      font-size: 1.12rem;
+      z-index: 3;
+      padding: 13px 12px;
+    }
     .cards-mobile-list { display: none; }
+    .cards-scroll-box {
+      max-height: min(64vh, 580px);
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: rgba(15, 23, 42, 0.45);
+    }
     @media (max-width: 768px) {
+      .container { padding: 0 6px; }
       header { padding: 10px 0; min-height: 68px; }
       .header-inner { gap: 8px; }
       .brand { flex: 1 1 100%; }
@@ -212,27 +231,82 @@
       .cards-mobile-list { display: flex; flex-direction: column; gap: 10px; }
     }
     .doc-card, .detail-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .doc-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .doc-card-vendor { font-weight: 800; font-size: 0.95rem; }
-    .doc-card-vendor.muted { color: var(--muted); }
-    .doc-card-date { font-size: 0.76rem; color: var(--muted); margin: 4px 0 8px; display: flex; align-items: center; gap: 6px; }
-    .doc-card-amounts-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(15, 23, 42, 0.6); padding: 8px; border-radius: 8px; margin-bottom: 8px; font-size: 0.76rem; }
+    .doc-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .doc-meta-info { font-size: 0.72rem; color: var(--muted); margin: 4px 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .doc-card-amounts-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: rgba(15, 23, 42, 0.6); padding: 8px; border-radius: 8px; margin-bottom: 8px; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
     .doc-card-amounts-3 .lbl { color: var(--muted); font-size: 0.68rem; }
-    .calc-formula-box { background: rgba(15, 23, 42, 0.75); border-left: 3px solid var(--sky); padding: 6px 8px; border-radius: 6px; font-size: 0.74rem; color: #cbd5e1; margin: 6px 0; }
-    .doc-card-articles-bar { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 4px; }
-    .doc-card-articles-box { display: none; margin-bottom: 8px; }
-    .doc-card-articles-box.open { display: block; }
-    .doc-article-row { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 6px; background: rgba(15, 23, 42, 0.55); margin-top: 4px; font-size: 0.76rem; cursor: pointer; }
-    .doc-card-total-row { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid var(--border); font-size: 0.9rem; }
-    .doc-card-perte { margin-top: 6px; color: #fca5a5; font-size: 0.78rem; font-weight: 800; }
+    .doc-lines-list { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 10px; }
+    .doc-article-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 10px;
+      min-height: 54px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .doc-article-desc {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .doc-article-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .doc-article-amount {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      min-width: 96px;
+    }
+    .btn-edit-ligne {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .doc-card-total-sticky {
+      position: sticky;
+      bottom: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 10px;
+      margin-top: 8px;
+      border-radius: 8px;
+      background: #0f2922;
+      border: 1px solid var(--emerald);
+      color: #ecfdf5;
+      font-size: 1.12rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      z-index: 2;
+    }
+    .doc-card-perte { margin-top: 8px; color: #fca5a5; font-size: 0.84rem; font-weight: 800; font-variant-numeric: tabular-nums; }
     .doc-card-diags { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
-    .diag-item { font-size: 0.75rem; padding: 4px 6px; border-radius: 6px; }
+    .diag-item { font-size: 0.78rem; padding: 6px 8px; border-radius: 6px; }
     .diag-crit { background: rgba(239, 68, 68, 0.14); color: #fecaca; }
     .diag-vig { background: rgba(249, 115, 22, 0.14); color: #fed7aa; }
-    .diag-ok { color: #6ee7b7; font-size: 0.75rem; font-weight: 700; }
-    .doute-box { background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.5); border-radius: 8px; padding: 8px; margin: 6px 0; font-size: 0.76rem; }
-    .doute-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .mini-lines-table { width: 100%; margin-top: 8px; font-size: 0.75rem; }
+    .diag-ok { color: #6ee7b7; font-size: 0.8rem; font-weight: 700; }
+    .doute-box { background: rgba(249, 115, 22, 0.14); border: 1px solid rgba(249, 115, 22, 0.5); border-radius: 8px; padding: 10px; margin: 6px 0; font-size: 0.8rem; }
+    .doute-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .mini-lines-table { width: 100%; margin-top: 8px; font-size: 0.78rem; }
     .ocr-input { width: 100%; padding: 6px 8px; font-size: 0.8rem; margin-top: 3px; }
     .limits-box { margin-bottom: 12px; }
     footer { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 24px 0 36px; line-height: 1.5; }
@@ -414,7 +488,7 @@
       ⚠️ Analyse des prix et des quantités impossible : colonnes Quantité et Prix unitaire absentes du fichier
     </div>
 
-    <section class="card">
+    <section class="card card-resultats">
       <div class="card-title">
         <span>📑 Rapport détaillé d'audit</span>
         <span id="certificat-badge" class="pill pill-info">CE-00000000</span>
@@ -431,7 +505,7 @@
         </div>
       </div>
 
-      <div id="audit-cards-mobile" class="cards-mobile-list">
+      <div class="cards-scroll-box cards-mobile-list" id="audit-cards-mobile">
         <div style="text-align:center;color:var(--muted);padding:18px;font-size:0.85rem;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l'audit.</div>
       </div>
 
@@ -439,19 +513,15 @@
         <table>
           <thead>
             <tr>
-              <th style="width:9%;">Date</th>
-              <th style="width:15%;">Vendeur / Fournisseur</th>
-              <th style="width:12%;">Type / N° / FNE</th>
-              <th style="width:12%;">Articles / Qté × PU</th>
-              <th style="width:8%;text-align:right;">HT</th>
-              <th style="width:8%;text-align:right;">TVA</th>
-              <th style="width:10%;text-align:right;">Calculé / Écrit</th>
-              <th style="width:8%;text-align:center;">Statut</th>
-              <th style="width:18%;">Détail du calcul & alertes</th>
+              <th style="width:14%;">Type / Infos</th>
+              <th style="width:42%;">Ligne / Désignation</th>
+              <th style="width:18%;text-align:right;">Montant</th>
+              <th style="width:10%;text-align:center;">Corriger</th>
+              <th style="width:16%;">Statut / Alertes</th>
             </tr>
           </thead>
           <tbody id="audit-tbody">
-            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l'audit.</td></tr>
+            <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l'audit.</td></tr>
           </tbody>
         </table>
       </div>
@@ -479,7 +549,7 @@
     </div>
   </div>
 
-  <!-- MODALE ÉDITION DE LIGNE (appuyer sur une ligne pour corriger un chiffre ou changer l'opération) -->
+  <!-- MODALE ÉDITION DE LIGNE -->
   <div id="modal-edit-ligne" class="modal-overlay">
     <div class="modal-box" style="border-color:#38bdf8; max-width:420px; width:100%;">
       <div class="row" style="justify-content:space-between;margin-bottom:10px;">
@@ -894,7 +964,7 @@
           comptee: true,
           modeLabel: 'signe × écrit',
           q, pu, mEcrit,
-          resume: `Ligne ${li + 1} : ${q} × ${fmtNum(pu)} (signe × écrit) = ${fmtNum(mCalc)}`
+          resume: `Ligne ${li + 1} : ${q} × ${fmtNum(pu)} = ${fmtNum(mCalc)}`
         };
       }
 
@@ -914,7 +984,7 @@
               comptee: true,
               modeLabel: 'signe × écrit',
               q, pu, mEcrit,
-              resume: `Ligne ${li + 1} : ${q} × ${fmtNum(pu)} (signe × écrit) = ${fmtNum(mCalc)}`
+              resume: `Ligne ${li + 1} : ${q} × ${fmtNum(pu)} = ${fmtNum(mCalc)}`
             };
           }
         }
@@ -926,7 +996,7 @@
               val: v,
               comptee: true,
               modeLabel: 'signe écrit',
-              resume: `Ligne ${li + 1} : ${desig} (signe écrit) = ${fmtNum(v)}`
+              resume: `Ligne ${li + 1} : ${desig} = ${fmtNum(v)}`
             };
           }
         }
@@ -937,7 +1007,7 @@
             val: v,
             comptee: true,
             modeLabel: 'sans signe, additionné',
-            resume: `Ligne ${li + 1} : ${fmtNum(v)} (sans signe, additionné) = ${fmtNum(v)}`
+            resume: `Ligne ${li + 1} : ${fmtNum(v)}`
           };
         }
       }
@@ -949,7 +1019,7 @@
           val: v,
           comptee: true,
           modeLabel: mode,
-          resume: `Ligne ${li + 1} : ${desig ? desig + ' ' : ''}${fmtNum(v)} (${mode}) = ${fmtNum(v)}`
+          resume: `Ligne ${li + 1} : ${desig ? desig + ' ' : ''}${fmtNum(v)}`
         };
       }
 
@@ -958,7 +1028,7 @@
         comptee: false,
         nonLue: true,
         modeLabel: 'aucun montant détecté',
-        resume: `Ligne ${li + 1} : "${desig || 'vide'}" (non comptée : aucun montant lisible)`
+        resume: `Ligne ${li + 1} : "${desig || 'vide'}"`
       };
     }
 
@@ -1032,8 +1102,7 @@
           detailsCalculLignes,
           doubleVerifOk,
           aCasDouteux,
-          formuleTexte: detailsCalculLignes.map(d => d.resume).join(' | ') +
-            (doubleVerifOk ? ` => Vérification double OK : ${fmtNum(totalArticles)}` : ` => ⚠️ ÉCHEC DOUBLE VÉRIFICATION`)
+          formuleTexte: detailsCalculLignes.map(d => d.resume).join(' | ')
         };
       }
 
@@ -1083,29 +1152,6 @@
         if (resteEcrit !== null) ecartReste = Math.round(resteEcrit - resteCalcule);
       }
 
-      const parts = [];
-      if (detailsCalculLignes.length > 0 && detailsCalculLignes.length <= 6) {
-        parts.push(detailsCalculLignes.map(d => d.resume).join(' | '));
-      } else if (totalArticles !== null) {
-        parts.push(`Articles ${fmtNum(totalArticles)}`);
-      } else if (baseHTSource !== null) {
-        parts.push(`Base ${fmtNum(baseHTSource)}`);
-      }
-      if (remise > 0) parts.push(`- Remise ${fmtNum(remise)}`);
-      if (frais > 0) parts.push(`+ Transport ${fmtNum(frais)}`);
-
-      let formuleTexte = parts.join(' ');
-      if (!doubleVerifOk) {
-        formuleTexte += ` | ⚠️ ERREUR DE DOUBLE VÉRIFICATION (${fmtNum(totalArticles)} ≠ ${fmtNum(totalVerif)})`;
-      } else if (baseHT !== null) {
-        formuleTexte += aTva
-          ? ` | HT ${fmtNum(baseHT)} + TVA${tvaTaux ? ` ${tvaTaux} %` : ''} ${fmtNum(tvaAttendue || 0)} = Total vérifié ${fmtNum(totalCalcule)}`
-          : ` | Total vérifié (×2) = ${fmtNum(totalCalcule)}`;
-      }
-      if (aCasDouteux) {
-        formuleTexte += ` | ⚠️ En attente de confirmation sur cas douteux`;
-      }
-
       return {
         totalArticles,
         remise,
@@ -1128,7 +1174,7 @@
         detailsCalculLignes,
         doubleVerifOk,
         aCasDouteux,
-        formuleTexte
+        formuleTexte: detailsCalculLignes.map(d => d.resume).join(' | ')
       };
     }
 
@@ -1998,7 +2044,6 @@ Format JSON exact attendu :
             <div><label style="font-size:0.7rem;color:var(--muted);">Acompte payé</label><input class="ocr-input" value="${f.acompte ?? ''}" onchange="majOcr(${idx},'acompte',parseMontant(this.value))" /></div>
             <div><label style="font-size:0.7rem;color:var(--muted);">Reste écrit</label><input class="ocr-input" value="${f.resteEcrit ?? ''}" onchange="majOcr(${idx},'resteEcrit',parseMontant(this.value))" /></div>
           </div>
-          <div class="calc-formula-box">${escapeHTML(calc.formuleTexte)}</div>
           ${lignesHTML}
         </div>`;
       }).join('');
@@ -2368,6 +2413,7 @@ Format JSON exact attendu :
       return factures.map((f, i) => {
         const calc = recalculerDocument(f);
         const details = [];
+        const infos = [];
         const ajouter = (niveau, titre, detail, perte = 0, typePerte = '') => {
           details.push({ niveau, titre, detail, perte, typePerte });
         };
@@ -2379,7 +2425,7 @@ Format JSON exact attendu :
           ajouter('critique', 'Échec de la double vérification', 'Les deux additions ne donnent pas le même résultat. Total bloqué.', 0);
         }
         if (calc.aCasDouteux) {
-          ajouter('vigilance', 'Cas douteux en attente de votre choix', 'Choisissez comment interpréter les deux nombres sur la même ligne.', 0);
+          ajouter('vigilance', 'Ligne douteuse à confirmer', 'Choisissez comment interpréter les deux nombres sur la même ligne.', 0);
         }
 
         calc.ecartsLignes.forEach(el => {
@@ -2425,12 +2471,8 @@ Format JSON exact attendu :
         }
 
         if (!f.estAdditionSimple) {
-          const manquants = [];
-          if (!f.client || !String(f.client).trim()) manquants.push('vendeur manquant');
-          if (!f.date) manquants.push('date manquante');
-          if (manquants.length > 0) {
-            ajouter('vigilance', `Document incomplet : ${manquants.join(', ')}`, 'Vérifiez et complétez les informations manquantes.', 0);
-          }
+          if (!f.client || !String(f.client).trim()) infos.push('Vendeur non indiqué');
+          if (!f.date) infos.push('Date non indiquée');
         }
 
         const numClean = String(f.numero || '').trim().toUpperCase();
@@ -2470,6 +2512,7 @@ Format JSON exact attendu :
           aCasDouteux: calc.aCasDouteux,
           resteCalcule: calc.resteCalcule,
           details,
+          infos,
           perte,
           niveau
         };
@@ -2500,14 +2543,6 @@ Format JSON exact attendu :
       sauvegarderAuditHistorique();
       afficherToastAjout(factures.length > 1 ? `${factures.length} documents ajoutés à l'audit` : "Document ajouté à l'audit");
     }
-
-    window.toggleArticlesCard = function(idx) {
-      const box = document.getElementById(`card-articles-${idx}`);
-      const btn = document.getElementById(`btn-articles-${idx}`);
-      if (!box) return;
-      const ouvert = box.classList.toggle('open');
-      if (btn) btn.textContent = ouvert ? '▲ Masquer les lignes' : '▼ Voir et corriger les lignes';
-    };
 
     function afficherResultats(erreurs = []) {
       window.nomEntreprise = (document.getElementById('entreprise').value || '').trim();
@@ -2585,7 +2620,7 @@ Format JSON exact attendu :
         const score = Math.max(0, 100 - (critAlertes * 25) - (vigAlertes * 5));
         scoreEl.textContent = `${score} %`;
         scoreEl.style.color = score >= 80 ? 'var(--emerald)' : (score >= 50 ? 'var(--brand-orange)' : 'var(--danger)');
-        document.getElementById('kpi-conf').textContent = `${critAlertes} critique(s) (-${critAlertes * 25}) • ${vigAlertes} vigilance(s) (-${vigAlertes * 5})`;
+        document.getElementById('kpi-conf').textContent = `${critAlertes} critique(s) (-${critAlertes * 25}) • ${vigAlertes} doute(s) (-${vigAlertes * 5})`;
       }
 
       const rh = document.getElementById('rapport-header');
@@ -2602,30 +2637,28 @@ Format JSON exact attendu :
 
       if (!total) {
         cardsZone.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;font-size:0.85rem;">Aucun document valide trouvé.</div>';
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:20px;">Aucun document valide trouvé.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Aucun document valide trouvé.</td></tr>';
         document.getElementById('panneau-details').style.display = 'none';
         return;
       }
 
       const ordonnes = window.resultats;
 
-      cardsZone.innerHTML = ordonnes.map((f, idx) => {
+      cardsZone.innerHTML = ordonnes.map(f => {
         const estNorm = f.typeDoc === 'FACTURE_NORMALISEE' || f.tva !== null;
         const badgeCls = f.niveau === 'critique' ? 'pill-crit' : f.niveau === 'vigilance' ? 'pill-warn' : 'pill-ok';
         const badgeTxt = f.niveau === 'critique' ? '🔴 Critique' : f.niveau === 'vigilance' ? '🟠 À vérifier' : '🟢 Conforme';
-        const vendeurTxt = f.client ? escapeHTML(f.client) : 'Vendeur non indiqué';
-        const vendeurCls = f.client ? 'doc-card-vendor' : 'doc-card-vendor muted';
         const nbArticles = Array.isArray(f.lignes) ? f.lignes.length : 0;
         const aVigilance = f.details.some(d => d.niveau === 'vigilance');
         const totalDisplay = f.ttc !== null ? fmt(f.ttc) : (f.aCasDouteux ? 'Choix requis' : 'Erreur double vérif.');
+        const infosTxt = (f.infos && f.infos.length) ? f.infos.join(' • ') : '';
 
-        const articlesHTML = nbArticles > 0
-          ? f.lignes.map((l, li) => {
+        const lignesHTML = nbArticles > 0
+          ? `<div class="doc-lines-list">` + f.lignes.map((l, li) => {
               const info = f.detailsCalculLignes[li];
               if (l.douteuse) {
                 return `<div class="doute-box">
-                  <strong>⚠️ Ligne ${li + 1} douteuse : "${escapeHTML(l.designation)}"</strong><br/>
-                  Comment voulez-vous compter cette ligne ?
+                  <strong>⚠️ Ligne ${li + 1} douteuse : "${escapeHTML(l.designation)}"</strong>
                   <div class="doute-btns">
                     <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'add', ${l.douteA}, ${l.douteB})">${l.douteA} + ${l.douteB} = ${l.douteA + l.douteB}</button>
                     <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'mult', ${l.douteA}, ${l.douteB})">${Math.min(l.douteA, l.douteB)} × ${Math.max(l.douteA, l.douteB)} = ${l.douteA * l.douteB}</button>
@@ -2634,18 +2667,21 @@ Format JSON exact attendu :
                   </div>
                 </div>`;
               }
-              return `<div class="doc-article-row" onclick="ouvrirEditLigne(${f.origIndex}, ${li})" title="Appuyez pour corriger cette ligne">
-                <div><strong>${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}</strong></div>
-                <div style="font-weight:800;white-space:nowrap;">${info && info.comptee ? fmt(info.val) : '—'} ✏️</div>
+              return `<div class="doc-article-row">
+                <div class="doc-article-desc" title="${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}">${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}</div>
+                <div class="doc-article-right">
+                  <div class="doc-article-amount">${info && info.comptee ? fmt(info.val) : '—'}</div>
+                  <button type="button" class="btn-edit-ligne" onclick="ouvrirEditLigne(${f.origIndex}, ${li})" title="Corriger cette ligne" aria-label="Corriger la ligne ${li + 1}">✏️</button>
+                </div>
               </div>`;
-            }).join('')
-          : '<div style="color:var(--muted);">Aucun détail d’article.</div>';
+            }).join('') + `</div>`
+          : '';
 
         const diagsHTML = f.details.length
           ? `<div class="doc-card-diags">${f.details.map(d => {
               const cls = d.niveau === 'critique' ? 'diag-crit' : 'diag-vig';
               const icon = d.niveau === 'critique' ? '🔴' : '🟠';
-              return `<div class="diag-item ${cls}">${icon} <strong>${escapeHTML(d.titre)}</strong><div style="font-size:0.72rem;color:#cbd5e1;margin-left:16px;">${escapeHTML(d.detail)}</div></div>`;
+              return `<div class="diag-item ${cls}">${icon} <strong>${escapeHTML(d.titre)}</strong></div>`;
             }).join('')}</div>`
           : '';
 
@@ -2659,12 +2695,10 @@ Format JSON exact attendu :
               <option value="BON" ${f.typeDoc === 'BON' ? 'selected' : ''}>Bon / Pro forma</option>
             </select>
           </div>
-          <div class="${vendeurCls}">${vendeurTxt}</div>
-          <div class="doc-card-date">
-            ${f.date
-              ? `<span>📅 ${escapeHTML(isoVersFR(f.date))}</span>`
-              : `<span>Date non indiquée</span> <input type="text" placeholder="JJ/MM/AAAA" style="padding:3px 6px;font-size:0.72rem;width:96px;" onchange="changerDateDocumentRapport(${f.origIndex}, this.value)" />`
-            }
+          <div class="doc-meta-info">
+            ${f.client ? `<span><strong>${escapeHTML(f.client)}</strong></span>` : ''}
+            ${f.date ? `<span>📅 ${escapeHTML(isoVersFR(f.date))}</span>` : ''}
+            ${infosTxt ? `<span>${escapeHTML(infosTxt)}</span>` : ''}
           </div>
           ${estNorm ? `
             <div class="doc-card-amounts-3">
@@ -2673,73 +2707,85 @@ Format JSON exact attendu :
               <div><div class="lbl">Calculé</div><div class="val"><strong>${totalDisplay}</strong></div></div>
             </div>
           ` : ''}
-          <div class="calc-formula-box">${escapeHTML(f.formuleTexte || '')}</div>
-          <div class="doc-card-articles-bar">
-            <span style="font-size:0.8rem;color:#cbd5e1;">${nbArticles} ligne(s)</span>
-            ${nbArticles > 0 ? `<button type="button" id="btn-articles-${idx}" class="secondary" style="padding:5px 10px;font-size:0.74rem;" onclick="toggleArticlesCard(${idx})">▼ Voir et corriger les lignes</button>` : ''}
-          </div>
-          <div id="card-articles-${idx}" class="doc-card-articles-box open">${articlesHTML}</div>
-          <div class="doc-card-total-row">
-            <span class="doc-card-total-label">TOTAL VÉRIFIÉ</span>
-            <span class="doc-card-total-val"><strong>${totalDisplay}</strong></span>
-          </div>
+          ${lignesHTML}
           ${f.perte > 0 ? `<div class="doc-card-perte">💸 Perte estimée : ${fmt(f.perte)}</div>` : ''}
           ${diagsHTML}
+          <div class="doc-card-total-sticky">
+            <span>TOTAL</span>
+            <span>${totalDisplay}</span>
+          </div>
         </div>`;
       }).join('');
 
-      tbody.innerHTML = ordonnes.map(f => {
-        const estNorm = f.typeDoc === 'FACTURE_NORMALISEE' || f.tva !== null;
+      const rowsHTML = [];
+      ordonnes.forEach(f => {
         const pill = f.niveau === 'critique' ? '<span class="pill pill-crit">CRITIQUE</span>'
                    : f.niveau === 'vigilance' ? '<span class="pill pill-warn">À VÉRIFIER</span>'
                    : '<span class="pill pill-ok">CONFORME</span>';
-        const vendeurTxt = f.client ? `<strong>${escapeHTML(f.client)}</strong>` : `<span style="color:var(--muted);">Vendeur non indiqué</span>`;
-        const dateTxt = f.date ? escapeHTML(isoVersFR(f.date)) : `<span style="color:var(--muted);font-size:0.72rem;">Date non indiquée</span>`;
-
-        const doutesHTML = (f.lignes || []).map((l, li) => {
-          if (!l.douteuse) return '';
-          return `<div class="doute-box">
-            <strong>⚠️ Ligne ${li + 1} douteuse : "${escapeHTML(l.designation)}"</strong>
-            <div class="doute-btns">
-              <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'add', ${l.douteA}, ${l.douteB})">${l.douteA} + ${l.douteB}</button>
-              <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'mult', ${l.douteA}, ${l.douteB})">${Math.min(l.douteA, l.douteB)} × ${Math.max(l.douteA, l.douteB)}</button>
-              <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'concat', ${l.douteA}, ${l.douteB})">${l.douteA}${l.douteB}</button>
-              <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'ignorer', ${l.douteA}, ${l.douteB})">Ignorer</button>
-            </div>
-          </div>`;
-        }).join('');
-
-        const diagHTML = `<div class="calc-formula-box" style="margin-top:0;margin-bottom:6px;">${escapeHTML(f.formuleTexte || '')}</div>` +
-          doutesHTML +
-          (f.details.length
-            ? f.details.map(d => `<div class="diag-item ${d.niveau === 'critique' ? 'diag-crit' : 'diag-vig'}">${d.niveau === 'critique' ? '🔴' : '🟠'} <strong>${escapeHTML(d.titre)}</strong><div style="font-size:0.7rem;color:#cbd5e1;">${escapeHTML(d.detail)}</div></div>`).join('')
-              + (f.perte > 0 ? `<div style="color:#f87171;font-weight:800;margin-top:4px;">Perte : ${fmt(f.perte)}</div>` : '')
-            : '<span class="diag-ok">✅ Aucune anomalie — double vérification OK</span>');
         const aVigilance = f.details.some(d => d.niveau === 'vigilance');
+        const infosTxt = [f.client, f.date ? isoVersFR(f.date) : '', ...(f.infos || [])].filter(Boolean).join(' • ');
+        const lignes = Array.isArray(f.lignes) ? f.lignes : [];
 
-        return `<tr class="data-row" data-statut="${escapeHTML(f.niveau)}" data-has-vig="${aVigilance ? '1' : '0'}" data-search="${escapeHTML(normTexte(`${f.client} ${f.numero} ${f.ncc} ${f.produit} ${labelTypeDoc(f.typeDoc)}`))}">
-          <td>${dateTxt}</td>
-          <td>${vendeurTxt}${estNorm && f.ncc ? `<div style="font-size:0.7rem;color:var(--muted);">NCC : ${escapeHTML(f.ncc)}</div>` : ''}</td>
-          <td>
-            <select class="doc-type-select" onchange="changerTypeDocumentRapport(${f.origIndex}, this.value)">
-              <option value="RECU" ${f.typeDoc === 'RECU' ? 'selected' : ''}>Reçu</option>
-              <option value="FACTURE_SIMPLE" ${f.typeDoc === 'FACTURE_SIMPLE' ? 'selected' : ''}>Facture simple</option>
-              <option value="FACTURE_NORMALISEE" ${f.typeDoc === 'FACTURE_NORMALISEE' ? 'selected' : ''}>Facture normalisée</option>
-              <option value="BON" ${f.typeDoc === 'BON' ? 'selected' : ''}>Bon / Pro forma</option>
-            </select>
-            ${f.numero ? `<div style="font-size:0.7rem;color:var(--muted);margin-top:3px;">N° ${escapeHTML(f.numero)}</div>` : ''}
-          </td>
-          <td>${Array.isArray(f.lignes) && f.lignes.length ? `${f.lignes.length} ligne(s)` : escapeHTML(f.produit || '—')}</td>
-          <td style="text-align:right;">${estNorm && f.ht !== null ? fmt(f.ht) : '—'}</td>
-          <td style="text-align:right;">${estNorm && f.tva !== null ? fmt(f.tva) : '—'}</td>
-          <td style="text-align:right;">
-            <div style="font-size:0.9rem;"><strong>${f.ttc !== null ? fmt(f.ttc) : '—'}</strong></div>
-            ${f.totalEcrit !== null && f.totalEcrit !== f.ttc ? `<div style="font-size:0.7rem;color:#fed7aa;">Écrit : ${fmt(f.totalEcrit)}</div>` : ''}
-          </td>
-          <td style="text-align:center;">${pill}</td>
-          <td>${diagHTML}</td>
-        </tr>`;
-      }).join('');
+        if (lignes.length > 0) {
+          lignes.forEach((l, li) => {
+            const info = f.detailsCalculLignes[li];
+            const isFirst = li === 0;
+            const montantTxt = l.douteuse ? 'Choix requis' : (info && info.comptee ? fmt(info.val) : '—');
+            const alerteCell = isFirst
+              ? (f.details.length
+                  ? f.details.map(d => `<div class="diag-item ${d.niveau === 'critique' ? 'diag-crit' : 'diag-vig'}">${d.niveau === 'critique' ? '🔴' : '🟠'} ${escapeHTML(d.titre)}</div>`).join('')
+                  : `<span class="diag-ok">✅ Conforme</span>`)
+              : '';
+
+            rowsHTML.push(`<tr class="data-row" data-statut="${escapeHTML(f.niveau)}" data-has-vig="${aVigilance ? '1' : '0'}" data-search="${escapeHTML(normTexte(`${f.client} ${f.numero} ${f.ncc} ${f.produit} ${labelTypeDoc(f.typeDoc)}`))}">
+              <td>
+                ${isFirst ? `<select class="doc-type-select" onchange="changerTypeDocumentRapport(${f.origIndex}, this.value)">
+                  <option value="RECU" ${f.typeDoc === 'RECU' ? 'selected' : ''}>Reçu</option>
+                  <option value="FACTURE_SIMPLE" ${f.typeDoc === 'FACTURE_SIMPLE' ? 'selected' : ''}>Facture simple</option>
+                  <option value="FACTURE_NORMALISEE" ${f.typeDoc === 'FACTURE_NORMALISEE' ? 'selected' : ''}>Facture normalisée</option>
+                  <option value="BON" ${f.typeDoc === 'BON' ? 'selected' : ''}>Bon / Pro forma</option>
+                </select>` : ''}
+                ${isFirst && infosTxt ? `<div style="font-size:0.7rem;color:var(--muted);margin-top:4px;">${escapeHTML(infosTxt)}</div>` : ''}
+              </td>
+              <td>
+                ${l.douteuse
+                  ? `<div class="doute-box">
+                      <strong>⚠️ Ligne ${li + 1} douteuse : "${escapeHTML(l.designation)}"</strong>
+                      <div class="doute-btns">
+                        <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'add', ${l.douteA}, ${l.douteB})">${l.douteA} + ${l.douteB}</button>
+                        <button type="button" class="accent" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'mult', ${l.douteA}, ${l.douteB})">${Math.min(l.douteA, l.douteB)} × ${Math.max(l.douteA, l.douteB)}</button>
+                        <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'concat', ${l.douteA}, ${l.douteB})">${l.douteA}${l.douteB}</button>
+                        <button type="button" class="secondary" onclick="resoudreDouteLigne(${f.origIndex}, ${li}, 'ignorer', ${l.douteA}, ${l.douteB})">Ignorer</button>
+                      </div>
+                    </div>`
+                  : `<div class="doc-article-desc" title="${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}">${escapeHTML(info ? info.resume : (l.designation || 'Ligne'))}</div>`
+                }
+              </td>
+              <td class="montant-col">${montantTxt}</td>
+              <td style="text-align:center;">
+                ${!l.douteuse ? `<button type="button" class="btn-edit-ligne" onclick="ouvrirEditLigne(${f.origIndex}, ${li})" title="Corriger cette ligne">✏️</button>` : ''}
+              </td>
+              <td>${isFirst ? `${pill}${alerteCell}` : ''}</td>
+            </tr>`);
+          });
+        } else {
+          rowsHTML.push(`<tr class="data-row" data-statut="${escapeHTML(f.niveau)}" data-has-vig="${aVigilance ? '1' : '0'}" data-search="${escapeHTML(normTexte(`${f.client} ${f.numero} ${f.ncc} ${f.produit} ${labelTypeDoc(f.typeDoc)}`))}">
+            <td>${escapeHTML(labelTypeDoc(f.typeDoc))}${infosTxt ? `<div style="font-size:0.7rem;color:var(--muted);">${escapeHTML(infosTxt)}</div>` : ''}</td>
+            <td>${escapeHTML(f.produit || '—')}</td>
+            <td class="montant-col">${f.ttc !== null ? fmt(f.ttc) : '—'}</td>
+            <td></td>
+            <td>${pill}</td>
+          </tr>`);
+        }
+      });
+
+      rowsHTML.push(`<tr class="total-sticky-row">
+        <td colspan="2">TOTAL GÉNÉRAL VÉRIFIÉ</td>
+        <td class="montant-col">${fmt(volume)}</td>
+        <td colspan="2"></td>
+      </tr>`);
+
+      tbody.innerHTML = rowsHTML.join('');
 
       appliquerFiltresTableau();
       document.getElementById('panneau-details').style.display = 'none';
@@ -2886,7 +2932,7 @@ Format JSON exact attendu :
       const gtBanner = document.getElementById('grand-total-banner');
       if (gtBanner) gtBanner.style.display = 'none';
       document.getElementById('audit-cards-mobile').innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;font-size:0.85rem;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l\'audit.</div>';
-      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l\'audit.</td></tr>';
+      document.getElementById('audit-tbody').innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:24px;">Utilisez la caméra, importez une photo ou un document, ou collez vos données puis lancez l\'audit.</td></tr>';
       ['kpi-total', 'kpi-crit', 'kpi-vig', 'kpi-info'].forEach(id => document.getElementById(id).textContent = '0');
       document.getElementById('kpi-volume').textContent = 'Volume : 0 FCFA';
       document.getElementById('kpi-crit-sub').textContent = '0 alerte critique';
@@ -2903,12 +2949,10 @@ Format JSON exact attendu :
     };
 
     window.chargerExempleTest = function () {
-      const exemple = `3060 + 500
-4000 x 2
-
-3060
-500
-4000 x 2`;
+      const exemple = `1200
+2500
+800
+1500`;
       document.getElementById('excel-paste-text').value = exemple;
       lancerAudit();
     };
