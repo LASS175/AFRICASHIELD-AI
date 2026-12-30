@@ -427,7 +427,11 @@
       let s = String(v).replace(/[\u00a0\u202f]/g, ' ').replace(/f\s*cfa|xof|cfa|\bf\b|%/gi, '').trim();
       if (!s) return null;
       const neg = s.startsWith('-') ? -1 : 1;
-      s = s.replace(/^[+-]/, '').replace(/\s+/g, '').replace(',', '.');
+      s = s.replace(/^[+-]/, '').replace(/\s+/g, '');
+      // Gère les séparateurs de milliers (ex: 20,000 -> 20000 ; 12,5 -> 12.5)
+      if (/^\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g, '');
+      else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+      else s = s.replace(',', '.');
       return /^-?\d+(\.\d+)?$/.test(s) ? neg * parseFloat(s) : null;
     }
 
@@ -476,7 +480,7 @@
         const amt = parseNum(mColonAmt[2]);
         if (amt !== null) return { kind: 'item', designation: mColonAmt[1].trim(), montantDirect: amt };
       }
-      const mKv = norm.match(/^(.*?)\s*[-–|]\s*qte?\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*[-–|]\s*pu?\s*[:=]?\s*(\d+(?:[.,]\d+)?)(?:\s*[-–|,]\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
+      const mKv = norm.match(/^(.*?)\s*[-–|]\s*qte?\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*[-–|]\s*pu?\s*[:=]?\s*(\d[\d\s.,]*)(?:\s*[-–|,]\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
       if (mKv) return { kind: 'item', designation: (mKv[1] || raw).trim(), quantite: parseNum(mKv[2]), prixUnitaire: parseNum(mKv[3]), tvaPct: parseNum(mKv[4]) };
       const mQtyFirst = norm.match(/^(\d+(?:[.,]\d+)?)\s*(?:[x×*]\s*)?(.+?)\s+(?:a|@)\s*(\d[\d\s.,]*)(?:\s*(?:f|fcfa|xof))?(?:\s*[,;-]?\s*(?:ht|ttc))?(?:\s*[,;-]?\s*tva\s*[:=]?\s*(\d+(?:[.,]\d+)?)\s*%?)?$/i);
       if (mQtyFirst) return { kind: 'item', designation: mQtyFirst[2].trim(), quantite: parseNum(mQtyFirst[1]), prixUnitaire: parseNum(mQtyFirst[3]), tvaPct: parseNum(mQtyFirst[4]) };
@@ -973,6 +977,15 @@
     window.calcValiderEgal = function() { const v = evalCalc(calcExpr); const res = v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 }); calcRuban.unshift({ expr: calcExpr, res }); setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40))); rendreCalc(); };
     window.effacerRubanCalculatrice = function() { calcRuban = []; setS(CALC_RUBAN_KEY, '[]'); rendreCalc(); };
 
+    document.addEventListener('keydown', e => {
+      if (!document.body.classList.contains('calc-mode')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (/^[0-9+\-*/().:,]$/.test(e.key)) { e.preventDefault(); calcAppuyerTouche(e.key === '*' ? '×' : e.key === '/' ? '÷' : e.key); }
+      else if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calcValiderEgal(); }
+      else if (e.key === 'Backspace') { e.preventDefault(); calcEffacerDernier(); }
+      else if (e.key === 'Escape') { e.preventDefault(); calcToutEffacer(); }
+    });
+
     function estPro() { return (getS(LICENCE_KEY) === 'true' || getS(PRO_STORAGE_KEY) === 'OUI') && Date.now() <= (parseInt(getS(LICENCE_EXP_KEY, '0'), 10) || 0); }
     function getQuotaUsed() { return Math.max(0, parseInt(getS(QUOTA_COUNT_KEY, '0'), 10) || 0); }
     function ajouterQuota(n) { if (!estPro()) { setS(QUOTA_COUNT_KEY, String(getQuotaUsed() + n)); majQuota(); } }
@@ -999,7 +1012,7 @@
     window.chargerExempleTest = function() {
       afficherApercu([
         parseFreeBlock('Article A : 2 x 5000 HT, TVA 18% / Article B : 1 x 10000 HT, TVA 18% / Total TTC 25000', 0, 'Test A'),
-        parseFreeBlock('2 sacs de riz: 20000 / 3sacs de riz: 25000 / 4 boîtes de tomates: 5000', 1, 'Test H'),
+        parseFreeBlock('2 sacs de riz: 20,000 / 3sacs de riz: 25,000 / 4 boîtes de tomates: 5,000', 1, 'Test H'),
         parseFreeBlock('10000 / 20000 / Remise 10% / Total 27000', 2, 'Test I'),
         parseFreeBlock('10000 / 20000 / Total 30000 / Payé 20000 / Reste à payer 10000', 3, 'Test J')
       ], 'Jeu de test A, H, I, J');
