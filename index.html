@@ -870,18 +870,68 @@
 
     function ouvrirCamera() { camMode = 'audit'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => { fermerModales(); document.getElementById('photo-file').click(); }); }
     function ouvrirCameraCalculatrice() { camMode = 'calc'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => fermerModales()); }
+
+    function nettoyerOperationCalc(op) {
+      return String(op || '')
+        .replace(/=\s*$/, '')
+        .replace(/×/g, '*')
+        .replace(/÷/g, '/')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function appliquerOperationsCameraCalc(ops) {
+      const propres = (Array.isArray(ops) ? ops : [])
+        .map(nettoyerOperationCalc)
+        .filter(Boolean);
+      if (!propres.length) return;
+      propres.forEach((expr) => {
+        const v = evalCalc(expr);
+        const res = v === null
+          ? 'Erreur'
+          : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+        calcRuban.unshift({ expr, res });
+      });
+      calcExpr = propres[0];
+      setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40)));
+      rendreCalc();
+    }
+
     function capturerPhotoCamera() {
       const v = document.getElementById('cam-video'); if (!v.videoWidth) return;
-      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
       const mode = camMode; fermerModales();
       c.toBlob(async b => {
         if (!b) return;
         const file = new File([b], 'capture.jpg', { type: 'image/jpeg' });
         if (mode === 'calc') {
           const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(file); });
-          const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'Opération mathématique seule (ex 22:2) en JSON {"op":""}', imageBase64: b64, mimeType: 'image/jpeg' }) });
-          const d = await res.json(); const m = String(d.texte || '').match(/\{[\s\S]*\}/);
-          if (m) { calcExpr = JSON.parse(m[0]).op || ''; calcValiderEgal(); }
+          const res = await fetch(SUPABASE_GEMINI_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt: 'Lis la photo manuscrite. Règle stricte : UNE ligne = UNE opération mathématique distincte, ne jamais fusionner les lignes. Réponds UNIQUEMENT en JSON {"operations":["5000 : 2","7000 : 2","21000 / 3"]}',
+              imageBase64: b64,
+              mimeType: 'image/jpeg'
+            })
+          });
+          const d = await res.json();
+          const txt = String(d.texte || '');
+          const m = txt.match(/\{[\s\S]*\}/);
+          if (m) {
+            const parsed = JSON.parse(m[0]);
+            if (Array.isArray(parsed.operations) && parsed.operations.length) {
+              appliquerOperationsCameraCalc(parsed.operations);
+              return;
+            }
+            if (parsed.op) {
+              appliquerOperationsCameraCalc(String(parsed.op).split(/\r?\n/).filter(Boolean));
+              return;
+            }
+          }
+          const lignesBrutes = txt.split(/\r?\n/).filter(Boolean);
+          if (lignesBrutes.length) appliquerOperationsCameraCalc(lignesBrutes);
         } else traiterPhotosAudit([file]);
       }, 'image/jpeg', 0.9);
     }
