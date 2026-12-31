@@ -266,6 +266,11 @@
           <button type="button" class="accent" onclick="lancerAudit()">🔍 Préparer l'aperçu</button>
           <button type="button" class="secondary" onclick="chargerExempleTest()">🧪 Jeu de test</button>
           <button type="button" class="secondary export-gate" disabled onclick="lancerAnalyseGemini()">✨ Analyse IA</button>
+          <select id="pdf-format" title="Format d'impression PDF" style="padding:7px 10px;font-size:0.82rem;">
+            <option value="a4">PDF : A4</option>
+            <option value="letter">PDF : Lettre</option>
+            <option value="80mm">PDF : 80 mm</option>
+          </select>
           <button type="button" class="btn-wa export-gate" disabled onclick="partagerWhatsApp()">💬 Partager PDF</button>
           <button type="button" class="btn-pdf-global export-gate" disabled onclick="exporterPDF()">🖨️ Export PDF</button>
           <button type="button" class="secondary export-gate" disabled onclick="exporterCSV()">⬇️ Export CSV</button>
@@ -613,7 +618,7 @@
 
     function isMetaOrFooterLine(norm) {
       if (!norm) return true;
-      if (/^(facture|devis|proforma|bon de commande|bon de livraison|recu|ticket|avoir|liste manuscrite|detail des articles|prestations|adresse|contact|tel|telephone|whatsapp|rccm|ncc|dfe|iban|rib|merci de votre visite|conditions|signature|cachet|mentions legales|date|fournisseur|entreprise|client)\b/i.test(norm)) return true;
+      if (/^(facture|devis|proforma|bon de commande|bon de livraison|recu|ticket|avoir|liste manuscrite|detail des articles|prestations|adresse|contact|tel|telephone|whatsapp|rccm|ncc|dfe|iban|rib|merci de votre visite|conditions|signature|cachet|mentions legales|date|fournisseur|entreprise|client|n[°o]\b|no\b|ref(?:erence)?\b)\b/i.test(norm)) return true;
       if (/^page\s+\d+/i.test(norm)) return true;
       if (/^(\+?\d{1,3}[\s.-]?)?(0?\d{2}[\s.-]?){3,4}\d{2}$/.test(norm)) return true;
       if (/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}$/.test(norm) || /^\d{4}-\d{2}-\d{2}$/.test(norm)) return true;
@@ -636,8 +641,8 @@
       if (!raw) return { kind: 'empty' };
       const norm = stripAccents(raw).replace(/\s+/g, ' ').trim();
 
-      if (/^(arrete(?:\s+a\s+la\s+somme(?:\s+de)?)?|montant\s+en\s+lettres)\s*[:=\-]?\s*(.+)$/i.test(norm)) {
-        const mWords = norm.match(/^(?:arrete(?:\s+a\s+la\s+somme(?:\s+de)?)?|montant\s+en\s+lettres)\s*[:=\-]?\s*(.+)$/i);
+      if (/^(?:arrete(?:\s+(?:la|le)\s+presente?\s+\w+)?(?:\s+a\s+la\s+somme(?:\s+de)?)?|montant\s+en\s+lettres)\s*[:=\-]?\s*(.+)$/i.test(norm)) {
+        const mWords = norm.match(/^(?:arrete(?:\s+(?:la|le)\s+presente?\s+\w+)?(?:\s+a\s+la\s+somme(?:\s+de)?)?|montant\s+en\s+lettres)\s*[:=\-]?\s*(.+)$/i);
         const wordsPart = mWords ? mWords[1].trim() : '';
         const numVal = parseNum(wordsPart);
         const wordVal = numVal !== null ? numVal : parseFrenchNumberWords(wordsPart);
@@ -1141,7 +1146,8 @@
         const parsed = parseRowsToDoc(raw.split(/\r?\n/).filter(Boolean).map(l => splitCsvLine(l, delim)), 'Tableau collé', 'FACTURE', 'Tableau importé');
         afficherApercu(parsed.isMultiDoc ? parsed.docs : [parsed], 'Tableau collé'); return;
       }
-      const blocs = raw.split(/\r?\n\s*\r?\n+/).filter(Boolean);
+      // Un texte collé = 1 seul document, sauf séparateur explicite (--- ou ===)
+      const blocs = raw.split(/\r?\n\s*(?:-{3,}|={3,})\s*\r?\n+/).map(b => b.trim()).filter(Boolean);
       afficherApercu(blocs.map((b, i) => parseFreeBlock(b, i, 'Saisie libre')), 'Aperçu saisie');
     }
 
@@ -1357,35 +1363,40 @@
       const ecart = items.reduce((s, x) => s + Math.abs(x.calc.ecart), 0);
       const score = calculerScoreGlobal(items);
       const entreprise = (document.getElementById('entreprise')?.value || '').trim();
+      const selFmt = (document.getElementById('pdf-format')?.value || 'a4');
 
-      const hasManyCols = items.some(x => x.calc.payeTotal !== null || x.calc.totalEcrit !== null);
-      const orientation = hasManyCols ? 'landscape' : 'portrait';
-      const docPdf = new window.jspdf.jsPDF({ orientation, unit: 'mm', format: 'a4' });
+      const isThermal = selFmt === '80mm';
+      const hasManyCols = !isThermal && items.some(x => x.calc.payeTotal !== null || x.calc.totalEcrit !== null);
+      const orientation = isThermal ? 'portrait' : (hasManyCols ? 'landscape' : 'portrait');
+      const format = isThermal ? [80, 297] : selFmt;
+      const docPdf = new window.jspdf.jsPDF({ orientation, unit: 'mm', format });
 
       const pageW = docPdf.internal.pageSize.getWidth();
       const pageH = docPdf.internal.pageSize.getHeight();
-      const margin = 12;
+      const margin = isThermal ? 4 : 12;
       const usableW = pageW - margin * 2;
+      const titleFs = isThermal ? 9 : 12;
+      const bodyFs = isThermal ? 7 : 8.5;
       let y = margin;
 
       const drawHeader = () => {
         docPdf.setFillColor(17, 24, 39);
-        docPdf.rect(margin, margin, usableW, 14, 'F');
+        docPdf.rect(margin, margin, usableW, isThermal ? 12 : 14, 'F');
         docPdf.setTextColor(248, 250, 252);
         docPdf.setFont('helvetica', 'bold');
-        docPdf.setFontSize(12);
-        docPdf.text('COMPTEYES — RAPPORT D\'AUDIT', margin + 4, margin + 6);
+        docPdf.setFontSize(titleFs);
+        docPdf.text('COMPTEYES — AUDIT', margin + 2.5, margin + (isThermal ? 5 : 6));
         docPdf.setFont('helvetica', 'normal');
-        docPdf.setFontSize(8.5);
-        const meta = [entreprise || 'Audit', `Score : ${score ?? '—'}%`, `Total : ${fmtSp(vol)} FCFA`, `Écart : ${fmtSp(ecart)} FCFA`].join('  •  ');
-        const metaLines = docPdf.splitTextToSize(meta, usableW - 8);
-        docPdf.text(metaLines[0] || '', margin + 4, margin + 11.5);
+        docPdf.setFontSize(isThermal ? 6.2 : 8.5);
+        const meta = [entreprise || 'Audit', `Score:${score ?? '—'}%`, `Tot:${fmtSp(vol)}`, `Écart:${fmtSp(ecart)}`].join(isThermal ? ' | ' : '  •  ');
+        const metaLines = docPdf.splitTextToSize(meta, usableW - 5);
+        docPdf.text(metaLines[0] || '', margin + 2.5, margin + (isThermal ? 9.5 : 11.5));
         docPdf.setTextColor(15, 23, 42);
-        y = margin + 20;
+        y = margin + (isThermal ? 16 : 20);
       };
 
       const ensureSpace = (neededH) => {
-        if (y + neededH > pageH - margin - 8) {
+        if (y + neededH > pageH - margin - (isThermal ? 6 : 8)) {
           docPdf.addPage();
           drawHeader();
         }
@@ -1394,25 +1405,25 @@
       drawHeader();
 
       items.forEach(({ doc, calc }, idx) => {
-        ensureSpace(26);
+        ensureSpace(22);
         const title = `#${idx + 1} ${formatDocTitle(doc)} (${calc.date}${calc.dateAuto ? ' — date du jour' : ''})`;
-        const titleLines = docPdf.splitTextToSize(title, usableW - 6);
+        const titleLines = docPdf.splitTextToSize(title, usableW - 4);
         docPdf.setFillColor(226, 232, 240);
-        docPdf.rect(margin, y, usableW, 5.5 + titleLines.length * 4, 'F');
+        docPdf.rect(margin, y, usableW, 4.5 + titleLines.length * (isThermal ? 3.2 : 4), 'F');
         docPdf.setFont('helvetica', 'bold');
-        docPdf.setFontSize(9.5);
-        docPdf.text(titleLines, margin + 3, y + 4.5);
-        y += 6.5 + titleLines.length * 4;
+        docPdf.setFontSize(isThermal ? 7.2 : 9.5);
+        docPdf.text(titleLines, margin + 2, y + (isThermal ? 3.5 : 4.5));
+        y += 5.5 + titleLines.length * (isThermal ? 3.2 : 4);
 
         docPdf.setFont('helvetica', 'normal');
-        docPdf.setFontSize(8.5);
+        docPdf.setFontSize(bodyFs);
         calc.lignes.forEach(l => {
-          const left = docPdf.splitTextToSize(String(l.designation || ''), usableW * 0.68);
+          const left = docPdf.splitTextToSize(String(l.designation || ''), usableW * (isThermal ? 0.62 : 0.68));
           const right = calc.isBLSansPrix ? `Qté ${l.qte ?? 0}` : `${fmtSp(l.ttc)} FCFA`;
-          const rowH = Math.max(5, left.length * 4.2);
+          const rowH = Math.max(isThermal ? 4 : 5, left.length * (isThermal ? 3.2 : 4.2));
           ensureSpace(rowH + 1);
-          docPdf.text(left, margin + 2, y + 3.5);
-          docPdf.text(right, pageW - margin - 2, y + 3.5, { align: 'right' });
+          docPdf.text(left, margin + 1.5, y + 3.2);
+          docPdf.text(right, pageW - margin - 1.5, y + 3.2, { align: 'right' });
           docPdf.setDrawColor(226, 232, 240);
           docPdf.line(margin, y + rowH, pageW - margin, y + rowH);
           y += rowH + 0.5;
@@ -1426,22 +1437,22 @@
           `Recalculé : ${fmtSp(calc.ttcTotal)} FCFA`,
           calc.totalEcrit !== null ? `Écrit : ${fmtSp(calc.totalEcrit)} FCFA` : null,
           calc.hasEcart ? `Écart : ${fmtSp(calc.ecart)} FCFA` : null
-        ].filter(Boolean).join(' | ');
+        ].filter(Boolean).join(isThermal ? '\n' : ' | ');
 
-        const recapLines = docPdf.splitTextToSize(recap, usableW - 4);
-        ensureSpace(recapLines.length * 4.3 + 6);
+        const recapLines = docPdf.splitTextToSize(recap, usableW - 3);
+        ensureSpace(recapLines.length * (isThermal ? 3.2 : 4.3) + 5);
         docPdf.setFont('helvetica', 'bold');
-        docPdf.text(recapLines, margin + 2, y + 4);
-        y += recapLines.length * 4.3 + 6;
+        docPdf.text(recapLines, margin + 1.5, y + 3.5);
+        y += recapLines.length * (isThermal ? 3.2 : 4.3) + 5;
       });
 
       const totalPages = docPdf.getNumberOfPages();
       for (let p = 1; p <= totalPages; p++) {
         docPdf.setPage(p);
         docPdf.setFont('helvetica', 'normal');
-        docPdf.setFontSize(8);
+        docPdf.setFontSize(isThermal ? 6 : 8);
         docPdf.setTextColor(100, 116, 139);
-        docPdf.text(`Page ${p} / ${totalPages} — ComptEyes`, pageW - margin, pageH - 5, { align: 'right' });
+        docPdf.text(`Page ${p}/${totalPages} — ComptEyes`, pageW - margin, pageH - 4, { align: 'right' });
       }
 
       return docPdf.output('blob');
