@@ -18,7 +18,7 @@
     :root {
       --bg: #0b1220; --surface: #111827; --surface-2: #1e293b; --text: #f8fafc;
       --muted: #94a3b8; --brand-orange: #F97316; --sky: #38bdf8; --emerald: #10b981;
-      --danger: #ef4444; --warn: #f59e0b; --border: rgba(255, 255, 255, 0.12); --header-offset: 92px;
+      --danger: #ef4444; --warn: #f59e0b; --border: rgba(255, 255, 255, 0.12); --header-offset: 160px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { max-width: 100%; overflow-x: hidden; }
@@ -34,6 +34,7 @@
     body.calc-mode .header-actions .secondary,
     body.calc-mode .header-actions .cam-btn,
     body.calc-mode .header-actions .btn-clear,
+    body.calc-mode #quota-bar,
     body.calc-mode footer { display: none; }
     body.calc-mode header { padding: 5px 0; }
     body.calc-mode .brand h1 { font-size: 0.98rem; }
@@ -41,9 +42,9 @@
     .container { max-width: 1200px; margin: 0 auto; padding: 0 10px; }
     #update-banner { display: none; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #0f766e; color: #fff; font-size: 0.82rem; font-weight: 700; }
     header {
-      background: rgba(17, 24, 39, 0.98); backdrop-filter: blur(8px);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.25); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-      padding: 10px 0; position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+      background: #111827;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.25); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      padding: 10px 0 8px; position: fixed; top: 0; left: 0; right: 0; z-index: 60;
     }
     .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .brand h1 { font-size: 1.2rem; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
@@ -52,6 +53,7 @@
     .brand p { font-size: 0.72rem; color: var(--muted); }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .header-actions .quota-bar { flex: 1 1 100%; margin: 2px 0 0; }
     button, select, input, textarea { font-family: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; }
     button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
@@ -171,6 +173,10 @@
         <button type="button" id="btn-installer-app" class="btn-install" onclick="installerApplication()">📲 Installer</button>
         <button type="button" class="secondary" onclick="ouvrirHistorique()">📜 Historique</button>
         <button type="button" class="cam-btn" onclick="ouvrirCalculatrice()">🧮 Calculatrice</button>
+        <div id="quota-bar" class="quota-bar">
+          <span id="quota-texte">🎁 Essais gratuits restants : 20 / 20</span>
+          <button type="button" id="btn-ouvrir-activation" class="accent" onclick="ouvrirModalePaiement()">🔓 Passer en version Pro</button>
+        </div>
         <button type="button" class="btn-clear" onclick="window.nouvelAudit()">🔄 Nouvel audit</button>
       </div>
     </div>
@@ -218,10 +224,6 @@
     </section>
 
     <div id="audit-screen">
-      <div id="quota-bar" class="quota-bar">
-        <span id="quota-texte">🎁 Essais gratuits restants : 20 / 20</span>
-        <button type="button" id="btn-ouvrir-activation" class="accent" onclick="ouvrirModalePaiement()">🔓 Passer en version Pro</button>
-      </div>
       <div id="toast-ajout" class="toast-ok">✅ Rapport validé</div>
 
       <section class="card">
@@ -446,6 +448,7 @@
       const h = document.querySelector('header');
       if (h) document.documentElement.style.setProperty('--header-offset', `${Math.ceil(h.getBoundingClientRect().height) + 10}px`);
     }
+    window.addEventListener('resize', syncHeader);
     function fermerModales() {
       if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
       document.querySelectorAll('.modal-overlay, .cam-modal').forEach(e => e.style.display = 'none');
@@ -1312,6 +1315,7 @@
       const bar = document.getElementById('quota-bar'), txt = document.getElementById('quota-texte'), btn = document.getElementById('btn-ouvrir-activation'), badge = document.getElementById('badge-pro');
       if (estPro()) { bar.classList.add('unlocked'); txt.textContent = '✅ Version Pro active'; btn.style.display = 'none'; badge.style.display = 'inline-block'; }
       else { bar.classList.remove('unlocked'); txt.textContent = `🎁 Essais gratuits restants : ${Math.max(0, QUOTA_GRATUIT_MAX - getQuotaUsed())} / ${QUOTA_GRATUIT_MAX}`; btn.style.display = 'inline-flex'; badge.style.display = 'none'; }
+      syncHeader();
     }
     function ouvrirModalePaiement() { ouvrirModale('modal-paiement'); }
     function copierNumeroPaiement() { navigator.clipboard?.writeText('+225 01 52 83 01 83'); }
@@ -1342,7 +1346,7 @@
     };
 
     calcRuban = jsonS(getS(CALC_RUBAN_KEY, '[]'), []);
-    majQuota(); majBoutonInstall(); setExportsEnabled(false);
+    majQuota(); majBoutonInstall(); setExportsEnabled(false); syncHeader();
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloading) return;
