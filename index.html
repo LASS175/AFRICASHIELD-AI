@@ -57,6 +57,8 @@
     button, select, input, textarea { font-family: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; font-size: 0.85rem; }
     button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     button:disabled { opacity: 0.42; cursor: not-allowed; }
+    button.export-gate:disabled { opacity: 0.38; filter: grayscale(0.55); cursor: not-allowed; }
+    button.export-gate:not(:disabled) { opacity: 1; filter: none; cursor: pointer; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
     button.accent { background: var(--emerald); color: #052e16; border-color: transparent; }
     button.secondary { background: var(--surface-2); color: var(--text); }
     button.btn-install { background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(56, 189, 248, 0.24)); color: #ecfdf5; border-color: rgba(16, 185, 129, 0.65); padding: 7px 10px; font-size: 0.78rem; }
@@ -406,7 +408,7 @@
     const CALC_RUBAN_KEY = 'compteyes_calc_ruban';
 
     let swWaitingWorker = null, swReloading = false, deferredInstallPrompt = null, camStream = null, camMode = 'audit', editCtx = null;
-    let pendingWorkbook = null, pendingXlsxName = '', pendingDocs = [], validatedDocs = [];
+    let pendingWorkbook = null, pendingXlsxName = '', pendingDocs = [], validatedDocs = [], rapportValide = false;
     let calcExpr = '', calcRuban = [];
 
     const fmtSp = n => Math.round(Number(n || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -424,16 +426,10 @@
     const stripAccents = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const alarmDot = () => '<span class="alarm-dot" aria-hidden="true"></span>';
 
-    // Lecture des nombres en lettres en français (0 à milliard)
     const FR_UNITS = {
       zero: 0, un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5,
       six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, onze: 11, douze: 12,
       treize: 13, quatorze: 14, quinze: 15, seize: 16
-    };
-    const FR_TENS = {
-      vingt: 20, trente: 30, quarante: 40, cinquante: 50,
-      soixante: 60, 'soixante-dix': 70, 'quatre-vingt': 80, 'quatre-vingts': 80,
-      'quatre-vingt-dix': 90, quatrevingt: 80, quatrevingts: 80
     };
 
     function parseFrenchNumberWords(text) {
@@ -442,7 +438,6 @@
       s = s.replace(/['’]/g, ' ').replace(/[-–]+/g, '-').replace(/\s+/g, ' ').trim();
       if (!s) return null;
 
-      // Cas composés fréquents en français (soixante-dix-sept, quatre-vingt-dix-neuf)
       s = s.replace(/\bsoixante\s+et\s+onze\b/g, ' 71 ')
            .replace(/\bsoixante[-\s]+dix[-\s]+neuf\b/g, ' 79 ')
            .replace(/\bsoixante[-\s]+dix[-\s]+huit\b/g, ' 78 ')
@@ -469,54 +464,22 @@
       const tokens = s.split(/[\s-]+/).filter(t => t && t !== 'et');
       if (!tokens.length) return null;
 
-      let total = 0;
-      let current = 0;
-      let matchedAny = false;
-
+      let total = 0, current = 0, matchedAny = false;
       for (const tok of tokens) {
-        if (/^\d+$/.test(tok)) {
-          current += parseInt(tok, 10);
-          matchedAny = true;
-        } else if (Object.prototype.hasOwnProperty.call(FR_UNITS, tok)) {
-          current += FR_UNITS[tok];
-          matchedAny = true;
-        } else if (tok === 'vingt') {
-          current += 20;
-          matchedAny = true;
-        } else if (tok === 'trente') {
-          current += 30;
-          matchedAny = true;
-        } else if (tok === 'quarante') {
-          current += 40;
-          matchedAny = true;
-        } else if (tok === 'cinquante') {
-          current += 50;
-          matchedAny = true;
-        } else if (tok === 'soixante') {
-          current += 60;
-          matchedAny = true;
-        } else if (tok === 'cent' || tok === 'cents') {
-          current = (current === 0 ? 1 : current) * 100;
-          matchedAny = true;
-        } else if (tok === 'mille' || tok === 'milles') {
-          total += (current === 0 ? 1 : current) * 1000;
-          current = 0;
-          matchedAny = true;
-        } else if (tok === 'million' || tok === 'millions') {
-          total += (current === 0 ? 1 : current) * 1000000;
-          current = 0;
-          matchedAny = true;
-        } else if (tok === 'milliard' || tok === 'milliards') {
-          total += (current === 0 ? 1 : current) * 1000000000;
-          current = 0;
-          matchedAny = true;
-        } else {
-          return null;
-        }
+        if (/^\d+$/.test(tok)) { current += parseInt(tok, 10); matchedAny = true; }
+        else if (Object.prototype.hasOwnProperty.call(FR_UNITS, tok)) { current += FR_UNITS[tok]; matchedAny = true; }
+        else if (tok === 'vingt') { current += 20; matchedAny = true; }
+        else if (tok === 'trente') { current += 30; matchedAny = true; }
+        else if (tok === 'quarante') { current += 40; matchedAny = true; }
+        else if (tok === 'cinquante') { current += 50; matchedAny = true; }
+        else if (tok === 'soixante') { current += 60; matchedAny = true; }
+        else if (tok === 'cent' || tok === 'cents') { current = (current === 0 ? 1 : current) * 100; matchedAny = true; }
+        else if (tok === 'mille' || tok === 'milles') { total += (current === 0 ? 1 : current) * 1000; current = 0; matchedAny = true; }
+        else if (tok === 'million' || tok === 'millions') { total += (current === 0 ? 1 : current) * 1000000; current = 0; matchedAny = true; }
+        else if (tok === 'milliard' || tok === 'milliards') { total += (current === 0 ? 1 : current) * 1000000000; current = 0; matchedAny = true; }
+        else return null;
       }
-
-      if (!matchedAny) return null;
-      return total + current;
+      return matchedAny ? total + current : null;
     }
 
     const formatDocTitle = doc => {
@@ -660,17 +623,11 @@
     function parseTaxLine(norm, raw) {
       if (!/^(tva|taxe|impot)\b/i.test(norm)) return null;
       const mRateAmt = norm.match(/^(tva|taxe|impot)\s*(\d+(?:[.,]\d+)?)\s*%\s*[:=\-]?\s*(-?\(?\d[\d\s.,']*\)?)/i);
-      if (mRateAmt) {
-        return { kind: 'tax', label: raw, rate: parseNum(mRateAmt[2]), amount: parseNum(mRateAmt[3]) };
-      }
+      if (mRateAmt) return { kind: 'tax', label: raw, rate: parseNum(mRateAmt[2]), amount: parseNum(mRateAmt[3]) };
       const mRateOnly = norm.match(/^(tva|taxe|impot)\s*(\d+(?:[.,]\d+)?)\s*%$/i);
-      if (mRateOnly) {
-        return { kind: 'tax', label: raw, rate: parseNum(mRateOnly[2]), amount: null };
-      }
+      if (mRateOnly) return { kind: 'tax', label: raw, rate: parseNum(mRateOnly[2]), amount: null };
       const mAmt = norm.match(/^(tva|taxe|impot)\b[^0-9-]*(-?\(?\d[\d\s.,']*\)?)/i);
-      if (mAmt) {
-        return { kind: 'tax', label: raw, rate: null, amount: parseNum(mAmt[2]) };
-      }
+      if (mAmt) return { kind: 'tax', label: raw, rate: null, amount: parseNum(mAmt[2]) };
       return { kind: 'tax', label: raw, rate: null, amount: null };
     }
 
@@ -783,10 +740,7 @@
         lignes.push({ designation: p.designation, unknown: true });
       });
 
-      if (totalEcrit === null && montantLettres !== null) {
-        totalEcrit = montantLettres;
-      }
-
+      if (totalEcrit === null && montantLettres !== null) totalEcrit = montantLettres;
       if (type === 'LISTE' && itemLines >= 2 && numericOnlyLines === itemLines) type = 'LISTE';
       else if (type === 'LISTE' && (docTvaRate !== null || docTvaAmount !== null || discountRate !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null))) type = 'FACTURE';
 
@@ -916,9 +870,7 @@
 
       const warnings = [];
       if (doc.isEmptyTemplate) warnings.push('Feuille / document vide ou modèle sans montants');
-      if (hasWordsMismatch) {
-        warnings.push(`Montant en lettres (${Math.round(montantLettres)}) différent du montant en chiffres (${Math.round(totalEcrit)})`);
-      }
+      if (hasWordsMismatch) warnings.push(`Montant en lettres (${Math.round(montantLettres)}) différent du montant en chiffres (${Math.round(totalEcrit)})`);
       if (doc.duplicateMsg) warnings.push(doc.duplicateMsg);
       else if (doc.isDuplicate) warnings.push(`Doublon possible : ${doc.numero || formatDocTitle(doc)} apparaît déjà dans cet audit.`);
       if (dateAuto) warnings.push(`Date absente du document — date du jour affichée (${dateStr}).`);
@@ -949,7 +901,13 @@
       return Math.max(0, score);
     }
 
-    function setExportsEnabled(enabled) { document.querySelectorAll('.export-gate').forEach(b => b.disabled = !enabled); }
+    function setExportsEnabled(enabled) {
+      const active = Boolean(enabled && rapportValide && validatedDocs.length > 0);
+      document.querySelectorAll('.export-gate').forEach(b => {
+        b.disabled = !active;
+        b.classList.toggle('is-ready', active);
+      });
+    }
 
     function recapHtml(c) {
       return `<div class="doc-recap">
@@ -966,10 +924,7 @@
     }
 
     function detecterDoublonsSurListe(docs, baseDocs = []) {
-      const seenNum = new Set();
-      const seenCombo = new Set();
-      const seenSig = new Set();
-
+      const seenNum = new Set(), seenCombo = new Set(), seenSig = new Set();
       const registerDoc = d => {
         const c = calculerDoc(d);
         const num = String(d.numero || extraireNumeroFacture(formatDocTitle(d)) || '').trim().toUpperCase();
@@ -980,9 +935,7 @@
         if (fourn && dateKey && totalKey) seenCombo.add(`${fourn}|${dateKey}|${totalKey}`);
         seenSig.add(`${labelType(d.type)}|${fourn}|${totalKey}|${c.lignes.length}`);
       };
-
       baseDocs.forEach(registerDoc);
-
       return docs.map(d => {
         if (d.isEmptyTemplate) return { ...d, isDuplicate: false, duplicateMsg: '' };
         const c = calculerDoc(d);
@@ -992,16 +945,10 @@
         const totalKey = Math.round(c.totalEcrit !== null ? c.totalEcrit : c.ttcTotal);
         const combo = `${fourn}|${dateKey}|${totalKey}`;
         const sig = `${labelType(d.type)}|${fourn}|${totalKey}|${c.lignes.length}`;
-
         let duplicateMsg = '';
-        if (num && seenNum.has(num)) {
-          duplicateMsg = `Doublon possible : ${num} apparaît déjà dans cet audit.`;
-        } else if (fourn && dateKey && totalKey && seenCombo.has(combo)) {
-          duplicateMsg = `Doublon possible : même fournisseur (${d.fournisseur || d.nom}), même date (${dateKey}) et même total (${fmt(totalKey)}).`;
-        } else if (seenSig.has(sig)) {
-          duplicateMsg = `Doublon possible : ${num || formatDocTitle(d)} apparaît déjà dans cet audit.`;
-        }
-
+        if (num && seenNum.has(num)) duplicateMsg = `Doublon possible : ${num} apparaît déjà dans cet audit.`;
+        else if (fourn && dateKey && totalKey && seenCombo.has(combo)) duplicateMsg = `Doublon possible : même fournisseur (${d.fournisseur || d.nom}), même date (${dateKey}) et même total (${fmt(totalKey)}).`;
+        else if (seenSig.has(sig)) duplicateMsg = `Doublon possible : ${num || formatDocTitle(d)} apparaît déjà dans cet audit.`;
         registerDoc(d);
         return { ...d, isDuplicate: Boolean(duplicateMsg), duplicateMsg };
       });
@@ -1029,19 +976,31 @@
 
     function validerApercu() {
       const usable = pendingDocs.filter(d => !d.isEmptyTemplate);
-      if (!usable.length || !verifierQuota(usable.length)) return;
-      const merged = detecterDoublonsSurListe([...validatedDocs, ...usable.map(d => ({ ...d, date: d.date || null, dateAuto: !d.date || Boolean(d.dateAuto) }))]);
-      validatedDocs = merged;
-      ajouterQuota(usable.length); pendingDocs = [];
+      if (!usable.length) return;
+      if (rapportValide && validatedDocs.length > 0) {
+        document.getElementById('panneau-apercu').style.display = 'none';
+        setExportsEnabled(true);
+        return;
+      }
+      if (!verifierQuota(usable.length)) return;
+      validatedDocs = detecterDoublonsSurListe(usable.map(d => ({ ...d, date: d.date || null, dateAuto: !d.date || Boolean(d.dateAuto) })));
+      rapportValide = true;
+      ajouterQuota(usable.length);
+      pendingDocs = [];
       document.getElementById('panneau-apercu').style.display = 'none';
-      rendreRapport(true); sauvegarderHistorique(); setExportsEnabled(true);
-      const t = document.getElementById('toast-ajout'); t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3500);
+      rendreRapport(true);
+      sauvegarderHistorique();
+      setExportsEnabled(true);
+      const t = document.getElementById('toast-ajout');
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
     }
 
     function rendreRapport(autoScroll = false) {
       const panel = document.getElementById('panneau-rapport');
       if (!validatedDocs.length) { panel.style.display = 'none'; setExportsEnabled(false); return; }
       panel.style.display = 'block';
+      setExportsEnabled(rapportValide);
       const items = validatedDocs.map((d, di) => ({ doc: d, di, calc: calculerDoc(d) }));
       const volume = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
       const ecartTotal = items.reduce((s, x) => s + Math.abs(x.calc.ecart) + (x.calc.hasWordsMismatch ? Math.abs(x.calc.totalEcrit - x.calc.montantLettres) : 0), 0);
@@ -1076,7 +1035,7 @@
           ${calc.warnings.map(w => `<div class="banner-warn">${alarmDot()}<span>${esc(w)}</span></div>`).join('')}
           ${recapHtml(calc)}
           ${ecartBox}
-          ${calc.lignes.map((l, li) => `<div class="line-card ${l.status === 'adj' ? 'line-adj' : ''}"><div class="line-left"><div class="line-desig">${l.status === 'unknown' ? alarmDot() : ''}${esc(l.designation)}</div><div class="line-meta">${l.status === 'adj' ? 'Ligne de calcul' : (l.status === 'unknown' ? 'Non comprise' : l.status === 'suspect' ? '🔶 Chiffre douteux' : (l.qte !== null ? `Qté ${l.qte}` : ''))}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.remisePct ? ` • Remise ${l.remisePct}%` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-right"><div class="line-amount">${c.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div>${l.status !== 'adj' ? `<button type="button" class="btn-edit" onclick="ouvrirEditLigne(${di},${li})">✏️</button>` : ''}</div></div>`).join('')}
+          ${calc.lignes.map((l, li) => `<div class="line-card ${l.status === 'adj' ? 'line-adj' : ''}"><div class="line-left"><div class="line-desig">${l.status === 'unknown' ? alarmDot() : ''}${esc(l.designation)}</div><div class="line-meta">${l.status === 'adj' ? 'Ligne de calcul' : (l.status === 'unknown' ? 'Non comprise' : l.status === 'suspect' ? '🔶 Chiffre douteux' : (l.qte !== null ? `Qté ${l.qte}` : ''))}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.remisePct ? ` • Remise ${l.remisePct}%` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-right"><div class="line-amount">${calc.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div>${l.status !== 'adj' ? `<button type="button" class="btn-edit" onclick="ouvrirEditLigne(${di},${li})">✏️</button>` : ''}</div></div>`).join('')}
         </div>`;
       }).join('');
 
@@ -1121,16 +1080,7 @@
           const dateTrouvee = extraireDateDoc(rawDate) || (rawDate || null);
           const num = idxN >= 0 ? String(cols[idxN] || '').trim().toUpperCase() : '';
           const fourn = idxF >= 0 ? String(cols[idxF] || '').trim() : '';
-          docs.push({
-            type: 'FACTURE',
-            nom: fourn || 'Fournisseur',
-            numero: num,
-            fournisseur: fourn,
-            date: dateTrouvee,
-            dateAuto: !dateTrouvee,
-            source,
-            lignes: [{ designation: `${fourn || 'Facture'} — ${num || i + 1}${dev ? ` (${dev})` : ''}`, montantDirect: m }]
-          });
+          docs.push({ type: 'FACTURE', nom: fourn || 'Fournisseur', numero: num, fournisseur: fourn, date: dateTrouvee, dateAuto: !dateTrouvee, source, lignes: [{ designation: `${fourn || 'Facture'} — ${num || i + 1}${dev ? ` (${dev})` : ''}`, montantDirect: m }] });
         });
         return docs.length === 1 ? docs[0] : { type: 'FACTURE', nom: nom || 'Liste factures', source, isMultiDoc: true, docs };
       }
@@ -1306,7 +1256,7 @@
     window.rechargerHistorique = function(i) {
       const hist = jsonS(getS(HIST_KEY, '[]'), []);
       if (!hist[i] || !Array.isArray(hist[i].docs)) return;
-      validatedDocs = hist[i].docs; fermerModales(); rendreRapport(true); setExportsEnabled(true);
+      validatedDocs = hist[i].docs; rapportValide = true; fermerModales(); rendreRapport(true); setExportsEnabled(true);
     };
     window.supprimerAuditHistorique = function(i) {
       const hist = jsonS(getS(HIST_KEY, '[]'), []);
@@ -1314,16 +1264,47 @@
     };
     function effacerToutHistorique() { setS(HIST_KEY, '[]'); ouvrirHistorique(); }
 
+    function csvEscape(v) {
+      const s = String(v ?? '').replace(/\r?\n/g, ' ').replace(/"/g, '""');
+      return /[;"\n]/.test(s) ? `"${s}"` : s;
+    }
+
     function exporterCSV() {
       if (!validatedDocs.length) return;
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
-      const clean = v => String(v ?? '').replace(/;/g, ',').replace(/\r?\n/g, ' ');
-      const lines = ['sep=;', 'Type;Nom;Numero;Date;Designation;Qte;PU_HT;TVA_pct;Sous_total;Remise;Frais;TVA;TTC_recalcule;Paye;Reste;Total_ecrit;Ecart'];
+      const headers = [
+        'Type', 'Nom', 'Numero', 'Date', 'Designation', 'Qte', 'PU_HT', 'TVA_pct',
+        'Sous_total', 'Remise', 'Frais', 'TVA', 'TTC_recalcule', 'Paye', 'Reste', 'Total_ecrit', 'Ecart'
+      ];
+      const rows = [headers.map(csvEscape).join(';')];
+      let sumVol = 0, sumEcart = 0;
+
       items.forEach(({ doc, calc }) => {
-        calc.lignes.forEach(l => lines.push([clean(labelType(doc.type)), clean(doc.nom || ''), clean(doc.numero || ''), clean(calc.date), clean(l.designation), l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0, Math.round(l.ht * 100) / 100, 0, 0, Math.round(l.tva * 100) / 100, Math.round(l.ttc * 100) / 100, '', '', '', ''].join(';')));
-        lines.push([clean(labelType(doc.type)), clean(doc.nom || ''), clean(doc.numero || ''), clean(calc.date), 'RESUME DOCUMENT', '', '', '', Math.round(calc.htTotal), Math.round(calc.remiseTotal), Math.round(calc.fraisTotal), Math.round(calc.tvaTotal), Math.round(calc.ttcTotal), calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '', Math.round(calc.ecart * 100) / 100].join(';'));
+        if (calc.compteDansVolume) sumVol += calc.ttcTotal;
+        sumEcart += Math.abs(calc.ecart);
+        calc.lignes.forEach(l => {
+          rows.push([
+            labelType(doc.type), doc.nom || '', doc.numero || '', calc.date,
+            l.designation, l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0,
+            Math.round(l.ht * 100) / 100, 0, 0, Math.round(l.tva * 100) / 100,
+            Math.round(l.ttc * 100) / 100, '', '', '', ''
+          ].map(csvEscape).join(';'));
+        });
+        rows.push([
+          labelType(doc.type), doc.nom || '', doc.numero || '', calc.date, 'RESUME DOCUMENT',
+          '', '', '', Math.round(calc.htTotal), Math.round(calc.remiseTotal),
+          Math.round(calc.fraisTotal), Math.round(calc.tvaTotal), Math.round(calc.ttcTotal),
+          calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '',
+          Math.round(calc.ecart * 100) / 100
+        ].map(csvEscape).join(';'));
       });
-      const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
+
+      rows.push([
+        'TOTAL GENERAL', '', '', '', `${items.length} document(s)`,
+        '', '', '', '', '', '', '', Math.round(sumVol), '', '', '', Math.round(sumEcart)
+      ].map(csvEscape).join(';'));
+
+      const url = URL.createObjectURL(new Blob(['sep=;\r\n\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a'); a.href = url; a.download = 'compteyes-audit.csv'; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
@@ -1331,31 +1312,138 @@
     function exporterXLSX() {
       if (!validatedDocs.length || !window.XLSX) return;
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
-      const rows = [['Type', 'Nom', 'Numéro', 'Date', 'Désignation', 'Qté', 'PU HT', 'TVA %', 'Sous-total', 'Remise', 'Frais', 'TVA', 'TTC recalculé', 'Payé', 'Reste', 'Total écrit', 'Écart']];
+      const headers = [
+        'Type', 'Nom', 'Numéro', 'Date', 'Désignation', 'Qté', 'PU HT', 'TVA %',
+        'Sous-total', 'Remise', 'Frais', 'TVA', 'TTC recalculé', 'Payé', 'Reste', 'Total écrit', 'Écart'
+      ];
+      const rows = [headers];
+      let sumVol = 0, sumEcart = 0;
+
       items.forEach(({ doc, calc }) => {
-        calc.lignes.forEach(l => rows.push([labelType(doc.type), doc.nom || '', doc.numero || '', calc.date, l.designation, l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0, l.ht, 0, 0, l.tva, l.ttc, '', '', '', '']));
-        rows.push([labelType(doc.type), doc.nom || '', doc.numero || '', calc.date, 'RESUME', '', '', '', calc.htTotal, calc.remiseTotal, calc.fraisTotal, calc.tvaTotal, calc.ttcTotal, calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '', calc.ecart]);
+        if (calc.compteDansVolume) sumVol += calc.ttcTotal;
+        sumEcart += Math.abs(calc.ecart);
+        calc.lignes.forEach(l => rows.push([
+          labelType(doc.type), doc.nom || '', doc.numero || '', calc.date,
+          l.designation, l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0,
+          l.ht, 0, 0, l.tva, l.ttc, '', '', '', ''
+        ]));
+        rows.push([
+          labelType(doc.type), doc.nom || '', doc.numero || '', calc.date, 'RESUME',
+          '', '', '', calc.htTotal, calc.remiseTotal, calc.fraisTotal, calc.tvaTotal,
+          calc.ttcTotal, calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '', calc.ecart
+        ]);
       });
+
+      rows.push([
+        'TOTAL GENERAL', '', '', '', `${items.length} document(s)`,
+        '', '', '', '', '', '', '', sumVol, '', '', '', sumEcart
+      ]);
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = headers.map((h, ci) => {
+        const maxLen = rows.reduce((m, r) => Math.max(m, String(r[ci] ?? '').length), h.length);
+        return { wch: Math.min(42, Math.max(10, maxLen + 3)) };
+      });
+      ws['!autofilter'] = { ref: `A1:Q${rows.length}` };
+
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Audit');
+      XLSX.utils.book_append_sheet(wb, ws, 'Audit');
       XLSX.writeFile(wb, 'compteyes-audit.xlsx');
     }
 
     function buildPdfBlob() {
-      const docPdf = new window.jspdf.jsPDF(); let y = 16;
-      const write = t => { String(t).split('\n').forEach(line => { if (y > 275) { docPdf.addPage(); y = 16; } docPdf.text(line, 14, y); y += 6; }); };
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
       const vol = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
       const ecart = items.reduce((s, x) => s + Math.abs(x.calc.ecart), 0);
-      write('RAPPORT COMPT EYES');
-      write(`Score : ${calculerScoreGlobal(items) ?? '—'}% | Total recalcule : ${fmtSp(vol)} FCFA | Ecart : ${fmtSp(ecart)} FCFA`);
-      items.forEach(({ doc, calc }) => {
-        write(`\n${calc.date}${calc.dateAuto ? ' (date du jour)' : ''} - ${formatDocTitle(doc)}`);
-        calc.lignes.forEach(l => write(`  ${l.designation} : ${fmtSp(l.ttc)} FCFA`));
-        write(`  Sous-total ${fmtSp(calc.htTotal)} | Remise ${fmtSp(calc.remiseTotal)} | Frais ${fmtSp(calc.fraisTotal)} | TVA ${fmtSp(calc.tvaTotal)} | Recalcule ${fmtSp(calc.ttcTotal)}`);
-        if (calc.payeTotal !== null) write(`  Paye : ${fmtSp(calc.payeTotal)} FCFA | Reste a payer : ${fmtSp(calc.resteAPayer)} FCFA`);
-        if (calc.totalEcrit !== null) write(`  Ecrit : ${fmtSp(calc.totalEcrit)} FCFA | Ecart : ${fmtSp(calc.ecart)} FCFA`);
+      const score = calculerScoreGlobal(items);
+      const entreprise = (document.getElementById('entreprise')?.value || '').trim();
+
+      const hasManyCols = items.some(x => x.calc.payeTotal !== null || x.calc.totalEcrit !== null);
+      const orientation = hasManyCols ? 'landscape' : 'portrait';
+      const docPdf = new window.jspdf.jsPDF({ orientation, unit: 'mm', format: 'a4' });
+
+      const pageW = docPdf.internal.pageSize.getWidth();
+      const pageH = docPdf.internal.pageSize.getHeight();
+      const margin = 12;
+      const usableW = pageW - margin * 2;
+      let y = margin;
+
+      const drawHeader = () => {
+        docPdf.setFillColor(17, 24, 39);
+        docPdf.rect(margin, margin, usableW, 14, 'F');
+        docPdf.setTextColor(248, 250, 252);
+        docPdf.setFont('helvetica', 'bold');
+        docPdf.setFontSize(12);
+        docPdf.text('COMPTEYES — RAPPORT D\'AUDIT', margin + 4, margin + 6);
+        docPdf.setFont('helvetica', 'normal');
+        docPdf.setFontSize(8.5);
+        const meta = [entreprise || 'Audit', `Score : ${score ?? '—'}%`, `Total : ${fmtSp(vol)} FCFA`, `Écart : ${fmtSp(ecart)} FCFA`].join('  •  ');
+        const metaLines = docPdf.splitTextToSize(meta, usableW - 8);
+        docPdf.text(metaLines[0] || '', margin + 4, margin + 11.5);
+        docPdf.setTextColor(15, 23, 42);
+        y = margin + 20;
+      };
+
+      const ensureSpace = (neededH) => {
+        if (y + neededH > pageH - margin - 8) {
+          docPdf.addPage();
+          drawHeader();
+        }
+      };
+
+      drawHeader();
+
+      items.forEach(({ doc, calc }, idx) => {
+        ensureSpace(26);
+        const title = `#${idx + 1} ${formatDocTitle(doc)} (${calc.date}${calc.dateAuto ? ' — date du jour' : ''})`;
+        const titleLines = docPdf.splitTextToSize(title, usableW - 6);
+        docPdf.setFillColor(226, 232, 240);
+        docPdf.rect(margin, y, usableW, 5.5 + titleLines.length * 4, 'F');
+        docPdf.setFont('helvetica', 'bold');
+        docPdf.setFontSize(9.5);
+        docPdf.text(titleLines, margin + 3, y + 4.5);
+        y += 6.5 + titleLines.length * 4;
+
+        docPdf.setFont('helvetica', 'normal');
+        docPdf.setFontSize(8.5);
+        calc.lignes.forEach(l => {
+          const left = docPdf.splitTextToSize(String(l.designation || ''), usableW * 0.68);
+          const right = calc.isBLSansPrix ? `Qté ${l.qte ?? 0}` : `${fmtSp(l.ttc)} FCFA`;
+          const rowH = Math.max(5, left.length * 4.2);
+          ensureSpace(rowH + 1);
+          docPdf.text(left, margin + 2, y + 3.5);
+          docPdf.text(right, pageW - margin - 2, y + 3.5, { align: 'right' });
+          docPdf.setDrawColor(226, 232, 240);
+          docPdf.line(margin, y + rowH, pageW - margin, y + rowH);
+          y += rowH + 0.5;
+        });
+
+        const recap = [
+          `Sous-total : ${fmtSp(calc.htTotal)}`,
+          calc.remiseTotal ? `Remise : -${fmtSp(calc.remiseTotal)}` : null,
+          calc.fraisTotal ? `Frais : +${fmtSp(calc.fraisTotal)}` : null,
+          calc.tvaTotal ? `TVA : +${fmtSp(calc.tvaTotal)}` : null,
+          `Recalculé : ${fmtSp(calc.ttcTotal)} FCFA`,
+          calc.totalEcrit !== null ? `Écrit : ${fmtSp(calc.totalEcrit)} FCFA` : null,
+          calc.hasEcart ? `Écart : ${fmtSp(calc.ecart)} FCFA` : null
+        ].filter(Boolean).join(' | ');
+
+        const recapLines = docPdf.splitTextToSize(recap, usableW - 4);
+        ensureSpace(recapLines.length * 4.3 + 6);
+        docPdf.setFont('helvetica', 'bold');
+        docPdf.text(recapLines, margin + 2, y + 4);
+        y += recapLines.length * 4.3 + 6;
       });
+
+      const totalPages = docPdf.getNumberOfPages();
+      for (let p = 1; p <= totalPages; p++) {
+        docPdf.setPage(p);
+        docPdf.setFont('helvetica', 'normal');
+        docPdf.setFontSize(8);
+        docPdf.setTextColor(100, 116, 139);
+        docPdf.text(`Page ${p} / ${totalPages} — ComptEyes`, pageW - margin, pageH - 5, { align: 'right' });
+      }
+
       return docPdf.output('blob');
     }
 
@@ -1378,7 +1466,7 @@
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
       const vol = items.filter(x => x.calc.compteDansVolume).reduce((s, x) => s + x.calc.ttcTotal, 0);
-      window.open('https://wa.me/?text=' + encodeURIComponent(`ComptEyes PDF téléchargé • ${items.length} doc(s) • Total recalculé : ${fmt(vol)} • Score : ${calculerScoreGlobal(items)}%`), '_blank', 'noopener,noreferrer');
+      window.open('https://wa.me/?text=' + encodeURIComponent(`ComptEyes PDF • ${items.length} doc(s) • Total recalculé : ${fmt(vol)} • Score : ${calculerScoreGlobal(items)}%`), '_blank', 'noopener,noreferrer');
     }
 
     async function lancerAnalyseGemini() {
@@ -1396,18 +1484,11 @@
           const img = new Image();
           img.onerror = () => reject(new Error('Image invalide ou corrompue.'));
           img.onload = () => {
-            let w = img.naturalWidth || img.width;
-            let h = img.naturalHeight || img.height;
+            let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
             if (!w || !h) { reject(new Error('Dimensions image invalides.')); return; }
             const maxDim = Math.max(w, h);
-            if (maxDim > maxSide) {
-              const ratio = maxSide / maxDim;
-              w = Math.round(w * ratio);
-              h = Math.round(h * ratio);
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
+            if (maxDim > maxSide) { const ratio = maxSide / maxDim; w = Math.round(w * ratio); h = Math.round(h * ratio); }
+            const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
             canvas.getContext('2d').drawImage(img, 0, 0, w, h);
             const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
             resolve({ b64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
@@ -1423,13 +1504,9 @@
       if (doc.numero) parts.push(`N° ${doc.numero}`);
       if (doc.date) parts.push(`Date ${doc.date}`);
       (doc.lignes || []).forEach(l => {
-        if (l.quantite !== null && l.prixUnitaire !== null) {
-          parts.push(`${l.designation || 'Article'} : ${l.quantite} x ${l.prixUnitaire}${l.tvaPct ? `, TVA ${l.tvaPct}%` : ''}`);
-        } else if (l.montantDirect !== null && l.montantDirect !== undefined) {
-          parts.push(`${l.designation || 'Ligne'} : ${l.montantDirect}`);
-        } else if (l.designation) {
-          parts.push(String(l.designation));
-        }
+        if (l.quantite !== null && l.prixUnitaire !== null) parts.push(`${l.designation || 'Article'} : ${l.quantite} x ${l.prixUnitaire}${l.tvaPct ? `, TVA ${l.tvaPct}%` : ''}`);
+        else if (l.montantDirect !== null && l.montantDirect !== undefined) parts.push(`${l.designation || 'Ligne'} : ${l.montantDirect}`);
+        else if (l.designation) parts.push(String(l.designation));
       });
       if (doc.discountAmount) parts.push(`Remise -${doc.discountAmount}`);
       if (doc.feeAmount) parts.push(`Transport ${doc.feeAmount}`);
@@ -1442,184 +1519,78 @@
     }
 
     async function traiterPhotosAudit(files) {
-      const prog = document.getElementById('ocr-progress');
-      const bv = document.getElementById('bandeau-vide');
-      const pasteBox = document.getElementById('excel-paste-text');
+      const prog = document.getElementById('ocr-progress'), bv = document.getElementById('bandeau-vide'), pasteBox = document.getElementById('excel-paste-text');
       bv.style.display = 'none';
-
-      if (!navigator.onLine) {
-        prog.style.display = 'none';
-        bv.style.display = 'block';
-        bv.textContent = 'Connexion internet requise pour la lecture OCR photo.';
-        return;
-      }
-
-      const docs = [];
-      const textesLus = [];
-      const erreurs = [];
+      if (!navigator.onLine) { prog.style.display = 'none'; bv.style.display = 'block'; bv.textContent = 'Connexion internet requise pour la lecture OCR photo.'; return; }
+      const docs = [], textesLus = [], erreurs = [];
       prog.style.display = 'block';
-
       for (const f of files) {
-        let elapsed = 0;
-        let timerId = null;
-        let timedOut = false;
+        let elapsed = 0, timedOut = false;
         const controller = new AbortController();
-
-        const updateLabel = () => {
-          prog.textContent = `⏳ Lecture photo (${f.name}) — ${elapsed}s / 20s…`;
-        };
+        const updateLabel = () => { prog.textContent = `⏳ Lecture photo (${f.name}) — ${elapsed}s / 20s…`; };
         updateLabel();
-        timerId = setInterval(() => {
-          elapsed += 1;
-          updateLabel();
-          if (elapsed >= 20) {
-            timedOut = true;
-            controller.abort();
-            clearInterval(timerId);
-          }
-        }, 1000);
-
+        const timerId = setInterval(() => { elapsed += 1; updateLabel(); if (elapsed >= 20) { timedOut = true; controller.abort(); clearInterval(timerId); } }, 1000);
         try {
           const { b64, mimeType } = await reduireImagePourOCR(f, 1600);
-          const res = await fetch(SUPABASE_GEMINI_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: controller.signal,
-            body: JSON.stringify({
-              prompt: 'Lis la photo. Extrais aussi la date (JJ/MM/AAAA) et le numéro de facture s\'ils sont visibles. Règle stricte : NE JAMAIS fusionner les lignes ni mettre le total écrit, remise ou transport dans lignes. Signale les chiffres douteux avec suspect:true. JSON strict {"type":"LISTE","nom":"","numero":"","date":null,"totalEcrit":null,"paidAmount":null,"dueEcrit":null,"discountAmount":null,"feeAmount":null,"docTvaRate":null,"docTvaAmount":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null,"suspect":false}]}',
-              imageBase64: b64,
-              mimeType
-            })
-          });
+          const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal, body: JSON.stringify({ prompt: 'Lis la photo. JSON strict {"type":"LISTE","nom":"","numero":"","date":null,"totalEcrit":null,"paidAmount":null,"dueEcrit":null,"discountAmount":null,"feeAmount":null,"docTvaRate":null,"docTvaAmount":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null,"suspect":false}]}', imageBase64: b64, mimeType }) });
           clearInterval(timerId);
-
-          if (!res.ok) {
-            erreurs.push(`Erreur serveur (${res.status}) sur ${f.name}.`);
-            continue;
-          }
-          const data = await res.json();
-          const rawText = String(data.texte || '').trim();
-          const m = rawText.match(/\{[\s\S]*\}/);
-          if (!m) {
-            erreurs.push(`Aucun texte lisible trouvé dans ${f.name}.`);
-            continue;
-          }
+          if (!res.ok) { erreurs.push(`Erreur serveur (${res.status}) sur ${f.name}.`); continue; }
+          const data = await res.json(), rawText = String(data.texte || '').trim(), m = rawText.match(/\{[\s\S]*\}/);
+          if (!m) { erreurs.push(`Aucun texte lisible trouvé dans ${f.name}.`); continue; }
           const p = JSON.parse(m[0]);
           let totalEcrit = parseNum(p.totalEcrit), paidAmount = parseNum(p.paidAmount), dueEcrit = parseNum(p.dueEcrit), docTvaRate = parseNum(p.docTvaRate), docTvaAmount = parseNum(p.docTvaAmount);
-          let discountAmount = Math.abs(parseNum(p.discountAmount) || 0);
-          let feeAmount = parseNum(p.feeAmount) || 0;
-          const dateTrouvee = extraireDateDoc(p.date || '') || null;
-          const numero = String(p.numero || extraireNumeroFacture(rawText) || '').trim().toUpperCase();
-
+          let discountAmount = Math.abs(parseNum(p.discountAmount) || 0), feeAmount = parseNum(p.feeAmount) || 0;
+          const dateTrouvee = extraireDateDoc(p.date || '') || null, numero = String(p.numero || extraireNumeroFacture(rawText) || '').trim().toUpperCase();
           const lignes = (Array.isArray(p.lignes) ? p.lignes : []).map(l => {
-            const desig = String(l.designation || '').trim();
-            const d = parseFreeLine(desig);
+            const d = parseFreeLine(String(l.designation || '').trim());
             if (d.kind === 'empty' || d.kind === 'meta' || d.kind === 'summary') return null;
             if (d.kind === 'total') { totalEcrit = totalEcrit ?? d.value; return null; }
             if (d.kind === 'paid') { paidAmount = (paidAmount || 0) + d.value; return null; }
             if (d.kind === 'due') { dueEcrit = dueEcrit ?? d.value; return null; }
-            if (d.kind === 'tax') {
-              if (d.rate !== null) docTvaRate = docTvaRate ?? d.rate;
-              if (d.amount !== null) docTvaAmount = (docTvaAmount || 0) + d.amount;
-              return null;
-            }
+            if (d.kind === 'tax') { if (d.rate !== null) docTvaRate = docTvaRate ?? d.rate; if (d.amount !== null) docTvaAmount = (docTvaAmount || 0) + d.amount; return null; }
             if (d.kind === 'discount_amount') { discountAmount += Math.abs(d.amount || 0); return null; }
             if (d.kind === 'fee_amount') { feeAmount += d.amount || 0; return null; }
             return { ...l, suspect: Boolean(l.suspect) };
           }).filter(Boolean);
-
-          const hasStructuredInvoice = docTvaRate !== null || docTvaAmount !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null);
-          const type = p.type === 'FACTURE' && !hasStructuredInvoice ? 'LISTE' : (p.type || 'LISTE');
-          const doc = {
-            type, nom: p.nom || f.name, numero, fournisseur: p.nom || '',
-            date: dateTrouvee, dateAuto: !dateTrouvee,
-            source: 'Photo', totalEcrit, paidAmount, dueEcrit,
-            discountAmount, feeAmount, docTvaRate, docTvaAmount, lignes
-          };
-
+          const doc = { type: p.type || 'LISTE', nom: p.nom || f.name, numero, fournisseur: p.nom || '', date: dateTrouvee, dateAuto: !dateTrouvee, source: 'Photo', totalEcrit, paidAmount, dueEcrit, discountAmount, feeAmount, docTvaRate, docTvaAmount, lignes };
           const txt = docToReadableText(doc);
-          if (!lignes.length && totalEcrit === null) {
-            erreurs.push(`Aucun texte ni montant trouvé dans ${f.name}.`);
-            continue;
-          }
+          if (!lignes.length && totalEcrit === null) { erreurs.push(`Aucun texte ni montant trouvé dans ${f.name}.`); continue; }
           if (txt) textesLus.push(txt);
           docs.push(doc);
         } catch (err) {
           clearInterval(timerId);
-          if (timedOut || err?.name === 'AbortError') {
-            erreurs.push('Lecture trop longue, réessayez avec une photo plus nette ou plus légère.');
-          } else {
-            erreurs.push(`Impossible de lire ${f.name} : ${err?.message || 'erreur inattendue'}.`);
-          }
+          erreurs.push(timedOut || err?.name === 'AbortError' ? 'Lecture trop longue, réessayez avec une photo plus nette.' : `Impossible de lire ${f.name}.`);
         }
       }
-
       prog.style.display = 'none';
-
-      if (textesLus.length) {
-        pasteBox.value = textesLus.join('\n\n');
-      }
-
-      if (!docs.length) {
-        bv.style.display = 'block';
-        bv.textContent = erreurs[0] || "Aucun texte n'a été trouvé dans l'image. Essayez avec une photo plus nette.";
-        return;
-      }
-
-      if (erreurs.length) {
-        bv.style.display = 'block';
-        bv.textContent = erreurs.join(' ');
-      }
+      if (textesLus.length) pasteBox.value = textesLus.join('\n\n');
+      if (!docs.length) { bv.style.display = 'block'; bv.textContent = erreurs[0] || "Aucun texte trouvé dans l'image."; return; }
+      if (erreurs.length) { bv.style.display = 'block'; bv.textContent = erreurs.join(' '); }
       afficherApercu(docs, `${docs.length} photo(s)`);
     }
 
     function ouvrirCamera() { camMode = 'audit'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => { fermerModales(); document.getElementById('photo-file').click(); }); }
     function ouvrirCameraCalculatrice() { camMode = 'calc'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => fermerModales()); }
-
-    function nettoyerOperationCalc(op) {
-      return String(op || '').replace(/=\s*$/, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, ' ').trim();
-    }
+    function nettoyerOperationCalc(op) { return String(op || '').replace(/=\s*$/, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, ' ').trim(); }
     function appliquerOperationsCameraCalc(ops) {
       const propres = (Array.isArray(ops) ? ops : []).map(nettoyerOperationCalc).filter(Boolean);
       if (!propres.length) return;
-      propres.forEach(expr => {
-        const v = evalCalc(expr);
-        const res = v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 });
-        calcRuban.unshift({ expr, res });
-      });
-      calcExpr = propres[0];
-      setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40)));
-      rendreCalc();
+      propres.forEach(expr => { const v = evalCalc(expr); calcRuban.unshift({ expr, res: v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 }) }); });
+      calcExpr = propres[0]; setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40))); rendreCalc();
     }
-
     function capturerPhotoCamera() {
       const v = document.getElementById('cam-video'); if (!v.videoWidth) return;
-      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
-      c.getContext('2d').drawImage(v, 0, 0);
+      const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
       const mode = camMode; fermerModales();
       c.toBlob(async b => {
         if (!b) return;
         const file = new File([b], 'capture.jpg', { type: 'image/jpeg' });
         if (mode === 'calc') {
-          if (!navigator.onLine) { const st = document.getElementById('calc-status'); st.style.display = 'block'; st.textContent = 'Connexion internet requise pour la caméra calcul.'; return; }
+          if (!navigator.onLine) { const st = document.getElementById('calc-status'); st.style.display = 'block'; st.textContent = 'Connexion internet requise.'; return; }
           const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(file); });
-          const res = await fetch(SUPABASE_GEMINI_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              prompt: 'Lis la photo manuscrite. Règle stricte : UNE ligne = UNE opération mathématique distincte, ne jamais fusionner les lignes. Réponds UNIQUEMENT en JSON {"operations":["5000 : 2","7000 : 2","21000 / 3"]}',
-              imageBase64: b64,
-              mimeType: 'image/jpeg'
-            })
-          });
+          const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'JSON strict {"operations":["5000 : 2"]}', imageBase64: b64, mimeType: 'image/jpeg' }) });
           const d = await res.json(), txt = String(d.texte || ''), m = txt.match(/\{[\s\S]*\}/);
-          if (m) {
-            const parsed = JSON.parse(m[0]);
-            if (Array.isArray(parsed.operations) && parsed.operations.length) { appliquerOperationsCameraCalc(parsed.operations); return; }
-            if (parsed.op) { appliquerOperationsCameraCalc(String(parsed.op).split(/\r?\n/).filter(Boolean)); return; }
-          }
-          const lignesBrutes = txt.split(/\r?\n/).filter(Boolean);
-          if (lignesBrutes.length) appliquerOperationsCameraCalc(lignesBrutes);
+          if (m) { const p = JSON.parse(m[0]); if (Array.isArray(p.operations)) { appliquerOperationsCameraCalc(p.operations); return; } }
         } else traiterPhotosAudit([file]);
       }, 'image/jpeg', 0.9);
     }
@@ -1637,23 +1608,12 @@
       tape.innerHTML = calcRuban.map(x => `<button type="button" class="calc-tape-item" onclick="calcExpr='${esc(x.expr)}';rendreCalc();"><span>${esc(x.expr)}</span><strong>= ${esc(x.res)}</strong></button>`).join('');
       tape.scrollTop = 0;
     }
-    window.ouvrirCalculatrice = function() {
-      fermerModales();
-      document.body.classList.add('calc-mode');
-      document.getElementById('audit-screen').style.display = 'none';
-      document.getElementById('calc-screen').style.display = 'flex';
-      rendreCalc();
-    };
-    window.fermerCalculatrice = function() {
-      document.body.classList.remove('calc-mode');
-      document.getElementById('calc-screen').style.display = 'none';
-      document.getElementById('audit-screen').style.display = 'block';
-      syncHeader();
-    };
+    window.ouvrirCalculatrice = function() { fermerModales(); document.body.classList.add('calc-mode'); document.getElementById('audit-screen').style.display = 'none'; document.getElementById('calc-screen').style.display = 'flex'; rendreCalc(); };
+    window.fermerCalculatrice = function() { document.body.classList.remove('calc-mode'); document.getElementById('calc-screen').style.display = 'none'; document.getElementById('audit-screen').style.display = 'block'; syncHeader(); };
     window.calcAppuyerTouche = function(t) { calcExpr = (calcExpr === '0' && /[0-9]/.test(t)) ? t : calcExpr + t; rendreCalc(); };
     window.calcEffacerDernier = function() { calcExpr = calcExpr.slice(0, -1); rendreCalc(); };
     window.calcToutEffacer = function() { calcExpr = ''; rendreCalc(); };
-    window.calcValiderEgal = function() { const v = evalCalc(calcExpr); const res = v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 }); calcRuban.unshift({ expr: calcExpr, res }); setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40))); rendreCalc(); };
+    window.calcValiderEgal = function() { const v = evalCalc(calcExpr); calcRuban.unshift({ expr: calcExpr, res: v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 }) }); setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40))); rendreCalc(); };
     window.effacerRubanCalculatrice = function() { calcRuban = []; setS(CALC_RUBAN_KEY, '[]'); rendreCalc(); };
 
     document.addEventListener('keydown', e => {
@@ -1681,7 +1641,7 @@
       const code = (document.getElementById('input-code-activation').value || '').trim().toUpperCase(), msg = document.getElementById('activation-msg');
       const loc = jsonS(getS(LOCAL_CODES_KEY, '[]'), []);
       if (loc.includes(code)) { setS(PRO_STORAGE_KEY, 'OUI'); setS(LICENCE_KEY, 'true'); setS(LICENCE_EXP_KEY, String(Date.now() + 365 * 86400000)); majQuota(); msg.textContent = '✅ Activé'; return; }
-      if (!navigator.onLine) { msg.textContent = 'Connexion requise pour valider ce code.'; return; }
+      if (!navigator.onLine) { msg.textContent = 'Connexion requise.'; return; }
       const res = await fetch(SUPABASE_VALIDATE_CODE_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
       const d = await res.json();
       if (d.valid) { setS(PRO_STORAGE_KEY, 'OUI'); setS(LICENCE_KEY, 'true'); setS(LICENCE_EXP_KEY, String(Date.now() + 365 * 86400000)); majQuota(); msg.textContent = '✅ Activé'; }
@@ -1689,37 +1649,25 @@
     }
     window.compterClicLogoAdmin = function() { window._ac = (window._ac || 0) + 1; if (window._ac >= 7) { window._ac = 0; const c = 'CE-' + Math.random().toString(36).slice(2, 8).toUpperCase(); const arr = jsonS(getS(LOCAL_CODES_KEY, '[]'), []); arr.unshift(c); setS(LOCAL_CODES_KEY, JSON.stringify(arr.slice(0, 50))); alert('Code : ' + c); } };
 
-    window.nouvelAudit = function() { validatedDocs = []; pendingDocs = []; document.getElementById('panneau-apercu').style.display = 'none'; document.getElementById('excel-paste-text').value = ''; document.getElementById('bandeau-vide').style.display = 'none'; rendreRapport(false); };
+    window.nouvelAudit = function() { validatedDocs = []; pendingDocs = []; rapportValide = false; document.getElementById('panneau-apercu').style.display = 'none'; document.getElementById('excel-paste-text').value = ''; document.getElementById('bandeau-vide').style.display = 'none'; rendreRapport(false); setExportsEnabled(false); };
     window.chargerExempleTest = function() {
       afficherApercu([
         parseFreeBlock('FAC-003, 31/12/2026, Article A : 60000 / Total : soixante mille francs CFA', 0, 'Test Lettres OK'),
         parseFreeBlock('FAC-004, 31/12/2026, Article A : 60000 / Total : 60000 / Arrêté à la somme de : cinquante mille francs CFA', 1, 'Test Contradiction')
       ], 'Jeu de test Lettres');
     };
-    window.appliquerMiseAJour = function() {
-      if (swWaitingWorker) swWaitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      else location.reload();
-    };
+    window.appliquerMiseAJour = function() { if (swWaitingWorker) swWaitingWorker.postMessage({ type: 'SKIP_WAITING' }); else location.reload(); };
 
     calcRuban = jsonS(getS(CALC_RUBAN_KEY, '[]'), []);
     majQuota(); majBoutonInstall(); setExportsEnabled(false); syncHeader();
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (swReloading) return;
-        swReloading = true;
-        location.reload();
-      });
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (swReloading) return; swReloading = true; location.reload(); });
       navigator.serviceWorker.register('./sw.js').then(reg => {
         if (reg.waiting) { swWaitingWorker = reg.waiting; document.getElementById('update-banner').style.display = 'flex'; }
         reg.addEventListener('updatefound', () => {
           const nw = reg.installing;
           if (!nw) return;
-          nw.addEventListener('statechange', () => {
-            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-              swWaitingWorker = nw;
-              document.getElementById('update-banner').style.display = 'flex';
-            }
-          });
+          nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) { swWaitingWorker = nw; document.getElementById('update-banner').style.display = 'flex'; } });
         });
       }).catch(() => {});
     }
