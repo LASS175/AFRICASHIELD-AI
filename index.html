@@ -242,7 +242,7 @@
         <input type="file" id="doc-file" accept=".xlsx,.xls,.csv,.pdf,.txt,.jpeg,.jpg,.png,.webp,image/jpeg,image/png,image/webp" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
 
         <div id="ocr-progress" class="ocr-progress"></div>
-        <textarea id="excel-paste-text" rows="5" placeholder="Collez un tableau CSV/Excel, une facture (ex: Article A : 2 x 5000 HT, TVA 18%) ou une liste commerçant (2 sacs de riz: 20000)..."></textarea>
+        <textarea id="excel-paste-text" rows="5" placeholder="Collez un tableau CSV/Excel, une facture (ex: FAC-001, 15/12/2026, Article A : 2 x 5000 HT, TVA 18%) ou une liste commerçant..."></textarea>
 
         <div class="row" style="margin-top:10px;">
           <button type="button" class="accent" onclick="lancerAudit()">🔍 Préparer l'aperçu</button>
@@ -409,12 +409,40 @@
     const formatDocTitle = doc => {
       const t = labelType(doc.type);
       const n = String(doc.nom || '').trim();
-      if (!n) return t;
-      const tn = stripAccents(t).toLowerCase(), nn = stripAccents(n).toLowerCase();
-      if (nn === tn) return t;
-      if (nn.startsWith(tn + ' ')) return n;
-      return `${t} — ${n}`;
+      const num = String(doc.numero || '').trim();
+      let base = t;
+      if (n) {
+        const tn = stripAccents(t).toLowerCase(), nn = stripAccents(n).toLowerCase();
+        if (nn === tn) base = t;
+        else if (nn.startsWith(tn + ' ')) base = n;
+        else base = `${t} — ${n}`;
+      }
+      if (num && !base.toUpperCase().includes(num.toUpperCase())) return `${base} (${num})`;
+      return base;
     };
+
+    function extraireDateDoc(txt) {
+      const s = String(txt || '');
+      const m1 = s.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})\b/);
+      if (m1) return `${m1[1].padStart(2, '0')}/${m1[2].padStart(2, '0')}/${m1[3]}`;
+      const m2 = s.match(/\b(\d{4})-(\d{2})-(\d{2})\b/);
+      if (m2) return `${m2[3]}/${m2[2]}/${m2[1]}`;
+      return null;
+    }
+
+    function extraireNumeroFacture(txt) {
+      const s = String(txt || '');
+      const m = s.match(/\b((?:FAC|FACT|FACTURE|INV|CMD|BC|BL|DEVIS)[-_/\s]?\d+[A-Z0-9\-]*)\b/i);
+      if (m) return m[1].replace(/\s+/g, '-').toUpperCase();
+      const m2 = s.match(/(?:n[°o]\s*(?:de\s*)?(?:facture|doc|ref)|ref(?:erence)?)\s*[:=#]?\s*([A-Z0-9][A-Z0-9\-_/]{2,20})/i);
+      return m2 ? m2[1].toUpperCase() : '';
+    }
+
+    function extraireFournisseur(txt) {
+      const s = String(txt || '');
+      const m = s.match(/(?:fournisseur|entreprise|client|ste|societe)\s*[:=-]\s*([^\n,/|]{2,40})/i);
+      return m ? m[1].trim() : '';
+    }
 
     function estDejaInstallee() {
       return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -509,9 +537,10 @@
 
     function isMetaOrFooterLine(norm) {
       if (!norm) return true;
-      if (/^(facture|devis|proforma|bon de commande|bon de livraison|recu|ticket|avoir|liste manuscrite|detail des articles|prestations|adresse|contact|tel|telephone|whatsapp|rccm|ncc|dfe|iban|rib|merci de votre visite|conditions|signature|cachet|mentions legales)\b/i.test(norm)) return true;
+      if (/^(facture|devis|proforma|bon de commande|bon de livraison|recu|ticket|avoir|liste manuscrite|detail des articles|prestations|adresse|contact|tel|telephone|whatsapp|rccm|ncc|dfe|iban|rib|merci de votre visite|conditions|signature|cachet|mentions legales|date|fournisseur|entreprise|client)\b/i.test(norm)) return true;
       if (/^page\s+\d+/i.test(norm)) return true;
       if (/^(\+?\d{1,3}[\s.-]?)?(0?\d{2}[\s.-]?){3,4}\d{2}$/.test(norm)) return true;
+      if (/^\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{4}$/.test(norm) || /^\d{4}-\d{2}-\d{2}$/.test(norm)) return true;
       return false;
     }
 
@@ -520,7 +549,6 @@
       if (!raw) return { kind: 'empty' };
       const norm = stripAccents(raw).replace(/\s+/g, ' ').trim();
 
-      if (isMetaOrFooterLine(norm)) return { kind: 'meta' };
       if (/^(sous[-\s]?total|total\s+ht|total\s+ttc|net\s+a\s+payer|total\s+a\s+payer)\b/i.test(norm)) {
         const m = norm.match(/[:=\s]+(-?\(?\d[\d\s.,']*\)?)/);
         return { kind: 'summary', label: raw, value: m ? parseNum(m[1]) : null };
@@ -537,10 +565,12 @@
       if (mTot) { const val = parseNum(mTot[1]); if (val !== null) return { kind: 'total', value: val }; }
       const mTva = norm.match(/^tva\s*[:=\-]?\s*(.+)$/i);
       if (mTva) { const s = mTva[1].trim(); return s.includes('%') ? { kind: 'tva_rate', rate: parseNum(s) } : { kind: 'tva_amount', amount: parseNum(s) }; }
-      const mFee = norm.match(/^(?:frais(?:\s+de)?\s+livraison|livraison|transport|timbre)\s*[:=\-]?\s*(.+)$/i);
+      const mFee = norm.match(/^(?:frais(?:\s+de)?\s+livraison|livraison|transport|timbre|port)\s*[:=\-]?\s*(.+)$/i);
       if (mFee) { const s = mFee[1].trim(); return s.includes('%') ? { kind: 'fee_rate', label: raw, rate: parseNum(s) } : { kind: 'fee_amount', label: raw, amount: parseNum(s) }; }
       const mDisc = norm.match(/^(?:remise|rabais|escompte)\s*[:=\-]?\s*(.+)$/i);
       if (mDisc) { const s = mDisc[1].trim(); return s.includes('%') ? { kind: 'discount_rate', label: raw, rate: parseNum(s) } : { kind: 'discount_amount', label: raw, amount: parseNum(s) }; }
+
+      if (isMetaOrFooterLine(norm)) return { kind: 'meta' };
 
       const mColonAmt = norm.match(/^(.+?)\s*:\s*(-?\(?\d[\d\s.,']*\)?)\s*(?:f|fcfa|xof)?$/i);
       if (mColonAmt && !/[x×*]\s*\d/i.test(mColonAmt[2])) {
@@ -562,10 +592,13 @@
 
     function parseFreeBlock(bloc, idx, sourceOverride = 'Texte') {
       const segments = String(bloc || '')
-        .split(/\r?\n|\/(?=\s*(?:article|tva|remise|rabais|escompte|total|sous[-\s]?total|paye|acompte|reste|solde|livraison|transport|timbre|qt[eé]|\d+\s*[x×*]))/i)
+        .split(/\r?\n|\/(?=\s*(?:article|tva|remise|rabais|escompte|total|sous[-\s]?total|paye|acompte|reste|solde|livraison|transport|timbre|port|qt[eé]|\d+\s*[x×*]))/i)
         .map(s => s.trim()).filter(Boolean);
       let type = detectType(bloc), totalEcrit = null, docTvaRate = null, docTvaAmount = null;
       let feeRate = null, feeAmount = 0, discountRate = null, discountAmount = 0, paidAmount = null, dueEcrit = null;
+      const dateTrouvee = extraireDateDoc(bloc);
+      const numero = extraireNumeroFacture(bloc);
+      const fournisseur = extraireFournisseur(bloc);
       const lignes = [];
       let numericOnlyLines = 0, itemLines = 0;
 
@@ -593,50 +626,83 @@
       if (type === 'LISTE' && itemLines >= 2 && numericOnlyLines === itemLines) type = 'LISTE';
       else if (type === 'LISTE' && (docTvaRate !== null || docTvaAmount !== null || discountRate !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null))) type = 'FACTURE';
 
-      return { type, nom: type === 'LISTE' ? `Liste ${idx + 1}` : `Doc ${idx + 1}`, source: sourceOverride, lignes, totalEcrit, docTvaRate, docTvaAmount, feeRate, feeAmount, discountRate, discountAmount, paidAmount, dueEcrit };
+      const nom = fournisseur ? fournisseur : (type === 'LISTE' ? `Liste ${idx + 1}` : `Doc ${idx + 1}`);
+      return {
+        type, nom, numero, fournisseur, source: sourceOverride,
+        date: dateTrouvee || null, dateAuto: !dateTrouvee,
+        lignes, totalEcrit, docTvaRate, docTvaAmount, feeRate, feeAmount, discountRate, discountAmount, paidAmount, dueEcrit
+      };
     }
 
     function calculerDoc(doc) {
       const type = doc.type || 'LISTE', isDevis = type === 'DEVIS' || type === 'PROFORMA', isAvoir = type === 'AVOIR';
       const lignes = Array.isArray(doc.lignes) ? doc.lignes : [];
       let sousTotal = 0, tvaFromLines = 0, hasPrice = false, unknownLines = 0, suspectLines = 0;
+      let extraFeeFromLines = 0, extraDiscFromLines = 0;
 
-      const calcLines = lignes.map((l, idx) => {
-        if (l.unknown) { unknownLines += 1; return { designation: l.designation || `Ligne ${idx + 1}`, qte: null, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' }; }
+      const calcLines = [];
+      lignes.forEach((l, idx) => {
+        if (l.unknown) {
+          unknownLines += 1;
+          calcLines.push({ designation: l.designation || `Ligne ${idx + 1}`, qte: null, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' });
+          return;
+        }
+        const desigNorm = stripAccents(String(l.designation || '')).toLowerCase();
+        const isRemiseLine = /^(remise|rabais|escompte)\b/.test(desigNorm);
+        const isFraisLine = /^(frais(?:\s+de)?\s+livraison|livraison|transport|timbre|port)\b/.test(desigNorm);
         const q = parseNum(l.quantite), pu = parseNum(l.prixUnitaire), tvaPct = parseNum(l.tvaPct) ?? 0, direct = parseNum(l.montantDirect);
         const rem = parseRemiseFactor(l.remisePct ?? l.remise);
+
+        if (isRemiseLine || isFraisLine) {
+          const val = (q !== null && pu !== null) ? q * pu : direct;
+          if (val !== null) {
+            hasPrice = true;
+            if (isRemiseLine) extraDiscFromLines += Math.abs(val);
+            else extraFeeFromLines += val;
+            return;
+          }
+        }
+
         if (q !== null && pu !== null) {
           hasPrice = true;
           let ht = q * pu * (1 - rem), tva = ht * (tvaPct / 100);
           if (isAvoir) { ht = -Math.abs(ht); tva = -Math.abs(tva); }
           sousTotal += ht; tvaFromLines += tva;
-          return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu, remisePct: rem * 100, tvaPct, ht, tva, ttc: ht + tva, status: l.suspect ? 'suspect' : 'ok' };
+          calcLines.push({ designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu, remisePct: rem * 100, tvaPct, ht, tva, ttc: ht + tva, status: l.suspect ? 'suspect' : 'ok' });
+          return;
         }
         if (direct !== null) {
           hasPrice = true;
           let ht = direct * (1 - rem), tva = ht * (tvaPct / 100);
           if (isAvoir) { ht = -Math.abs(ht); tva = -Math.abs(tva); }
           sousTotal += ht; tvaFromLines += tva;
-          return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu: null, remisePct: rem * 100, tvaPct, ht, tva, ttc: ht + tva, status: l.suspect ? 'suspect' : 'ok' };
+          calcLines.push({ designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu: null, remisePct: rem * 100, tvaPct, ht, tva, ttc: ht + tva, status: l.suspect ? 'suspect' : 'ok' });
+          return;
         }
-        if (type === 'BON_LIVRAISON' && q !== null) return { designation: l.designation || `Article ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'bl_qty' };
+        if (type === 'BON_LIVRAISON' && q !== null) {
+          calcLines.push({ designation: l.designation || `Article ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'bl_qty' });
+          return;
+        }
         unknownLines += 1;
-        return { designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' };
+        calcLines.push({ designation: l.designation || `Ligne ${idx + 1}`, qte: q, pu: null, tvaPct: 0, ht: 0, tva: 0, ttc: 0, status: 'unknown' });
       });
 
       suspectLines = calcLines.filter(x => x.status === 'suspect').length;
       const isBLSansPrix = type === 'BON_LIVRAISON' && !hasPrice;
+      const feeRate = parseNum(doc.feeRate), feeAmt = (parseNum(doc.feeAmount) || 0) + extraFeeFromLines;
+      const fraisTotal = feeAmt + (feeRate !== null ? sousTotal * (feeRate / 100) : 0);
+      const discRate = parseNum(doc.discountRate), discAmt = (parseNum(doc.discountAmount) || 0) + extraDiscFromLines;
+      const remiseTotal = discAmt + (discRate !== null ? sousTotal * (discRate / 100) : 0);
+      const baseApresAjust = sousTotal + fraisTotal - remiseTotal;
+
       const docRate = parseNum(doc.docTvaRate), docAmt = parseNum(doc.docTvaAmount);
       let tvaTotal = tvaFromLines;
       if (tvaTotal === 0) {
-        if (docRate !== null) tvaTotal = sousTotal * (docRate / 100);
+        if (docRate !== null) tvaTotal = baseApresAjust * (docRate / 100);
         else if (docAmt !== null) tvaTotal = isAvoir ? -Math.abs(docAmt) : docAmt;
       }
-      const feeRate = parseNum(doc.feeRate), feeAmt = parseNum(doc.feeAmount) || 0;
-      const fraisTotal = feeAmt + (feeRate !== null ? sousTotal * (feeRate / 100) : 0);
-      const discRate = parseNum(doc.discountRate), discAmt = parseNum(doc.discountAmount) || 0;
-      const remiseTotal = discAmt + (discRate !== null ? sousTotal * (discRate / 100) : 0);
-      const ttcTotal = isBLSansPrix ? 0 : (sousTotal + tvaTotal + fraisTotal - remiseTotal);
+
+      const ttcTotal = isBLSansPrix ? 0 : (baseApresAjust + tvaTotal);
       const payeTotal = doc.paidAmount !== null && doc.paidAmount !== undefined ? Math.abs(parseNum(doc.paidAmount) || 0) : null;
       const resteAPayer = payeTotal !== null ? (ttcTotal - payeTotal) : null;
 
@@ -645,14 +711,23 @@
       let ecart = 0;
       if (!isDevis && !isBLSansPrix && totalEcrit !== null && hasPrice) ecart = totalEcrit - ttcTotal;
 
-      const hasEcart = Math.abs(ecart) > 0.01, hasProblem = hasEcart || unknownLines > 0 || suspectLines > 0, compteDansVolume = !isDevis && !isBLSansPrix;
+      const hasEcart = Math.abs(ecart) > 0.01, hasProblem = hasEcart || unknownLines > 0 || suspectLines > 0 || Boolean(doc.duplicateMsg), compteDansVolume = !isDevis && !isBLSansPrix;
+      const dateStr = doc.date || new Date().toLocaleDateString('fr-FR');
+      const dateAuto = !doc.date || Boolean(doc.dateAuto);
+
       const warnings = [];
       if (doc.isEmptyTemplate) warnings.push('Feuille / document vide ou modèle sans montants');
-      if (doc.isDuplicate) warnings.push('Doublon détecté (déjà présent dans cet audit)');
+      if (doc.duplicateMsg) warnings.push(doc.duplicateMsg);
+      else if (doc.isDuplicate) warnings.push(`Doublon possible : ${doc.numero || formatDocTitle(doc)} apparaît déjà dans cet audit.`);
       if (totalEcrit !== null && hasPrice && Math.abs(totalEcrit) > Math.max(100000, Math.abs(ttcTotal) * 10)) warnings.push('Montant écrit très supérieur à la somme des lignes');
       if (hasPrice && ttcTotal === 0 && calcLines.length > 0) warnings.push('Total recalculé à 0 malgré des lignes');
 
-      return { lignes: calcLines, htTotal: sousTotal, tvaTotal, fraisTotal, remiseTotal, ttcTotal, payeTotal, resteAPayer, dueEcrit: parseNum(doc.dueEcrit), totalEcrit, ecart, hasEcart, unknownLines, suspectLines, hasProblem, warnings, isDevis, isBLSansPrix, compteDansVolume, date: doc.date || new Date().toLocaleDateString('fr-FR') };
+      return {
+        lignes: calcLines, htTotal: sousTotal, tvaTotal, fraisTotal, remiseTotal, ttcTotal,
+        payeTotal, resteAPayer, dueEcrit: parseNum(doc.dueEcrit), totalEcrit, ecart, hasEcart,
+        unknownLines, suspectLines, hasProblem, warnings, isDevis, isBLSansPrix, compteDansVolume,
+        date: dateStr, dateAuto
+      };
     }
 
     function calculerScoreGlobal(items) {
@@ -660,6 +735,7 @@
       let score = 100;
       items.forEach(it => {
         if (it.calc.hasEcart) score -= 25;
+        if (it.doc.isDuplicate || it.doc.duplicateMsg) score -= 15;
         score -= it.calc.unknownLines * 20;
         score -= it.calc.suspectLines * 15;
       });
@@ -671,9 +747,9 @@
     function recapHtml(c) {
       return `<div class="doc-recap">
         <span>Sous-total : <strong>${fmt(c.htTotal)}</strong></span>
-        ${c.tvaTotal ? `<span>+ TVA : <strong>${fmt(c.tvaTotal)}</strong></span>` : ''}
-        ${c.fraisTotal ? `<span>+ Frais : <strong>${fmt(c.fraisTotal)}</strong></span>` : ''}
         ${c.remiseTotal ? `<span>- Remise : <strong>${fmt(c.remiseTotal)}</strong></span>` : ''}
+        ${c.fraisTotal ? `<span>+ Transport/Frais : <strong>${fmt(c.fraisTotal)}</strong></span>` : ''}
+        ${c.tvaTotal ? `<span>+ TVA : <strong>${fmt(c.tvaTotal)}</strong></span>` : ''}
         <span>= Recalculé : <strong>${fmt(c.ttcTotal)}</strong></span>
         ${c.payeTotal !== null ? `<span>Payé : <strong>${fmt(c.payeTotal)}</strong></span>` : ''}
         ${c.resteAPayer !== null ? `<span>Reste : <strong>${fmt(c.resteAPayer)}</strong></span>` : ''}
@@ -681,25 +757,58 @@
       </div>`;
     }
 
-    function docSignature(d) {
-      const c = calculerDoc(d);
-      return `${labelType(d.type)}|${stripAccents(d.nom || '').toLowerCase()}|${Math.round(c.ttcTotal)}|${c.lignes.length}`;
+    function detecterDoublonsSurListe(docs, baseDocs = []) {
+      const seenNum = new Set();
+      const seenCombo = new Set();
+      const seenSig = new Set();
+
+      const registerDoc = d => {
+        const c = calculerDoc(d);
+        const num = String(d.numero || extraireNumeroFacture(formatDocTitle(d)) || '').trim().toUpperCase();
+        const fourn = stripAccents(String(d.fournisseur || d.nom || '')).toLowerCase().trim();
+        const dateKey = String(d.date || c.date || '').trim();
+        const totalKey = Math.round(c.totalEcrit !== null ? c.totalEcrit : c.ttcTotal);
+        if (num) seenNum.add(num);
+        if (fourn && dateKey && totalKey) seenCombo.add(`${fourn}|${dateKey}|${totalKey}`);
+        seenSig.add(`${labelType(d.type)}|${fourn}|${totalKey}|${c.lignes.length}`);
+      };
+
+      baseDocs.forEach(registerDoc);
+
+      return docs.map(d => {
+        if (d.isEmptyTemplate) return { ...d, isDuplicate: false, duplicateMsg: '' };
+        const c = calculerDoc(d);
+        const num = String(d.numero || extraireNumeroFacture(formatDocTitle(d)) || '').trim().toUpperCase();
+        const fourn = stripAccents(String(d.fournisseur || d.nom || '')).toLowerCase().trim();
+        const dateKey = String(d.date || c.date || '').trim();
+        const totalKey = Math.round(c.totalEcrit !== null ? c.totalEcrit : c.ttcTotal);
+        const combo = `${fourn}|${dateKey}|${totalKey}`;
+        const sig = `${labelType(d.type)}|${fourn}|${totalKey}|${c.lignes.length}`;
+
+        let duplicateMsg = '';
+        if (num && seenNum.has(num)) {
+          duplicateMsg = `Doublon possible : ${num} apparaît déjà dans cet audit.`;
+        } else if (fourn && dateKey && totalKey && seenCombo.has(combo)) {
+          duplicateMsg = `Doublon possible : même fournisseur (${d.fournisseur || d.nom}), même date (${dateKey}) et même total (${fmt(totalKey)}).`;
+        } else if (seenSig.has(sig)) {
+          duplicateMsg = `Doublon possible : ${num || formatDocTitle(d)} apparaît déjà dans cet audit.`;
+        }
+
+        registerDoc(d);
+        return { ...d, isDuplicate: Boolean(duplicateMsg), duplicateMsg };
+      });
     }
 
     function afficherApercu(docs, label) {
-      const seen = new Set(validatedDocs.map(docSignature));
-      pendingDocs = docs.filter(d => (d.lignes && d.lignes.length) || parseNum(d.totalEcrit) !== null || d.isEmptyTemplate).map(d => {
-        const sig = docSignature(d);
-        const isDuplicate = !d.isEmptyTemplate && seen.has(sig);
-        seen.add(sig);
-        return { ...d, isDuplicate };
-      });
+      const filtres = docs.filter(d => (d.lignes && d.lignes.length) || parseNum(d.totalEcrit) !== null || d.isEmptyTemplate);
+      pendingDocs = detecterDoublonsSurListe(filtres, validatedDocs);
       if (!pendingDocs.length) return;
       document.getElementById('apercu-badge').textContent = label || `${pendingDocs.length} doc(s)`;
       document.getElementById('apercu-contenu').innerHTML = pendingDocs.map((d, i) => {
         const c = calculerDoc(d);
+        const dateInfo = c.dateAuto ? `${esc(c.date)} — date du jour (non trouvée)` : esc(c.date);
         return `<div class="doc-card">
-          <div class="doc-head"><strong>#${i + 1} ${esc(formatDocTitle(d))}</strong><span class="pill pill-info">${esc(d.source || 'Saisie')}</span></div>
+          <div class="doc-head"><div><strong>#${i + 1} ${esc(formatDocTitle(d))}</strong> <span class="line-meta">(${dateInfo})</span></div><span class="pill pill-info">${esc(d.source || 'Saisie')}</span></div>
           ${c.warnings.map(w => `<div class="banner-warn">⚠️ ${esc(w)}</div>`).join('')}
           ${recapHtml(c)}
           ${c.hasEcart ? `<div class="doc-ecart-banner">Écart : ${fmt(c.ecart)}</div>` : ''}
@@ -713,7 +822,8 @@
     function validerApercu() {
       const usable = pendingDocs.filter(d => !d.isEmptyTemplate);
       if (!usable.length || !verifierQuota(usable.length)) return;
-      validatedDocs = [...validatedDocs, ...usable.map(d => ({ ...d, date: d.date || new Date().toLocaleDateString('fr-FR') }))];
+      const merged = detecterDoublonsSurListe([...validatedDocs, ...usable.map(d => ({ ...d, date: d.date || null, dateAuto: !d.date || Boolean(d.dateAuto) }))]);
+      validatedDocs = merged;
       ajouterQuota(usable.length); pendingDocs = [];
       document.getElementById('panneau-apercu').style.display = 'none';
       rendreRapport(true); sauvegarderHistorique(); setExportsEnabled(true);
@@ -742,10 +852,17 @@
       document.getElementById('kpi-score').style.color = score >= 80 ? 'var(--emerald)' : 'var(--danger)';
 
       document.getElementById('rapport-liste').innerHTML = items.map(({ doc, di, calc }) => {
-        const badge = calc.hasEcart ? `<span class="pill pill-crit">ÉCART</span>` : (calc.unknownLines > 0 ? `<span class="pill pill-crit">À VÉRIFIER</span>` : (calc.suspectLines > 0 ? `<span class="pill pill-warn">DOUTE</span>` : ''));
+        const badge = calc.hasEcart
+          ? `<span class="pill pill-crit">ÉCART</span>`
+          : (doc.isDuplicate || doc.duplicateMsg
+            ? `<span class="pill pill-warn">DOUBLON</span>`
+            : (calc.unknownLines > 0
+              ? `<span class="pill pill-crit">À VÉRIFIER</span>`
+              : (calc.suspectLines > 0 ? `<span class="pill pill-warn">DOUTE</span>` : '')));
         const ecartBox = calc.hasEcart ? `<div class="doc-ecart-banner">Total écrit : ${fmt(calc.totalEcrit)} • Recalculé : ${fmt(calc.ttcTotal)} • Écart : ${fmt(calc.ecart)}</div>` : '';
+        const dateInfo = calc.dateAuto ? `${esc(calc.date)} — date du jour (non trouvée)` : esc(calc.date);
         return `<div class="doc-card">
-          <div class="doc-head"><div><strong>${esc(formatDocTitle(doc))}</strong> <span class="line-meta">(${esc(calc.date)})</span></div><div class="row">${badge}</div></div>
+          <div class="doc-head"><div><strong>${esc(formatDocTitle(doc))}</strong> <span class="line-meta">(${dateInfo})</span></div><div class="row">${badge}</div></div>
           ${calc.warnings.map(w => `<div class="banner-warn">⚠️ ${esc(w)}</div>`).join('')}
           ${recapHtml(calc)}
           ${ecartBox}
@@ -790,18 +907,25 @@
           const m = parseNum(cols[idxM]);
           if (m === null) return;
           const dev = idxDev >= 0 ? String(cols[idxDev] || '').trim() : '';
+          const rawDate = idxD >= 0 ? String(cols[idxD] || '').trim() : '';
+          const dateTrouvee = extraireDateDoc(rawDate) || (rawDate || null);
+          const num = idxN >= 0 ? String(cols[idxN] || '').trim().toUpperCase() : '';
+          const fourn = idxF >= 0 ? String(cols[idxF] || '').trim() : '';
           docs.push({
             type: 'FACTURE',
-            nom: `${cols[idxF] || 'Fournisseur'} (${cols[idxN] || i + 1})`,
-            date: cols[idxD] || new Date().toLocaleDateString('fr-FR'),
+            nom: fourn || 'Fournisseur',
+            numero: num,
+            fournisseur: fourn,
+            date: dateTrouvee,
+            dateAuto: !dateTrouvee,
             source,
-            lignes: [{ designation: `${cols[idxF] || 'Facture'} — ${cols[idxN] || ''}${dev ? ` (${dev})` : ''}`, montantDirect: m }]
+            lignes: [{ designation: `${fourn || 'Facture'} — ${num || i + 1}${dev ? ` (${dev})` : ''}`, montantDirect: m }]
           });
         });
         return docs.length === 1 ? docs[0] : { type: 'FACTURE', nom: nom || 'Liste factures', source, isMultiDoc: true, docs };
       }
 
-      const lignes = []; let totalEcrit = null, docTvaRate = null;
+      const lignes = []; let totalEcrit = null, docTvaRate = null, dateTrouvee = null, numero = '';
       const idxDesig = header.findIndex(h => /designation|article|libelle/.test(h));
       const idxQte = header.findIndex(h => /^qte|quantite/.test(h));
       const idxPu = header.findIndex(h => /^pu|prix\s*unitaire/.test(h));
@@ -812,14 +936,16 @@
       cleanRows.forEach((cols, rIdx) => {
         const clean = cols.map(c => String(c ?? '').trim()), joined = clean.join(' ');
         if (!joined || /^sep=/i.test(joined)) return;
+        if (!dateTrouvee) dateTrouvee = extraireDateDoc(joined);
+        if (!numero) numero = extraireNumeroFacture(joined);
         if (rIdx === 0 && /ref|designation|article|quantit|prix|tva|total|fournisseur/i.test(joined)) return;
         const norm0 = stripAccents(clean[0]).toLowerCase();
-        if (isMetaOrFooterLine(norm0)) return;
         if (/^(sous[-\s]?total|total\s+ht|total\s+ttc|total\s+a\s+payer|net\s+a\s+payer)/i.test(norm0)) {
           const t = clean.slice(1).map(parseNum).find(n => n !== null);
           if (t !== undefined) totalEcrit = t;
           return;
         }
+        if (isMetaOrFooterLine(norm0)) return;
         if (hasStructuredCols) {
           const desig = clean[idxDesig] || '';
           if (!desig || /^ref[-_]?\d+/i.test(desig)) return;
@@ -842,7 +968,7 @@
         }
       });
       const isEmptyTemplate = lignes.length === 0 && totalEcrit === null;
-      return { type: defaultType, nom: nom || labelType(defaultType), source, lignes, totalEcrit, docTvaRate, isEmptyTemplate };
+      return { type: defaultType, nom: nom || labelType(defaultType), numero, source, date: dateTrouvee, dateAuto: !dateTrouvee, lignes, totalEcrit, docTvaRate, isEmptyTemplate };
     }
 
     function lancerAudit() {
@@ -981,10 +1107,10 @@
       if (!validatedDocs.length) return;
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
       const clean = v => String(v ?? '').replace(/;/g, ',').replace(/\r?\n/g, ' ');
-      const lines = ['sep=;', 'Type;Nom;Date;Designation;Qte;PU_HT;TVA_pct;Sous_total;TVA;Frais;Remise;TTC_recalcule;Paye;Reste;Total_ecrit;Ecart'];
+      const lines = ['sep=;', 'Type;Nom;Numero;Date;Designation;Qte;PU_HT;TVA_pct;Sous_total;Remise;Frais;TVA;TTC_recalcule;Paye;Reste;Total_ecrit;Ecart'];
       items.forEach(({ doc, calc }) => {
-        calc.lignes.forEach(l => lines.push([clean(labelType(doc.type)), clean(doc.nom || ''), clean(calc.date), clean(l.designation), l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0, Math.round(l.ht * 100) / 100, Math.round(l.tva * 100) / 100, 0, 0, Math.round(l.ttc * 100) / 100, '', '', '', ''].join(';')));
-        lines.push([clean(labelType(doc.type)), clean(doc.nom || ''), clean(calc.date), 'RESUME DOCUMENT', '', '', '', Math.round(calc.htTotal), Math.round(calc.tvaTotal), Math.round(calc.fraisTotal), Math.round(calc.remiseTotal), Math.round(calc.ttcTotal), calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '', Math.round(calc.ecart * 100) / 100].join(';'));
+        calc.lignes.forEach(l => lines.push([clean(labelType(doc.type)), clean(doc.nom || ''), clean(doc.numero || ''), clean(calc.date), clean(l.designation), l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0, Math.round(l.ht * 100) / 100, 0, 0, Math.round(l.tva * 100) / 100, Math.round(l.ttc * 100) / 100, '', '', '', ''].join(';')));
+        lines.push([clean(labelType(doc.type)), clean(doc.nom || ''), clean(doc.numero || ''), clean(calc.date), 'RESUME DOCUMENT', '', '', '', Math.round(calc.htTotal), Math.round(calc.remiseTotal), Math.round(calc.fraisTotal), Math.round(calc.tvaTotal), Math.round(calc.ttcTotal), calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '', Math.round(calc.ecart * 100) / 100].join(';'));
       });
       const url = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' }));
       const a = document.createElement('a'); a.href = url; a.download = 'compteyes-audit.csv'; a.click();
@@ -994,10 +1120,10 @@
     function exporterXLSX() {
       if (!validatedDocs.length || !window.XLSX) return;
       const items = validatedDocs.map(d => ({ doc: d, calc: calculerDoc(d) }));
-      const rows = [['Type', 'Nom', 'Date', 'Désignation', 'Qté', 'PU HT', 'TVA %', 'Sous-total', 'TVA', 'Frais', 'Remise', 'TTC recalculé', 'Payé', 'Reste', 'Total écrit', 'Écart']];
+      const rows = [['Type', 'Nom', 'Numéro', 'Date', 'Désignation', 'Qté', 'PU HT', 'TVA %', 'Sous-total', 'Remise', 'Frais', 'TVA', 'TTC recalculé', 'Payé', 'Reste', 'Total écrit', 'Écart']];
       items.forEach(({ doc, calc }) => {
-        calc.lignes.forEach(l => rows.push([labelType(doc.type), doc.nom || '', calc.date, l.designation, l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0, l.ht, l.tva, 0, 0, l.ttc, '', '', '', '']));
-        rows.push([labelType(doc.type), doc.nom || '', calc.date, 'RESUME', '', '', '', calc.htTotal, calc.tvaTotal, calc.fraisTotal, calc.remiseTotal, calc.ttcTotal, calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '', calc.ecart]);
+        calc.lignes.forEach(l => rows.push([labelType(doc.type), doc.nom || '', doc.numero || '', calc.date, l.designation, l.qte ?? '', l.pu ?? '', l.tvaPct ?? 0, l.ht, 0, 0, l.tva, l.ttc, '', '', '', '']));
+        rows.push([labelType(doc.type), doc.nom || '', doc.numero || '', calc.date, 'RESUME', '', '', '', calc.htTotal, calc.remiseTotal, calc.fraisTotal, calc.tvaTotal, calc.ttcTotal, calc.payeTotal ?? '', calc.resteAPayer ?? '', calc.totalEcrit ?? '', calc.ecart]);
       });
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Audit');
@@ -1013,9 +1139,9 @@
       write('RAPPORT COMPT EYES');
       write(`Score : ${calculerScoreGlobal(items) ?? '—'}% | Total recalcule : ${fmtSp(vol)} FCFA | Ecart : ${fmtSp(ecart)} FCFA`);
       items.forEach(({ doc, calc }) => {
-        write(`\n${calc.date} - ${formatDocTitle(doc)}`);
+        write(`\n${calc.date}${calc.dateAuto ? ' (date du jour)' : ''} - ${formatDocTitle(doc)}`);
         calc.lignes.forEach(l => write(`  ${l.designation} : ${fmtSp(l.ttc)} FCFA`));
-        write(`  Sous-total ${fmtSp(calc.htTotal)} | TVA ${fmtSp(calc.tvaTotal)} | Frais ${fmtSp(calc.fraisTotal)} | Remise ${fmtSp(calc.remiseTotal)} | Recalcule ${fmtSp(calc.ttcTotal)}`);
+        write(`  Sous-total ${fmtSp(calc.htTotal)} | Remise ${fmtSp(calc.remiseTotal)} | Frais ${fmtSp(calc.fraisTotal)} | TVA ${fmtSp(calc.tvaTotal)} | Recalcule ${fmtSp(calc.ttcTotal)}`);
         if (calc.payeTotal !== null) write(`  Paye : ${fmtSp(calc.payeTotal)} FCFA | Reste a payer : ${fmtSp(calc.resteAPayer)} FCFA`);
         if (calc.totalEcrit !== null) write(`  Ecrit : ${fmtSp(calc.totalEcrit)} FCFA | Ecart : ${fmtSp(calc.ecart)} FCFA`);
       });
@@ -1083,6 +1209,8 @@
 
     function docToReadableText(doc) {
       const parts = [];
+      if (doc.numero) parts.push(`N° ${doc.numero}`);
+      if (doc.date) parts.push(`Date ${doc.date}`);
       (doc.lignes || []).forEach(l => {
         if (l.quantite !== null && l.prixUnitaire !== null) {
           parts.push(`${l.designation || 'Article'} : ${l.quantite} x ${l.prixUnitaire}${l.tvaPct ? `, TVA ${l.tvaPct}%` : ''}`);
@@ -1092,6 +1220,8 @@
           parts.push(String(l.designation));
         }
       });
+      if (doc.discountAmount) parts.push(`Remise -${doc.discountAmount}`);
+      if (doc.feeAmount) parts.push(`Transport ${doc.feeAmount}`);
       if (doc.docTvaRate !== null && doc.docTvaRate !== undefined) parts.push(`TVA ${doc.docTvaRate}%`);
       if (doc.totalEcrit !== null && doc.totalEcrit !== undefined) parts.push(`Total ${doc.totalEcrit}`);
       if (doc.paidAmount !== null && doc.paidAmount !== undefined) parts.push(`Payé ${doc.paidAmount}`);
@@ -1144,7 +1274,7 @@
             headers: { 'Content-Type': 'application/json' },
             signal: controller.signal,
             body: JSON.stringify({
-              prompt: 'Lis la photo. Règle stricte : NE JAMAIS fusionner les lignes ni mettre le total écrit dans lignes. Signale les chiffres douteux avec suspect:true. JSON strict {"type":"LISTE","nom":"","totalEcrit":null,"paidAmount":null,"dueEcrit":null,"docTvaRate":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null,"suspect":false}]}',
+              prompt: 'Lis la photo. Extrais aussi la date (JJ/MM/AAAA) et le numéro de facture s\'ils sont visibles. Règle stricte : NE JAMAIS fusionner les lignes ni mettre le total écrit, remise ou transport dans lignes. Signale les chiffres douteux avec suspect:true. JSON strict {"type":"LISTE","nom":"","numero":"","date":null,"totalEcrit":null,"paidAmount":null,"dueEcrit":null,"discountAmount":null,"feeAmount":null,"docTvaRate":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null,"suspect":false}]}',
               imageBase64: b64,
               mimeType
             })
@@ -1164,6 +1294,11 @@
           }
           const p = JSON.parse(m[0]);
           let totalEcrit = parseNum(p.totalEcrit), paidAmount = parseNum(p.paidAmount), dueEcrit = parseNum(p.dueEcrit), docTvaRate = parseNum(p.docTvaRate);
+          let discountAmount = Math.abs(parseNum(p.discountAmount) || 0);
+          let feeAmount = parseNum(p.feeAmount) || 0;
+          const dateTrouvee = extraireDateDoc(p.date || '') || null;
+          const numero = String(p.numero || extraireNumeroFacture(rawText) || '').trim().toUpperCase();
+
           const lignes = (Array.isArray(p.lignes) ? p.lignes : []).map(l => {
             const desig = String(l.designation || '').trim();
             const d = parseFreeLine(desig);
@@ -1172,12 +1307,19 @@
             if (d.kind === 'paid') { paidAmount = (paidAmount || 0) + d.value; return null; }
             if (d.kind === 'due') { dueEcrit = dueEcrit ?? d.value; return null; }
             if (d.kind === 'tva_rate') { docTvaRate = docTvaRate ?? d.rate; return null; }
+            if (d.kind === 'discount_amount') { discountAmount += Math.abs(d.amount || 0); return null; }
+            if (d.kind === 'fee_amount') { feeAmount += d.amount || 0; return null; }
             return { ...l, suspect: Boolean(l.suspect) };
           }).filter(Boolean);
 
           const hasStructuredInvoice = docTvaRate !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null);
           const type = p.type === 'FACTURE' && !hasStructuredInvoice ? 'LISTE' : (p.type || 'LISTE');
-          const doc = { type, nom: p.nom || f.name, source: 'Photo', totalEcrit, paidAmount, dueEcrit, docTvaRate, lignes };
+          const doc = {
+            type, nom: p.nom || f.name, numero, fournisseur: p.nom || '',
+            date: dateTrouvee, dateAuto: !dateTrouvee,
+            source: 'Photo', totalEcrit, paidAmount, dueEcrit,
+            discountAmount, feeAmount, docTvaRate, lignes
+          };
 
           const txt = docToReadableText(doc);
           if (!lignes.length && totalEcrit === null) {
