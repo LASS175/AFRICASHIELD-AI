@@ -69,12 +69,21 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
     .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 800; margin-bottom: 10px; }
     textarea { width: 100%; resize: vertical; }
-    .ocr-progress { display: none; margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; font-size: 0.84rem; }
-    .banner-empty { display: none; margin: 10px 0; padding: 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; font-size: 0.84rem; }
+    .ocr-progress { display: none; margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45); color: #bae6fd; font-size: 0.88rem; font-weight: 700; }
+    .banner-empty { display: none; margin: 10px 0; padding: 12px; border-radius: 8px; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; font-size: 0.84rem; font-weight: 600; }
     .banner-warn { margin: 8px 0; padding: 9px 12px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.5); color: #fde68a; font-size: 0.82rem; font-weight: 700; }
-    .grand-total-banner { display: none; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.16)); border: 1px solid rgba(16, 185, 129, 0.6); }
-    .grand-total-label { font-size: 0.95rem; font-weight: 800; color: #ecfdf5; }
-    .grand-total-value { font-size: 1.35rem; font-weight: 900; color: #a7f3d0; font-variant-numeric: tabular-nums; }
+    .grand-total-banner {
+      display: none; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px;
+      padding: 18px 20px; margin-bottom: 14px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(5, 150, 105, 0.18));
+      border: 2px solid rgba(16, 185, 129, 0.72);
+      scroll-margin-top: calc(var(--header-offset) + 8px);
+    }
+    .grand-total-label { font-size: 1rem; font-weight: 800; color: #ecfdf5; }
+    .grand-total-value {
+      font-size: clamp(1.85rem, 6.5vw, 2.6rem); font-weight: 900; color: #6ee7b7;
+      line-height: 1.1; font-variant-numeric: tabular-nums;
+    }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .kpi .label { font-size: 0.75rem; color: var(--muted); }
@@ -226,8 +235,8 @@
         </div>
 
         <input type="text" id="entreprise" placeholder="Nom de l'entreprise (optionnel)" style="width:100%;margin-bottom:10px;" />
-        <input type="file" id="photo-file" accept="image/*" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
-        <input type="file" id="doc-file" accept=".xlsx,.xls,.csv,.pdf,.txt" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
+        <input type="file" id="photo-file" accept=".jpeg,.jpg,.png,.webp,image/jpeg,image/png,image/webp,image/*" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
+        <input type="file" id="doc-file" accept=".xlsx,.xls,.csv,.pdf,.txt,.jpeg,.jpg,.png,.webp,image/jpeg,image/png,image/webp" multiple onchange="gererFichiersUniversels(event)" style="display:none;" />
 
         <div id="ocr-progress" class="ocr-progress"></div>
         <textarea id="excel-paste-text" rows="5" placeholder="Collez un tableau CSV/Excel, une facture (ex: Article A : 2 x 5000 HT, TVA 18%) ou une liste commerçant (2 sacs de riz: 20000)..."></textarea>
@@ -259,11 +268,9 @@
 
       <section id="panneau-rapport" class="card" style="display:none;">
         <div id="grand-total-banner" class="grand-total-banner" style="display:flex;">
-          <div>
-            <div id="grand-total-label" class="grand-total-label">Total général recalculé</div>
-            <div id="grand-total-sub" style="font-size:0.78rem;color:#d1fae5;"></div>
-          </div>
+          <div id="grand-total-label" class="grand-total-label">Total général recalculé</div>
           <div id="grand-total-value" class="grand-total-value">0 FCFA</div>
+          <div id="grand-total-sub" style="font-size:0.84rem;color:#d1fae5;font-weight:600;"></div>
         </div>
 
         <div class="kpi-grid">
@@ -705,11 +712,11 @@
       validatedDocs = [...validatedDocs, ...usable.map(d => ({ ...d, date: d.date || new Date().toLocaleDateString('fr-FR') }))];
       ajouterQuota(usable.length); pendingDocs = [];
       document.getElementById('panneau-apercu').style.display = 'none';
-      rendreRapport(); sauvegarderHistorique(); setExportsEnabled(true);
+      rendreRapport(true); sauvegarderHistorique(); setExportsEnabled(true);
       const t = document.getElementById('toast-ajout'); t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3500);
     }
 
-    function rendreRapport() {
+    function rendreRapport(autoScroll = false) {
       const panel = document.getElementById('panneau-rapport');
       if (!validatedDocs.length) { panel.style.display = 'none'; setExportsEnabled(false); return; }
       panel.style.display = 'block';
@@ -741,6 +748,11 @@
           ${calc.lignes.map((l, li) => `<div class="line-card"><div class="line-left"><div class="line-desig">${esc(l.designation)}</div><div class="line-meta">${l.status === 'unknown' ? '⚠️ Non comprise' : l.status === 'suspect' ? '🔶 Chiffre douteux' : (l.qte !== null ? `Qté ${l.qte}` : '')}${l.pu !== null ? ` × ${fmt(l.pu)}` : ''}${l.remisePct ? ` • Remise ${l.remisePct}%` : ''}${l.tvaPct ? ` • TVA ${l.tvaPct}%` : ''}</div></div><div class="line-right"><div class="line-amount">${calc.isBLSansPrix ? `Qté ${l.qte ?? 0}` : fmt(l.ttc)}</div><button type="button" class="btn-edit" onclick="ouvrirEditLigne(${di},${li})">✏️</button></div></div>`).join('')}
         </div>`;
       }).join('');
+
+      if (autoScroll) {
+        const banner = document.getElementById('grand-total-banner');
+        if (banner) setTimeout(() => banner.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      }
     }
 
     function detectDelimiter(text) {
@@ -842,10 +854,16 @@
       afficherApercu(blocs.map((b, i) => parseFreeBlock(b, i, 'Saisie libre')), 'Aperçu saisie');
     }
 
+    function estFichierImage(f) {
+      if (!f) return false;
+      if (f.type && /^image\/(jpeg|jpg|png|webp)$/i.test(f.type)) return true;
+      return /\.(jpeg|jpg|png|webp)$/i.test(f.name || '');
+    }
+
     function gererFichiersUniversels(e) {
       const files = Array.from(e.target.files || []); e.target.value = '';
       if (!files.length) return;
-      const imgs = files.filter(f => f.type.startsWith('image/')), docs = files.filter(f => !f.type.startsWith('image/'));
+      const imgs = files.filter(estFichierImage), docs = files.filter(f => !estFichierImage(f));
       if (imgs.length) traiterPhotosAudit(imgs);
       if (docs.length) importerFichier(docs[0]);
     }
@@ -921,7 +939,7 @@
       l.prixUnitaire = parseNum(document.getElementById('edit-pu').value);
       l.tvaPct = parseNum(document.getElementById('edit-tva').value);
       l.unknown = false; l.suspect = false;
-      fermerModales(); rendreRapport(); sauvegarderHistorique();
+      fermerModales(); rendreRapport(false); sauvegarderHistorique();
     };
 
     function sauvegarderHistorique() {
@@ -947,7 +965,7 @@
     window.rechargerHistorique = function(i) {
       const hist = jsonS(getS(HIST_KEY, '[]'), []);
       if (!hist[i] || !Array.isArray(hist[i].docs)) return;
-      validatedDocs = hist[i].docs; fermerModales(); rendreRapport(); setExportsEnabled(true);
+      validatedDocs = hist[i].docs; fermerModales(); rendreRapport(true); setExportsEnabled(true);
     };
     window.supprimerAuditHistorique = function(i) {
       const hist = jsonS(getS(HIST_KEY, '[]'), []);
@@ -1029,42 +1047,168 @@
       const d = await res.json(); alert(d.texte || 'Analyse terminée.');
     }
 
+    function reduireImagePourOCR(file, maxSide = 1600) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Impossible de lire le fichier image.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Image invalide ou corrompue.'));
+          img.onload = () => {
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (!w || !h) { reject(new Error('Dimensions image invalides.')); return; }
+            const maxDim = Math.max(w, h);
+            if (maxDim > maxSide) {
+              const ratio = maxSide / maxDim;
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            resolve({ b64: dataUrl.split(',')[1], mimeType: 'image/jpeg' });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function docToReadableText(doc) {
+      const parts = [];
+      (doc.lignes || []).forEach(l => {
+        if (l.quantite !== null && l.prixUnitaire !== null) {
+          parts.push(`${l.designation || 'Article'} : ${l.quantite} x ${l.prixUnitaire}${l.tvaPct ? `, TVA ${l.tvaPct}%` : ''}`);
+        } else if (l.montantDirect !== null && l.montantDirect !== undefined) {
+          parts.push(`${l.designation || 'Ligne'} : ${l.montantDirect}`);
+        } else if (l.designation) {
+          parts.push(String(l.designation));
+        }
+      });
+      if (doc.docTvaRate !== null && doc.docTvaRate !== undefined) parts.push(`TVA ${doc.docTvaRate}%`);
+      if (doc.totalEcrit !== null && doc.totalEcrit !== undefined) parts.push(`Total ${doc.totalEcrit}`);
+      if (doc.paidAmount !== null && doc.paidAmount !== undefined) parts.push(`Payé ${doc.paidAmount}`);
+      if (doc.dueEcrit !== null && doc.dueEcrit !== undefined) parts.push(`Reste à payer ${doc.dueEcrit}`);
+      return parts.join('\n').trim();
+    }
+
     async function traiterPhotosAudit(files) {
-      const prog = document.getElementById('ocr-progress'), bv = document.getElementById('bandeau-vide');
-      if (!navigator.onLine) { bv.style.display = 'block'; bv.textContent = 'Connexion internet requise pour la lecture OCR photo.'; return; }
-      prog.style.display = 'block';
-      const docs = [];
-      for (const f of files) {
-        prog.textContent = `Lecture photo : ${f.name}...`;
-        const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(f); });
-        const res = await fetch(SUPABASE_GEMINI_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            prompt: 'Lis la photo. Règle stricte : NE JAMAIS fusionner les lignes ni mettre le total écrit dans lignes. Signale les chiffres douteux avec suspect:true. JSON strict {"type":"LISTE","nom":"","totalEcrit":null,"paidAmount":null,"dueEcrit":null,"docTvaRate":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null,"suspect":false}]}',
-            imageBase64: b64,
-            mimeType: f.type || 'image/jpeg'
-          })
-        });
-        const data = await res.json(), m = String(data.texte || '').match(/\{[\s\S]*\}/);
-        if (!m) continue;
-        const p = JSON.parse(m[0]);
-        let totalEcrit = parseNum(p.totalEcrit), paidAmount = parseNum(p.paidAmount), dueEcrit = parseNum(p.dueEcrit), docTvaRate = parseNum(p.docTvaRate);
-        const lignes = (Array.isArray(p.lignes) ? p.lignes : []).map(l => {
-          const desig = String(l.designation || '').trim();
-          const d = parseFreeLine(desig);
-          if (d.kind === 'empty' || d.kind === 'meta' || d.kind === 'summary') return null;
-          if (d.kind === 'total') { totalEcrit = totalEcrit ?? d.value; return null; }
-          if (d.kind === 'paid') { paidAmount = (paidAmount || 0) + d.value; return null; }
-          if (d.kind === 'due') { dueEcrit = dueEcrit ?? d.value; return null; }
-          if (d.kind === 'tva_rate') { docTvaRate = docTvaRate ?? d.rate; return null; }
-          return { ...l, suspect: Boolean(l.suspect) };
-        }).filter(Boolean);
-        const hasStructuredInvoice = docTvaRate !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null);
-        const type = p.type === 'FACTURE' && !hasStructuredInvoice ? 'LISTE' : (p.type || 'LISTE');
-        docs.push({ type, nom: p.nom || f.name, source: 'Photo', totalEcrit, paidAmount, dueEcrit, docTvaRate, lignes });
+      const prog = document.getElementById('ocr-progress');
+      const bv = document.getElementById('bandeau-vide');
+      const pasteBox = document.getElementById('excel-paste-text');
+      bv.style.display = 'none';
+
+      if (!navigator.onLine) {
+        prog.style.display = 'none';
+        bv.style.display = 'block';
+        bv.textContent = 'Connexion internet requise pour la lecture OCR photo.';
+        return;
       }
-      prog.style.display = 'none'; afficherApercu(docs, `${files.length} photo(s)`);
+
+      const docs = [];
+      const textesLus = [];
+      const erreurs = [];
+      prog.style.display = 'block';
+
+      for (const f of files) {
+        let elapsed = 0;
+        let timerId = null;
+        let timedOut = false;
+        const controller = new AbortController();
+
+        const updateLabel = () => {
+          prog.textContent = `⏳ Lecture photo (${f.name}) — ${elapsed}s / 20s…`;
+        };
+        updateLabel();
+        timerId = setInterval(() => {
+          elapsed += 1;
+          updateLabel();
+          if (elapsed >= 20) {
+            timedOut = true;
+            controller.abort();
+            clearInterval(timerId);
+          }
+        }, 1000);
+
+        try {
+          const { b64, mimeType } = await reduireImagePourOCR(f, 1600);
+          const res = await fetch(SUPABASE_GEMINI_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              prompt: 'Lis la photo. Règle stricte : NE JAMAIS fusionner les lignes ni mettre le total écrit dans lignes. Signale les chiffres douteux avec suspect:true. JSON strict {"type":"LISTE","nom":"","totalEcrit":null,"paidAmount":null,"dueEcrit":null,"docTvaRate":null,"lignes":[{"designation":"","quantite":null,"prixUnitaire":null,"tvaPct":null,"montantDirect":null,"suspect":false}]}',
+              imageBase64: b64,
+              mimeType
+            })
+          });
+          clearInterval(timerId);
+
+          if (!res.ok) {
+            erreurs.push(`Erreur serveur (${res.status}) sur ${f.name}.`);
+            continue;
+          }
+          const data = await res.json();
+          const rawText = String(data.texte || '').trim();
+          const m = rawText.match(/\{[\s\S]*\}/);
+          if (!m) {
+            erreurs.push(`Aucun texte lisible trouvé dans ${f.name}.`);
+            continue;
+          }
+          const p = JSON.parse(m[0]);
+          let totalEcrit = parseNum(p.totalEcrit), paidAmount = parseNum(p.paidAmount), dueEcrit = parseNum(p.dueEcrit), docTvaRate = parseNum(p.docTvaRate);
+          const lignes = (Array.isArray(p.lignes) ? p.lignes : []).map(l => {
+            const desig = String(l.designation || '').trim();
+            const d = parseFreeLine(desig);
+            if (d.kind === 'empty' || d.kind === 'meta' || d.kind === 'summary') return null;
+            if (d.kind === 'total') { totalEcrit = totalEcrit ?? d.value; return null; }
+            if (d.kind === 'paid') { paidAmount = (paidAmount || 0) + d.value; return null; }
+            if (d.kind === 'due') { dueEcrit = dueEcrit ?? d.value; return null; }
+            if (d.kind === 'tva_rate') { docTvaRate = docTvaRate ?? d.rate; return null; }
+            return { ...l, suspect: Boolean(l.suspect) };
+          }).filter(Boolean);
+
+          const hasStructuredInvoice = docTvaRate !== null || lignes.some(l => l.quantite !== null && l.prixUnitaire !== null);
+          const type = p.type === 'FACTURE' && !hasStructuredInvoice ? 'LISTE' : (p.type || 'LISTE');
+          const doc = { type, nom: p.nom || f.name, source: 'Photo', totalEcrit, paidAmount, dueEcrit, docTvaRate, lignes };
+
+          const txt = docToReadableText(doc);
+          if (!lignes.length && totalEcrit === null) {
+            erreurs.push(`Aucun texte ni montant trouvé dans ${f.name}.`);
+            continue;
+          }
+          if (txt) textesLus.push(txt);
+          docs.push(doc);
+        } catch (err) {
+          clearInterval(timerId);
+          if (timedOut || err?.name === 'AbortError') {
+            erreurs.push('Lecture trop longue, réessayez avec une photo plus nette ou plus légère.');
+          } else {
+            erreurs.push(`Impossible de lire ${f.name} : ${err?.message || 'erreur inattendue'}.`);
+          }
+        }
+      }
+
+      prog.style.display = 'none';
+
+      if (textesLus.length) {
+        pasteBox.value = textesLus.join('\n\n');
+      }
+
+      if (!docs.length) {
+        bv.style.display = 'block';
+        bv.textContent = erreurs[0] || "Aucun texte n'a été trouvé dans l'image. Essayez avec une photo plus nette.";
+        return;
+      }
+
+      if (erreurs.length) {
+        bv.style.display = 'block';
+        bv.textContent = erreurs.join(' ');
+      }
+      afficherApercu(docs, `${docs.length} photo(s)`);
     }
 
     function ouvrirCamera() { camMode = 'audit'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => { fermerModales(); document.getElementById('photo-file').click(); }); }
@@ -1182,7 +1326,7 @@
     }
     window.compterClicLogoAdmin = function() { window._ac = (window._ac || 0) + 1; if (window._ac >= 7) { window._ac = 0; const c = 'CE-' + Math.random().toString(36).slice(2, 8).toUpperCase(); const arr = jsonS(getS(LOCAL_CODES_KEY, '[]'), []); arr.unshift(c); setS(LOCAL_CODES_KEY, JSON.stringify(arr.slice(0, 50))); alert('Code : ' + c); } };
 
-    window.nouvelAudit = function() { validatedDocs = []; pendingDocs = []; document.getElementById('panneau-apercu').style.display = 'none'; document.getElementById('excel-paste-text').value = ''; rendreRapport(); };
+    window.nouvelAudit = function() { validatedDocs = []; pendingDocs = []; document.getElementById('panneau-apercu').style.display = 'none'; document.getElementById('excel-paste-text').value = ''; document.getElementById('bandeau-vide').style.display = 'none'; rendreRapport(false); };
     window.chargerExempleTest = function() {
       afficherApercu([
         parseFreeBlock('Article A : 2 x 5000 HT, TVA 18% / Article B : 1 x 10000 HT, TVA 18% / Total TTC 25000', 0, 'Test A'),
