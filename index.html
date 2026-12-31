@@ -643,7 +643,6 @@
       if (!raw) return { kind: 'empty' };
       const norm = stripAccents(raw).replace(/\s+/g, ' ').trim();
 
-      // Montant en lettres
       if (/^(?:arrete(?:\s+(?:la|le)\s+presente?\s+\w+)?(?:\s+a\s+la\s+somme(?:\s+de)?)?|montant\s+en\s+lettres)\s*[:=\-]?\s*(.+)$/i.test(norm)) {
         const mWords = norm.match(/^(?:arrete(?:\s+(?:la|le)\s+presente?\s+\w+)?(?:\s+a\s+la\s+somme(?:\s+de)?)?|montant\s+en\s+lettres)\s*[:=\-]?\s*(.+)$/i);
         const wordsPart = mWords ? mWords[1].trim() : '';
@@ -652,7 +651,6 @@
         return { kind: 'amount_words', label: raw, value: wordVal };
       }
 
-      // Lignes de total / résumé (jamais additionnées, toujours comparées au recalculé)
       const mHtSummary = norm.match(/^(?:sous[-\s]?total|total\s+ht|ht)\s*[:=\-]?\s*(-?\(?\d[\d\s.,']*\)?)/i);
       if (mHtSummary) return { kind: 'ht_written', label: raw, value: parseNum(mHtSummary[1]) };
 
@@ -676,14 +674,13 @@
       const taxParsed = parseTaxLine(norm, raw);
       if (taxParsed) return taxParsed;
 
-      const mFee = norm.match(/^(?:frais(?:\s+de)?\s+livraison|livraison|transport|timbre|port)\s*[:=\-]?\s*(.+)$/i);
+      const mFee = norm.match(/^(?:frais(?:\s+de)?\s+livraison|livraison|transport|timbre|port|frais)\s*[:=\-]?\s*(.+)$/i);
       if (mFee) { const s = mFee[1].trim(); return s.includes('%') ? { kind: 'fee_rate', label: raw, rate: parseNum(s) } : { kind: 'fee_amount', label: raw, amount: parseNum(s) }; }
       const mDisc = norm.match(/^(?:remise|rabais|escompte)\s*[:=\-]?\s*(.+)$/i);
       if (mDisc) { const s = mDisc[1].trim(); return s.includes('%') ? { kind: 'discount_rate', label: raw, rate: parseNum(s) } : { kind: 'discount_amount', label: raw, amount: parseNum(s) }; }
 
       if (isMetaOrFooterLine(norm)) return { kind: 'meta' };
 
-      // ERREUR 3 : Format "Désignation : Qté x PU = Total" (avec espaces et séparateurs de milliers)
       const mQtyPuEq = norm.match(/^(.*?)\s*[:\-]?\s*(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d[\d\s.,']*)\s*(?:f|fcfa|xof)?\s*=\s*(\d[\d\s.,']*)\s*(?:f|fcfa|xof)?(?:\s*(?:ht|ttc))?$/i);
       if (mQtyPuEq) {
         return {
@@ -717,7 +714,6 @@
       return { kind: 'unknown', designation: raw };
     }
 
-    // ERREUR 2 : Découpage OCR inline sans retours à la ligne (Code / Désignation / Qté / PU / Total)
     function parseOcrInlineItems(text) {
       const items = [];
       const rx = /([A-Z]{1,4}\d{2,5})\s+([A-Za-zÀ-ÿ0-9'’\-\s]{2,35}?)\s+(\d+(?:[.,]\d+)?)\s+(\d[\d\s.,']*)\s+(\d[\d\s.,']*)/g;
@@ -733,7 +729,7 @@
 
     function parseFreeBlock(bloc, idx, sourceOverride = 'Texte') {
       const segments = String(bloc || '')
-        .split(/\r?\n|\/(?=\s*(?:article|tva|taxe|impot|remise|rabais|escompte|total|sous[-\s]?total|ht\b|paye|acompte|reste|solde|livraison|transport|timbre|port|qt[eé]|arrete|montant\s+en\s+lettres|\d+\s*[x×*]))/i)
+        .split(/\r?\n|\/(?=\s*(?:article|tva|taxe|impot|remise|rabais|escompte|total|sous[-\s]?total|ht\b|paye|acompte|reste|solde|livraison|transport|timbre|port|frais|qt[eé]|arrete|montant\s+en\s+lettres|\d+\s*[x×*]))/i)
         .map(s => s.trim()).filter(Boolean);
       let type = detectType(bloc), totalEcrit = null, htEcrit = null, montantLettres = null, docTvaRate = null, docTvaAmount = null;
       let feeRate = null, feeAmount = 0, discountRate = null, discountAmount = 0, paidAmount = null, dueEcrit = null;
@@ -775,7 +771,6 @@
           lignes.push({ designation: p.designation, quantite: p.quantite ?? null, prixUnitaire: p.prixUnitaire ?? null, remisePct: p.remisePct ?? 0, tvaPct: p.tvaPct ?? null, montantDirect: p.montantDirect ?? null, lineTotalEcrit: p.lineTotalEcrit ?? null });
           return;
         }
-        // Fallback OCR inline si aucun item sur la ligne
         const inlineItems = parseOcrInlineItems(seg);
         if (inlineItems.length) {
           inlineItems.forEach(it => { itemLines += 1; lignes.push(it); });
@@ -826,7 +821,7 @@
           return;
         }
         const isRemiseLine = /^(remise|rabais|escompte)\b/.test(desigNorm);
-        const isFraisLine = /^(frais(?:\s+de)?\s+livraison|livraison|transport|timbre|port)\b/.test(desigNorm);
+        const isFraisLine = /^(frais(?:\s+de)?\s+livraison|livraison|transport|timbre|port|frais)\b/.test(desigNorm);
         const q = parseNum(l.quantite), pu = parseNum(l.prixUnitaire);
         let rawTva = (l.tvaPct !== null && l.tvaPct !== undefined && l.tvaPct !== '') ? parseNum(l.tvaPct) : null;
         if (rawTva !== null && rawTva > 100) {
@@ -894,10 +889,11 @@
       }
 
       if (remiseTotal > 0 && !calcLines.some(l => l.status === 'adj' && l.ttc < 0)) {
-        calcLines.push({ designation: 'Remise', qte: null, pu: null, tvaPct: null, ht: 0, tva: 0, ttc: -remiseTotal, status: 'adj' });
+        const labelRem = discRate ? `Remise ${discRate}%` : 'Remise';
+        calcLines.push({ designation: labelRem, qte: null, pu: null, tvaPct: null, ht: 0, tva: 0, ttc: -remiseTotal, status: 'adj' });
       }
       if (fraisTotal > 0 && !calcLines.some(l => l.status === 'adj' && l.ttc > 0 && /transport|livraison|frais|timbre|port/i.test(l.designation))) {
-        calcLines.push({ designation: 'Transport / Frais', qte: null, pu: null, tvaPct: null, ht: 0, tva: 0, ttc: fraisTotal, status: 'adj' });
+        calcLines.push({ designation: 'Livraison / Frais', qte: null, pu: null, tvaPct: null, ht: 0, tva: 0, ttc: fraisTotal, status: 'adj' });
       }
       if (tvaTotal !== 0 && !calcLines.some(l => l.status === 'adj' && /tva|taxe|impot/i.test(stripAccents(l.designation)))) {
         const labelTva = docRate ? `TVA ${docRate}%` : 'TVA / Taxe';
@@ -932,7 +928,6 @@
       if (hasWordsMismatch) warnings.push(`Montant en lettres (${Math.round(montantLettres)}) différent du montant en chiffres (${Math.round(totalEcrit)})`);
       if (doc.duplicateMsg) warnings.push(doc.duplicateMsg);
       else if (doc.isDuplicate) warnings.push(`Doublon possible : ${doc.numero || formatDocTitle(doc)} apparaît déjà dans cet audit.`);
-      // ERREUR 1 : la date absente est une INFORMATION, jamais un écart de calcul
       if (dateAuto) infoNotes.push(`Date absente du document — date du jour affichée (${dateStr}).`);
       if (totalEcrit !== null && hasPrice && Math.abs(totalEcrit) > Math.max(100000, Math.abs(ttcTotal) * 10)) warnings.push('Montant écrit très supérieur à la somme des lignes');
       if (hasPrice && ttcTotal === 0 && calcLines.filter(x => x.status !== 'adj').length > 0) warnings.push('Total recalculé à 0 malgré des lignes');
@@ -975,7 +970,7 @@
       return `<div class="doc-recap">
         <span>Sous-total : <strong>${fmt(c.htTotal)}</strong></span>
         ${c.remiseTotal ? `<span>- Remise : <strong>${fmt(c.remiseTotal)}</strong></span>` : ''}
-        ${c.fraisTotal ? `<span>+ Transport/Frais : <strong>${fmt(c.fraisTotal)}</strong></span>` : ''}
+        ${c.fraisTotal ? `<span>+ Livraison/Frais : <strong>${fmt(c.fraisTotal)}</strong></span>` : ''}
         ${c.tvaTotal ? `<span>+ TVA/Taxe : <strong>${fmt(c.tvaTotal)}</strong></span>` : ''}
         <span>= Total recalculé : <strong>${fmt(c.ttcTotal)}</strong></span>
         ${c.montantLettres !== null ? `<span>Lettres : <strong>${fmt(c.montantLettres)}</strong></span>` : ''}
@@ -1540,7 +1535,7 @@
         const recap = [
           `Sous-total : ${fmtSp(calc.htTotal)}`,
           calc.remiseTotal ? `Remise : -${fmtSp(calc.remiseTotal)}` : null,
-          calc.fraisTotal ? `Frais : +${fmtSp(calc.fraisTotal)}` : null,
+          calc.fraisTotal ? `Livraison/Frais : +${fmtSp(calc.fraisTotal)}` : null,
           calc.tvaTotal ? `TVA : +${fmtSp(calc.tvaTotal)}` : null,
           `Recalculé : ${fmtSp(calc.ttcTotal)} FCFA`,
           calc.payeTotal !== null ? `Payé : ${fmtSp(calc.payeTotal)} FCFA` : null,
