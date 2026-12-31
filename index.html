@@ -1583,11 +1583,33 @@
     function ouvrirCamera() { camMode = 'audit'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => { fermerModales(); document.getElementById('photo-file').click(); }); }
     function ouvrirCameraCalculatrice() { camMode = 'calc'; ouvrirModale('cam-modal'); navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'environment' } }).then(s => { camStream = s; document.getElementById('cam-video').srcObject = s; }).catch(() => fermerModales()); }
     function nettoyerOperationCalc(op) { return String(op || '').replace(/=\s*$/, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/\s+/g, ' ').trim(); }
-    function appliquerOperationsCameraCalc(ops) {
+    function appliquerOperationsCameraCalc(ops, totalEcrit = null) {
+      const st = document.getElementById('calc-status');
+      if (st) { st.style.display = 'none'; st.textContent = ''; }
       const propres = (Array.isArray(ops) ? ops : []).map(nettoyerOperationCalc).filter(Boolean);
       if (!propres.length) return;
-      propres.forEach(expr => { const v = evalCalc(expr); calcRuban.unshift({ expr, res: v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 }) }); });
-      calcExpr = propres[0]; setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40))); rendreCalc();
+      propres.forEach(expr => {
+        const v = evalCalc(expr);
+        const resStr = v === null ? 'Erreur' : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: 4 });
+        const exprDisplay = expr.replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\s*\+\s*/g, ' + ').replace(/\s+/g, ' ').trim();
+        calcRuban.unshift({ expr: exprDisplay, res: resStr });
+      });
+      const exprPrincipale = propres[0];
+      calcExpr = exprPrincipale;
+      const valRecalc = evalCalc(exprPrincipale);
+      const tEcrit = parseNum(totalEcrit);
+      if (tEcrit !== null && valRecalc !== null && st) {
+        const ecart = Number((valRecalc - tEcrit).toFixed(4));
+        if (ecart !== 0) {
+          st.style.display = 'block';
+          st.textContent = `⚠️ Écart détecté : total écrit ${tEcrit.toLocaleString('fr-FR', { maximumFractionDigits: 4 })}, recalculé ${valRecalc.toLocaleString('fr-FR', { maximumFractionDigits: 4 })} (écart : ${ecart > 0 ? '+' : ''}${ecart.toLocaleString('fr-FR', { maximumFractionDigits: 4 })})`;
+        } else {
+          st.style.display = 'block';
+          st.textContent = `✅ Total vérifié : ${tEcrit.toLocaleString('fr-FR', { maximumFractionDigits: 4 })}`;
+        }
+      }
+      setS(CALC_RUBAN_KEY, JSON.stringify(calcRuban.slice(0, 40)));
+      rendreCalc();
     }
     function capturerPhotoCamera() {
       const v = document.getElementById('cam-video'); if (!v.videoWidth) return;
@@ -1599,9 +1621,9 @@
         if (mode === 'calc') {
           if (!navigator.onLine) { const st = document.getElementById('calc-status'); st.style.display = 'block'; st.textContent = 'Connexion internet requise.'; return; }
           const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(file); });
-          const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'JSON strict {"operations":["5000 : 2"]}', imageBase64: b64, mimeType: 'image/jpeg' }) });
+          const res = await fetch(SUPABASE_GEMINI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt: 'Lis les nombres et calculs sur la photo. Règles strictes : 1) Si des nombres sont superposés en colonne (alignés verticalement / à droite) sans aucun signe entre eux, traite-les comme des nombres séparés et fais une addition par défaut (ex: "234 + 345 + 44"). 2) Si un signe (+, -, x, *, /, ÷) est présent, respecte le signe écrit. 3) Si un total est écrit sous un trait horizontal, mets-le dans "totalEcrit". Réponds uniquement en JSON strict {"operations":["234 + 345 + 44"],"totalEcrit":null}', imageBase64: b64, mimeType: 'image/jpeg' }) });
           const d = await res.json(), txt = String(d.texte || ''), m = txt.match(/\{[\s\S]*\}/);
-          if (m) { const p = JSON.parse(m[0]); if (Array.isArray(p.operations)) { appliquerOperationsCameraCalc(p.operations); return; } }
+          if (m) { const p = JSON.parse(m[0]); if (Array.isArray(p.operations)) { appliquerOperationsCameraCalc(p.operations, p.totalEcrit ?? null); return; } }
         } else traiterPhotosAudit([file]);
       }, 'image/jpeg', 0.9);
     }
